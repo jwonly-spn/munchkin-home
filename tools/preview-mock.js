@@ -172,6 +172,7 @@ window.fetch = async (url, init = {}) => {
       case 'sub-start': {
         if (!subCard.canPay) return reply({ ok: false, error: '카드 결제는 KG이니시스 심사가 끝나면 열려요. 지금은 계좌이체로 결제할 수 있어요.' }, 403);
         if (b.agree !== true) return reply({ ok: false, error: '자동 갱신 안내를 읽고 동의해 주세요.' }, 400);
+        if (typeof b.agreeVer !== 'string' || !b.agreeVer) return reply({ ok: false, error: '화면을 새로 고친 뒤 다시 해 주세요.' }, 409);
         if (b.agreeVer !== 'sub-1') return reply({ ok: false, error: '안내 글이 바뀌었어요. 다시 읽고 켜 주세요.' }, 409);
         const r = subPick(b);
         if (r.error) return reply({ ok: false, error: r.error }, 400);
@@ -235,6 +236,8 @@ window.fetch = async (url, init = {}) => {
         const s = st.subs.find((x) => x.id === b.id);
         if (!s) return reply({ ok: false, error: SUB_NOT_FOUND }, 404);
         if (sessionStorage.getItem('mock_busy') === '1') return reply({ ok: false, error: SUB_BUSY }, 409);
+        // 카드 등록 전(카드 이름 없음) ready 는 그 구독의 기다리는 첫 신청도 정리(서버 전체 검토 고침 7)
+        if (s.state === 'ready' && !s.cardLabel) for (const o of st.orders) if (o.sub === s.id && o.state === 'pending') { o.state = 'canceled'; o.done = Date.now(); }
         if (['ready', 'active', 'failing'].includes(s.state)) Object.assign(s, { state: 'canceled', canceled: Date.now(), nextAt: null });
         save(); return reply({ ok: true, sub: subOut(s) });
       }
