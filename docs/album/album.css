@@ -208,6 +208,10 @@
 .my-album-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .addr-line{color:var(--ink-2);font-size:15px}
 .my-album .row-btns{display:flex;flex-wrap:wrap}
+/* 자동 갱신(2026-11-24 정기결제 — 있는 칸·단추·띠 그대로): 동의 글 줄 사이 · 자동 갱신 칸의 [카드 바꾸기] [자동 갱신 끄기]는 같은 줄·같은 크기 */
+.sub-consent{gap:8px}
+.row-btns.even{grid-template-columns:1fr 1fr}
+.row-btns.even:has(> :only-child){grid-template-columns:1fr}
 
 /* 프로그램 로그인 승인 · 먼치킨 안 로그인 창 */
 .view-app .sect.narrow{width:min(100% - 32px,480px);padding-top:40px}
