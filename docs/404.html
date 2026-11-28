@@ -1,5 +1,27 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>먼치킨</title><meta http-equiv="refresh" content="0; url=/"><link rel="canonical" href="https://xn--s22bu18a0ub.com/"><meta name="theme-color" content="#171C3A">
+<title>먼치킨</title><link rel="canonical" href="https://xn--s22bu18a0ub.com/"><meta name="robots" content="noindex"><meta name="theme-color" content="#171C3A">
+<!-- 없는 주소(2026-11-28 흐름 점검): 예전엔 무조건 첫 화면 맨 위로 보냈어요. 이제 비슷한 주소는 맞는 곳으로 — 먼치킨.com/tool → 유용한 도구,
+     /앨범·/Album → 추억앨범, /pay·/이용권 → 이용권 칸, /download·/받기 → 받기 칸, /login → 로그인(내 정보), /faq → 자주 묻는 질문. 그 밖은 첫 화면.
+     스크립트가 꺼져 있으면 아래 noscript 로 첫 화면. -->
+<script>(function(){
+  var p = location.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* 그대로 */ }
+  p = p.toLowerCase().replace(/\/+$/, '').replace(/\.html?$/, '');
+  var map = [
+    [/^\/(album|albums|앨범|추억앨범|박제관)(\/.*)?$/, '/album/'],
+    [/^\/(tool|tools|도구|유용한도구|sounddeck|studio|송출)(\/.*)?$/, '/tools/'],
+    [/^\/(beta|베타|베타신청)(\/.*)?$/, '/album/#go=beta'],
+    [/^\/(life|인생게임|인생역전)(\/.*)?$/, '/album/#go=life'],
+    [/^\/(pay|price|prices|buy|이용권|결제|가격)$/, '/#pay'],
+    [/^\/(download|downloads|get|install|setup|받기|다운로드|설치)$/, '/#get'],
+    [/^\/(login|signin|signup|join|me|로그인|회원가입|내정보)$/, '/album/#go=me'],
+    [/^\/(faq|help|질문|문의)$/, '/#faq']
+  ];
+  var to = '/';
+  for (var i = 0; i < map.length; i++) if (map[i][0].test(p)) { to = map[i][1]; break; }
+  location.replace(to);
+})();</script>
+<noscript><meta http-equiv="refresh" content="0; url=/"></noscript>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:40px 16px;font:16px/1.6 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:linear-gradient(180deg,#171C3A,#273063);color:#F6F1E7;text-align:center;word-break:keep-all}a{color:#FFD98A;font-weight:700;text-underline-offset:4px;display:inline-block;padding:10px 4px}</style>
 </head><body><p>페이지를 찾을 수 없어요. <a href="/">먼치킨 첫 화면으로 가기</a></p></body></html>

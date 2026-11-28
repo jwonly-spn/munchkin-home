@@ -61,7 +61,9 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 //  같은 주소(먼치킨.com)라 로그인 표(localStorage mk_session)를 그대로 같이 쓴다. 신청 화면·내 정보는 album/ 로 넘어간다.
 const HOME = !document.getElementById('app') && Boolean(document.getElementById('mk-pay'));
 const ALBUM_URL = HOME ? 'album/' : './';
-const BETA_PAGE = HOME ? 'beta/' : '../beta/';   // 짧은 주소 먼치킨.com/beta(→ album/#go=beta)
+// 베타 신청 화면: 첫 페이지에서는 짧은 주소(beta/ → 다시 album/#go=beta)를 거치지 않고 곧장(2026-11-28 흐름 점검 — 한 번 덜 넘어가게)
+//  추억앨범 페이지 안에서는 같은 문서의 해시만 바뀌면 다시 읽지 않으니 짧은 주소 그대로(단추는 onclick 으로 go('beta'))
+const BETA_PAGE = HOME ? 'album/#go=beta' : '../beta/';
 // 처음 HTML 의 가격 글(첫 페이지 #mk-pay · 추억앨범 #app) — 서버 가격을 아직 못 받았거나 못 받으면 이것을 그대로 보인다(첫 그리기 전에 떠 둔다)
 const STATIC_PRICES = (() => { const ul = document.querySelector('#mk-pay ul, #app .boot-prices ul'); return ul ? ul.cloneNode(true) : null; })();
 
@@ -366,9 +368,9 @@ async function trySso() {
   } catch { return false; }
 }
 // 로그인한 뒤 한 번: 서버에 쿠키를 맡겨 둔다(없으면 서버 주소에 잠깐 들렀다 돌아온다 — 50일에 한 번쯤).
-//  신청 중이거나 프로그램 로그인 중에는 하지 않는다(화면이 바뀌면 안 되니까).
+//  신청 중이거나 프로그램 로그인 중에는 하지 않는다(화면이 바뀌면 안 되니까). 첫 페이지 이용권 칸에서 결제 중일 때도(ptPick).
 async function ssoRemember() {
-  if (!S.session || S.app || S.view === 'apply' || S.view === 'beta' || S.view === 'life' || $('dialog[open]')) return;
+  if (!S.session || S.app || S.view === 'apply' || S.view === 'beta' || S.view === 'life' || (HOME && S.ptPick) || $('dialog[open]')) return;
   if (Date.now() - Number(ls.get('mk_sso_at') || 0) < SSO_FRESH_MS) return;
   try {
     const r = await fetch(API + 'sso-check?' + new URLSearchParams({ h: location.host, peek: '1' }), { credentials: 'include', cache: 'no-store' }).then((x) => x.json());
@@ -425,7 +427,11 @@ function afterLogin(message) {
 function continueNext() {
   const n = S.next || ss.get('mk_next');
   S.next = null; ss.del('mk_next');
-  if (n === 'apply' || n === 'me' || n === 'beta' || n === 'life') go(n);
+  // 첫 페이지 이용권 [신청하기]에서 로그인했으면 그 신청을 이어서(2026-11-28 흐름 점검 — 예전엔 로그인 뒤 [신청하기]를 한 번 더 눌러야 했음)
+  //  카카오에서 돌아와도 이 탭 기억(mk_next = pt:<종류>)으로 이어진다 · 추억앨범이 들어가면 album/ 로 넘어가니 쿠키 맡기기(ssoRemember)는 거기서
+  const pt = HOME ? /^pt:(album|munchkin|bundle)$/.exec(n || '') : null;
+  if (pt) { ptApply(pt[1]); if (pt[1] !== 'munchkin') return; }
+  else if (n === 'apply' || n === 'me' || n === 'beta' || n === 'life') go(n);
   else paint();
   ssoRemember();
 }
@@ -530,6 +536,8 @@ const STEPS = {
       title: '먼치킨 계정 로그인', focus: id,
       body: [
         h('p', { class: 'lead-s', text: S.app ? '먼치킨 프로그램에 로그인하려면 먼저 여기서 먼치킨 계정으로 로그인해 주세요.' : '먼치킨 계정 하나로 먼치킨 프로그램과 모든 추억앨범을 써요.' }),
+        // 이용권 [신청하기]에서 열렸으면 로그인 뒤 어디로 가는지 한 줄(2026-11-28 흐름 점검)
+        !S.app && (S.next === 'apply' || /^pt:/.test(S.next || '')) ? h('p', { class: 'hint', text: '로그인하면 고른 이용권 신청으로 바로 이어져요.' }) : null,
         S.members?.kakao ? [kakaoButton(), orLine()] : null,
         form,
         h('button', { class: 'link-btn sso-link', type: 'button', onclick: () => ssoContinue() }, '다른 DJ 앨범에서 이미 로그인했어요'),
@@ -796,14 +804,22 @@ function topbar() {
   return h('header', { class: 'site-header top on-night' }, h('div', { class: 'wrap header-in' },
     h('a', { class: 'brand', href: '../' }, h('img', { src: '../munchkin-64.png', alt: '', width: '40', height: '40' }), '먼치킨'),
     h('nav', { 'aria-label': '주 메뉴' },
-      h('a', { href: '../#pay' }, '이용권', h('span', { class: 'nav-long nav-after', text: '구매' })),
+      // [이용권 구매]: 이 페이지에도 이용권 칸이 있으니 첫 페이지로 넘기지 않고 이 페이지 이용권 칸으로(2026-11-28 흐름 점검)
+      //  신청·내 정보 화면이면 처음 화면으로 돌아와 이용권 칸으로 · 프로그램 로그인 화면(app)이면 예전처럼 첫 페이지 이용권 칸
+      h('a', { href: '../#pay', onclick: (e) => {
+        if (S.view === 'app') return;
+        e.preventDefault();
+        if (S.view !== 'home') go('home');
+        setTimeout(() => { $('#pay')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); $('#pay-title')?.focus({ preventScroll: true }); }, 60);
+      } }, '이용권', h('span', { class: 'nav-long nav-after', text: '구매' })),
       h('a', { href: '../tools/' }, h('span', { class: 'nav-long', text: '유용한 ' }), '도구'),
       h('a', { href: './', 'aria-current': 'page', onclick: (e) => {
         e.preventDefault();
         if (S.view === 'app') { S.app = ''; S.appDone = ''; try { history.replaceState(null, '', location.pathname); } catch { /* 그대로 */ } }
         go('home');
       } }, '추억앨범'),
-      h('a', { href: 'https://www.xn--ok0bp87bn6g.com/' }, '키우기')),
+      // 키우기.com 에는 먼치킨.com 으로 돌아오는 길이 없어 새 창으로(디스코드·약관처럼 — 2026-11-28 흐름 점검)
+      h('a', { href: 'https://www.xn--ok0bp87bn6g.com/', target: '_blank', rel: 'noopener' }, '키우기', h('span', { class: 'sr', text: '(새 창)' }))),
     h('div', { class: 'mk-auth' }, auth),
     h('a', { class: 'btn main sm header-get', href: '../#get', text: '무료 받기' })));
 }
@@ -1989,11 +2005,12 @@ async function start() {
 const PT_PLANS = [['album', '추억앨범만', '나만의 추억앨범 사이트'], ['munchkin', '먼치킨만', '먼치킨 봇 · 송출은 무료 덤'], ['bundle', '먼치킨 + 추억앨범', '봇 + 추억앨범 · 송출은 무료 덤']];
 function ptApply(k) {
   S.draft.plan = k; saveDraft();
-  if (!S.session) { openSheet('login'); return; }
+  // 로그인 전이면 고른 것을 기억해 두고 로그인 뒤 continueNext 가 여기로 다시 부른다(2026-11-28 흐름 점검)
+  if (!S.session) { S.next = 'pt:' + k; openSheet('login'); return; }
   if (k !== 'munchkin') { go('apply'); return; }
   if (!S.me?.nickname) { openSheet('nickname', {}); return; }
-  S.ptPick = 'munchkin'; paint();
-  setTimeout(() => { const p = $('#pt-pay'); p?.scrollIntoView({ behavior: 'smooth', block: 'start' }); p?.querySelector('h3')?.focus({ preventScroll: true }); }, 50);
+  // 결제 칸으로 내려가기는 칸이 그려진 뒤에(paintHome) — 카카오에서 막 돌아와 가격을 아직 못 받았을 때도 받은 뒤 내려가요
+  S.ptPick = 'munchkin'; S.ptScroll = true; paint();
 }
 function priceTable(src) {
   const d = S.draft;
@@ -2046,8 +2063,9 @@ function priceTable(src) {
 // 머리줄: 로그인 전 [로그인] [회원가입] · 로그인하면 [내 정보](album/ 내 정보)
 function homeAuth() {
   if (S.session && S.me) return h('a', { class: 'btn line sm', href: ALBUM_URL + '#go=me' }, '내 정보');
-  return [h('button', { class: 'btn line sm', type: 'button', text: '로그인', onclick: () => openSheet('login') }),
-    h('button', { class: 'btn line sm join', type: 'button', text: '회원가입', onclick: () => openSheet('signup') })];
+  //  머리줄에서 열면 앞서 이용권 [신청하기]로 열었다 닫은 기억(S.next)은 지워요 — 로그인만 하려던 분이 결제 칸으로 끌려가지 않게
+  return [h('button', { class: 'btn line sm', type: 'button', text: '로그인', onclick: () => { S.next = null; ss.del('mk_next'); openSheet('login'); } }),
+    h('button', { class: 'btn line sm join', type: 'button', text: '회원가입', onclick: () => { S.next = null; ss.del('mk_next'); openSheet('signup'); } })];
 }
 function paintHome() {
   $('#mk-auth')?.replaceChildren(...[homeAuth()].flat());
@@ -2067,11 +2085,16 @@ function paintHome() {
   if (!src?.prices && !S.payDone) {
     if (S.session) ensureInfo(); else ensurePub();
     // 가격표의 [신청하기](album/ 로 가는 처음 링크)를 이 페이지에서 로그인 창을 여는 단추로
-    if (!S.session) for (const a of box.querySelectorAll('.pt-card a.btn')) a.replaceWith(h('button', { class: a.className, type: 'button', text: a.textContent, 'aria-label': a.getAttribute('aria-label'), onclick: () => openSheet('login') }));
+    //  카드 순서는 PT_PLANS 와 같아요(추억앨범만 · 먼치킨만 · 먼치킨 + 추억앨범) — 로그인 뒤 그 신청으로 이어지게 ptApply 로(2026-11-28 흐름 점검)
+    if (!S.session) box.querySelectorAll('.pt-card a.btn').forEach((a, i) => a.replaceWith(h('button', { class: a.className, type: 'button', text: a.textContent, 'aria-label': a.getAttribute('aria-label'), onclick: () => (PT_PLANS[i] ? ptApply(PT_PLANS[i][0]) : openSheet('login')) })));
     return;
   }
   box.replaceChildren(...priceTable(src).flat(Infinity).filter((x) => x != null && x !== false));
   breakSentences(box);
+  if (S.ptScroll && $('#pt-pay')) {
+    S.ptScroll = false;
+    setTimeout(() => { const p = $('#pt-pay'); p?.scrollIntoView({ behavior: 'smooth', block: 'start' }); p?.querySelector('h3')?.focus({ preventScroll: true }); }, 50);
+  }
 }
 async function startHome() {
   paint();
