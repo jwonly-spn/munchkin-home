@@ -1,0 +1,36 @@
+{
+  "app": "SoundDeck",
+  "version": "2.1.0",
+  "created": "2026-11-28T12:33:13Z",
+  "url": "https://xn--s22bu18a0ub.com/tools/SoundDeck-2.1.0.zip",
+  "sha256": "f30aebd2ab3ad2e77f4f951bf0d3b7e8882919e39805f47c25f5faba69c6eb50",
+  "size": 215052,
+  "files": [
+    {
+      "name": "SoundDeck.exe",
+      "sha256": "aac975378ee8900c88c861b7dfbdcfa9d385c52022f6058734d9955d3d965580",
+      "size": 300032
+    },
+    {
+      "name": "SoundDeck.exe.config",
+      "sha256": "4f66ae8ab644a65e344e0fa4ce900190837bd6f8a864acf2db49496712202944",
+      "size": 157
+    },
+    {
+      "name": "SoundDeck.ico",
+      "sha256": "c4aa3b203721b5e146a7f358953b40e046035ef33b9747ab6d8ff9af4afef44c",
+      "size": 47436
+    },
+    {
+      "name": "SoundDeck-icon.png",
+      "sha256": "0d744344a3e820bfafc254c843ba98eb6acb06ee78e9fd86d475d74f6de58464",
+      "size": 22180
+    },
+    {
+      "name": "사용안내.txt",
+      "sha256": "47758e5b4d61dc9eee91062eb41eb15da2af5d69416493ae25a85411552ffb63",
+      "size": 5582
+    }
+  ],
+  "notes": "자동 업데이트가 들어갔어요. 새 판이 나오면 SoundDeck 이 받아 두었다가 다음에 켤 때 바꿔요."
+}
