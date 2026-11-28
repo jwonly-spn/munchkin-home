@@ -57,6 +57,8 @@ window.fetch = async (url, init = {}) => {
   const sess = Boolean(init.headers?.['x-bj-session']);
   if (path.endsWith('/members-config')) return reply({ ok: true, members: { password: true, kakao: true, verify: { storeId: 'store-test', channelKey: 'channel-test' } } });
   if (path.endsWith('/sso-check')) return reply({ ok: true, none: true });
+  // 베타테스터 모집 띠·큰 단추 보기(2026-11-28): 주소에 &betaopen 을 붙이면 모집 중(10명 · 남은 자리 7)으로 답해요
+  if (path.endsWith('/bakje-beta') && b.action === 'status' && (q.has('betaopen') || sessionStorage.getItem('mock_betaopen'))) { sessionStorage.setItem('mock_betaopen', '1'); return reply({ ok: true, open: true, seats: 10, left: 7 }); }
   if (path.endsWith('/bakje/member')) {
     switch (b.action) {
       case 'login': case 'signup': case 'ticket': return reply({ ok: true, session: TOKEN, member: st.me });
