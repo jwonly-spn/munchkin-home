@@ -1544,8 +1544,13 @@ function payActions({ amount, body, ready, notReady, wantAlbum, key }) {
     const r = await billCall('order', body());
     toast('신청했어요. 계좌로 이체해 주세요');
     S.draft = { label: '', name: '', plan: 'album', months: 1, album: '' }; saveDraft(); S.labelOk = null;
-    // 먼치킨.com 첫 페이지에서 신청했으면 계좌·입금자명이 보이는 신청 화면으로
-    if (HOME) { go('apply'); return; }
+    // 먼치킨.com 첫 페이지에서 신청했으면 이 자리(이용권 칸)에 계좌·입금자명·[입금했어요] 카드를 바로 보여 준다
+    //  (2026-11-28 사용자 "굳이 추억앨범 페이지에서 다시 열리던데 이거 좀 최적화 안되나?" — 예전엔 album/ 신청 화면으로 넘겼다)
+    if (HOME) {
+      S.ptPick = null; await loadInfo(); paint();
+      setTimeout(() => $('#order-' + r.order.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+      return;
+    }
     await loadInfo(); S.view = 'apply'; paint();
     setTimeout(() => $('#order-' + r.order.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }) });
@@ -1555,6 +1560,10 @@ function payActions({ amount, body, ready, notReady, wantAlbum, key }) {
   const payer = canPay ? payerBox(key, cst) : null;
   const payBtn = h('button', { class: canPay ? 'btn main block big' : 'btn line block', type: canPay ? 'submit' : 'button', text: `${won(amount)} 카드로 결제`, disabled: true, 'aria-describedby': canPay ? null : 'card-closed-' + key });
   if (canPay) payBtnRef = payBtn;
+  // 카드 결제창을 못 여는 분(심사 끝나기 전 손님): 지금 되는 계좌이체를 맨 위 큰 단추로, 카드는 아래에 "준비 중"으로
+  //  (2026-11-28 사용자 "이미 결제하려는 사람이 있어 … 다른 사람들은 이게 뭐지 싶잖아" — 예전엔 꺼진 카드 단추가 맨 먼저 보였다.
+  //   카드 자리는 KG 심사 때 보이도록 숨기지 않는다)
+  if (!canPay) return [h('p', { class: 'lead-s', text: bankLead }), st, btn, orLine('카드 결제는 준비 중'), payBtn, h('p', { class: 'hint', id: 'card-closed-' + key, text: CARD_CLOSED })];
   return [
     canPay ? [
       h('p', { class: 'lead-s', text: wantAlbum ? '카드로 결제하면 바로 앨범이 만들어져요.' : '카드로 결제하면 바로 이용 기간이 늘어나요.' }),
@@ -2009,8 +2018,12 @@ function priceTable(src) {
   const out = [];
   if (S.payDone) out.push(payResult());
   if (S.session) {
-    const waiting = (S.info?.orders || []).filter((o) => o.state === 'pending').length;
-    if (waiting) out.push(h('p', { class: 'notice' }, h('span', { text: `확인을 기다리는 신청이 ${waiting}개 있어요.` }), linkBtn('신청 화면에서 보기', () => go('apply'))));
+    // 확인을 기다리는 계좌이체 신청은 이 자리에서 계좌·입금자명·[입금했어요]까지(2026-11-28 — 예전엔 "신청 화면에서 보기"로 album/ 에 넘김)
+    //  카드 결제를 기다리는 신청은 결제창을 다시 여는 길이 신청 화면에 있어 예전처럼 넘긴다
+    const wait = (S.info?.orders || []).filter((o) => o.state === 'pending');
+    const bankWait = wait.filter((o) => o.pay !== 'card'), cardWait = wait.length - bankWait.length;
+    if (bankWait.length) out.push(h('div', { class: 'stack pt-wait' }, h('h3', { text: '확인을 기다리는 신청' }), bankWait.map((o) => orderCard(o, S.info))));
+    if (cardWait) out.push(h('p', { class: 'notice' }, h('span', { text: `카드 결제를 기다리는 신청이 ${cardWait}개 있어요.` }), linkBtn('신청 화면에서 보기', () => go('apply'))));
   }
   out.push(h('div', { class: 'pt-top' }, toggle), h('div', { class: 'pt-grid' }, PT_PLANS.map(cardOf)));
   // 먼치킨만 [신청하기]를 누른 뒤(로그인함): 이 자리에서 결제 — 카드/계좌이체 규칙은 신청 화면과 같은 payActions

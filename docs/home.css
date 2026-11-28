@@ -267,3 +267,6 @@ body.home .site-header nav a[aria-current="page"]{padding-inline:12px}
   body.home .h-fill{transition:none}
   .h-js body.home .h-bars:not(.in) .h-fill{transform:none}
 }
+/* 이용권 칸 안 계좌이체 신청 카드(2026-11-28 — 첫 페이지에서 바로 계좌·입금자명·[입금했어요]) */
+body.home .pt-wait{margin-bottom:20px}
+body.home .pt-wait>h3{font:700 18px/1.3 var(--display);margin:0}
