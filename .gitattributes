@@ -1,0 +1,3 @@
+docs/tools/sounddeck-update.json -text
+docs/tools/sounddeck-update.json.sig -text
+docs/tools/*.zip binary
