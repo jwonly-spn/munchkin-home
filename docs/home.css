@@ -300,3 +300,8 @@ body.home .h-trust li::before{content:"✓";color:#7FE3A8;font-weight:800}
   body.home .h-hero .h-stage{width:100%;max-width:560px;padding-top:0}
 }
 @media (prefers-reduced-motion:reduce){body.home .h-float{animation:none}}
+
+/* 머리줄 따라오기(2026-11-28 흐름 점검): 첫 페이지·유용한 도구도 추억앨범(album.css .top)처럼 머리줄이 위에 붙어 다녀요 —
+   휴대폰으로 1만 px 넘는 첫 페이지 중간에서도 이용권·추억앨범·로그인으로 바로. 머리줄 밑에 가려지던 이동 자리(받기 칸·설치 그림 제목·결제 칸·본문 바로 가기)는 머리줄만큼 띄워요 */
+.site-header{position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px)}
+#get,#ih-title,#pt-pay,#main{scroll-margin-top:84px}
