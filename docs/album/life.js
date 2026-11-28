@@ -1,4 +1,4 @@
-// 먼치킨.com/album #go=life(짧은 주소 먼치킨.com/life) — 인생역전(먼치킨 채팅 게임) 계정 연결 번호 화면. 2026-11-28 첫 판.
+// 먼치킨.com/album #go=life(짧은 주소 먼치킨.com/life) — 인생게임(먼치킨 채팅 게임) 계정 연결 번호 화면. 2026-11-28 첫 판.
 //  청취자가 먼치킨 계정(카카오·아이디 — 추억앨범과 같은 계정)으로 로그인 → [연결 번호 받기] → 이 화면에만 6자리 번호(3분 · 한 번)
 //  → 먼치킨이 있는 스푼 방 채팅에 "!연결 123456" → 그 방의 나 ↔ 계정 캐릭터가 이어진다(짝은 그 DJ PC 에만).
 // 서버 life 웹 길(POST /functions/v1/life/me — 머리글 apikey + x-bj-session): 몸통 {action}
@@ -24,7 +24,7 @@ const LINK_CMD = '!연결';           // 봇 기본 연결 명령(lifeSettings.l
 const EXAMPLE = '123456';
 const AGREE_TEXT = '게임 기록(캐릭터 이름·게임 돈·직급·칭호)을 먼치킨 서버에 보관하는 데 동의해요. 스푼 아이디·닉네임은 보관하지 않아요.';
 // 번호 아래 주의 글(보안 검토 — 사실대로, 세 줄)
-const CODE_NOTES = ['이 번호를 다른 사람이 먼저 치면 그 사람 방에 내 캐릭터가 이어져요.', '인생역전이 켜진 방 채팅에만 쳐 주세요.', '연결이 안 됐으면 [번호 지우기]를 눌러 주세요.'];
+const CODE_NOTES = ['이 번호를 다른 사람이 먼저 치면 그 사람 방에 내 캐릭터가 이어져요.', '인생게임이 켜진 방 채팅에만 쳐 주세요.', '연결이 안 됐으면 [번호 지우기]를 눌러 주세요.'];
 const REKEY_LINES = ['모든 방송의 연결이 풀려요.', '캐릭터·돈·직급은 그대로예요.', `다시 이으려면 새 번호로 ${LINK_CMD} 해 주세요.`];
 // 방금 끝낸 일 글(한 줄이면 초록 상태 글, USED_LINES 는 주의 색 두 줄)
 const DONE_CANCEL = ['번호를 지웠어요'];
@@ -326,7 +326,7 @@ function guestView() {
   return h('section', { class: 'sect narrow' }, h('div', { class: 'bt-box bt-intro bt-full lf-box' },
     h('div', { class: 'bt-hero lf-hero' },
       h('p', { class: 'bt-badge', text: '먼치킨 채팅 게임' }),
-      h('h1', { id: 'lf-title', tabindex: '-1' }, '인생역전,', h('br'), '어느 방에서든 그대로'),
+      h('h1', { id: 'lf-title', tabindex: '-1' }, '인생게임,', h('br'), '어느 방에서든 그대로'),
       h('p', { class: 'bt-hero-sub' }, '먼치킨 계정에 캐릭터를 이어 두면 먼치킨이 있는 어느 스푼 방에서든 이어서 키워요.', h('br', { class: 'br-s' }), '알바생부터 세계 최고 부자까지!')),
     h('h2', { class: 'sr', text: '연결은 3단계예요' }),
     h('ol', { class: 'bt-steps' },
@@ -438,7 +438,7 @@ function memberView() {
     ? h('div', { class: 'notice warn lf-done', id: 'lf-done', tabindex: '-1', role: 'alert' }, doneLines.map((t) => h('p', { text: t })))
     : h('p', { class: 'status good lf-done', id: 'lf-done', tabindex: '-1', role: 'status', text: doneLines.join(' ') });
   return wrap(
-    ...head('인생역전 계정 연결', '연결 번호 받기',
+    ...head('인생게임 계정 연결', '연결 번호 받기',
       v ? '번호를 받아 먼치킨이 있는 스푼 방 채팅에 적으면 그 방에서도 이 캐릭터로 이어서 놀아요.'
         : '번호를 받아 먼치킨이 있는 스푼 방 채팅에 적으면 그 방의 내 캐릭터가 이 계정에 이어져요.'),
     v ? charCard(v) : null,
@@ -450,14 +450,14 @@ function memberView() {
 
 function loadingView(err, retry) {
   const { h } = C;
-  return wrap(...head('인생역전 계정 연결', '연결 번호 받기'),
+  return wrap(...head('인생게임 계정 연결', '연결 번호 받기'),
     err ? [h('p', { class: 'status bad', role: 'alert', text: err }),
       h('div', { class: 'bt-actions' }, h('button', { class: 'btn line', type: 'button', text: '다시 불러오기', onclick: retry }))]
       : h('p', { class: 'muted bt-loading', text: '불러오는 중이에요…' }));
 }
 function blockedView() {
   const { h } = C;
-  return wrap(...head('인생역전 계정 연결', '이용이 막힌 계정이에요', '이 계정으로는 연결 번호를 받을 수 없어요.'),
+  return wrap(...head('인생게임 계정 연결', '이용이 막힌 계정이에요', '이 계정으로는 연결 번호를 받을 수 없어요.'),
     h('p', { class: 'hint bt-after' }, '궁금한 점은 운영자(', h('a', { href: 'mailto:likegorogoro@naver.com', text: 'likegorogoro@naver.com' }), ')에게 알려 주세요.'));
 }
 
