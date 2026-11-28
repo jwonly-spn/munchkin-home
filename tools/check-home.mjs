@@ -127,7 +127,7 @@ for (const f of ['bank', 'lottery', 'tax', 'chatbot', 'tools', 'moving']) {
       else if (!tok.endsWith('/>') && !VOID.has(name)) { stack.push((/class="([^"]*)"/.exec(tok) || [])[1] || ''); tags.push(name); }
       return;
     }
-    if (skip > 0 || !tok.trim() || stack.some((c) => c.split(/\s+/).some((x) => x === 'shot' || x === 'h-bub' || x === 'h-float'))) return;
+    if (skip > 0 || !tok.trim() || stack.some((c) => c.split(/\s+/).some((x) => x === 'shot' || x === 'h-bub'))) return;
     let from = 0;
     for (const m of tok.matchAll(/([가-힣][.?!]+)[ \t\n]+/g)) {
       const before = tok.slice(from, m.index + m[1].length), after = tok.slice(m.index + m[0].length);

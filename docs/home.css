@@ -69,7 +69,7 @@ body.home .h-hero h1 span{display:block;white-space:nowrap}
 body.home .h-hero h1 .h-name{color:var(--star)}
 body.home .h-hero-art{position:relative;justify-self:center;width:min(70%,270px);padding-top:24px}
 body.home .h-hero-art::before{content:"";position:absolute;left:-12%;right:-12%;top:6%;bottom:-18%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,217,138,.2),rgba(255,217,138,.06) 62%,transparent)}
-body.home .h-hero-art>img{position:relative;width:100%;animation:h-bob 4s ease-in-out infinite}
+body.home .h-hero-art img{position:relative;width:100%;animation:h-bob 4s ease-in-out infinite}
 @keyframes h-bob{50%{transform:translateY(-6px)}}
 body.home .h-note{position:absolute;z-index:1;background:var(--cream);color:#1A2040;font-size:var(--f-ui);font-weight:600;line-height:1.5;padding:8px 16px;border-radius:16px;white-space:nowrap}
 body.home .h-hero-art .h-note{left:-16%;top:0}
@@ -262,7 +262,7 @@ body.home .site-header nav a[aria-current="page"]{padding-inline:12px}
   body.home .h-last .h-cat{width:360px}
 }
 @media (prefers-reduced-motion:reduce){
-  body.home .h-pop,body.home .h-hero-art>img,body.home .h-float{animation:none}
+  body.home .h-pop,body.home .h-hero-art img{animation:none}
   .h-js body.home .h-rv{opacity:1;transform:none;transition:none}
   body.home .h-fill{transition:none}
   .h-js body.home .h-bars:not(.in) .h-fill{transform:none}
@@ -270,33 +270,3 @@ body.home .site-header nav a[aria-current="page"]{padding-inline:12px}
 /* 이용권 칸 안 계좌이체 신청 카드(2026-11-28 — 첫 페이지에서 바로 계좌·입금자명·[입금했어요]) */
 body.home .pt-wait{margin-bottom:20px}
 body.home .pt-wait>h3{font:700 18px/1.3 var(--display);margin:0}
-
-/* 첫 화면 고양이·말풍선·믿음 표시(2026-11-28 사용자 "첫인상인데 너무 빈약해 보여 · 먼치킨 캐릭터도 별로 안 귀엽고" → Codex 새 그림 B "손 흔드는 먼치킨"(사용자 고름))
-   말풍선은 먼치킨이 실제로 보내는 글(입장 인사는 DJ 가 정하는 예시) · 꾸밈이라 화면 낭독기에는 숨김 */
-body.home .h-hero{background:radial-gradient(55% 70% at 80% 48%,rgba(255,170,150,.14),transparent 70%),radial-gradient(45% 55% at 72% 38%,rgba(255,217,138,.12),transparent 70%)}
-body.home .h-stage{width:min(100%,440px);aspect-ratio:1100/864;padding-top:0;margin:4px 0 0}
-body.home .h-stage::before{left:2%;right:2%;top:4%;bottom:-6%;background:radial-gradient(closest-side,rgba(255,217,138,.28),rgba(255,170,150,.1) 60%,transparent)}
-body.home .h-stage>.h-cat{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
-body.home .h-float{position:absolute;z-index:1;display:grid;grid-template-columns:26px auto;gap:7px;align-items:start;padding:9px 12px 10px 9px;border-radius:16px;background:rgba(14,18,39,.9);color:var(--chat-ink);box-shadow:0 10px 24px -10px rgba(0,0,0,.6),inset 0 0 0 1px rgba(246,241,231,.14);animation:h-float-in .5s ease-out both}
-body.home .h-float img{width:26px;height:26px;border-radius:50%}
-body.home .h-float small{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;line-height:1;color:var(--chat-ink-2);margin-bottom:4px}
-body.home .h-float em{font-style:normal;font-size:10px;padding:2px 5px;border-radius:4px;background:#7FE3A8;color:#0E3A22}
-body.home .h-float p{margin:0;font-size:var(--f-sm);font-weight:600;line-height:1.4;white-space:nowrap}
-body.home .h-float.f1{left:3%;top:6%;animation-delay:.3s}
-body.home .h-float.f2{right:-4%;top:54%;animation-delay:1.1s}
-body.home .h-float.f3{left:-4%;bottom:14%;animation-delay:1.9s}
-body.home .h-float.f4{right:2%;bottom:-3%;animation-delay:2.7s}
-@keyframes h-float-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-body.home .h-trust{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-body.home .h-trust li{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(246,241,231,.14);font-size:var(--f-sm);font-weight:600;line-height:1.4}
-body.home .h-trust li::before{content:"✓";color:#7FE3A8;font-weight:800}
-@media (max-width:520px){
-  body.home .h-float.f2,body.home .h-float.f4{display:none}
-  body.home .h-float.f1{left:auto;right:-2%;top:50%}
-  body.home .h-float.f3{left:0;bottom:8%}
-}
-@media (min-width:1000px){
-  body.home .h-hero>.wrap{grid-template-columns:minmax(0,1fr) minmax(0,560px)}
-  body.home .h-hero .h-stage{width:100%;max-width:560px;padding-top:0}
-}
-@media (prefers-reduced-motion:reduce){body.home .h-float{animation:none}}
