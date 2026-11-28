@@ -222,6 +222,12 @@ body.home .h-folds details b{color:var(--ink);font-weight:600}
 body.home .t-fold ol{display:grid;gap:8px;margin:0 0 16px;padding-left:24px;list-style:decimal}
 body.home .t-lead{margin-top:8px}
 body.home .h-last .t-discord{margin-top:8px}
+body.home .h-shot picture{display:block}
+/* SoundDeck 받기: Windows PC 가 아니면 안내 글이 먼저, 단추는 작은 밑줄 링크로(첫 페이지 .not-pc .get>.btn.dl 과 같은 모양) */
+.not-pc body.home .t-sd .t-phone{order:-1;font-size:var(--f-ui);color:var(--ink)}
+.not-pc body.home .t-sd .btn.dl{width:auto;min-height:44px;padding:0;background:none;color:inherit;font-size:var(--f-ui);text-decoration:underline;text-underline-offset:5px}
+.not-pc body.home .t-sd .btn.dl .ico{width:18px;height:18px}
+body.home .site-header nav a[aria-current="page"]{padding-inline:12px}
 
 @media (min-width:1000px){
   body.home .h-scene>.wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:1fr auto auto 1fr;column-gap:8.333%;row-gap:24px}

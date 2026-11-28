@@ -4,7 +4,8 @@
 .boot{padding:64px 16px;text-align:center;color:var(--ink-2)}
 .ico{stroke-width:2.2}
 
-/* 맨 위 줄: 밤 남색 띠 */
+/* 맨 위 줄: 밤 남색 띠 · 폭은 모든 화면에서 처음 화면(../home.css .wrap)과 같게 — 화면을 바꿀 때 옆으로 뛰지 않게(11/28 검토) */
+.top>.wrap,.foot>.wrap{width:100%;max-width:1120px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 .top{position:sticky;top:0;z-index:5;background:var(--night);padding-top:env(safe-area-inset-top,0px)}
 .top-in{display:flex;align-items:center;gap:8px;min-height:72px}
 .brand-split{gap:0;min-width:0}
@@ -150,9 +151,13 @@
 /* 첫 화면: 눌러 보는 앨범이 그림 */
 body.home .a-hero .h-copy .a-lead{margin-top:8px}
 body.home .a-hero .demo{width:100%}
-body.home .a-hero .demo-hint{font-size:var(--f-ui);font-weight:600;padding:8px 16px}
-body.home .a-hero .demo figcaption{font-size:var(--f-sm);min-height:0}
-body.home .a-hero .h-get-box .beta-cta{width:100%;margin:0 0 8px}
+/* 눌러 보라는 말은 노란 글 한 줄(단추처럼 보이지 않게) · 그림 설명은 왼쪽 · 구석 스티커 고양이는 빼요(마지막 장면에 큰 고양이) */
+body.home .a-hero .demo{justify-items:start}
+body.home .a-hero .demo .phone{justify-self:center}
+body.home .a-hero .demo-hint{padding:0;background:none;color:var(--star);font-size:var(--f-ui);font-weight:600}
+body.home .a-hero .demo figcaption{font-size:var(--f-sm);min-height:0;text-align:left;max-width:none}
+body.home .a-hero .demo-pal{display:none!important}
+body.home .a-hero .h-copy .beta-cta{width:100%;margin-top:16px}
 body.home .a-hero .h-get-box{justify-items:start}
 /* 스푼 포스트 vs 추억앨범: 사진 두 장 나란히 */
 body.home .a-vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end;max-width:560px}
@@ -187,13 +192,14 @@ body.home .a-chain .tilecard .meta b{font-size:12px;white-space:nowrap;overflow:
 /* 뽑기판 LIVE: 휴대폰 화면 한 장 */
 body.home .a-pick{margin:0;justify-self:center;width:min(72%,260px)}
 body.home .a-pick .phone{width:100%;padding:6px;border-radius:28px}
-body.home .a-pick .phone img{border-radius:22px}
+body.home .a-pick .phone img{border-radius:22px;aspect-ratio:786/1060;object-fit:cover;object-position:top}
 body.home button.h-more{padding:0;border:0;background:none;color:inherit;cursor:pointer}
 /* 이용권: 가격표 두 장 + 기간 고르기(pay.css) — 장면 폭 안에서 760px 까지 */
 body.home .pay-home #mk-pay{max-width:760px}
+/* 휴대폰·태블릿: 제목·한 줄(·베타 칸) → 신청 단추 → 눌러 보는 앨범(단추가 첫 화면 안에) */
+@media (max-width:999px){body.home .a-hero .demo{order:1}}
 @media (min-width:1000px){
   body.home .a-hero .demo{grid-column:2;grid-row:1/5;align-self:center}
-  body.home .a-hero .demo-pal{left:calc(50% - 176px - 96px)}
   body.home .a-step .stagebox{min-height:164px;padding:12px}
   body.home .a-chain .giftcard b{font-size:22px}
   body.home .a-chain .board i,body.home .a-chain .board i b{font-size:12px}
