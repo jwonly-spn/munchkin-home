@@ -784,26 +784,28 @@ function topbar() {
   // 먼치킨 안의 카카오 로그인 창: 이름표만(다른 화면으로 가는 단추 없음)
   if (inApp()) return h('header', { class: 'top on-night' }, h('div', { class: 'wrap top-in' },
     h('span', { class: 'brand' }, h('img', { src: '../munchkin-64.png', alt: '', width: '34', height: '34' }), h('span', null, '먼치킨 ', h('em', { text: '로그인' })))));
-  const right = S.session && S.me
-    ? h('button', { class: 'me-btn', type: 'button', 'aria-label': '내 정보', onclick: () => go('me') }, icon('user'), h('span', { class: 'me-name', text: S.me.nickname || '내 정보' }))
-    : [h('button', { class: 'btn line small hide-s', type: 'button', text: '회원가입', onclick: () => { if (S.view === 'beta' || S.view === 'life') S.next = S.view; openSheet('signup'); } }),
-      h('button', { class: 'btn line small', type: 'button', text: '로그인', onclick: () => { if (S.view === 'beta' || S.view === 'life') S.next = S.view; openSheet('login'); } })];
-  // 이름표 두 칸(2026-11-16 UI 검토 S7): "먼치킨"은 먼치킨.com 첫 화면으로, "추억앨범"은 이 페이지 처음 화면으로. 맨 위에 [먼치킨 받기]도 둔다.
-  return h('header', { class: 'top on-night' }, h('div', { class: 'wrap top-in' },
-    h('div', { class: 'brand brand-split' },
-      h('a', { class: 'brand-home', href: '../', 'aria-label': '먼치킨.com 첫 화면' },
-        h('img', { src: '../munchkin-64.png', alt: '', width: '34', height: '34' }), h('span', { text: '먼치킨' })),
-      h('a', { class: 'brand-album', href: './', onclick: (e) => {
+  // 머리줄(2026-11-28 밤 사용자 "응 맞춰줘"): 먼치킨.com 첫 페이지·/tools 와 같은 메인 메뉴 —
+  //  이용권 구매 · 유용한 도구 · 추억앨범(지금 이 페이지) · 키우기(www.키우기.com) · 로그인·회원가입(로그인했으면 내 정보) · 무료 받기.
+  //  모양은 ../site.css .site-header·../pay.css .mk-auth 그대로(휴대폰에선 "이용권 · 도구 · 추억앨범 · 키우기", 무료 받기는 숨음).
+  //  베타·인생역전 화면에서 로그인하면 그 화면으로 돌아와요(S.next). [추억앨범]은 이 페이지 처음 화면으로(프로그램 로그인 화면이면 그 표시를 지우고).
+  const keepNext = () => { if (S.view === 'beta' || S.view === 'life') S.next = S.view; };
+  const auth = S.session && S.me
+    ? h('button', { class: 'btn line sm', type: 'button', text: '내 정보', onclick: () => go('me') })
+    : [h('button', { class: 'btn line sm', type: 'button', text: '로그인', onclick: () => { keepNext(); openSheet('login'); } }),
+      h('button', { class: 'btn line sm join', type: 'button', text: '회원가입', onclick: () => { keepNext(); openSheet('signup'); } })];
+  return h('header', { class: 'site-header top on-night' }, h('div', { class: 'wrap header-in' },
+    h('a', { class: 'brand', href: '../' }, h('img', { src: '../munchkin-64.png', alt: '', width: '40', height: '40' }), '먼치킨'),
+    h('nav', { 'aria-label': '주 메뉴' },
+      h('a', { href: '../#pay' }, '이용권', h('span', { class: 'nav-long nav-after', text: '구매' })),
+      h('a', { href: '../tools/' }, h('span', { class: 'nav-long', text: '유용한 ' }), '도구'),
+      h('a', { href: './', 'aria-current': 'page', onclick: (e) => {
         e.preventDefault();
         if (S.view === 'app') { S.app = ''; S.appDone = ''; try { history.replaceState(null, '', location.pathname); } catch { /* 그대로 */ } }
         go('home');
-      } }, h('em', { text: '추억앨범' }))),
-    h('nav', { class: 'top-nav' },
-      h('a', { class: 'btn line small get-link', href: '../#get', text: '먼치킨 받기' }),
-      S.view !== 'apply' && S.view !== 'app' && S.view !== 'beta' && S.view !== 'life' ? (albumBeta() && !ownsAlbum()
-        ? h('a', { class: 'btn line small hide-s', href: PREVIEW_URL, target: '_blank', rel: 'noopener', text: '미리 보기' })
-        : h('button', { class: 'btn line small hide-s', type: 'button', text: '신청하기', onclick: () => go('apply') })) : null,
-      right)));
+      } }, '추억앨범'),
+      h('a', { href: 'https://www.xn--ok0bp87bn6g.com/' }, '키우기')),
+    h('div', { class: 'mk-auth' }, auth),
+    h('a', { class: 'btn main sm header-get', href: '../#get', text: '무료 받기' })));
 }
 function footer() {
   if (inApp()) return h('footer', { class: 'foot' }, h('div', { class: 'wrap' },
