@@ -42,8 +42,9 @@ ok(links.length >= 2, `받기 링크(releases/download/v<판>/Munchkin-Setup-<�
 const setupVers = new Set([...html.matchAll(/Munchkin-Setup-(\d+\.\d+\.\d+)\.exe/g)].map((m) => m[1]).concat(links.map((m) => m[1])));
 ok(setupVers.size === 1, `받기 링크·설치 파일 이름의 판이 모두 같아야 해요 — 지금 ${[...setupVers].join(', ') || '없음'}`);
 const ver = [...setupVers][0];
-const verTexts = [...html.matchAll(/먼치킨 (\d+\.\d+\.\d+) · Windows 10·11 \(64비트\) · (\d+)MB · 무료 베타/g)];
-ok(verTexts.length >= 1, '판 글(먼치킨 <판> · Windows 10·11 (64비트) · <N>MB · 무료 베타)이 1개 이상 있어야 해요');
+// 끝의 " · 무료 베타"는 있어도 없어도 돼요(2026-12-06 — 1월 1일 1.0.0 부터 빼요. 공개 도구 release.cjs bumpPage 도 둘 다 바꿔요)
+const verTexts = [...html.matchAll(/먼치킨 (\d+\.\d+\.\d+) · Windows 10·11 \(64비트\) · (\d+)MB(?: · 무료 베타)?/g)];
+ok(verTexts.length >= 1, '판 글(먼치킨 <판> · Windows 10·11 (64비트) · <N>MB, 끝에 " · 무료 베타"는 있어도 없어도 됨)이 1개 이상 있어야 해요');
 ok(verTexts.every((m) => m[1] === ver), `판 글의 판(${[...new Set(verTexts.map((m) => m[1]))].join(', ')})이 받기 링크 판(${ver})과 같아야 해요`);
 const dlCount = count(html, /<a [^>]*\bdata-dl\b/g);
 ok(dlCount === links.length, `받기 링크마다 data-dl 이 붙어야 해요 — 링크 ${links.length}개, data-dl ${dlCount}개`);
