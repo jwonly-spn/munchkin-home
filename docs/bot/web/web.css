@@ -177,3 +177,17 @@ html[data-web] .web-band[data-kind=pc] { background: var(--wg-wall); color: var(
 @media (max-width: 900px) {
   html[data-web] .web-band { margin: 8px 12px 0; }
 }
+
+/* 휴대폰 봇에서 안 되는 것(서버 세션 12/7 — API.md 3절): 유튜브 자동 재생은 웹에서 안 함(view().settings.ytAuto 늘 false, 저장값은 그대로) ·
+   최초 박제판 배사로 올리기·추억앨범 올리기는 VM 에 캔버스·송출이 없고 PC 승인 기기만 됨 → 단추·스위치를 숨기고 박제판엔 까닭 한 줄 */
+html[data-web] .sg-yt-off,
+html[data-web] .sg-check:has([data-sg-set="ytAuto"]),
+html[data-web] .sg-check:has([data-sg-set="ytAuto"]) + .sg-hint,
+html[data-web] [data-sg-ytinfo],
+html[data-web] .fb-acts [data-bg],
+html[data-web] .fb-acts [data-bgstate],
+html[data-web] .jf-switch:has([data-opt="autoBg"]),
+html[data-web] .jf-switch:has([data-opt="album"]),
+html[data-web] [data-album-line],
+html[data-web] [data-album-now] { display: none !important; }
+html[data-web] .fb-acts::after { content: '배사로 올리기·추억앨범 올리기는 PC 먼치킨에서만 돼요.'; flex-basis: 100%; color: var(--wg-ink-2); font-size: var(--wg-t-xs); line-height: 1.5; }
