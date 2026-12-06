@@ -227,8 +227,16 @@ function icon(name) {
   return el;
 }
 const won = (n) => Number(n || 0).toLocaleString('ko-KR') + '원';
-const dayText = (ms) => { const d = new Date(Number(ms)); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; };
-const planPeriod = (o) => (o.months ? (o.months === 12 ? '1년' : o.months + '개월') : `${dayText(o.until_to)}까지`);
+// 날짜 글은 늘 한국 날짜(합침 고침 라운드 1 — 1/1 미리 해 보기 ③ #12: 예전엔 브라우저 시간대라 외국 시간대면 하루 다르게 보였다)
+const dayText = (ms) => { const d = new Date(Number(ms) + 9 * 3600000); return `${d.getUTCFullYear()}. ${d.getUTCMonth() + 1}. ${d.getUTCDate()}.`; };
+// 끝나는 날 글(합침 고침 라운드 1 — 1/1 미리 해 보기 ③ #6·#12): 이용권·앨범 기간은 "그 순간까지"라 끝 − 1ms 의 한국 날짜로 보인다
+//  (1/1 전 1개월 = 1/31 0시에 끝 → "2027. 1. 30.까지" · 12/31 23:59:59 끝 → "12. 31.") · 폰·PC 시간대와 상관없이 · 먼치킨홈 album.js·app.js·ops.js 같은 글
+const endDay = (ms) => { const d = new Date(Number(ms) - 1 + 9 * 3600000); return `${d.getUTCFullYear()}. ${d.getUTCMonth() + 1}. ${d.getUTCDate()}.`; };
+// 입금 확인 전 임시 이용권(합침 고침 라운드 1 D — 서버 info.tempUntil): "입금했어요" 뒤 48시간 · 1/1 뒤에만 서버가 줌 · 시는 내림(끝보다 늦게 보이지 않게) · 한국 시각
+const tempText = (ms) => { const d = new Date(Number(ms) + 9 * 3600000); return `입금 확인 전에도 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${d.getUTCHours()}시까지 먼저 쓸 수 있어요.`; };
+const MUNCHKIN_IN = ['munchkin', 'bundle', 'add-munchkin'];   // 먼치킨이 든 신청(서버 MUNCHKIN_PLANS)
+const tempOf = (info) => (Number(info?.tempUntil) > Date.now() ? Number(info.tempUntil) : 0);
+const planPeriod = (o) => (o.months ? (o.months === 12 ? '1년' : o.months + '개월') : `${endDay(o.until_to)}까지`);
 let toastTimer = 0;
 function toast(message, bad = false) {
   const t = $('#toast');
@@ -1313,10 +1321,12 @@ function leftOf(a) {
   if (!a.paidUntil) return { text: '시범 이용 중', bad: false };
   const d = Math.ceil((a.paidUntil - Date.now()) / 86400000);
   if (d <= 0) return { text: '기간이 끝났어요 · 지금은 보기만 돼요', bad: true };
-  return { text: `D-${d} · ${dayText(a.paidUntil)}까지`, bad: d <= 3 };
+  return { text: `D-${d} · ${endDay(a.paidUntil)}까지`, bad: d <= 3 };
 }
+// 엠베서더면 가진 앨범(막히지 않은 것)은 끝나는 날 대신 "엠베서더 · 무료"(합침 고침 라운드 1 — 1/1 미리 해 보기 ③ #7: /album 맨 위 "내 앨범" 띠·신청 화면 앨범 칸도 내 정보와 같게)
+const albumLeft = (a) => (isAmb() && (!a.state || a.state === 'active') ? { text: '엠베서더 · 무료', bad: false } : leftOf(a));
 function albumMini(a) {
-  const left = leftOf(a);
+  const left = albumLeft(a);
   return h('a', { class: 'album-mini', href: a.site || '#', target: '_blank', rel: 'noopener' },
     h('span', { class: 'album-mini-ico' }, icon('album')),
     h('span', { class: 'album-mini-txt' }, h('b', { text: a.name || '내 추억앨범' }), h('span', { text: hostText(a.host) })),
@@ -1334,6 +1344,9 @@ const kvRow = (k, ...v) => h('div', { class: 'kv-row' }, h('dt', { text: k }), h
 const AMB_LINE = '🎖️ 먼치킨 엠베서더 · 모두 무료';
 const AMB_NOTE = '먼치킨 엠베서더라서 먼치킨·추억앨범·송출을 모두 무료로 써요. 이용권을 따로 사지 않아도 돼요.';
 const isAmb = () => Boolean(S.session && S.info?.ambassador === true);
+// 운영자 계정(서버 info.admin — 합침 고침 라운드 1 · 1/1 미리 해 보기 ③ #11): 봇·송출은 서버가 늘 이용권 있음으로 답한다(munchkin-pass) — 내 정보도 "없음" 대신 이 한 줄
+const ADMIN_LINE = '운영자 · 무료';
+const isAdmin = () => Boolean(S.session && S.info?.admin === true);
 function ambAlbumForm() {
   const me = S.me || {};
   const out = statusEl(), st = statusEl();
@@ -1813,7 +1826,7 @@ function orderCard(o, info) {
       kvRow('계좌', h('span', { class: 'mono', text: bank.number }), copyChip(bank.number.replace(/[^0-9]/g, ''), '계좌번호')),
       kvRow('예금주', bank.holder),
       kvRow('입금자명', h('b', { class: 'mono', text: o.payer }), copyChip(o.payer, '입금자명'))) : null,
-    o.sent ? h('p', { class: 'notice', text: `입금했다고 알렸어요. ${na ? WAIT_ALBUM : WAIT_PLAN}` })
+    o.sent ? h('p', { class: 'notice', text: `입금했다고 알렸어요. ${na ? WAIT_ALBUM : WAIT_PLAN}${tempOf(info) && MUNCHKIN_IN.includes(o.plan) ? ' ' + tempText(tempOf(info)) : ''}` })
       : h('p', { class: 'hint', text: '이체할 때 받는 분에게 보이는 이름(입금자명)을 위 글자 그대로 적어 주세요. 이체한 뒤 "입금했어요"를 눌러 주세요.' }),
     rc?.el,
     st,
@@ -1901,7 +1914,7 @@ const pickKeep = (anchor, seg, apply) => (v) => {
 function planBlock(m, d, anchor) {
   return [
     segOf(m.plans, d.plan, pickKeep(anchor, '이용권 종류', (v) => { d.plan = v; }), '이용권 종류'),
-    m.quote ? h('p', { class: 'small', text: `${d.plan === 'add-album' ? '쓰고 있는 먼치킨' : '추억앨범'}이 끝나는 ${dayText(m.quote.until)}까지 함께 써요(${m.quote.days}일 · 한 달 ${won(m.quote.perMonth)} 기준).` })
+    m.quote ? h('p', { class: 'small', text: `${d.plan === 'add-album' ? '쓰고 있는 먼치킨' : '추억앨범'}이 끝나는 ${endDay(m.quote.until)}까지 함께 써요(${m.quote.days}일 · 한 달 ${won(m.quote.perMonth)} 기준).` })
       : segOf([[1, '1개월'], [12, ['1년', sale(m.yearSale)]]], d.months, pickKeep(anchor, '기간', (v) => { d.months = v; }), '기간'),
     h('p', { class: 'amount', text: won(m.amount) }),
     // 아낀 돈: 1년 할인 표시와 같은 기준 — 먼치킨 + 추억앨범은 따로 한 달씩 낼 때((먼치킨 + 추억앨범 월값) × 12)와 비교(2026-11-23)
@@ -2178,7 +2191,8 @@ function meView() {
   const info = S.info;
   if (!info) ensureInfo();
   const ents = info?.ents || {};
-  const until = (k) => (ents[k] > Date.now() ? h('b', { text: `${dayText(ents[k])}까지` }) : h('span', { class: 'muted', text: '없음' }));
+  const until = (k) => (ents[k] > Date.now() ? h('b', { text: `${endDay(ents[k])}까지` }) : h('span', { class: 'muted', text: '없음' }));
+  const temp = tempOf(info);   // 입금 확인 전 임시 이용권(고침 라운드 1 D) — 먼치킨 줄 아래 한 줄
   const albums = info?.albums || [];
   const orders = info?.orders || [];
   // 새 앨범 신청이 기다리는 중(자동 갱신 회차 신청은 서버만 다뤄 뺌)
@@ -2201,7 +2215,7 @@ function meView() {
     h('article', { class: 'card' }, h('h3', { text: '내 추억앨범' }),
       !info ? h('p', { class: 'muted', text: S.infoError || '불러오는 중이에요…' })
         : albums.length ? albums.map((a) => {
-          const left = isAmb() && (!a.state || a.state === 'active') ? { text: '엠베서더 · 무료', bad: false } : leftOf(a);
+          const left = albumLeft(a);
           return h('div', { class: 'my-album' },
             h('div', { class: 'my-album-top' }, h('b', { text: a.name || '내 추억앨범' }), h('span', { class: 'chip' + (left.bad ? ' bad' : ''), text: left.text })),
             h('p', { class: 'mono addr-line', text: hostText(a.host) }),
@@ -2219,16 +2233,18 @@ function meView() {
             : [h('p', { class: 'muted', text: '아직 추억앨범이 없어요.' }), h('button', { class: 'btn main block', type: 'button', text: '추억앨범 신청하기', onclick: () => go('apply') })]),
     h('article', { class: 'card' }, h('h3', { text: '이용권' }),
       isAmb() ? [h('dl', { class: 'kv' }, kvRow('이용권', h('b', { text: AMB_LINE }))), h('p', { class: 'hint', text: AMB_NOTE })]
-        : h('dl', { class: 'kv' }, kvRow('먼치킨', until('munchkin')), kvRow('추억앨범', until('album')))),
+        : isAdmin() ? h('dl', { class: 'kv' }, kvRow('이용권', h('b', { text: ADMIN_LINE })))
+        : [h('dl', { class: 'kv' }, kvRow('먼치킨', until('munchkin')), kvRow('추억앨범', until('album'))), temp ? h('p', { class: 'hint temp-line', text: tempText(temp) }) : null]),
     // 이용권 바로 아래 자동 갱신 칸(켜는 곳·끄는 곳이 같은 화면·같은 깊이)
     subBox(info),
     h('article', { class: 'card' }, h('h3', { text: '내 신청' }),
       !info ? h('p', { class: 'muted', text: '불러오는 중이에요…' })
         : orders.length ? h('ul', { class: 'orders' }, orders.slice(0, 10).map((o) => h('li', null,
-          h('span', null, `${PLAN_NAME[o.plan] || o.plan} ${planPeriod(o)} · ${won(o.amount)}${o.pay === 'card' ? ' · 카드' : ''}`, o.sub ? [' · ', h('span', { 'aria-hidden': 'true', text: '🔁' }), ' 자동 결제'] : null, o.newAlbum ? h('small', { text: ` · ${o.newAlbum.label}.${SUFFIX}` }) : null),
+          // 운영자 이용권 선물(pay gift — 고침 라운드 1): 금액 대신 "🎁 선물" · 상태 "받았어요"
+          h('span', null, `${PLAN_NAME[o.plan] || o.plan} ${planPeriod(o)} · ${o.pay === 'gift' ? '🎁 선물' : won(o.amount)}${o.pay === 'card' ? ' · 카드' : ''}`, o.sub ? [' · ', h('span', { 'aria-hidden': 'true', text: '🔁' }), ' 자동 결제'] : null, o.newAlbum ? h('small', { text: ` · ${o.newAlbum.label}.${SUFFIX}` }) : null),
           // 자동 갱신 회차 신청은 할 일이 없어(서버가 마침) 상태 글만
           o.state === 'pending' && !o.sub ? h('button', { class: 'link-btn', type: 'button', text: o.pay === 'card' ? '카드 결제 마치기' : o.sent ? '확인 기다리는 중' : '입금 안내 보기', onclick: () => go('apply') })
-            : h('span', { class: o.state === 'paid' ? 'good' : 'muted', text: (PLAN_STATE[o.state] || o.state) + (o.note ? ` (${o.note})` : '') }))))
+            : h('span', { class: o.state === 'paid' ? 'good' : 'muted', text: (o.pay === 'gift' ? '받았어요' : PLAN_STATE[o.state] || o.state) + (o.note ? ` (${o.note})` : '') }))))
           : h('p', { class: 'muted', text: '아직 신청한 것이 없어요.' })),
     h('p', { class: 'muted small center' }, '탈퇴는 추억앨범 사이트의 내 정보에서 할 수 있어요.'));
 }

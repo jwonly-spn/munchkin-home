@@ -8,6 +8,8 @@
 //   · life-used(life-char 와 같은데 [번호 지우기]를 누르면 지울 번호가 없었다고 답함 — 남이 먼저 썼거나 시간이 지남, cancel removed:false)
 //   서버 life 웹 길(/functions/v1/life/me)과 같은 모양으로 답한다: me → {char} · code {agree?} → {code, until} · erase · cancel · rekey · 세션이 없으면 401.
 //   로그인된 모습을 보려면 페이지보다 먼저 localStorage mk_session 에 가짜 표('T' 43자)를 넣는다(사진 도구 preload).
+//  합침 고침 라운드 1(2026-12-07): jan30(1/1 전 산 1개월 = 1/31 0시 끝 → "2027. 1. 30.까지" + 운영자 선물 한 줄) · temp("입금했어요" 한 먼치킨 신청 + info.tempUntil 40시간 뒤)
+//   · admin(운영자 계정 info.admin — 내 정보 "운영자 · 무료")
 //  2026-11-24 자동 갱신(정기결제 Task 9 — 서버 bakje-billing v7 답 모양 그대로): info.card.sub {show, canPay, channelKey, agreeVer} · info.subs(subOut)
 //   · 동작 sub-quote · sub-start · sub-key · sub-card · sub-cancel
 //   · 종류 sub(심사 계정 · 자동 갱신 꺼짐 · 먼치킨 기간 있음) · sub-on(켜짐) · sub-soon(7일 안에 결제) · sub-failing(실패 중 · 남은 2번)
@@ -45,7 +47,9 @@ const TOKEN = 'T'.repeat(43);
 const PLAN = { munchkin: '먼치킨', album: '추억앨범', bundle: '먼치킨 + 추억앨범' };
 const st = JSON.parse(sessionStorage.getItem('mock_st') || 'null') || {
   me: { id: 'mabcdefghijk', nickname: '밤톨', verified: kind !== 'new' ? now : null, loginId: 'bamtol_dj', kakao: false, role: 'dj' },
-  orders: kind === 'pending' ? [{ id: 'oaaaaaaaaaaa', plan: 'album', months: 3, amount: 9000, payer: '밤톨4821', album: null, state: 'pending', created: now - 3600000, sent: null, done: null, nick: '밤톨', until_to: null, newAlbum: { label: '밤톨', name: '밤톨 추억앨범', host: 'xn--qh3bm70b.xn--s22bu18a0ub.com' }, pay: 'bank', payAt: null },
+  orders: kind === 'jan30' ? [{ id: 'ogiftaaaaaaa', plan: 'munchkin', months: 1, amount: 0, payer: '', album: null, state: 'paid', created: now - 2 * DAY, sent: null, done: now - 2 * DAY, nick: '밤톨', until_to: null, newAlbum: null, pay: 'gift', payAt: null }]
+    : kind === 'temp' ? [{ id: 'otempaaaaaaa', plan: 'munchkin', months: 1, amount: 3000, payer: '밤톨4821', album: null, state: 'pending', created: now - 10 * 3600000, sent: now - 8 * 3600000, done: null, nick: '밤톨', until_to: null, newAlbum: null, pay: 'bank', payAt: null }]
+    : kind === 'pending' ? [{ id: 'oaaaaaaaaaaa', plan: 'album', months: 3, amount: 9000, payer: '밤톨4821', album: null, state: 'pending', created: now - 3600000, sent: null, done: null, nick: '밤톨', until_to: null, newAlbum: { label: '밤톨', name: '밤톨 추억앨범', host: 'xn--qh3bm70b.xn--s22bu18a0ub.com' }, pay: 'bank', payAt: null },
     { id: 'obbbbbbbbbbb', plan: 'munchkin', months: 1, amount: 3000, payer: '밤톨1111', album: null, state: 'paid', created: now - 40 * DAY, sent: now - 40 * DAY, done: now - 40 * DAY, nick: '밤톨', until_to: null, newAlbum: null, pay: 'bank', payAt: null }]
     : kind === 'tester-wait' ? [{ id: 'occccccccccc', plan: 'bundle', months: 1, amount: 5000, payer: '밤톨2468', album: null, state: 'pending', created: now - 600000, sent: null, done: null, nick: '밤톨', until_to: null, newAlbum: null, pay: 'card', payAt: null },
       { id: 'oddddddddddd', plan: 'munchkin', months: 1, amount: 3000, payer: '밤톨1357', album: null, state: 'test', created: now - 2 * DAY, sent: null, done: now - 2 * DAY, nick: '밤톨', until_to: null, newAlbum: null, pay: 'card', payAt: now - 2 * DAY }]
@@ -56,7 +60,7 @@ const st = JSON.parse(sessionStorage.getItem('mock_st') || 'null') || {
 // 인생게임 캐릭터(View 모양 — 지어낸 이름·숫자). life-char 만 처음부터 있다.
 const LIFE_CHAR = { name: '먼치', rank: 5, rankName: '대리', money: 1284500, works: 412, rankWorks: 37, titles: ['🚲 자전거 출근러', '🍀 대박 인생'], top: false, promo: null };
 if (!('life' in st)) st.life = kind === 'life-char' || kind === 'life-used' ? LIFE_CHAR : null;
-st.ents ||= { munchkin: SUB_ENTS[kind] || now + 12 * DAY };   // 이용 기간(제품마다 끝나는 때)
+st.ents ||= kind === 'jan30' ? { munchkin: Date.parse('2027-01-31T00:00:00+09:00') } : kind === 'temp' || kind === 'admin' ? {} : { munchkin: SUB_ENTS[kind] || now + 12 * DAY };   // 이용 기간(제품마다 끝나는 때)
 st.subs ||= firstSub();   // 자동 갱신(서버 bj_subs — 화면에 주는 칸만)
 st.keys ||= {};           // 가짜 등록 창이 준 빌링키 → {issueId, label}(이 미리 보기 sessionStorage 에만 — 가짜 값)
 window.__mkCalls = [];
@@ -154,7 +158,7 @@ window.fetch = async (url, init = {}) => {
     }
     switch (b.action) {
       case 'info': return !sess ? reply({ ok: false, error: '다시 로그인해 주세요.' }, 401) : legacy ? reply({ ok: true, open: true, albumOpen: false, munchkinFrom: Date.parse('2026-12-01T00:00:00+09:00'), munchkinPaidFrom: PAID_FROM, bank: { bank: '토스뱅크', number: '1000-0000-0000', holder: '뉴비랩' }, prices: { munchkin: 3000, album: 3000, bundle: 5000 }, year: { munchkin: 30000, album: 30000, bundle: 50000 }, months: [1, 3, 6, 12], addons: {}, ents: { munchkin: now + 12 * DAY }, owns: [], albums: st.albums, orders: st.orders, admin: false })
-        : reply({ ok: true, open: true, albumOpen: kind !== 'beta', munchkinFrom: Date.parse('2026-11-23T00:00:00+09:00'), munchkinPaidFrom: PAID_FROM, now: Date.now(), bank: { bank: '토스뱅크', number: '1000-0000-0000', holder: '뉴비랩' }, prices: { munchkin: 3000, album: 3000, bundle: 5000 }, year: { munchkin: 30000, album: 30000, bundle: 50000 }, months: [1, 3, 6, 12], addons: {}, ents: entsNow(), owns: st.albums.map((a) => a.id), albums: st.albums, orders: st.orders, admin: false, card: card && { ...card, sub: subCard }, subs: st.subs.map(subOut) });
+        : reply({ ok: true, open: true, albumOpen: kind !== 'beta', munchkinFrom: Date.parse('2026-11-23T00:00:00+09:00'), munchkinPaidFrom: PAID_FROM, now: Date.now(), bank: { bank: '토스뱅크', number: '1000-0000-0000', holder: '뉴비랩' }, prices: { munchkin: 3000, album: 3000, bundle: 5000 }, year: { munchkin: 30000, album: 30000, bundle: 50000 }, months: [1, 3, 6, 12], addons: {}, ents: entsNow(), owns: st.albums.map((a) => a.id), albums: st.albums, orders: st.orders, admin: kind === 'admin', ...(kind === 'temp' ? { tempUntil: now + 40 * 3600000 } : {}), card: card && { ...card, sub: subCard }, subs: st.subs.map(subOut) });
       // 로그인 전 방문자(머리말 x-bj-session 없음): 이용권·가격·위 띠 시각만
       case 'prices': return sessionStorage.getItem('mock_pub') === '0' ? reply({ ok: false, error: '다시 로그인해 주세요.' }, 401) : reply(pub());
       case 'album-name': {
