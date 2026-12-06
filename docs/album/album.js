@@ -234,6 +234,8 @@ const dayText = (ms) => { const d = new Date(Number(ms) + 9 * 3600000); return `
 const endDay = (ms) => { const d = new Date(Number(ms) - 1 + 9 * 3600000); return `${d.getUTCFullYear()}. ${d.getUTCMonth() + 1}. ${d.getUTCDate()}.`; };
 // 입금 확인 전 임시 이용권(합침 고침 라운드 1 D — 서버 info.tempUntil): "입금했어요" 뒤 48시간 · 1/1 뒤에만 서버가 줌 · 시는 내림(끝보다 늦게 보이지 않게) · 한국 시각
 const tempText = (ms) => { const d = new Date(Number(ms) + 9 * 3600000); return `입금 확인 전에도 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${d.getUTCHours()}시까지 먼저 쓸 수 있어요.`; };
+// 내 정보 이용권 칸의 먼치킨 줄(고침 라운드 2 — 컨트롤러 사진 확인: "없음" 아래 따로 붙은 한 줄이 어긋나 보임 → 줄 자체를 이 글로) · 먼치킨홈 album.js·app.js 같은 글
+const tempRow = (ms) => { const d = new Date(Number(ms) + 9 * 3600000); return `입금 확인 중 · ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${d.getUTCHours()}시까지 먼저 써요`; };
 const MUNCHKIN_IN = ['munchkin', 'bundle', 'add-munchkin'];   // 먼치킨이 든 신청(서버 MUNCHKIN_PLANS)
 const tempOf = (info) => (Number(info?.tempUntil) > Date.now() ? Number(info.tempUntil) : 0);
 const planPeriod = (o) => (o.months ? (o.months === 12 ? '1년' : o.months + '개월') : `${endDay(o.until_to)}까지`);
@@ -2192,7 +2194,7 @@ function meView() {
   if (!info) ensureInfo();
   const ents = info?.ents || {};
   const until = (k) => (ents[k] > Date.now() ? h('b', { text: `${endDay(ents[k])}까지` }) : h('span', { class: 'muted', text: '없음' }));
-  const temp = tempOf(info);   // 입금 확인 전 임시 이용권(고침 라운드 1 D) — 먼치킨 줄 아래 한 줄
+  const temp = tempOf(info);   // 입금 확인 전 임시 이용권(고침 라운드 1 D) — 먼치킨 줄이 "입금 확인 중 · …까지 먼저 써요"(라운드 2)
   const albums = info?.albums || [];
   const orders = info?.orders || [];
   // 새 앨범 신청이 기다리는 중(자동 갱신 회차 신청은 서버만 다뤄 뺌)
@@ -2234,7 +2236,7 @@ function meView() {
     h('article', { class: 'card' }, h('h3', { text: '이용권' }),
       isAmb() ? [h('dl', { class: 'kv' }, kvRow('이용권', h('b', { text: AMB_LINE }))), h('p', { class: 'hint', text: AMB_NOTE })]
         : isAdmin() ? h('dl', { class: 'kv' }, kvRow('이용권', h('b', { text: ADMIN_LINE })))
-        : [h('dl', { class: 'kv' }, kvRow('먼치킨', until('munchkin')), kvRow('추억앨범', until('album'))), temp ? h('p', { class: 'hint temp-line', text: tempText(temp) }) : null]),
+        : h('dl', { class: 'kv' }, kvRow('먼치킨', temp ? h('b', { text: tempRow(temp) }) : until('munchkin')), kvRow('추억앨범', until('album')))),
     // 이용권 바로 아래 자동 갱신 칸(켜는 곳·끄는 곳이 같은 화면·같은 깊이)
     subBox(info),
     h('article', { class: 'card' }, h('h3', { text: '내 신청' }),
