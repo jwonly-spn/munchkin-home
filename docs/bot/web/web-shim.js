@@ -8,6 +8,7 @@
 //  - 오류 답은 VM 이 이미 화면이 읽는 모양({ok:false, error:<한국어>, code})으로 준다 — 그대로 넘긴다.
 //  - 휴대폰은 PC "본 창"이 아니다: 큰 창 차례(startup-owner)·박제판 일꾼(firstboard/job)·소리 창(effect-monitor)은 VM 에 묻지 않고 여기서 답한다.
 //  - PC 먼치킨이 맡아 읽기 전용일 때(/web/me readOnly — 1월 PC 1.1 뒤 기록 잇기 때)는 저장(POST /api/bot/…)을 보내지 않고 409 답을 만든다.
+//  - 방송이 끝난 뒤 30분(/web/me 의 after)은 홈·감사 목록·방송 요약을 GET /web/after 의 parts 답으로(API.md v0.4e — 봇이 멈춘 뒤 "설정만 하는 봇"은 마지막 방송을 모른다).
 //  - 네트워크 오류는 그대로 던진다(화면의 "잠깐 응답하지 않아요" 갈래 — 처음 흐름으로 보내지 않는다). 나머지 주소(화면 파일 등)는 그대로.
 (function (root) {
   'use strict';
@@ -15,6 +16,10 @@
   var BASE = '/bot/';
   // VM 의 회원 길 — 만들기 도구가 /bot/ 아래로 바꾸지 않게 '/' 와 따로 적는다(이 묶음에도 web/ 폴더가 있다)
   var ME_PATH = '/' + 'web/me';
+  // 방송 끝 30분 묶음(API.md v0.4e 1절 GET /web/after) — 봇이 멈춘 바로 뒤 VM 이 물어 둔 답. 그 동안 이 세 길은 그 답으로(못 물은 길 null 이면 VM 으로).
+  var AFTER_PATH = '/' + 'web/after';
+  var AFTER_KEYS = ['/api/bot/dashboard', '/api/bot/f/thanks/list', '/api/bot/reports'];
+  var AFTER_RETRY_MS = 10000;
   var TOKEN_RE = /^[-_A-Za-z0-9]{43}$/;
   var ME_MS = 10000, ME_FORCE_MS = 3000;
   var START_TRIES = 4, START_WAIT_MAX = 5000, SLOW_WAIT = 1000;
@@ -57,6 +62,51 @@
     try { return res.clone().json().catch(function () { return null; }); } catch (e) { return Promise.resolve(null); }
   }
   function codeOf(body) { return body && typeof body.code === 'string' ? body.code : ''; }
+  function isObj(v) { return Boolean(v) && typeof v === 'object' && !Array.isArray(v); }
+  function copy(v) { var o = {}; for (var k in v) o[k] = v[k]; return o; }
+
+  // 방송 끝 30분 묶음 기억. me() → Promise<회원 상태|null>(/web/me — 10초 기억) · get() → Promise<Response>(GET /web/after) · now() → ms
+  //  /web/me 의 after 가 있고, 그 끝(until)이 아직이고, 새 방송 중이 아닐 때만. 같은 방송 끝은 한 번만 묻는다(404 gone 이면 다시 안 물음 · 네트워크 오류는 10초 뒤).
+  function makeAfter(me, get, now) {
+    var key = '', parts = null, gone = false, failAt = -Infinity, inflight = null;
+    return function after() {
+      return Promise.resolve().then(me).then(function (m) {
+        var a = isObj(m) && isObj(m.after) ? m.after : null;
+        if (!a || (isObj(m.live) && m.live.on === true)) return null;
+        var until = Date.parse(String(a.until || ''));
+        if (!(until > now())) return null;
+        var k = String(a.endedAt || '') + '|' + String(a.until || '');
+        if (k !== key) { key = k; parts = null; gone = false; failAt = -Infinity; }
+        if (parts) return parts;
+        if (gone || now() - failAt < AFTER_RETRY_MS) return null;
+        if (inflight) return inflight;
+        inflight = Promise.resolve().then(get).then(function (res) {
+          if (!res.ok) { if (res.status === 404) gone = true; else failAt = now(); return null; }
+          return res.json().then(function (v) {
+            if (k !== key) return null;
+            parts = isObj(v) && isObj(v.parts) ? v.parts : {};
+            return parts;
+          });
+        }).catch(function () { failAt = now(); return null; }).finally(function () { inflight = null; });
+        return inflight;
+      }).catch(function () { return null; });
+    };
+  }
+  // 방송 끝 묶음의 홈 답을 이 물음에 맞춘다. 묶음은 이번 달·찾기 없음으로 물어 둔 것 → 다른 달·찾기면 방송 기록(history)만 VM 에 물어 바꾼다.
+  //  query = 물음표 뒤 글 · ask() → Promise<Response>(VM)
+  function dashboardFrom(part, query, ask) {
+    var q = new URLSearchParams(query || ''), month = q.get('month'), find = q.get('q');
+    var h = isObj(part.history) ? part.history : null;
+    if (!find && (!month || !h || h.month === month)) return Promise.resolve(jsonResponse(200, part));
+    return ask().then(function (res) {
+      if (!res.ok) return res;
+      return res.clone().json().then(function (v) {
+        var out = copy(part);
+        out.history = isObj(v) ? v.history : null;
+        return jsonResponse(200, out);
+      }, function () { return res; });
+    });
+  }
 
   // 같은 출처 fetch 를 VM 으로. env: api() · origin() · token() · readOnly() · toGate(reason) · wait(ms) → Promise
   function makeFetch(nativeFetch, env) {
@@ -99,7 +149,16 @@
         base = {method: input.method, headers: input.headers, body: input.body};
         for (var k in (init || {})) base[k] = init[k];
       }
-      return send(String(env.api()).replace(/\/+$/, '') + path, base, token);
+      var target = String(env.api()).replace(/\/+$/, '') + path;
+      var bare = path.split('?')[0];
+      if (method !== 'GET' || AFTER_KEYS.indexOf(bare) < 0 || !env.after) return send(target, base, token);
+      // 방송 끝 30분: 봇이 멈춘 뒤 물어 둔 답 · 없으면 그대로 VM 으로
+      return env.after().then(function (parts) {
+        var part = isObj(parts) ? parts[bare] : null;
+        if (!isObj(part)) return send(target, base, token);
+        if (bare === '/api/bot/dashboard') return dashboardFrom(part, path.slice(bare.length + 1), function () { return send(target, base, token); });
+        return jsonResponse(200, part);
+      });
     };
   }
 
@@ -123,7 +182,7 @@
     return me;
   }
 
-  var exportsForTest = {apiPath: apiPath, session: session, decorate: decorate, makeFetch: makeFetch, makeMe: makeMe, LOCAL: LOCAL, READ_ONLY_TEXT: READ_ONLY_TEXT, LOGIN_TEXT: LOGIN_TEXT, ME_PATH: ME_PATH};
+  var exportsForTest = {apiPath: apiPath, session: session, decorate: decorate, makeFetch: makeFetch, makeMe: makeMe, makeAfter: makeAfter, dashboardFrom: dashboardFrom, LOCAL: LOCAL, READ_ONLY_TEXT: READ_ONLY_TEXT, LOGIN_TEXT: LOGIN_TEXT, ME_PATH: ME_PATH, AFTER_PATH: AFTER_PATH, AFTER_KEYS: AFTER_KEYS};
   if (root.__WEB_SHIM_TEST__) { root.__WEB_SHIM_TEST__.exports = exportsForTest; return; }
 
   var store = null;
@@ -146,6 +205,11 @@
     });
   }
   var getMe = makeMe(function () { return call(ME_PATH); }, now);
+  // 방송 끝 30분 묶음 — 화면이 안 보이면 /web/me 를 새로 묻지 않고 기억한 것만(API.md 4절)
+  var getAfter = makeAfter(function () {
+    var hidden = false; try { hidden = Boolean(root.document && root.document.hidden); } catch (e) { hidden = false; }
+    return hidden ? getMe.cached() : web.me();
+  }, function () { return call(AFTER_PATH); }, now);
   var web = root.MUNCHKIN_WEB = {
     api: API, base: BASE, readOnly: false, nativeFetch: nativeFetch, onGate: onGate,
     token: function () { return session(store); },
@@ -167,6 +231,7 @@
     origin: function () { try { return root.location.origin; } catch (e) { return ''; } },
     token: function () { return web.token(); },
     readOnly: function () { return web.readOnly === true; },
+    after: function () { return getAfter(); },
     toGate: function (reason) { web.gate(reason); },
     wait: function (ms) { return new Promise(function (r) { root.setTimeout(r, ms); }); }
   });
