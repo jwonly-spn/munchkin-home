@@ -44,10 +44,12 @@
 
   // /web/me 의 pass → PC munchkin-pass view() 모양(VM 의 /api/bridge/account 가 안 될 때만 — 휴대폰은 늘 로그인된 채로 온다)
   function passView(pass, t) {
-    var p = pass && typeof pass === 'object' ? pass : {}, ok = p.ok === true, until = ok ? time(p.until) : null;
-    var phase = t < PAID_FROM ? 'notice' : 'paid', kind = typeof p.kind === 'string' ? p.kind : null;
+    // /web/me 의 kind(free·paid·temp·ambassador·operator·none) → PC 모양: 1/1 전 무료는 PC 처럼 ok=false(막지는 않음) · kind 는 서버 종류(munchkin·bundle·null — 여기선 묶음인지 몰라 munchkin)
+    var p = pass && typeof pass === 'object' ? pass : {}, wk = typeof p.kind === 'string' ? p.kind : '';
+    var ok = p.ok === true && wk !== 'free' && wk !== 'none', until = ok ? time(p.until) : null;
+    var phase = t < PAID_FROM ? 'notice' : 'paid', kind = ok ? 'munchkin' : null;
     return {applies: true, phase: phase, block: phase === 'paid' && !ok, reason: ok ? 'ok' : 'none', ok: ok, soon: phase === 'notice' && !(until > PAID_FROM), loggedIn: true,
-      until: until, kind: kind, waiting: 0, sent: false, carry: null, ambassador: kind === 'ambassador', temp: kind === 'temp', tempUntil: kind === 'temp' ? until : null,
+      until: until, kind: kind, waiting: 0, sent: false, carry: null, ambassador: wk === 'ambassador', temp: wk === 'temp', tempUntil: wk === 'temp' ? until : null,
       carrying: false, paidFrom: PAID_FROM, checkedAt: t, checking: false, fresh: true, member: null};
   }
   // VM 답 → JSON. 안 되면 VM 이 준 쉬운 글({ok:false, error:<한국어>, code})로 던진다(상태 번호·code 도 붙여서).

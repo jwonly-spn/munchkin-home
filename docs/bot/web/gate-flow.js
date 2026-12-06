@@ -91,7 +91,8 @@ export function pickStep({session = '', member = null, me = null, managerOk = fa
 export function botKey(me, memberId) {
   const spoon = me && typeof me === 'object' && me.spoon && typeof me.spoon === 'object' ? me.spoon : null;
   if (!me || me.bot !== true || !spoon || spoon.linked !== true) return '';
-  return `${String(memberId || 'm')}:${String(spoon.tag || spoon.nickname || 'spoon')}`;
+  // spoon.nickname 은 회원 닉네임(API.md v0.4d — 스푼은 DJ 닉네임·태그를 안 줌)이라 열쇠에 넣지 않는다(닉네임을 바꿔도 매니저 안내가 다시 나오지 않게)
+  return `${String(memberId || 'm')}:${String(spoon.tag || 'spoon')}`;
 }
 
 // 준비됨을 이미 한 번 본 기기면 관리 화면으로 바로(관리 화면이 까닭을 달고 돌려보냈으면 멈춘다 — 되돌이 없음)
