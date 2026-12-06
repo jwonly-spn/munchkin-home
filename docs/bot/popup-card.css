@@ -1,0 +1,54 @@
+/* 송출 팝업 알림 한 칸(2026-11-17 A6 — 시안 a5.html .alert, popup-card.js). 시청 화면 위 투명 알림 창(popup-overlay.html)에서 쓴다.
+   색은 모두 tokens.css 값(밝은·어두운 화면이 같이 바뀐다). 그림자는 쓰지 않는다 — 가는 선 + 왼쪽 쿠키색 굵은 선.
+   큰 제목 18px(시안·설계 그대로) · 한 줄 카드 제목 15px · 둘째 줄 14px · 작은 글 12px. 단추 32px. */
+@font-face{font-family:JunSans;src:url('/bot/fonts/PretendardVariable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+.popup-card{position:relative;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--space-3);row-gap:var(--space-1);align-items:center;
+  padding:var(--space-3) var(--space-3) var(--space-3) var(--space-4);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--radius-md);
+  background:var(--paper-3);color:var(--ink);font-family:JunSans,'Segoe UI',sans-serif;letter-spacing:-.01em;overflow:hidden;box-shadow:none}
+.popup-glyph{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--accent-wash);color:var(--accent)}
+.popup-glyph svg{width:22px;height:22px}
+.popup-text{min-width:0}
+/* 이름은 한 줄 아래로 자르지 않는다 — 넘치면 말줄임(마우스를 올리면 전체 글) */
+.popup-title{margin:0;font-size:18px;font-weight:620;line-height:1.3;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.popup-body{margin:2px 0 0;font-size:var(--text-chat);line-height:1.4;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.popup-acts{display:flex;align-items:center;gap:var(--space-1)}
+.popup-primary{height:var(--control-h);min-height:var(--control-h);padding:0 var(--space-3);border:0;border-radius:var(--radius-ctl);background:var(--accent);color:var(--on-accent);
+  font:inherit;font-size:var(--text-ui);font-weight:620;white-space:nowrap;cursor:pointer}
+.popup-icon-btn{width:var(--control-h);height:var(--control-h);min-height:var(--control-h);padding:0;display:grid;place-items:center;border:0;border-radius:var(--radius-ctl);
+  background:transparent;color:var(--muted);cursor:pointer}
+.popup-icon-btn svg{width:16px;height:16px}
+.popup-icon-btn:hover{background:var(--paper-4);color:var(--ink)}
+.popup-card :is(button):focus-visible{outline:2px solid var(--design-focus);outline-offset:1px}
+.popup-more{grid-column:2/-1;font-size:var(--text-cap);color:var(--muted)}
+.popup-card [hidden]{display:none}
+/* 남은 시간: 아래 가는 선이 줄어든다(마우스를 올리면 멈춘다) */
+.popup-timer{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent);transform-origin:left center;animation:popup-timer var(--left,8000ms) linear forwards}
+@keyframes popup-timer{from{transform:scaleX(var(--from,1))}to{transform:scaleX(0)}}
+.popup-card:hover .popup-timer{animation-play-state:paused}
+/* 3초 뒤 한 줄 카드(약 44px): 아이콘 + 제목 + 감사 인사 + 닫기 */
+.popup-card.slim{padding-block:var(--space-1)}
+.popup-card.slim .popup-glyph{width:28px;height:28px;border-radius:8px}
+.popup-card.slim .popup-glyph svg{width:16px;height:16px}
+.popup-card.slim .popup-title{font-size:var(--text-head)}
+.popup-card.slim :is(.popup-body,.popup-more,.popup-gear){display:none}
+/* 소리 끊김(빨강): 줄지 않고 닫히지 않는다 */
+.popup-card.bad{border-color:var(--live-text);border-left-color:var(--live)}
+.popup-card.bad .popup-glyph{background:var(--live-soft);color:var(--live-text)}
+.popup-card.bad .popup-primary{background:var(--live);color:var(--on-live)}
+.popup-card.bad .popup-timer{display:none}
+/* 나타날 때 살짝 내려온다(움직임 줄이기를 고른 PC 에서는 바로 보인다) */
+.popup-card.enter{animation:popup-in .16s ease-out}
+@keyframes popup-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* 움직임 줄이기(2026-11-17 최종 검토 A6 M1): 들어오는 움직임도, 줄어드는 시간 막대도 움직이지 않는다(막대는 남은 만큼 멈춘 채) */
+@media (prefers-reduced-motion:reduce){.popup-card.enter{animation:none}.popup-timer{animation:none;transform:scaleX(var(--from,1))}}
+/* 좁은 칸(따로 띄운 시청 화면·200% 확대 — 알림 창 폭 420px 아래): 큰 카드는 단추를 아랫줄로 내려 제목이 두 줄까지 보이게.
+   한 줄 카드는 그대로 한 줄(제목이 넘치면 말줄임 — 전체 글은 큰 카드로 3초 보였고 마우스를 올리면 다시 크게). */
+@media (max-width:420px){
+  .popup-card{column-gap:var(--space-2);padding-left:var(--space-3)}
+  .popup-card:not(.slim) .popup-text{grid-column:2/-1}
+  .popup-card:not(.slim) .popup-acts{grid-column:3;grid-row:2;justify-content:flex-end}
+  .popup-card:not(.slim) .popup-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .popup-card:not(.slim) .popup-more{grid-column:1/3;grid-row:2}
+  .popup-glyph{width:32px;height:32px}
+  .popup-primary{padding:0 var(--space-2)}
+}

@@ -1,0 +1,335 @@
+/* 먼치킨: quiet surfaces, purple accents and readable controls. */
+:root{--canvas:#f2f5fa;--surface:#fff;--soft:#f5f7fc;--ink:#24324b;--muted:#728098;--line:#e2e8f2;--blue:#4666dd;--blue-soft:#edf1ff;--accent:#4666dd}
+body{font-family:'Segoe UI','Malgun Gothic',sans-serif;letter-spacing:-.015em}
+body:not([data-theme=on]){background:radial-gradient(ellipse at 90% 0%,#e9edff 0,transparent 42%),var(--canvas)}
+button,input:where(:not([type=checkbox])),select,textarea{border-radius:9px!important}button{transition:background .15s,border-color .15s}button:not(:disabled):hover{filter:brightness(.97)}button:focus-visible,a:focus-visible{outline:3px solid #9aaeff;outline-offset:3px}
+.card,.panel,.stat,.chat-panel{border-radius:16px;box-shadow:0 4px 20px #24324b05;border-color:var(--line)}
+body:not(.chat-only)>main>header{border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);padding:20px 24px;box-shadow:0 4px 24px #24324b05}
+body:not(.chat-only)>main>header h1{font-size:24px;letter-spacing:1px}body:not(.chat-only)>main>header p{color:var(--muted)}.mark{width:34px;height:34px;border-radius:11px;background:var(--blue-soft);color:var(--blue)}
+body:not([data-theme=on])>aside{background:#fff;color:var(--ink);border-right:1px solid var(--line)}body:not([data-theme=on]) .brand{color:#24324b}.brand b{color:#6682eb}.workspace-groups button.active,nav button.active{background:var(--blue-soft)!important;color:var(--blue)!important;border-radius:9px}
+body:not([data-theme=on])>aside button,body:not([data-theme=on])>aside a{color:#526580}.workspace header{background:var(--surface);border-bottom:1px solid var(--line)}
+.view-switcher{background:#e8edf7;border-radius:12px;padding:4px}.view-switcher button[aria-pressed=true]{background:var(--surface);color:var(--blue);box-shadow:0 2px 7px #29375512}
+.bot-manager-link{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line);border-radius:12px!important;box-shadow:0 6px 24px #24324b12!important}.bot-manager-link a{color:var(--ink)!important}.bot-manager-link button{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+#mixerSection{order:0}.input-mixer .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}.input-mixer .form-grid>label{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}.input-mixer meter{display:block;width:100%;height:15px;margin-top:10px}.input-mixer>button{margin:8px 4px 0 0;min-height:38px}
+#spoonPlaySection{order:6}#playControls{padding:0;border:0;min-width:0}.play-create{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:12px 0}.play-create form{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);min-width:0}.play-create h3{margin:0 0 12px}.play-create button{margin-top:12px}.play-create textarea{width:100%;resize:vertical;min-height:100px}.letter-card,#playResult>section{padding:14px;border:1px solid var(--line);border-radius:12px;margin-top:12px;overflow-wrap:anywhere}.letter-card p{white-space:pre-wrap}.letter-card button{margin:4px 6px 0 0}#backgroundList .selected{border-color:var(--blue);background:var(--blue-soft);box-shadow:0 0 0 2px #4666dd22}
+body[data-theme=on]{--canvas:#151d2d;--surface:#1d2940;--soft:#26334c;--ink:#e6edfb;--muted:#a4b2cb;--line:#35415c;--blue:#a4b6ff;--blue-soft:#2b395a;--accent:#a4b6ff}body[data-theme=on] .bot-manager-link{background:var(--surface)!important}
+@media(max-width:760px){body:not(.chat-only)>main>header{padding:16px}body:not(.chat-only)>main>header h1{font-size:21px}.card,.panel{border-radius:12px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+
+.bot-manager-link a{background:transparent!important}
+
+/* 먼치킨 / Studio edition — navigation, type and surface system. */
+@font-face{font-family:JunSans;src:url('/bot/fonts/PretendardVariable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{--bg:#f5f6fa;--canvas:#f5f6fa;--paper:#fff;--surface:#fff;--soft:#f0f2f8;--ink:#202739;--muted:#657086;--line:#e4e7ee;--accent:#6258e8;--blue:#6258e8;--blue-soft:#eeecff;font-family:JunSans,sans-serif}
+body,button,input,select,textarea{font-family:JunSans,'Segoe UI',sans-serif;letter-spacing:-.02em}body:not([data-theme=on]){background:var(--canvas)}button{font-weight:600}button:not(:disabled):hover{filter:none;background:var(--blue-soft);border-color:#c8c2f5}button:disabled{opacity:.48;cursor:not-allowed}button,input:where(:not([type=checkbox])),select,textarea{border-radius:10px!important}input:not([type=checkbox]):not([type=radio]),select,textarea{min-height:38px;background:var(--surface);border:1px solid var(--field-line,var(--line));padding:9px 12px;font-size:13px}input[type=checkbox],input[type=radio]{accent-color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #aca5ff;outline-offset:3px}.primary,button.live{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}.muted,.hint{color:var(--muted);line-height:1.65}.hint{font-size:12px}h1,h2,h3{color:var(--ink)}h1{font-weight:750;letter-spacing:-.045em}h2{font-size:16px;font-weight:700}h3{font-size:14px}.panel,.card{border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px #18223803;background:var(--surface)}
+/* 왼쪽 메뉴와 한 줄 머리(창 틀)는 이 파일 맨 아래 "먼치킨 방송 관리 창 틀"에 있다. */
+.manager-app .page-head>.pill{background:var(--surface);border:1px solid var(--line);padding:7px 10px;color:var(--muted)}
+.manager-app .panel{padding:22px;margin-bottom:16px}.manager-app .panel-head{margin-bottom:18px}.pill{border-radius:7px;font-size:12px;padding:4px 7px;background:var(--soft);color:var(--muted)}
+.stat,.metric{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:none;padding:16px}.stat strong,.metric strong{font-size:28px;font-weight:720;letter-spacing:-1px;color:var(--ink)}.stat>span,.metric>span{font-size:12px;color:var(--muted)}.primary-metric{background:linear-gradient(135deg,#35305d,#6258ba)!important;border:0}.primary-metric strong,.primary-metric span,.primary-metric small{color:#fff!important}.heart-metrics{background:var(--soft);border:0;border-radius:12px}.heart-metrics b{color:var(--ink)}.compact-rank b{color:var(--accent)}
+.table-wrap{border:1px solid var(--line);border-radius:12px}th{background:var(--soft);color:var(--muted);font-size:12px;font-weight:600;padding:11px 12px}td{padding:11px 12px;font-size:13px;border-color:var(--line)}tbody tr:hover{background:var(--blue-soft)}.listener-link{font-weight:600;text-decoration:none;color:var(--ink)}.listener-link:hover{color:var(--accent);text-decoration:underline}.calendar-day{border-radius:8px;min-height:64px;padding:9px;border-color:var(--line)}.calendar-day.today{background:var(--blue-soft);border-color:#aea7f5}.calendar-day>b,.calendar-day>span small{color:var(--accent)}.weekly-grid>section{border-radius:10px;background:var(--soft)}
+.save-bar{gap:12px;background:var(--surface);padding:14px 16px;border:1px solid var(--line);border-radius:12px;box-shadow:none}.save-bar span{color:var(--muted)}.operations-dialog,.studio-dialog{border-radius:18px;padding:24px;box-shadow:none}.operations-dialog::backdrop,.studio-dialog::backdrop{background:#151c3359;backdrop-filter:blur(5px)}#toast{background:#292541;color:#fff;border-radius:12px;box-shadow:none}
+/* Broadcast studio: clear preparation hierarchy and a quiet live desk. */
+.studio-app:not(.chat-only)>main>header{background:transparent;border:0;box-shadow:none;border-radius:0;min-height:72px;padding:0 4px 12px}.studio-app:not(.chat-only)>main>header h1{font-size:25px;letter-spacing:1.5px;font-weight:750}.studio-app:not(.chat-only)>main>header p{font-size:12px;color:var(--muted)}.studio-app .mark{width:38px;height:38px;background:var(--accent);color:#fff;border-radius:12px}.studio-app .badge{padding:6px 11px;border-radius:30px}.studio-app .view-switcher{padding:4px;background:#e9eaf2;border-radius:12px;margin-bottom:6px}.studio-app .view-switcher button{height:36px;padding:0 18px}.studio-app .view-switcher button[aria-pressed=true]{background:var(--surface);box-shadow:0 2px 5px #1822380a;color:var(--accent)}
+.studio-app .command-bar{border:1px solid var(--line);border-radius:14px;border-left:4px solid var(--accent);padding:16px 18px;background:var(--surface)}.studio-app .command-actions button{min-height:40px;padding:10px 16px}.studio-app .card{padding:22px;border-radius:16px}.studio-app #presetSection,.studio-app #accountSection,.studio-app #audioSection{background:var(--surface);padding:20px}.studio-app h2{font-size:16px;margin-bottom:16px}.studio-app label{font-size:12px;line-height:1.5}.studio-app .eyebrow{font-size:12px;font-weight:650;letter-spacing:1.6px;color:var(--accent)}.studio-app .chat-panel{border-radius:16px;border:1px solid var(--line);box-shadow:0 4px 16px #18223804}.studio-app .chat-toolbar{min-height:64px}.studio-app .studio-tabs button{font-size:13px}.studio-app .studio-tabs button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}.studio-app .chat-composer{border-radius:14px;background:var(--soft)}
+.studio-app .bot-manager-link{border-radius:14px!important;background:var(--surface)!important;box-shadow:0 8px 30px #18223812!important;padding:8px!important;gap:6px!important}.studio-app .bot-manager-link button{padding:9px 12px!important;background:var(--soft);color:var(--ink);font-size:12px!important}.studio-app .bot-manager-link a{font-size:12px!important;font-weight:650;padding:8px!important}
+.studio-app #backgroundList{gap:12px}.studio-app .background-card{border-radius:12px;padding:10px}.studio-app #backgroundList .background-card img{border-radius:8px;background:var(--soft)}.studio-app .input-mixer .form-grid>label{padding:16px;background:var(--soft);border:0;border-radius:12px}.studio-app meter{accent-color:var(--accent)}.studio-app .connection-actions{border-bottom:1px solid var(--line);padding:10px 16px}.studio-app .connection-actions button{background:var(--soft);border:0;padding:7px 10px}
+body[data-theme=on]{--bg:#151722;--canvas:#151722;--paper:#1e2130;--surface:#1e2130;--soft:#292d40;--ink:#eff0f8;--muted:#aeb5cd;--line:#34384e;--accent:#b0a8ff;--blue:#b0a8ff;--blue-soft:#353051;color-scheme:dark}body[data-theme=on] .primary-metric{background:#39305c!important}
+@media(min-width:1500px){.manager-app[data-workspace-page=home] #content{grid-template-columns:minmax(0,1fr) 300px;gap:0 18px}}
+@media(max-width:1200px){.manager-app .panel{padding:18px}}
+@media(max-width:850px){.manager-app .page-head h1{font-size:22px}}
+@media(max-width:540px){.manager-app .page-head{align-items:flex-start}.manager-app .page-head>.pill{display:none}.manager-app .panel{padding:16px}.studio-app .card{padding:16px}.studio-app .command-bar{padding:14px}.studio-app .bot-manager-link button{padding:7px 8px!important}.studio-app .view-switcher button{padding:0 13px}.stat strong,.metric strong{font-size:24px}}
+body.chat-only .chat-panel{border-radius:0;border:0;box-shadow:none}
+
+/* Spoon audience interaction belongs to the live workspace only. */
+body:not([data-studio-view="live"]) #spoonPlaySection{display:none!important}
+
+/* Keep record headings and their values aligned in the same column. */
+#walk-records table{table-layout:fixed;min-width:820px;width:100%}
+#walk-records th,#walk-records td{vertical-align:middle}
+#walk-records th:nth-child(1),#walk-records td:nth-child(1){text-align:left;overflow-wrap:anywhere}
+#walk-records th:nth-child(2),#walk-records td:nth-child(2){width:145px;text-align:left;overflow-wrap:anywhere}
+#walk-records th:nth-child(n+3),#walk-records td:nth-child(n+3){width:100px;text-align:center;font-variant-numeric:tabular-nums}
+#walk-records th:last-child,#walk-records td:last-child{width:90px}
+.reward-target[hidden],.reward-pieces[hidden]{display:none!important}
+.reward-target,.reward-pieces{min-width:150px;margin-bottom:8px}
+
+.bank-switches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:16px}.bank-switches .check{display:flex;justify-content:flex-start;gap:12px;padding:14px;background:var(--soft);border-radius:10px}.bank-switches .check input{order:-1;flex-shrink:0}.bank-switches .check{flex-wrap:wrap}.bank-switches .check small{flex:1 0 100%;line-height:1.5}.bank-switches .check:has(#field-dailyWipe){grid-column:1/-1}.bank-tier-table{min-width:420px!important;table-layout:fixed}.bank-tier-table th:first-child{width:90px}.bank-tier-table .field>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bank-tier-table .field{margin:0}.menu-target{display:grid;gap:4px;margin-top:8px;font-size:12px;color:var(--muted)}.menu-target[hidden]{display:none!important}
+
+/* Menu order and reward selection */
+.menu-table th:first-child{width:58px}.menu-table td:first-child{white-space:nowrap}.menu-drag{cursor:grab!important;font-size:23px!important;padding:3px!important;background:transparent!important;color:var(--muted,#777)!important}.menu-drag:active{cursor:grabbing!important}.menu-table .menu-reward{display:flex;align-items:center;gap:8px;min-width:260px}.menu-table .menu-reward>select,.menu-table .menu-target{flex:1;min-width:0;width:auto;margin:0}.menu-table .menu-target select{width:100%}.menu-table .menu-target[hidden]{display:none!important}.menu-table tr.dragging{opacity:.45}.menu-table tr.drag-before td{border-top:3px solid #6958ef!important}.menu-table tr.drag-after td{border-bottom:3px solid #6958ef!important}.studio-open-primary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px!important;border-radius:13px;background:#6758ef;color:#fff!important;font-size:15px!important;font-weight:700;white-space:nowrap;text-decoration:none!important}.studio-open-primary:focus-visible{outline:3px solid #bcb2ff;outline-offset:3px}@media(max-width:650px){#live-overview .panel-head{flex-wrap:wrap}.studio-open-primary{width:100%}.menu-table .menu-reward{min-width:220px;flex-wrap:wrap}}
+
+.menu-table .menu-reward{min-width:0}.menu-table .menu-reward>select{width:0;flex:1 1 50%}.menu-table .menu-target{flex:1 1 50%}
+/* Keep form controls inside their column at narrow desktop widths. */
+.studio-app .setup-column,.studio-app .card,.studio-app .row{min-width:0}
+.studio-app .row{flex-wrap:wrap;flex-direction:row}
+.studio-app .row select,.studio-app .row input{min-width:0;max-width:100%;flex:1 1 180px}
+.studio-app .row button{flex:0 0 auto;white-space:nowrap}
+.manager-app .panel{min-width:0;max-width:100%}
+.manager-app .panel>p{white-space:normal;overflow-wrap:anywhere}
+.manager-app .core-table{width:100%;min-width:0;overflow-x:auto}
+.manager-app .tabs{display:flex}
+.manager-app .tabs button{white-space:nowrap;flex:0 0 auto}
+
+/* ── 먼치킨 방송 관리 창 틀 ──
+   왼쪽 메뉴: 이름 · 찾기 · 자주 쓰는 메뉴 · 묶음 · 메뉴(여기만 스크롤) · 봇 상태(늘 아래에 붙어 있다).
+   오른쪽: 한 줄 머리(#bar-slot 에 봇 머리줄이 들어온다 · ⋯ 메뉴) + 화면.
+   색은 위의 토큰(var(--surface|--soft|--line|--ink|--muted|--accent|--blue-soft))만 쓴다 → 어두운 화면은 그대로 따라온다. */
+body.manager-app{display:grid;grid-template-columns:218px minmax(0,1fr);align-items:start}
+.manager-app>aside{position:sticky;top:0;height:100dvh;min-height:0;display:flex;flex-direction:column;gap:0;padding:14px 12px 12px;border-right:1px solid var(--line);background:var(--surface)!important;box-shadow:none;overflow:hidden;color:var(--ink)}
+/* 예전 가로 메뉴 규칙(workspace.css)의 자리 지정이 새 세로 메뉴에 새지 않게 */
+.manager-app>aside>*{align-self:stretch;grid-column:auto;grid-row:auto}
+.manager-app .brand{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;flex:none;min-height:36px;padding:0 4px;margin:0 0 12px;font-size:13px;letter-spacing:0;text-decoration:none;color:var(--ink)!important}
+.manager-app .brand-logo{grid-row:1/3;width:32px;height:32px;border-radius:50%;display:block}
+.manager-app .brand-logo[hidden]{display:none}
+.manager-app .brand-name{grid-column:2;font-size:17px;font-weight:750;line-height:1.25;letter-spacing:-.02em}
+.manager-app .brand small{display:block;grid-column:2;margin:0;font-size:12px;font-weight:450;letter-spacing:0;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 메뉴·설정 찾기 */
+.manager-app .shell-search{position:relative;flex:none;margin:0 0 10px}
+.manager-app .shell-search input{width:100%;min-height:36px;padding:7px 52px 7px 12px;border:1px solid transparent;background:var(--soft);font-size:13px}
+.manager-app .shell-search input:focus{background:var(--surface);border-color:var(--accent);outline:0}
+.manager-app .shell-search kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--muted);font:600 12px/1.2 JunSans,'Segoe UI',sans-serif;pointer-events:none}
+.manager-app .shell-search input:focus+kbd,.manager-app .shell-search input:not(:placeholder-shown)+kbd{display:none}
+.manager-app .search-results{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;display:grid;gap:2px;max-height:min(60dvh,420px);overflow:auto;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--paper-3,var(--surface));box-shadow:none}
+.manager-app .search-results[hidden]{display:none}
+.manager-app .search-results button{display:grid;gap:1px;min-height:36px;padding:7px 10px;border:0;background:transparent;color:var(--ink);text-align:left;font-size:13px}
+.manager-app .search-results button small{font-size:12px;font-weight:500;color:var(--muted)}
+.manager-app .search-results button[aria-selected=true],.manager-app .search-results button:hover{background:var(--blue-soft);color:var(--accent)}
+.manager-app .search-empty{margin:0;padding:10px;font-size:12px;color:var(--muted);text-align:center}
+/* 자주 쓰는 메뉴 */
+.manager-app .pins{flex:none;min-height:0;margin:0 0 10px}
+.manager-app .pins-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 4px 3px;font-size:12px;font-weight:650;color:var(--muted)}
+.manager-app #pin-page{min-height:24px;padding:2px 7px;border:0;background:transparent;color:var(--muted);font-size:12px;white-space:nowrap}
+.manager-app #pin-page[aria-pressed=true]{color:var(--accent)}
+.manager-app #pin-page:hover{background:var(--soft)}
+.manager-app #pin-page[hidden]{display:none}
+.manager-app .pin-list{display:flex;flex-direction:column;gap:2px;max-height:min(28dvh,176px);overflow:hidden auto;scrollbar-width:thin}
+.manager-app .pin-list button{display:flex;align-items:center;gap:8px;flex:none;min-height:32px;padding:5px 10px;border:0;background:transparent;color:var(--ink);text-align:left;font-size:13px;font-weight:600}
+.manager-app .pin-list button::before{content:"★";flex:none;width:8px;font-size:10px;line-height:1;color:var(--accent)}
+.manager-app .pin-list button:hover{background:var(--soft)}
+.manager-app .pin-list button.active{background:var(--blue-soft);color:var(--accent)}
+.manager-app .pins-empty{margin:0;padding:1px 4px 0;font-size:12px;line-height:1.5;color:var(--muted)}
+/* 메뉴 묶음과 메뉴(묶음 다섯: 방송 중·콘텐츠·봇 설정 / 청취자·프로그램 — 세 칸씩) */
+.manager-app .workspace-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;flex:none;margin:0 0 8px;padding:3px;overflow:visible;border-radius:11px;background:var(--soft)}
+.manager-app .workspace-groups button{min-width:0;min-height:30px;margin:0;padding:5px 4px;border:0;border-radius:8px!important;background:transparent;color:var(--muted)!important;font-size:12px;white-space:nowrap}
+.manager-app .workspace-groups button.active{background:var(--surface)!important;color:var(--accent)!important;box-shadow:0 2px 5px #1822380c}
+.manager-app nav#navigation{display:flex;flex-direction:column;flex-wrap:nowrap;align-self:stretch;gap:2px;flex:1 1 auto;min-height:72px;margin:0;padding:0 2px 6px 0;overflow:hidden auto;scrollbar-width:thin}
+.manager-app #navigation button{display:flex;align-items:center;gap:10px;flex:none;min-height:34px;padding:6px 10px;border:0;border-radius:9px!important;background:transparent;color:var(--muted)!important;text-align:left;font-size:13px;font-weight:550;white-space:normal}
+.manager-app #navigation button::before{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.35}
+.manager-app #navigation button.active{background:var(--blue-soft)!important;color:var(--accent)!important;font-weight:700}
+.manager-app #navigation button.active::before{opacity:1}
+.manager-app #navigation button[data-running=true]::before{background:var(--good);opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 20%,transparent)}
+.manager-app #navigation button:hover{background:var(--soft)!important}
+.manager-app .broadcast-link{display:flex;align-items:center;justify-content:center;flex:none;order:0;margin:8px 0 0;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)!important;font-size:12px;text-decoration:none}
+/* 봇 상태(왼쪽 아래) */
+.manager-app .sidebar-bottom{display:flex;flex-direction:column;align-items:stretch;gap:8px;flex:none;order:0;max-width:none;margin:8px 0 0;padding:10px 2px 0;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.manager-app #run-state{display:flex;align-items:center;gap:8px;max-width:none;color:var(--ink);font-size:13px;font-weight:650;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+.manager-app #run-state::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.manager-app #run-state[data-state=running]::before{background:var(--good)}
+.manager-app #run-state[data-state=waiting]::before{background:var(--good);opacity:.5}
+body[data-engine=down] #run-state::before{background:var(--bad)}
+.manager-app #run-state[data-state=paused]::before,.manager-app #run-state[data-state=off]::before,.manager-app #run-state[data-state=unlinked]::before,.manager-app #run-state[data-state=setup]::before{background:var(--warn)}
+.manager-app #run-state[data-state=attention]::before{background:var(--bad)}
+.manager-app #toggle-run{min-height:36px;padding:6px 10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)!important;font-size:13px}
+.manager-app #toggle-run.primary{border-color:var(--accent);background:var(--accent);color:var(--on-accent,#fff)!important}
+.manager-app #toggle-run[data-armed=true]{border-color:var(--warn);color:var(--warn)!important;font-size:12px;line-height:1.35;white-space:normal}
+.manager-app #toggle-run[hidden]{display:none}
+.manager-app .sidebar-bottom>small{padding:0 2px!important;font-size:12px}
+body[data-theme=on] #toggle-run.primary{color:#211d3b!important}
+/* 한 줄 머리 */
+.manager-app .workspace{min-width:0}
+.manager-app .workspace>header{position:sticky;top:0;z-index:30;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:10px;height:auto;min-height:56px;padding:8px 20px;border-bottom:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px}
+.manager-app #page-title{font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap}
+.manager-app .workspace>header:has(#bar-slot:not(:empty)) #page-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* 봇 머리줄은 크기 담기(container)라 스스로 너비를 0으로 잰다 → 상태·소리 글이 다 보일 자리(360px)를 먼저 잡아 둔다(즐겨찾기가 그만큼 줄어든다) */
+.manager-app #bar-slot{display:flex;align-items:center;flex:1 1 auto;min-width:0}
+.manager-app .workspace>header:has(>.favs #pin-list:not(:empty))>#bar-slot{min-width:min(360px,58%)}
+.manager-app .workspace>header:has(>.favs #pin-list:not(:empty)):has(#bot-chat-toggle:not([hidden]))>#bar-slot{min-width:min(450px,72%)}
+.manager-app #bar-slot>*{flex:1 1 auto;min-width:0}
+.manager-app .header-actions{position:relative;display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+/* 먼치킨 공식 디스코드 바로가기(2026-10-16) — ⋯ 왼쪽, 좁은 창에서도 한 줄 */
+.manager-app #discord-open{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;white-space:nowrap}
+.manager-app #discord-open::before{content:"";width:9px;height:9px;border-radius:50%;background:#5865F2;flex:none}
+.manager-app #discord-open:hover{border-color:#5865F2;color:#5865F2}
+.manager-app #discord-open[hidden]{display:none}
+/* 상담원에게 문의(2026-10-26) — 디스코드 옆, 눈에 띄게 강조색 */
+.manager-app #support-open{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--accent);background:var(--blue-soft);color:var(--accent);font-weight:700;white-space:nowrap}
+.manager-app #support-open:hover{background:var(--accent);color:var(--on-accent)}
+.manager-app #support-open[hidden]{display:none}
+.manager-app #more-toggle{width:36px;min-height:36px;padding:0;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:20px;line-height:1}
+.manager-app #more-toggle[aria-expanded=true]{border-color:transparent;background:var(--blue-soft);color:var(--accent)}
+.manager-app .more-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:50;display:grid;gap:2px;min-width:210px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--paper-3,var(--surface));box-shadow:none}
+.manager-app .more-menu[hidden]{display:none}
+.manager-app .more-menu button{min-height:36px;padding:7px 12px;border:0;background:transparent;color:var(--ink);text-align:left;font-size:13px;font-weight:550;white-space:nowrap}
+.manager-app .more-menu button:hover{background:var(--soft)}
+/* ⋯ 메뉴 "오류 보고 보내기"(2026-11-07, problem-report-ui.js): 이름 아래 한 줄 설명 */
+.manager-app .more-menu #error-report-toggle{white-space:normal;max-width:300px}
+.manager-app .more-menu .more-sub{display:block;margin-top:2px;color:var(--muted);font-size:12px;font-weight:450;line-height:1.45}
+.manager-app .more-menu hr{width:auto;margin:4px 2px;border:0;border-top:1px solid var(--line)}
+.manager-app #more-extra{display:grid;gap:2px}
+.manager-app #more-extra:empty{display:none}
+/* 즐겨찾기(머리줄 · 방송 상태 옆): 즐겨찾기한 화면 단추 + ☆ 즐겨찾기. 많으면 옆으로 밀어 본다. */
+/* 자리가 모자라면 즐겨찾기가 먼저 줄어든다(봇 상태·소리 상태 글은 그대로). ☆ 단추는 늘 보이고, 줄은 바뀌지 않는다(manager.css 의 머리 div 줄바꿈을 덮는다). */
+.manager-app .workspace>header>.favs{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;flex:0 100 auto;min-width:42px;max-width:44%}
+.manager-app .workspace>header:not(:has(#bar-slot:not(:empty)))>.favs{flex:1 1 auto;max-width:none}
+.manager-app .favs .pin-list{display:flex;flex-direction:row;align-items:center;gap:4px;min-width:0;max-height:none;overflow:auto hidden;scrollbar-width:none}
+.manager-app .favs .pin-list::-webkit-scrollbar{display:none}
+.manager-app .favs .pin-list:empty{display:none}
+.manager-app .favs .pin-list button{flex:none;min-height:36px;padding:4px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:650;white-space:nowrap}
+.manager-app .favs .pin-list button::before{width:auto;font-size:11px}
+.manager-app .favs .pin-list button.active{border-color:transparent;background:var(--blue-soft);color:var(--accent)}
+.manager-app .favs #pin-page{flex:none;min-width:36px;min-height:36px;padding:4px 10px;border:1px dashed var(--line);border-radius:999px;color:var(--muted);font-size:14px}
+.manager-app .favs #pin-page[aria-pressed=true]{border-style:solid;border-color:transparent;background:var(--blue-soft);color:var(--accent)}
+/* 통장 목록 고르기·지우기(2026-10-04) · 기록 잇기 고르기·지우기 */
+.manager-app .bank-table th.pick,.manager-app .bank-table td.pick{width:38px;text-align:center}
+.manager-app .bank-table td.pick input,.manager-app .bank-table th.pick input{width:18px;height:18px}
+.manager-app .balance-remove{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.manager-app .balance-remove-confirm:not([hidden]){margin:0 0 12px}
+.manager-app .balance-remove #balance-picked{margin-right:auto}
+.manager-app .balance-remove-confirm,.manager-app .rl-remove-confirm{display:grid;gap:8px;margin-top:10px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.manager-app .balance-remove-confirm[hidden],.manager-app .rl-remove-confirm[hidden]{display:none}
+.manager-app .rl-remove-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.manager-app .rl-remove-bar #rl-remove-count{margin-right:auto}
+.manager-app .rl-pick{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.manager-app .rl-pick>input{flex:none;width:18px;height:18px;margin-top:4px}
+
+/* 화면 묶음 탭(게임·이벤트, 상황판·신청곡·후원 감사, 감사·지정 인사): 화면 칸 바로 위 한 줄 */
+.manager-app .family-tabs{align-items:center}
+.manager-app .family-tabs[hidden]{display:none}
+.manager-app .family-tabs .family-name{margin-right:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.manager-app .family-tabs:not([hidden])+#content{padding-top:12px}
+.manager-app .more-keys{margin:4px 2px 0;padding:8px 10px 4px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.6;white-space:nowrap}
+/* 화면 */
+.manager-app #content{max-width:1640px;padding:18px 24px 40px}
+.manager-app .page-head{align-items:center;gap:12px;margin-bottom:16px}
+.manager-app .page-head h1{margin:0 0 4px;font-size:24px;line-height:1.3}
+.manager-app .page-head p{margin:0;font-size:13px}
+body[data-density=on].manager-app #content{padding:12px 20px 32px}
+/* 저장 줄: 바꾼 것이 있으면 강조색 */
+.manager-app .save-bar{z-index:6}
+.manager-app .save-bar[data-dirty=true]{border-color:var(--accent);background:var(--blue-soft)}
+.manager-app .save-bar[data-dirty=true] #save-status{color:var(--accent);font-weight:650}
+/* 알림(단추가 있으면 누를 수 있다) */
+.manager-app #toast{display:flex;align-items:center;gap:12px;max-width:min(75vw,560px);padding:12px 18px;font-size:14px;line-height:1.45}
+.manager-app #toast.show.has-action{pointer-events:auto}
+/* 알림은 열려 있는 창 위에도 보이게 맨 위 층(popover)에 올린다: 브라우저 기본 모양(가운데 놓기·테두리)은 쓰지 않는다 */
+#toast[popover]{top:auto;right:auto;margin:0;border:0;overflow:visible}
+.manager-app #toast button{flex:none;min-height:32px;padding:5px 12px;border:1px solid currentColor;background:transparent;color:inherit;font-size:13px;white-space:nowrap}
+.manager-app #toast button:hover{border-color:currentColor;background:color-mix(in srgb,currentColor 15%,transparent)}
+/* 묻는 창(저장하지 않고 나갈 때 · 새 기록으로 시작) */
+.ask-dialog{width:min(440px,92vw);padding:22px 22px 18px;border:1px solid var(--line);border-radius:16px;background:var(--paper-3,var(--surface));color:var(--ink);box-shadow:none}
+.ask-dialog::backdrop{background:#151c3359;backdrop-filter:blur(3px)}
+.ask-dialog h2{margin:0 0 8px;font-size:17px}
+.ask-dialog p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}
+.ask-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}
+.ask-actions button{min-height:38px;padding:8px 16px;font-size:14px}
+/* 첫 실행: 새로 시작 · 예전 프로그램 기록 가져오기 · 기록이 없어 못 여는 화면 */
+.manager-app .fresh-panel .panel-head{margin:0;align-items:center}
+.manager-app .fresh-panel .panel-head p{margin:4px 0 0}
+.manager-app .fresh-panel button{min-height:40px;padding:9px 18px;font-size:14px}
+.manager-app .fresh-panel[hidden]{display:none}
+.manager-app .import-area{margin:0 0 16px}
+.manager-app .import-area>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-size:14px;list-style:none;cursor:pointer}
+.manager-app .import-area>summary::-webkit-details-marker{display:none}
+.manager-app .import-area[open]>summary{margin-bottom:12px}
+.manager-app .import-area>p{margin:0 4px;font-size:13px}
+/* 다른 봇 기록 가져오기: 에디냥 설정 파일 고르기 칸(이 PC 의 에디봇·ZIZI 칸 아래) */
+.manager-app .migration-file{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.manager-app .migration-file input[type=file]{max-width:100%}
+.manager-app .migration-file ul{margin:4px 0 8px;padding-left:20px}
+.manager-app .blocked-page{padding:44px 20px;text-align:center}
+.manager-app .blocked-page h2{margin:0 0 6px;font-size:18px}
+.manager-app .blocked-page button{min-height:40px;margin-top:14px;padding:9px 18px;font-size:14px}
+/* 통장 · 청취자 잔액: 한 줄 요약, 줄이 꺾이지 않는 표, 누른 줄 아래에 열리는 수정 칸 */
+.stat-line{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;color:var(--muted);font-size:12px}
+.stat-line b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bank-balances .panel-head{align-items:baseline;gap:6px 16px;margin-bottom:6px}
+.bank-balances .toolbar{gap:8px;margin:8px 0 12px}
+.bank-balances .toolbar input[type=search]{flex:1 1 170px;max-width:260px;min-width:140px}
+.bank-balances .toolbar select{flex:none;width:138px}
+.bank-table th,.bank-table td{white-space:nowrap}
+.bank-table td{padding-top:6px;padding-bottom:6px}
+.bank-table th.numeric{text-align:right}
+.bank-table td.who .listener-link{font-size:14px}
+.bank-table td.who .id{margin-left:8px;color:var(--muted);font-size:12px}
+.bank-table td.who .pill{margin-left:6px}
+.bank-table .balance-edit-row>td{padding:0;white-space:normal;background:var(--soft)}
+.bank-table .balance-edit-row:hover{background:transparent}
+/* 통장 표: 칸이 좁으면 줄마다 카드(2026-11-17 UI 검토 B2 — 200% 확대·채팅 칸을 연 노트북에서 600px 표가 좁은 칸에 들어가 [수정]이 오른쪽 밖으로 숨고 표를 옆으로 끌어야 했다).
+   한 줄째: 고르기 · 청취자 · [수정], 아래 두 줄: 잔액·누적 후원 / 등급·마지막 변경(칸마다 작은 이름표). 룰렛 표(settings.css .st-list)와 같은 방식. */
+/* 크기 질문의 기준은 표를 감싼 칸(#balance-list, 2026-11-17 최종 검토): 표 자신(.bank-table)을 기준으로 두면 그 표의 overflow·max-height 는 질문 안에서 못 바꿔 안쪽 스크롤이 남았다 */
+#balance-list{container:banktable/inline-size}
+@container banktable (max-width:640px){
+ .bank-table.table-wrap{overflow:visible;max-height:none}
+ .bank-table table{display:block;min-width:0;width:100%}
+ .bank-table thead tr{display:flex;align-items:center;gap:8px;padding:6px 4px}
+ .bank-table thead th{background:transparent;padding:0}
+ .bank-table thead th:not(.pick){display:none}
+ .bank-table thead th.pick::after{content:"이 쪽 모두 고르기";margin-left:8px;font-size:12px;color:var(--muted);font-weight:600;vertical-align:middle}
+ .bank-table thead th.pick{width:auto;text-align:left;white-space:nowrap}
+ .bank-table tbody{display:block}
+ .bank-table tbody tr[data-balance-row]{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"pick who who edit" "pick bal don don" "pick tier upd upd";gap:2px 10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+ .bank-table tbody tr[data-balance-row]>td{display:block;padding:0;border:0;text-align:left;min-width:0;white-space:normal;overflow-wrap:anywhere}
+ .bank-table td.pick{grid-area:pick;align-self:start}
+ .bank-table td.who{grid-area:who}
+ .bank-table td.edit{grid-area:edit}
+ .bank-table td[data-col=balance]{grid-area:bal;font-weight:700}
+ .bank-table td[data-col=donated]{grid-area:don}
+ .bank-table td[data-col=tier]{grid-area:tier}
+ .bank-table td[data-col=updated]{grid-area:upd}
+ .bank-table td[data-label]::before{content:attr(data-label) " ";font-size:12px;font-weight:600;color:var(--muted)}
+ .bank-table .balance-edit-row{display:block}
+ .bank-table .balance-edit-row>td{display:block}
+}
+.balance-edit{padding:12px 14px 14px;border-left:3px solid var(--accent)}
+.be-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.be-head .id{color:var(--muted);font-size:12px}
+.be-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 8px}
+.be-row select{flex:none;width:150px}
+.be-row #be-amount{flex:none;width:120px}
+.be-row #be-memo{flex:1 1 180px;min-width:150px}
+.be-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.be-foot [data-be-memo]{font-weight:550;color:var(--muted)}
+.be-foot #be-save{min-height:36px;margin-left:auto;padding:6px 18px}
+#be-preview{margin:8px 0 0;font-size:13px}
+#be-preview:empty{display:none}
+/* 메뉴판 표: "사용"은 앞쪽, "관리"는 오른쪽 끝에 붙어 있어 좁은 창에서도 누를 수 있다 */
+.menu-table table{min-width:860px;table-layout:fixed}
+.menu-table th.mt-n{width:58px}
+.menu-table th.mt-on{width:50px}
+.menu-table th.mt-name{width:21%}
+.menu-table th.mt-price{width:88px}
+.menu-table th.mt-reward{width:250px}
+.menu-table th.mt-amount{width:70px}
+.menu-table th.mt-desc{width:auto}
+.menu-table th.mt-act{width:92px}
+.menu-table .mt-on{text-align:center}
+.menu-table .mt-act{position:sticky;right:0;z-index:1;background:var(--surface);box-shadow:-10px 0 12px -12px #18223866;white-space:nowrap}
+.menu-table thead{z-index:2}
+.menu-table thead .mt-act{background:var(--soft)}
+.menu-table tbody tr:hover .mt-act{background:var(--blue-soft)}
+@media(max-width:1200px){body.manager-app{grid-template-columns:186px minmax(0,1fr)}.manager-app>aside{padding:12px 10px}.manager-app .workspace>header{padding:8px 16px}.manager-app #content{padding:16px 18px 32px}}
+/* 좁은 창: 메뉴가 위로 올라가 가로로 흐른다(봇 상태 한 줄은 그대로 보인다) */
+@media(max-width:850px){
+ body.manager-app{display:block}
+ .manager-app>aside{position:static;height:auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+ .manager-app.manager-app>aside>*{grid-row:auto;grid-column:1/-1;margin:0}
+ .manager-app.manager-app>aside>.brand{grid-column:1;min-height:32px}
+ .manager-app .brand small{display:none}
+ .manager-app.manager-app>aside>.shell-search{grid-column:2;align-self:center}
+ .manager-app .pins{display:flex;align-items:center;gap:8px}
+ .manager-app .pins-head{flex:none;padding:0}
+ .manager-app .pin-list{flex:1;flex-direction:row;max-height:none;overflow:auto hidden}
+ .manager-app .pin-list button{white-space:nowrap}
+ .manager-app .pins-empty{display:none}
+ .manager-app .workspace-groups{display:flex}
+ .manager-app .workspace-groups button{flex:1}
+ .manager-app nav#navigation{flex-direction:row;flex-wrap:wrap;gap:2px 4px;min-height:0;padding:0;overflow:visible}
+ .manager-app #navigation button{min-height:32px;padding:6px 10px;white-space:nowrap}
+ .manager-app #navigation button:not([data-running=true])::before{display:none}
+ .manager-app .broadcast-link{padding:6px}
+ .manager-app .sidebar-bottom{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 0 0}
+ .manager-app .sidebar-bottom>small{display:none!important}
+ .manager-app #toggle-run{min-height:32px;padding:4px 12px}
+ .manager-app .workspace>header{position:static;padding:8px 14px}
+ .manager-app #content{padding:14px 14px 30px}
+}

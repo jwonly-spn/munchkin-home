@@ -1,0 +1,19 @@
+/* Scoped to shield elements; the existing studio palette and density remain. */
+/* 2026-11-07 화면 정리: 지금 실드(큰 숫자·빠른 단추) → 수량 고치기 한 칸(더하기·빼기 | 바로 정하기) → 바뀐 기록·명령어 접는 칸 */
+.shield-summary{display:grid;grid-template-columns:minmax(180px,1fr) minmax(220px,1fr);gap:24px;align-items:center}
+.shield-value{display:flex;align-items:baseline;gap:12px;margin:8px 0;font-variant-numeric:tabular-nums}
+.shield-value output{font-size:clamp(38px,5vw,64px);font-weight:750;letter-spacing:-2px;line-height:1.2;overflow-wrap:anywhere;min-width:0}
+.shield-value>span{color:var(--muted);font-size:16px}
+.shield-summary-actions{min-width:0}.shield-quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.shield-quick button{min-width:54px;min-height:46px;padding:6px 10px;font-size:18px;font-weight:650}
+#shield-view .shield-quick button.shield-refresh{min-width:46px;margin-left:auto;font-size:18px;color:var(--muted)}
+.shield-columns{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}.shield-fields{display:grid;grid-template-columns:minmax(100px,150px) minmax(0,1fr);gap:14px;margin-top:12px}
+.shield-edit .shield-columns{gap:28px}
+.shield-edit .shield-columns>div{min-width:0}
+.shield-edit .shield-columns>div+div{border-left:1px solid var(--line);padding-left:28px}
+.shield-edit h2{display:flex;align-items:center;gap:8px;margin:0}
+#shield-view>details.calm-fold{margin-top:12px}
+#shield-view .toolbar button{min-width:88px}.shield-help p{line-height:1.9}.shield-help code{padding:3px 6px;border-radius:5px;background:var(--soft);color:var(--ink);white-space:nowrap}
+#shield-history{max-height:440px}#shield-history table{min-width:600px}#shield-history .shield-note-cell{overflow-wrap:anywhere;max-width:320px;white-space:normal}
+.shield-dashboard{margin-top:14px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 14px;background:var(--soft);border-radius:10px;border:1px solid var(--line)}.shield-dashboard strong{font-size:20px;font-variant-numeric:tabular-nums}.shield-dashboard a{margin-left:auto;font-weight:650}
+#shield-pending-box[hidden]{display:none!important}
+@media(max-width:850px){.shield-summary,.shield-columns{grid-template-columns:1fr}.shield-fields{grid-template-columns:1fr}.shield-summary-actions{border-top:1px solid var(--line);padding-top:16px}.shield-edit .shield-columns>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px}}

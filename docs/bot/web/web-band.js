@@ -1,0 +1,62 @@
+// 먼치킨 웹(휴대폰) 띠(2026-12-07, 웹 봇 계획 5 Task 7) — 관리 화면 머리줄 바로 아래 한 줄. web-mode.js 가 부른다.
+//  휴대폰에만 있는 두 가지만 알린다(VM GET /web/me — API.md v0.4 1절):
+//   · PC 먼치킨이 맡음(owner "pc" — 1/1 전 임시 규칙: PC 봇이 켜진 방송엔 휴대폰 봇이 안 들어감 · readOnly 면 설정도 PC 에서)
+//   · 봇 자리 가득(seat.full — 방송을 켰는데 자리가 없어 못 들어감, 자리가 나면 저절로 들어감)
+//  봇 꺼짐·스푼 다시 연결·이용권은 PC 관리 화면이 이미 보여 준다(spoon-link-ui.js · pass-ui.js — 다리 web-bridge.js 가 VM 답을 그대로 줌) → 여기서 또 띄우지 않는다.
+//  /web/me 는 10초마다, 화면이 보일 때만(API.md 4절 — 10초보다 자주 부르지 않기).
+export const BAND_TEXT = Object.freeze({
+  pcTitle: 'PC 먼치킨이 이 방송을 맡고 있어요',
+  pc: 'PC 먼치킨이 켜져 있는 동안 휴대폰 봇은 이 방송에 들어가지 않아요.',
+  pcReadOnly: '설정은 PC 에서 바꿔 주세요.',
+  fullTitle: '봇 자리가 가득해요',
+  full: '지금 먼치킨 서버에 방송이 많아 아직 들어가지 못했어요. 자리가 나면 저절로 들어가요. 운영자에게도 알렸어요.'
+});
+export const BAND_MS = 10000;
+
+// /web/me → 띠 하나(없으면 null). PC 가 맡으면 자리 가득은 상관없어서 PC 가 먼저.
+export function bandFor(me) {
+  if (!me || typeof me !== 'object') return null;
+  if (me.owner === 'pc' || me.state === 'pc') return {kind: 'pc', title: BAND_TEXT.pcTitle, text: me.readOnly === true ? BAND_TEXT.pcReadOnly : BAND_TEXT.pc};
+  if ((me.seat && me.seat.full === true) || me.state === 'full') return {kind: 'full', title: BAND_TEXT.fullTitle, text: BAND_TEXT.full};
+  return null;
+}
+
+// 띠를 그린다(글은 textContent — 서버 글을 HTML 로 넣지 않는다). band 가 null 이면 숨긴다. 바뀐 게 없으면 그대로(화면 읽기 프로그램이 다시 읽지 않게).
+export function renderBand(host, band, doc = document) {
+  if (!host) return false;
+  const key = band ? `${band.kind}|${band.title}|${band.text}` : '';
+  if (host.dataset.band === key) return false;
+  host.dataset.band = key;
+  host.replaceChildren();
+  host.hidden = !band;
+  if (!band) { delete host.dataset.kind; return true; }
+  host.dataset.kind = band.kind;
+  const title = doc.createElement('strong');
+  title.textContent = band.title;
+  const text = doc.createElement('span');
+  // 문장마다 줄(먼치킨.com 글 규칙)
+  String(band.text).split(/(?<=[.?!])\s+/).filter(Boolean).forEach((s, i) => { if (i) text.append(doc.createElement('br')); text.append(s); });
+  host.append(title, text);
+  return true;
+}
+
+// 관리 화면 머리줄 바로 아래에 띠 자리를 만들고 10초마다(보일 때만) 다시 본다.
+export function startBand({web = globalThis.MUNCHKIN_WEB, doc = document, win = globalThis} = {}) {
+  if (!web || typeof web.me !== 'function') return null;
+  const header = doc.querySelector('.workspace > header');
+  if (!header) return null;
+  const host = doc.createElement('div');
+  host.id = 'web-band';
+  host.className = 'web-band';
+  host.setAttribute('role', 'status');
+  host.hidden = true;
+  header.after(host);
+  const look = () => {
+    if (doc.visibilityState === 'hidden') return;
+    web.me().then((me) => renderBand(host, bandFor(me), doc), () => { /* 인터넷 문제 — 띠는 그대로 두고 다음에 다시 */ });
+  };
+  look();
+  const timer = win.setInterval(look, BAND_MS);
+  doc.addEventListener('visibilitychange', look);
+  return {host, look, stop() { win.clearInterval(timer); doc.removeEventListener('visibilitychange', look); }};
+}

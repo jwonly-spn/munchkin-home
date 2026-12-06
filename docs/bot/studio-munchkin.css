@@ -1,0 +1,77 @@
+/* 송출 한 창(2026-12-05 사용자 "최종적으론 송출 프로그램 하나만 켜도 다 가능하게" — 설계 5.1·5.8, studio-munchkin.js):
+   세로 탭 줄 아래 먼치킨 묶음 아이콘 · "더 보기"·[먼치킨 ▾] 펼침 메뉴 · 먼치킨 화면 자리(#munchkinSlot — 덮인 동안 멈춘 그림).
+   송출 프로그램(body[data-program=studio])에서만. 색은 --wg-* 값만 · 글자 12px 이상 · 모양은 탭 단추(wg-studio-panels.css 1절)와 같게 — 고른 묶음만 종이 타일.
+   크기: 단추 56px(좁은 줄 44px) · 사이 4px · 구분선 9px · 줄이면 40px · 그래도 모자라면 두 칸 32px(grid)(railFit 과 같은 값). */
+
+/* ── 1. 탭 줄 아래 묶음 ── */
+body[data-program=studio] .dock-tabs>.sm-rail{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex:none;margin:0;padding:0}
+body[data-program=studio] .dock-tabs>.sm-rail>.sm-divider{display:block;flex:none;height:1px;margin:4px 6px;background:var(--wg-hair-2)}
+body[data-program=studio] .dock-tabs .sm-rail>:is(.sm-item,.sm-more){position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:none;box-sizing:border-box;width:auto;height:56px;min-height:0;min-width:0;margin:0;padding:0 2px;border:0;border-radius:12px;background:transparent;color:var(--wg-ink-2);font-size:12px;font-weight:500;line-height:1.2;letter-spacing:-.02em;white-space:nowrap;text-align:center;box-shadow:none;cursor:pointer}
+body[data-program=studio] .dock-tabs .sm-rail svg{display:block;flex:none;width:20px;height:20px}
+body[data-program=studio] .dock-tabs .sm-rail .sm-label{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* 한 줄에 안 들어가는 이름(유용한 도구 — 봇 아이콘 줄과 같은 이름, 2026-12-06 이름1)은 띄어 쓴 곳에서 두 줄(56px 칸 안: 그림 20 + 사이 3 + 두 줄 28) */
+body[data-program=studio] .dock-tabs .sm-rail>.sm-item[data-long="1"] .sm-label{white-space:normal;word-break:keep-all;line-height:1.15}
+body[data-program=studio] .dock-tabs .sm-rail>:is(.sm-item,.sm-more):not([aria-pressed=true]):hover{background:var(--wg-wall-2);color:var(--wg-ink)}
+body[data-program=studio] .dock-tabs .sm-rail>.sm-item[aria-pressed=true]{background:var(--wg-paper);color:var(--wg-ink);font-weight:650;box-shadow:var(--wg-tile)}
+/* "더 보기" 안에 접힌 묶음이 열려 있으면: 글을 진하게 + 오른쪽 위 코발트 점(뜻은 메뉴 안 aria-current 에도) */
+body[data-program=studio] .dock-tabs .sm-rail>.sm-more[data-lit="1"]{color:var(--wg-ink);font-weight:650}
+body[data-program=studio] .dock-tabs .sm-rail>.sm-more[data-lit="1"]::after{content:"";position:absolute;top:7px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--wg-accent);box-shadow:0 0 0 2px var(--wg-wall);pointer-events:none}
+/* 고치기 2(2026-12-06 — 조정자 판정 R31): 큰 창 자리를 미뤄 둔 동안(창이 좁음 · 방송 중) 그 자리에 열 묶음 단추(접혔으면 "더 보기")에 같은 점 — 글 없이, 열리면 사라진다 */
+body[data-program=studio] .dock-tabs .sm-rail>:is(.sm-item,.sm-more)[data-wait="1"]::after{content:"";position:absolute;top:7px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--wg-accent);box-shadow:0 0 0 2px var(--wg-wall);pointer-events:none}
+body[data-program=studio] .dock-tabs .sm-rail>:is(.sm-item,.sm-more):focus-visible{outline:3px solid var(--wg-accent);outline-offset:-3px}
+/* 어둡게: 고른 탭과 같은 표시(왼쪽 끝 먹색 막대 3px — 바탕 대비가 낮아 글 아닌 표시를 더한다) */
+body[data-program=studio][data-theme=on] .dock-tabs .sm-rail>.sm-item[aria-pressed=true]{background:var(--wg-wall-2)}
+body[data-program=studio][data-theme=on] .dock-tabs .sm-rail>.sm-item[aria-pressed=true]::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 2px 2px 0;background:var(--wg-ink);pointer-events:none}
+/* 높이가 모자라면 40px(그림 16px) */
+body[data-program=studio] .dock-tabs .sm-rail[data-size=compact]>:is(.sm-item,.sm-more){height:40px;gap:2px}
+body[data-program=studio] .dock-tabs .sm-rail[data-size=compact] svg{width:16px;height:16px}
+/* 40px 칸에서 두 줄 이름은 그림 14px · 사이 1px · 줄 높이 1.1 */
+body[data-program=studio] .dock-tabs .sm-rail[data-size=compact]>.sm-item[data-long="1"]{gap:1px}
+body[data-program=studio] .dock-tabs .sm-rail[data-size=compact]>.sm-item[data-long="1"] svg{width:14px;height:14px}
+body[data-program=studio] .dock-tabs .sm-rail[data-size=compact]>.sm-item[data-long="1"] .sm-label{line-height:1.1}
+body[data-program=studio][data-theme=on] .dock-tabs .sm-rail[data-size=compact]>.sm-item[aria-pressed=true]::before{top:8px;bottom:8px}
+/* 40px 로도 모자라면 grid(고치기 1회차 — 조정자 판정 R15): 72px 줄 안 두 칸 · 32px 그림만(이름은 풍선말 title · 읽는 이름 aria-label) · 줄 사이 4px.
+   탭 줄 안쪽은 56px 라 양옆 여백(8px)에서 6px 씩 더 써서 68px = 32 + 4 + 32. 좁은 줄(48px)에서는 쓰지 않는다(railFit). */
+body[data-program=studio] .dock-tabs>.sm-rail[data-size=grid]{display:grid;grid-template-columns:repeat(2,32px);justify-content:center;gap:4px;margin:0 -6px}
+body[data-program=studio] .dock-tabs>.sm-rail[data-size=grid]>.sm-divider{grid-column:1/-1}
+body[data-program=studio] .dock-tabs .sm-rail[data-size=grid]>:is(.sm-item,.sm-more){width:32px;height:32px;gap:0;padding:0;border-radius:8px}
+body[data-program=studio] .dock-tabs .sm-rail[data-size=grid] svg{width:18px;height:18px}
+body[data-program=studio] .dock-tabs .sm-rail[data-size=grid] .sm-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-program=studio][data-theme=on] .dock-tabs .sm-rail[data-size=grid]>.sm-item[aria-pressed=true]::before{top:8px;bottom:8px}
+body[data-program=studio] .dock-tabs .sm-rail[data-size=grid]>.sm-more[data-lit="1"]::after{top:2px;right:2px}
+body[data-program=studio] .dock-tabs .sm-rail[data-size=grid]>:is(.sm-item,.sm-more)[data-wait="1"]::after{top:2px;right:2px}
+/* 좁은 창(탭 줄만 48px): 그림만 44px(이름은 풍선말 title · 읽는 이름 aria-label) */
+body[data-program=studio] .dock-tabs .sm-rail[data-narrow="1"]>:is(.sm-item,.sm-more){height:44px;border-radius:10px}
+body[data-program=studio] .dock-tabs .sm-rail[data-narrow="1"][data-size=compact]>:is(.sm-item,.sm-more){height:40px}
+body[data-program=studio] .dock-tabs .sm-rail[data-narrow="1"]>.sm-divider{margin:4px 2px}
+body[data-program=studio] .dock-tabs .sm-rail[data-narrow="1"] .sm-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-program=studio] .dock-tabs .sm-rail[data-narrow="1"]>.sm-more[data-lit="1"]::after{top:4px;right:4px}
+body[data-program=studio] .dock-tabs .sm-rail[data-narrow="1"]>:is(.sm-item,.sm-more)[data-wait="1"]::after{top:4px;right:4px}
+/* 크게 보기 창(탭 줄이 그 창 안으로 옮겨 간다)에서는 먼치킨 묶음을 숨긴다 */
+body[data-program=studio] .dock-settings-dialog .sm-rail{display:none!important}
+
+/* ── 2. 탭 줄이 없는 배치: 맨 위 줄 [먼치킨 ▾] ── */
+body[data-program=studio] .dock-top .sm-top{display:flex;align-items:center;flex:none}
+body[data-program=studio] .dock-top .sm-top[hidden]{display:none!important}
+body[data-program=studio] .dock-top .sm-top>.sm-top-btn{display:inline-flex;align-items:center;height:36px;min-height:0;min-width:0;margin:0;padding:0 12px;border:0;border-radius:var(--wg-r-m);background:var(--wg-paper);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:600;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--wg-hair-2),var(--wg-btn-edge);cursor:pointer}
+body[data-program=studio] .dock-top .sm-top>.sm-top-btn:hover{background:var(--wg-wall)}
+body[data-program=studio] .dock-top .sm-top>.sm-top-btn:focus-visible{outline:3px solid var(--wg-accent);outline-offset:2px}
+/* 고치기 2(2026-12-06 — 조정자 판정 R31): 탭 줄이 없는 배치 — 큰 창 자리를 미뤄 둔 동안 [먼치킨 ▾]에 작은 점(글 없이) */
+body[data-program=studio] .dock-top .sm-top>.sm-top-btn[data-wait="1"]{position:relative}
+body[data-program=studio] .dock-top .sm-top>.sm-top-btn[data-wait="1"]::after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--wg-accent);box-shadow:0 0 0 2px var(--wg-wall);pointer-events:none}
+
+/* ── 3. 펼침 메뉴(문서 몸에 붙는 고정 칸 — 탭 줄 넘침 자르기에 갇히지 않게. 맨 위 줄 30 · 먼치킨 자리 25 보다 위) ── */
+body[data-program=studio] .sm-menu{position:fixed;left:8px;top:8px;z-index:50;display:flex;flex-direction:column;gap:1px;box-sizing:border-box;min-width:184px;max-height:calc(100vh - 16px);overflow:auto;padding:6px;border-radius:var(--wg-r-l);background:var(--wg-paper);color:var(--wg-ink);box-shadow:var(--wg-pop)}
+body[data-program=studio] .sm-menu[hidden]{display:none}
+body[data-program=studio] .sm-menu>.sm-menu-item{display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%;height:auto;min-height:38px;min-width:0;margin:0;padding:0 10px;border:0;border-radius:var(--wg-r-s);background:transparent;color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:500;text-align:left;white-space:nowrap;box-shadow:none;cursor:pointer}
+body[data-program=studio] .sm-menu>.sm-menu-item svg{display:block;flex:none;width:18px;height:18px;color:var(--wg-ink-2)}
+body[data-program=studio] .sm-menu>.sm-menu-item:hover{background:var(--wg-wall)}
+body[data-program=studio] .sm-menu>.sm-menu-item[aria-current=true]{background:var(--wg-wall);font-weight:650}
+body[data-program=studio] .sm-menu>.sm-menu-item[aria-current=true] svg{color:var(--wg-ink)}
+body[data-program=studio] .sm-menu>.sm-menu-item:focus-visible{outline:3px solid var(--wg-accent);outline-offset:-3px}
+
+/* ── 4. 먼치킨 화면 자리: 본체가 이 자리 위에 먼치킨 화면을 얹는다(자리·크기는 studio-layout.js). 메뉴·대화 상자가 덮는 동안은 멈춘 그림(background-image) ── */
+body[data-program=studio] #munchkinSlot{position:fixed;z-index:25;box-sizing:border-box;margin:0;padding:0;background:var(--wg-paper) center/100% 100% no-repeat}
+body[data-program=studio] #munchkinSlot[hidden]{display:none}
+/* 고대비(강제 색): 고른 묶음은 테두리로 */
+@media (forced-colors:active){body[data-program=studio] .dock-tabs .sm-rail>.sm-item[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}}

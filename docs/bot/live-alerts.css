@@ -1,0 +1,31 @@
+/* 송출 창 빨간 띠(2026-10-09 송출 끊김 점검, live-alerts.js). 패널 화면에서는 맨 위 줄 첫 줄을 가로로 다 쓴다. */
+/* 색은 tokens.css 의 --bad·--warn 묶음(밝은 화면·어두운 화면 모두 거기서 정한다 — 2026-11-17) */
+.live-alerts{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border-radius:10px;border:2px solid var(--bad);background:var(--bad-soft);color:var(--bad-ink);font-size:14px;line-height:1.45}
+.live-alerts[hidden]{display:none!important}
+.live-alerts[data-level=warn]{border-color:var(--warn);background:var(--warn-soft);color:var(--warn-ink)}
+.dock-top .live-alerts{flex:1 1 100%;order:-1;margin:0}
+/* 한 줄 띠(2026-11-17 UI 검토 S9): 맨 위 줄이 73px → 229px 로 커져 칸이 크게 밀리던 것. 접었을 때는 첫 일의 제목·까닭 한 줄·단추만 한 줄로(약 44px), "자세히"로 펼친다. */
+.live-alerts{flex-wrap:nowrap;gap:8px 12px;padding:5px 8px 5px 12px;min-height:44px;box-sizing:border-box}
+.live-alerts[data-open="1"]{flex-wrap:wrap;align-items:flex-start}
+.live-alerts-main{display:flex;align-items:center;gap:4px 12px;flex:1 1 auto;min-width:0}
+.live-alerts[data-open="1"] .live-alerts-main{flex-direction:column;align-items:flex-start;flex-basis:100%}
+.live-alerts-list{display:flex;flex-direction:column;gap:4px;flex:0 1 auto;min-width:0}
+.live-alert{display:flex;gap:2px 10px;align-items:baseline;min-width:0;white-space:nowrap;overflow:hidden}
+.live-alerts[data-open="1"] .live-alert{flex-wrap:wrap;white-space:normal}
+.live-alert strong{font-size:14px;flex:none}
+.live-alert[data-level=error] strong::before{content:"⚠ "}
+.live-alert span{opacity:.9;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.live-alerts[data-open="0"] .live-alert span{display:none}
+.live-alerts-cause{margin:0;flex:1 1 auto;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-alerts[data-open="1"] .live-alerts-cause{white-space:normal}
+.live-alerts-actions{display:flex;align-items:center;gap:6px;flex:none;flex-wrap:nowrap}
+.live-alerts-actions button{padding:4px 12px;font-size:var(--text-sm);white-space:nowrap}
+.live-alerts-actions button.live-alerts-check{font-weight:700}
+.live-alerts-actions button.stop{margin-left:6px}
+.live-alerts-actions button.quiet{border:0;background:transparent;color:inherit;text-decoration:underline;padding:4px 6px}
+.live-alerts-sound{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;cursor:pointer}
+.live-alerts-note{margin:0;flex:1 1 100%;font-size:13px}
+/* 잠깐 끊김 안심 글(2026-11-23 — [자세히]를 펼쳤을 때만): 두 줄일 수 있다(스푼 서버 문제로 보여요) */
+.live-alerts-calm{margin:0;font-size:13px;white-space:pre-line}
+.live-alerts-calm[hidden]{display:none}
+.live-alerts-note:empty{display:none}

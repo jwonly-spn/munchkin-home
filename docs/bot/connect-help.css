@@ -1,0 +1,67 @@
+/* 봇 연결 도움(connect-help.js) — 왼쪽 줄 "봇 연결" 단추와 창. 색은 새 디자인(control-desk.css)의 변수를 쓴다. */
+body{--ch-bad:#c62828;--ch-bad-soft:#fdecec;--ch-warn:#a15c00;--ch-ok:#1b7f3b;--ch-busy:#0066cc}
+body[data-theme=on]{--ch-bad:#ff8a80;--ch-bad-soft:#3a2224;--ch-warn:#ffb74d;--ch-ok:#7fd99a;--ch-busy:#82b6ff}
+.ch-rail{position:relative}
+.ch-rail[data-tone=bad]::after,.ch-rail[data-tone=warn]::after,.ch-rail[data-tone=busy]::after{content:"";position:absolute;top:7px;right:16px;width:10px;height:10px;border-radius:50%;background:var(--ch-bad);box-shadow:0 0 0 2px var(--canvas,#f5f5f7)}
+.ch-rail[data-tone=warn]::after{background:var(--ch-warn)}
+.ch-rail[data-tone=busy]::after{background:var(--ch-busy)}
+.ch-rail[data-tone=bad]{color:var(--ch-bad)!important}
+.ch-dialog{width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;padding:22px 24px;border:1px solid var(--line,#dedee3);border-radius:18px;background:var(--surface,#fff);color:var(--ink,#1d1d1f);box-shadow:none}
+.ch-dialog::backdrop{background:#0006}
+/* 머리(봇 연결 · 닫기)는 "하는 방법"을 펼쳐 아래로 내려도 위에 남는다(2026-11-07 calm) */
+.ch-head{position:sticky;top:-22px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-22px -24px 12px;padding:16px 24px 10px;background:var(--surface,#fff)}
+.ch-head h2{margin:0;font-size:20px}
+.ch-status{padding:14px 16px;border:1px solid var(--line,#dedee3);border-radius:14px;background:var(--soft,#efeff2)}
+.ch-status p{margin:6px 0 0;font-size:14px;line-height:1.55}
+/* 덧붙임 글(새로 생긴 기능 이름 등)은 조용하게 — 빨간 점과 제목이 이미 급하다고 알린다 */
+.ch-status .ch-note{color:var(--muted,#636368);font-size:13px}
+.ch-line{display:flex;align-items:center;gap:10px}
+.ch-ask-text{font-size:15px!important;font-weight:600}
+.ch-ask-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ch-ask-actions .ch-big{min-height:44px!important;padding:0 18px;font-size:15px!important;font-weight:700}
+.ch-note-muted{margin-top:8px!important;font-size:12px!important;color:var(--muted,#636368)}
+.ch-line h3{margin:0;font-size:17px}
+.ch-dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--ch-ok)}
+.ch-line[data-tone=bad] .ch-dot{background:var(--ch-bad)}
+.ch-line[data-tone=warn] .ch-dot{background:var(--ch-warn)}
+.ch-line[data-tone=busy] .ch-dot{background:var(--ch-busy)}
+.ch-warn{margin-top:14px;padding:16px 18px;border:2px solid var(--ch-bad);border-radius:14px;background:var(--ch-bad-soft)}
+.ch-warn-head{display:flex;align-items:flex-start;gap:12px}
+.ch-warn-head h3{margin:2px 0 0;font-size:18px;line-height:1.45;color:var(--ch-bad)}
+.ch-warn-mark{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ch-bad);color:#fff;font-weight:800;font-size:18px}
+body[data-theme=on] .ch-warn-mark{color:#2a0f10}
+.ch-warn-list{margin:10px 0 0;padding-left:44px;font-size:14px;line-height:1.6}
+.ch-count{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;font-size:14px}
+.ch-num{display:grid;place-items:center;min-width:38px;height:38px;border-radius:50%;background:var(--ch-bad);color:#fff;font-size:20px;font-weight:800}
+body[data-theme=on] .ch-num{color:#2a0f10}
+.ch-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+.ch-actions .ch-big{min-height:48px!important;padding:0 22px;font-size:16px!important;font-weight:700}
+.ch-actions .ch-urgent{box-shadow:0 0 0 3px var(--ch-bad-soft),0 0 0 5px var(--ch-bad)}
+.ch-when{margin:6px 0 0;font-size:12.5px;color:var(--muted,#636368);line-height:1.6}
+.ch-guide{margin-top:16px;padding-top:14px;border-top:1px solid var(--line,#dedee3)}
+.ch-guide h3{margin:0 0 10px;font-size:17px}
+.ch-steps{list-style:none;counter-reset:ch;margin:0;padding:0;display:grid;gap:12px}
+.ch-steps>li{counter-increment:ch;display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:center;padding:12px;border:1px solid var(--line,#dedee3);border-radius:14px;position:relative}
+.ch-steps>li::before{content:counter(ch);position:absolute;top:-9px;left:-9px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent,#0066cc);color:var(--design-on-accent,#fff);font-weight:800;font-size:13px}
+.ch-steps b{font-size:14px}
+.ch-steps p{margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--muted,#636368)}
+.ch-fig{display:flex;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:10px;border-radius:10px;background:var(--soft,#efeff2)}
+.ch-fake-btn{display:inline-block;padding:9px 14px;border-radius:9px;background:var(--accent,#0066cc);color:var(--design-on-accent,#fff);font-weight:700;font-size:13px}
+.ch-fake-btn.ch-small{padding:5px 12px;margin-top:4px;align-self:flex-end}
+.ch-tag{padding:2px 8px;border-radius:999px;background:var(--ch-bad);color:#fff;font-size:12px;font-weight:700}
+body[data-theme=on] .ch-tag{color:#2a0f10}
+.ch-browser{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border:1px solid var(--line,#dedee3)}
+.ch-bar{display:flex;align-items:center;gap:4px;padding:5px 8px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#dedee3);font-size:12px;color:var(--muted,#636368)}
+.ch-bar i{width:7px;height:7px;border-radius:50%;background:var(--line,#dedee3)}
+.ch-bar span{margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-page{display:flex;flex-direction:column;gap:3px;padding:8px 10px;font-size:12px}
+.ch-ok{color:var(--ch-ok);font-weight:700}
+.ch-no{color:var(--ch-bad);font-weight:700}
+.ch-check{color:var(--ink,#1d1d1f)}
+.ch-done{color:var(--ch-ok);font-size:14px;text-align:center;padding:10px 0}
+.ch-state-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--surface,#fff);border:1px solid var(--line,#dedee3);font-size:13px;font-weight:600}
+.ch-state-pill span{width:9px;height:9px;border-radius:50%;background:var(--ch-ok)}
+.ch-more{margin-top:12px}
+.ch-more summary{cursor:pointer;font-weight:700}
+.ch-more ul{margin:8px 0 0;padding-left:20px;font-size:13px;line-height:1.65}
+@media (max-width:700px){.ch-steps>li{grid-template-columns:1fr}}

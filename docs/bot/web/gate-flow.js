@@ -1,0 +1,122 @@
+// 먼치킨 웹(휴대폰) 처음 흐름 — 어느 단계를 보일지 고르는 것과 단계 글(2026-12-07, 웹 봇 계획 5 Task 6). 문서 없이 돈다(시험이 노드에서 부른다).
+//  차례: 먼치킨.com 로그인 → 스푼 연결 → 봇 계정 고정 매니저 안내 → 이용권 → 준비됨("이제 방송을 켜면 먼치킨이 들어가요").
+//  화면 그리기는 gate.js. 서버 약속은 기획\웹봇-20261207\웹먼저\API.md v0.4(VM /web/me) · 로그인은 먼치킨.com 추억앨범과 같은 bakje(member·kakao-start).
+
+export const STEPS = Object.freeze(['login', 'spoon', 'manager', 'pass']);
+export const STEP_NAMES = Object.freeze({login: '로그인', spoon: '스푼 연결', manager: '매니저', pass: '이용권'});
+export const TICKET_RE = /^[-_A-Za-z0-9]{43}$/;
+const REASONS = new Set(['login', 'spoon', 'logout', 'manager', 'pass']);
+
+// 유료화 시각(2027-01-01 0시 한국 — 서버·PC munchkin-pass.cjs·album.js 와 같은 값) · 그 전 띠 글(사용자 글 그대로)
+export const PAID_FROM = Date.parse('2027-01-01T00:00:00+09:00');
+export const PAID_BANNER = '유료화는 1월 1일부터이며, 이전에 결제한 내역은 자동으로 1월 1일부터 사용됩니다.';
+
+// 스푼 연결 단계 글 = 봇 시작 화면(app/public/bot-shell.js LINK_HERO_*) 그대로 — 시험이 같은지 본다
+export const LINK_HERO_TITLE = '스푼 연결만 하면 끝나요';
+export const LINK_HERO_AGAIN = '스푼 다시 연결만 하면 돼요';
+export const LINK_HERO_TEXT = '방송하는 스푼 계정으로 로그인해 "허용"만 누르면 돼요. 그러면 방송을 켤 때 먼치킨이 들어와 인사·감사·명령어를 맡아요.';
+export const LINK_HERO_LABEL = '스푼 연결하기';
+export const LINK_HERO_WARN = '꼭 방송하는 스푼 계정으로 "허용"을 눌러 주세요. 봇 계정(먼치킨)이나 부계정으로 허용하면 봇이 방송에 들어가지 못해요.';
+// 매니저 단계 글 = bot-shell.js MANAGER_STEP_TEXT 그대로(방법 세 줄은 manager-note.js managerHow)
+export const MANAGER_STEP_TEXT = '먼치킨이 제대로 일하려면 꼭 해야 해요. 고정 매니저로 두면 방송마다 따로 지정하지 않아도 들어온 사람에게 바로 인사하고, 팔로우 감사도 나가요.';
+export const READY_TITLE = '이제 방송을 켜면 먼치킨이 들어가요';
+export const READY_OFF_TITLE = '준비가 끝났어요';
+
+// 카카오 로그인에서 돌아온 오류(먼치킨.com album.js KAKAO_ERRORS 와 같은 글)
+export const KAKAO_ERRORS = Object.freeze({
+  cancel: '카카오 로그인을 그만뒀어요.',
+  fail: '카카오 로그인을 하지 못했어요. 다시 해 주세요.',
+  banned: '이용이 막힌 계정이에요.',
+  setup: '카카오 로그인 준비 중이에요.',
+  age14: '처음 가입하는 카카오 계정이에요. "만 14세 이상이에요"에 체크한 뒤 카카오 단추를 다시 눌러 주세요.'
+});
+export const AGE14_NEED = '"만 14세 이상이에요"에 체크해 주세요.';
+
+// 받침이 있으면 a, 없으면 b(이름 끝 글자 — 한글이 아니면 b) — manager-note.js 와 같은 셈
+const josa = (word, a, b) => { const c = String(word ?? '').normalize('NFC').trim().slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b; };
+// bot-shell.js 시작하기 칸의 매니저 줄 제목과 같은 글
+export const managerTitle = (name) => `스푼 앱에서 봇 계정 ‘${name}’${josa(name, '을', '를')} 고정 매니저로 두기`;
+
+// 이 기기에서 방금 시작한 일인지 — 남이 보낸 링크(#bjlogin=<남의 표> · #logout)를 그대로 받지 않게(검토 12/7).
+//  카카오 로그인은 [카카오로 로그인]을 누른 뒤 15분 · 스푼 동의는 [스푼 연결하기] 뒤 10분 · 로그아웃은 관리 화면 [로그아웃] 뒤 1분.
+export const KAKAO_FRESH_MS = 15 * 60000;
+export const SPOON_FRESH_MS = 10 * 60000;
+export const LOGOUT_FRESH_MS = 60000;
+export function recent(at, now, ms) {
+  const t = Number(at);
+  if (!Number.isFinite(t) || t <= 0) return false;
+  const d = now - t;
+  return d < ms && d > -60000;
+}
+export const KAKAO_AGAIN_TEXT = '로그인을 처음부터 다시 해 주세요. 이 화면에서 [카카오로 로그인]을 눌러 주세요.';
+// 스푼 동의에서 돌아온 뒤: check 로 3초마다 최대 1분(API.md 2절) "연결됨"을 기다린다
+export const SPOON_WAIT_MS = 60000;
+export const SPOON_EVERY_MS = 3000;
+export const SPOON_WAIT_TEXT = '스푼 연결을 확인하는 중이에요…';
+export const SPOON_LATE_TEXT = '아직 스푼 연결이 확인되지 않았어요. 스푼에서 "허용"을 눌렀는지 보고 다시 연결해 주세요.';
+
+// 주소 # 뒤: 카카오에서 돌아온 표(#bjlogin=<43자>) · 카카오 오류(#bjlogin-error=…) · 관리 화면이 보낸 까닭(#login·#spoon·#logout …)
+export function parseReturn(hash) {
+  const out = {ticket: '', loginError: '', reason: ''};
+  const raw = String(hash || '').replace(/^#/, '');
+  if (!raw) return out;
+  if (REASONS.has(raw)) { out.reason = raw; return out; }
+  let p;
+  try { p = new URLSearchParams(raw); } catch { return out; }
+  if (TICKET_RE.test(p.get('bjlogin') || '')) out.ticket = p.get('bjlogin');
+  if (/^[-a-z0-9]{1,20}$/.test(p.get('bjlogin-error') || '')) out.loginError = p.get('bjlogin-error');
+  return out;
+}
+
+// 지금 보일 단계. session = 먼치킨.com 표 · member = bakje member me(모르면 null) · me = VM /web/me(API.md 1절)
+//  managerOk = 이 기기에서 이 봇으로 매니저 안내 [확인했어요]를 눌렀다 · error = VM /web/me 실패({status}) — 0 = 인터넷
+export function pickStep({session = '', member = null, me = null, managerOk = false, error = null} = {}) {
+  if (!TICKET_RE.test(String(session || ''))) return 'login';
+  if (error) {
+    // VM 이 표를 못 알아봄: 먼치킨.com 은 로그인돼 있으면 되돌이(관리 화면 ↔ 처음 흐름) 없이 멈춰 알린다, 아니면 다시 로그인
+    if (error.status === 401) return member ? 'trouble' : 'login';
+    return 'trouble';
+  }
+  if (!me || typeof me !== 'object' || Array.isArray(me)) return 'trouble';
+  const spoon = me.spoon && typeof me.spoon === 'object' ? me.spoon : {};
+  // 휴대폰 봇이 아직 없음 · 스푼 연결 안 됨 · 다른 회원이 이미 연결한 스푼 계정(다른 계정으로 다시 연결)
+  if (me.bot !== true || spoon.linked !== true || me.state === 'unlinked' || spoon.wrongAccount === true) return 'spoon';
+  // 방송 중 봇 엔진이 "매니저 맞음"을 알면 안내를 건너뛴다
+  if (!managerOk && !(me.manager && me.manager.state === 'ok')) return 'manager';
+  if ((me.pass && me.pass.ok === false) || me.state === 'no-pass') return 'pass';
+  return 'ready';
+}
+
+// 이 기기에서 "이 봇"을 가리키는 열쇠: 회원 + 연결한 스푼 계정(스푼 계정을 바꾸면 매니저 안내·준비됨을 다시 본다). 봇이 없으면 빈 글.
+export function botKey(me, memberId) {
+  const spoon = me && typeof me === 'object' && me.spoon && typeof me.spoon === 'object' ? me.spoon : null;
+  if (!me || me.bot !== true || !spoon || spoon.linked !== true) return '';
+  return `${String(memberId || 'm')}:${String(spoon.tag || spoon.nickname || 'spoon')}`;
+}
+
+// 준비됨을 이미 한 번 본 기기면 관리 화면으로 바로(관리 화면이 까닭을 달고 돌려보냈으면 멈춘다 — 되돌이 없음)
+export const autoEnter = ({step, reason, seen, key}) => step === 'ready' && !reason && Boolean(key) && seen === key;
+
+// 한국 날짜("1월 31일" · 해가 다르면 "2028년 1월 31일"). until 은 그 시각 "전까지" → 하루 앞 날짜까지
+function dayText(until, now) {
+  const f = new Intl.DateTimeFormat('ko-KR', {timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric'});
+  const part = (t) => Object.fromEntries(f.formatToParts(new Date(t)).map((x) => [x.type, x.value]));
+  const u = part(until - 1), n = part(now);
+  return `${u.year !== n.year ? u.year + '년 ' : ''}${u.month}월 ${u.day}일`;
+}
+// 이용권 한 줄(VM /web/me pass — API.md 1절). 모르는 값은 빈 글
+export function passLine(pass, now = Date.now()) {
+  const p = pass && typeof pass === 'object' ? pass : null;
+  if (!p) return '';
+  const until = typeof p.until === 'string' || typeof p.until === 'number' ? Date.parse(String(p.until)) || Number(p.until) : NaN;
+  // 끝난 이용권이면 VM 이 ok=false 와 함께 끝난 때를 준다(API.md 1절)
+  if (p.ok !== true) return Number.isFinite(until) && until > 0 && until <= now ? `이용권이 ${dayText(until, now)}에 끝났어요.` : '이용권이 없어요.';
+  if (p.kind === 'ambassador') return '엠베서더라 무료예요.';
+  if (p.kind === 'operator') return '운영자 계정이라 무료예요.';
+  if (p.kind === 'free') return now < PAID_FROM ? '1월 1일까지는 누구나 무료예요.' : '';
+  if ((p.kind === 'paid' || p.kind === 'temp') && Number.isFinite(until) && until > 0) return `${dayText(until, now)}까지 ${p.kind === 'temp' ? '임시 ' : ''}이용권이 있어요.`;
+  return '';
+}
+
+// 문장 끝(. ? !)마다 줄을 나눈다(먼치킨.com 글 규칙 — 문장마다 다음 줄)
+export const sentences = (text) => String(text || '').split(/(?<=[.?!])\s+/).filter(Boolean);

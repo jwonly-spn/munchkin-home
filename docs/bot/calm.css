@@ -1,0 +1,71 @@
+/* 차분한 화면 도구(2026-11-07 사용자 "UI가 너무 지저분해 — 대부분의 모든 곳이 그래").
+   모든 화면이 같은 모양으로 쓰는 작은 조각들. 만드는 쪽은 calm-ui.js.
+   색은 control-desk.css 의 --surface·--soft·--ink·--muted·--line·--accent 를 따른다(밝은·어두운 화면 모두). */
+
+/* 글은 낱말 단위로 줄바꿈 */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(p,li,label,small,.hint,h1,h2,h3,h4,summary,td,th){word-break:keep-all;overflow-wrap:anywhere}
+
+/* 접는 칸: 자주 안 바꾸는 설정·긴 설명 */
+.calm-fold{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:10px 0}
+/* body 를 붙여 control-desk.css 의 body.desk-manager details>summary 보다 늦게·같은 무게로 이긴다(2026-11-07) */
+body details.calm-fold>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;font-weight:700;font-size:14px;min-height:40px;border-radius:12px;user-select:none}
+.calm-fold>summary::-webkit-details-marker{display:none}
+.calm-fold>summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:2px}
+.calm-fold[open]>summary::before{transform:rotate(45deg)}
+.calm-fold>summary:hover{background:var(--soft)}
+.calm-fold>summary .calm-sub{font-weight:500;color:var(--muted);font-size:12px;margin-left:auto}
+.calm-fold>.calm-fold-body{padding:4px 14px 14px}
+.calm-fold.plain{border:0;background:none;margin:4px 0}
+body details.calm-fold.plain>summary{padding:6px 4px;min-height:32px;font-size:13px;color:var(--muted);font-weight:600}
+.calm-fold.plain>.calm-fold-body{padding:2px 4px 8px}
+
+/* ⓘ 도움말: 긴 설명을 화면에서 빼고 누르면 보이게 */
+.calm-tip{position:relative;display:inline-flex;vertical-align:middle}
+.calm-tip>button{min-height:0!important;width:20px!important;min-width:20px!important;height:20px!important;padding:0!important;border-radius:50%!important;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:12px!important;font-weight:700;line-height:1!important;letter-spacing:0!important;flex:none!important;cursor:pointer}
+.calm-tip>button:hover,.calm-tip>button[aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
+/* 2026-11-15 UI 검토: 보이는 동그라미는 20px 그대로, 누르는 자리만 32px 로(마우스로 맞추기 쉽게) */
+.calm-tip>button{position:relative}
+.calm-tip>button::after{content:"";position:absolute;inset:-6px;border-radius:50%}
+/* 자리는 calm-ui.js 가 화면 안쪽으로 맞춘다(position:fixed, 오른쪽 끝에서도 넘치지 않게) */
+.calm-tip-pop{position:fixed;z-index:90;top:0;left:0;width:max-content;max-width:min(320px,80vw);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:none;font-size:12.5px;font-weight:500;line-height:1.55;white-space:pre-line;text-align:left}
+.calm-tip-pop[hidden]{display:none}
+
+/* 짧은 안내 한 줄(두 줄 넘으면 잘라 보이고 누르면 다 보임) */
+.calm-note{color:var(--muted);font-size:12.5px;line-height:1.5;margin:4px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:default}
+.calm-note.open{display:block}
+
+/* 작은 탭(한 칸 안에서 여러 내용을 번갈아) */
+.calm-tabs{display:flex;gap:4px;flex-wrap:wrap;padding:3px;border-radius:10px;background:var(--soft);margin:0 0 10px;width:fit-content;max-width:100%}
+.calm-tabs>button{min-height:32px!important;padding:4px 12px;border:0;border-radius:8px;background:none;color:var(--muted);font-weight:600;cursor:pointer;white-space:nowrap}
+.calm-tabs>button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.calm-pane[hidden]{display:none}
+
+/* 한 줄 목록 */
+.calm-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.calm-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border-top:1px solid var(--line)}
+.calm-row:first-child{border-top:0}
+.calm-row>.calm-grow{flex:1;min-width:0}
+.calm-row .calm-label{font-weight:600;white-space:nowrap}
+.calm-row .calm-meta{color:var(--muted);font-size:12px;white-space:nowrap}
+.calm-row.on{background:var(--blue-soft)}
+
+/* 아주 작은 표시 */
+.calm-tag{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap;line-height:18px}
+.calm-tag.ok{background:#e7f6ec;color:#1a7f3c}.calm-tag.warn{background:#fff3e0;color:#9a5b00}.calm-tag.bad{background:#fdecec;color:#b42318}
+body[data-theme=on] .calm-tag.ok{background:#173a24;color:#8fd9a8}body[data-theme=on] .calm-tag.warn{background:#3d2c12;color:#f5c27a}body[data-theme=on] .calm-tag.bad{background:#3d1a1a;color:#f2a3a3}
+
+/* 단추 줄 */
+.calm-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.calm-actions .calm-spacer{flex:1}
+
+/* 묻는 창(calm-ui.js confirmBox) */
+dialog.calm-confirm{width:min(420px,calc(100vw - 40px));padding:20px 20px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:none}
+dialog.calm-confirm::backdrop{background:#0006}
+dialog.calm-confirm>p{margin:0 0 16px;white-space:pre-line;line-height:1.6;font-size:14px}
+
+/* 넘치는 단추를 "더보기"로 */
+.calm-overflow{position:relative;display:flex;gap:6px;align-items:center;min-width:0;overflow:hidden}
+.calm-overflow>.calm-more{flex:none}
+.calm-more-menu{position:absolute;z-index:70;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;gap:2px;min-width:180px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--paper-3,var(--surface));box-shadow:none}
+.calm-more-menu[hidden]{display:none}
+.calm-more-menu>*{justify-content:flex-start;text-align:left;width:100%}

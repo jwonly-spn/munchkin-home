@@ -1,0 +1,57 @@
+/* 2026-12-05 사용자 "창을 계속 띄웠다 내렸다 해야되잖아" → "최종적으론 송출 프로그램 하나만 켜도 다 가능하게"
+   송출 한 창(설계 5.5): 송출 창 안에 끼워 넣은 먼치킨 화면(manager.html?page=…&embed=1 — embed-mode.js 가 끼워 넣기일 때만 이 파일을 붙인다).
+   모든 규칙은 body[data-embed="1"] 아래에만 — 끼워 넣기가 아니면 지금 먼치킨 창은 그대로.
+   색·글꼴은 지금 화면 색 이름(var(--…) — wg-theme.css·tokens.css, 밝은·어두운 화면 모두)만 쓴다. 머리 줄 높이 40px · 글 12px 이상 · 움직임 없음.
+   초점 고리는 봇 화면 전체 규칙(wg-theme.css :focus-visible) 그대로. */
+
+/* 송출 한 창 과제 8 고치기 3(조정자 판정 R20 (나)): 송출 창이 이 화면 뷰 바탕을 투명으로 둘 때(밑에 예전 방식 시청 화면이 깔린 동안) 화면이 불투명으로 잡히지 않게
+   뿌리(html) 바탕은 투명 그림 — body 바탕이 화면 전체(캔버스)로 번지지 않고 body 칸만 칠한다(보이는 모습은 그대로). body 는 화면 높이(크게 보기 배율로 나눔)만큼은 늘 칠한다. */
+html:has(>body[data-embed="1"]){background:linear-gradient(transparent,transparent)}
+body[data-embed="1"]{min-height:calc(100vh / var(--page-zoom,1))}
+
+/* 왼쪽 아이콘 줄(control-desk.js nav.desk-nav)이 없으니 그 자리(80·76·64px)를 비우지 않는다 · 전체 메뉴 창으로 옮기기 전 왼쪽 메뉴도 잠깐 보이지 않게 */
+body[data-embed="1"].manager-app{padding-left:0!important}
+body[data-embed="1"]>aside{display:none}
+
+/* 머리 줄: 묶음 이름 · [찾기] · [먼치킨 창에서 열기 ↗] · [✕ 시청 화면으로] — 관리 화면 칸 맨 위 */
+body[data-embed="1"] .embed-head{order:-1;flex:none;display:flex;align-items:center;gap:6px;height:40px;min-height:40px;padding:0 12px;box-sizing:border-box;border-bottom:1px solid var(--line);background:var(--surface);color:var(--ink)}
+body[data-embed="1"] .embed-group{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px;font-weight:700;color:var(--ink)}
+body[data-embed="1"] .embed-gap{flex:1}
+body[data-embed="1"] .embed-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;height:30px;min-height:30px;padding:0 10px;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--radius-sm,8px);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
+body[data-embed="1"] .embed-btn:not(:disabled):hover{background:var(--soft)}
+body[data-embed="1"] .embed-btn:disabled{cursor:default;color:var(--muted)}
+body[data-embed="1"] .embed-btn.embed-primary{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+body[data-embed="1"] .embed-btn.embed-primary:not(:disabled):hover{background:var(--accent);filter:var(--wg-btn-primary-hover,none)}
+
+/* 화면 이름 줄: 그 묶음의 화면(넘치면 옆으로 밀어 본다) · 지금 화면은 칠한 칸 */
+body[data-embed="1"] .embed-chips{flex:none;display:flex;align-items:center;gap:6px;padding:8px 12px;overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid var(--line);background:var(--surface)}
+body[data-embed="1"] .embed-chips[hidden]{display:none}
+body[data-embed="1"] .embed-chip{flex:none;height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+body[data-embed="1"] .embed-chip:hover{background:var(--soft);color:var(--ink)}
+body[data-embed="1"] .embed-chip[aria-current="page"]{border-color:var(--blue-soft);background:var(--blue-soft);color:var(--ink);font-weight:700;cursor:default}
+
+/* "먼치킨 창에서 할 수 있어요 [먼치킨 창 열기] ✕" 한 줄 */
+body[data-embed="1"] .embed-only{flex:none;display:flex;align-items:center;gap:8px;margin:8px 12px 0;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:var(--radius,10px);background:var(--soft);color:var(--ink);font-size:13px}
+body[data-embed="1"] .embed-only-text{flex:1;min-width:0}
+body[data-embed="1"] .embed-x{width:30px;padding:0}
+
+/* 머리 줄이 생긴 만큼 관리 화면 머리(제목·즐겨찾기·⋯)는 조금 낮게 */
+body[data-embed="1"].manager-app .workspace>header{min-height:48px}
+
+/* 덮개(송출 본체가 먼치킨이 꺼짐·다시 켜짐·업데이트·처리 중일 때 — 뒤 화면은 남아 있고 못 누른다) */
+body[data-embed="1"] .embed-cover{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;min-height:calc(100vh / var(--page-zoom,1));background:var(--canvas);color:var(--ink)}
+body[data-embed="1"] .embed-cover-card{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:420px;text-align:center}
+body[data-embed="1"] .embed-cover-logo{width:56px;height:56px;object-fit:contain}
+body[data-embed="1"] .embed-cover-title{margin:4px 0 0;font-size:20px;font-weight:700;color:var(--ink)}
+body[data-embed="1"] .embed-cover-body{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+body[data-embed="1"] .embed-cover-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
+body[data-embed="1"] .embed-cover-actions .embed-btn{height:38px;padding:0 16px;font-size:14px}
+body[data-embed="1"] .embed-cover-actions .embed-btn[hidden]{display:none}
+body[data-embed="1"] .embed-cover-status{min-height:20px;margin:0;font-size:13px;color:var(--muted)}
+
+/* 한창ⓐ(2026-12-06 1.0.0 다듬기): 높이가 낮은 창(embed-mode.js EMBED_LOW_HEIGHT — 노트북 1366×768)에서는 화면 이름 줄이 먼치킨 위 줄(관리 화면 머리) 왼쪽에 들어가 머리가 3줄 → 2줄.
+   봇 상태·소리 정지·⋯ 는 오른쪽에 글 크기만큼, 화면 이름 줄은 남는 자리(160px 이상) — 넘치면 마우스 휠로 옆으로 밀어 보고(밀대는 숨김) 끝은 흐리게. 아주 좁아 머리가 두 줄이 되면(desk-tight-3) 화면 이름 줄이 윗줄 전체. */
+body[data-embed="1"][data-embed-low="1"].manager-app .workspace>header>#bar-slot{flex:0 0 auto!important}
+body[data-embed="1"][data-embed-low="1"].manager-app .workspace>header>.header-actions{margin-left:auto}
+body[data-embed="1"][data-embed-low="1"] .workspace>header>.embed-chips{flex:1 1 0;min-width:160px;flex-wrap:nowrap;overflow:auto hidden;scrollbar-width:none;padding:2px 20px 2px 0;border-bottom:0;background:none;-webkit-mask-image:linear-gradient(to right,black calc(100% - 20px),transparent);mask-image:linear-gradient(to right,black calc(100% - 20px),transparent)}
+body[data-embed="1"][data-embed-low="1"] .workspace>header.desk-tight-3>.embed-chips{flex:1 1 100%}

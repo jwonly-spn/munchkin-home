@@ -1,0 +1,263 @@
+/* 방송 중에도 읽기 쉬운 공통 화면. 외부 자원 없이 기존 Pretendard를 사용한다. */
+/* 색 기준값은 tokens.css 한 곳에 있다(예전 이 자리의 초록 기준값 묶음은 tokens.css 가 덮어 쓰이지 않아 지웠다). */
+body:is(.manager-app,.studio-app,.card-window){font-size:14px;line-height:1.5}
+body:is(.manager-app,.studio-app,.card-window) :is(button,input,select,textarea){font-family:JunSans,'Malgun Gothic',sans-serif}
+body:is(.manager-app,.studio-app,.card-window) :is(small,.hint,.eyebrow,.pill,kbd,th,.more-keys){font-size:12px!important;letter-spacing:0}
+body:is(.manager-app,.studio-app,.card-window) :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--design-focus)!important;outline-offset:3px}
+body:is(.manager-app,.studio-app,.card-window) :is(input:where(:not([type=checkbox])),select,textarea){max-width:100%;min-width:0}
+body:is(.manager-app,.studio-app,.card-window) :is(.panel,.card,.jb-card){border-radius:14px;box-shadow:0 2px 8px #10172a04}
+body:is(.manager-app,.studio-app,.card-window) :is(.jb-live i,.bot-state::before){animation:none}
+body:is(.manager-app,.studio-app,.card-window) :is(.empty,.empty-state){color:var(--muted);line-height:1.7}
+/* 메뉴: 묶음과 실제 화면을 구분하고, 선택한 화면에는 선을 더한다. */
+body.manager-app>aside{padding:18px 12px 12px;background:var(--surface)}
+body.manager-app .brand{margin-bottom:18px}
+body.manager-app .shell-search input{min-height:42px;background:var(--soft);border:1px solid var(--field-line,var(--line));font-size:13px}
+body.manager-app .workspace-groups{gap:4px;padding:4px;margin:12px 0;background:var(--soft)}
+body.manager-app .workspace-groups button{min-height:36px;font-size:13px}
+body.manager-app #navigation button{min-height:42px;padding:9px 12px;font-size:14px;color:var(--muted)!important}
+body.manager-app #navigation button.active{box-shadow:inset 3px 0 0 var(--accent)}
+body.manager-app #navigation button::before{width:5px;height:5px}
+body.manager-app .sidebar-help{margin-top:12px;padding:9px 12px;text-align:left;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:13px}
+body.manager-app .workspace>header{min-height:64px;padding:10px 20px}
+body.manager-app #content{padding:22px 24px 36px}
+body.manager-app .page-head{margin-bottom:20px}
+body.manager-app .page-head h1{font-size:26px;letter-spacing:-.045em}
+body.manager-app .panel{padding:20px}
+body.manager-app .panel h2{font-size:17px}
+/* 준비 안내는 두 열로 압축하되 모든 단계와 동작을 그대로 남긴다. */
+body.manager-app #bot-setup{container-type:inline-size}
+body.manager-app .bot-setup ol{gap:8px;margin-top:12px}
+body.manager-app .bot-step{padding:10px 12px;border:1px solid var(--line);border-radius:10px;gap:10px;background:var(--surface)}
+body.manager-app .bot-step b{font-size:15px}
+body.manager-app .bot-step p{font-size:13px}
+body.manager-app .bot-step[data-done=true]{background:var(--soft);padding:8px 12px}
+body.manager-app .bot-step[data-done=true] b{opacity:1;color:var(--muted)}
+body.manager-app .bot-step[data-done=true] .bot-step-n{color:var(--design-on-accent)}
+@container(min-width:720px){body.manager-app .bot-setup ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 라이브 숫자는 장식보다 크기와 명도 차로 구분한다. */
+body.manager-app #live-overview .dash-live{display:block;border-top:1px solid var(--line);padding:18px 20px;background:var(--surface)}
+body.manager-app #live-overview .dash-live .panel-head{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+body.manager-app #live-overview .dash-live .live-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+body.manager-app #live-overview .dash-live .stat{padding:14px 16px;background:var(--soft);border:0;border-radius:10px}
+body.manager-app #live-overview .dash-live .stat strong{font-size:32px;line-height:1.3;margin-top:4px;font-variant-numeric:tabular-nums}
+body.manager-app #live-overview .dash-live .stat span{font-size:13px;color:var(--muted)}
+body.manager-app .dash-shortcuts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;order:-2}
+body.manager-app .dash-shortcuts>span{font-size:13px;color:var(--muted);margin-right:4px}
+body.manager-app .dash-shortcuts button{padding:8px 14px;background:var(--surface);color:var(--ink);border:1px solid var(--line);font-size:13px}
+body.manager-app #recent-logs .log-row{padding:10px 0}
+body.manager-app .save-bar{position:sticky;bottom:12px;box-shadow:0 8px 28px #10172a15}
+body.manager-app .table-wrap{max-width:100%;overflow:auto}
+body.manager-app .bot-chat .bc-head{padding:14px 12px 10px;border-bottom:1px solid var(--line)}
+body.manager-app .bot-chat .bc-tabs{padding:10px 12px}
+body.manager-app .bot-chat .bc-compose{background:var(--soft)}
+body.manager-app .bot-chat .bc-title{font-size:16px}
+body.manager-app .jb-card{border-color:var(--line)}
+body.manager-app .jb-top{gap:10px 14px;margin-bottom:16px}
+/* 송출: 설정·시청·대화의 작업 영역을 분명하게 나눈다. */
+body.studio-app .dock-top{gap:10px;padding:10px 14px;background:var(--surface)}
+body.studio-app .dock-top .command-bar{border-radius:12px;border-left-width:3px;padding:8px 12px!important;min-width:0}
+body.studio-app .dock-top .command-state{font-size:13px;font-weight:750}
+body.studio-app .dock-top .command-state:not(.live){color:var(--ink)}
+body.studio-app .dock-top .command-bar p{font-size:12px;line-height:1.5;color:var(--muted)}
+body.studio-app .dock-top .command-actions{flex-wrap:wrap}
+body.studio-app .dock-body{padding:12px}
+body.studio-app .dock-head{padding:9px 12px;background:var(--surface);min-height:48px;box-sizing:border-box}
+body.studio-app .dock-head b{font-size:14px}
+body.studio-app .dock-tab-help{flex-basis:100%;margin:2px 2px 0;color:var(--muted);font-size:12px;line-height:1.5}
+body.studio-app .dock-page{padding:12px;gap:12px}
+body.studio-app .dock-page>.card{padding:16px}
+body.studio-app .dock-page h2{font-size:16px;margin:0 0 12px}
+body.studio-app .dock-page :is(.row,.preset-save-row,.background-add){flex-wrap:wrap;min-width:0}
+body.studio-app .dock-page input:not([type=checkbox]):not([type=radio]){min-width:0}
+body.studio-app .dock-page #accountSection{border-left:3px solid var(--accent)}
+body.studio-app .dock-page #presetSection{background:var(--soft)}
+body.studio-app .dock-content{scrollbar-gutter:stable;overscroll-behavior:contain}
+body.studio-app .dock-panel[data-panel=viewer] .dock-content{scrollbar-gutter:auto}
+body.studio-app .dock-settings-dialog{width:min(860px,calc(100vw - 48px));height:min(850px,calc(100dvh - 48px));max-height:calc(100dvh - 48px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 24px 80px #10172a50}
+body.studio-app .dock-settings-dialog[open]{display:flex;flex-direction:column}
+body.studio-app .dock-settings-dialog::backdrop{background:#11152699;backdrop-filter:blur(3px)}
+body.studio-app .dock-settings-dialog>.dock-head{padding:16px 20px}
+body.studio-app .dock-settings-dialog h2{margin:0;font-size:18px}
+body.studio-app .dock-settings-dialog .dock-content{min-height:0;flex:1}
+body.studio-app .dock-settings-dialog .dock-page{padding:20px}
+body.studio-app .dock-settings-dialog .dock-page>.card{padding:22px}
+body.studio-app .dock-theme-toggle{min-width:88px}
+body.studio-app .chat-composer{border:1px solid var(--line)}
+body.studio-app .dock-head .studio-tabs{overflow-x:auto}
+body.studio-app .dock-head .studio-tabs button{font-size:12px;padding:4px 7px}
+body.studio-app .cue-empty{padding:20px;border:1px dashed var(--line);border-radius:12px;background:var(--soft)}
+/* 작은 보조 글자와 고정 색이 남아 있던 기존 부품을 두 테마에 맞춘다. */
+body.manager-app :is(.st-count,.rl-pill,.wait-tag){font-size:12px;opacity:1}
+body.manager-app .st-list button{font-size:13px}
+body.studio-app :is(.badge,.dock-tools button,.viewer-chat-size span){font-size:12px!important}
+body.studio-app :is(.chat-empty,.chat-panel summary,.dock-head summary){color:var(--muted)}
+body.studio-app[data-theme=on] #connectButton{background:var(--accent);color:var(--design-on-accent)}
+body.manager-app:not([data-theme=on]) :is(.jb-ok,.jb-up){color:#176d45}
+@media(max-width:1200px){
+ body.manager-app.bot-chat-on{grid-template-columns:186px minmax(0,1fr) 300px}
+ body.manager-app #content{padding:18px 16px 32px}
+ body.manager-app .workspace>header{padding:8px 12px}
+ body.manager-app #bar-slot .bot-bar{flex-wrap:wrap;gap:6px}
+ body.manager-app .workspace>header{flex-wrap:wrap}
+ body.studio-app .dock-tools{flex-wrap:wrap}
+ body.studio-app .dock-page>.card{padding:12px}
+ body.studio-app .dock-head{flex-wrap:wrap}
+ body.studio-app .background-add{display:flex;flex-direction:column;align-items:stretch}
+}
+@media(max-width:1000px){body.manager-app.bot-chat-on{grid-template-columns:186px minmax(0,1fr)}}
+@media(max-width:850px){body.manager-app>aside{padding:12px 14px}body.manager-app .brand{margin:0}body.manager-app .sidebar-help{margin:0}body.manager-app #content{padding:16px 14px}}
+@media(prefers-reduced-motion:reduce){body:is(.manager-app,.studio-app,.card-window) *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* 작업 중심의 배치: 탐색 / 현재 방송 / 다음 행동. 색상은 공통 토큰을 따른다. */
+body.manager-app{grid-template-columns:218px minmax(0,1fr)}
+body.manager-app>aside{background:var(--canvas);color:var(--ink);padding:24px 14px 16px;border-right:0}
+body.manager-app .brand{color:var(--ink)!important;gap:10px;margin:0 6px 24px}
+body.manager-app .brand small{color:var(--muted)!important;letter-spacing:0}
+body.manager-app .shell-search input{background:var(--soft);color:var(--ink);border-color:var(--field-line,var(--line));border-radius:10px;padding-left:12px}
+body.manager-app .shell-search input::placeholder{color:var(--muted)}
+body.manager-app .shell-search kbd{background:var(--surface);color:var(--muted);border-color:var(--line)}
+body.manager-app .workspace-groups{display:flex;flex-direction:column;gap:5px;background:transparent;padding:0;margin:22px 0 20px;overflow:visible}
+body.manager-app .workspace-groups button{display:flex;align-items:center;gap:12px;min-height:43px;padding:10px 14px;border:0!important;border-radius:10px!important;text-align:left;background:transparent;color:var(--muted)!important;font-size:14px;font-weight:600}
+body.manager-app .workspace-groups svg{width:20px;height:20px;flex:0 0 20px}
+body.manager-app .workspace-groups button:hover{background:var(--soft)}
+body.manager-app .workspace-groups button.active{background:var(--soft)!important;color:var(--ink)!important;box-shadow:inset 3px 0 0 var(--accent)}
+body.manager-app .nav-caption{font-size:12px;color:var(--muted);padding:0 14px 8px}
+body.manager-app #navigation{gap:3px;padding:0 0 16px;border-bottom:1px solid var(--line)}
+body.manager-app #navigation button{padding:9px 14px 9px 18px;min-height:38px;font-size:13px;color:var(--muted)!important;border-radius:8px}
+body.manager-app #navigation button.active{background:var(--blue-soft)!important;color:var(--accent)!important;box-shadow:inset 3px 0 0 var(--accent)}
+body.manager-app #navigation button::before{background:var(--accent)}
+body.manager-app .sidebar-help{color:var(--muted);background:transparent;border-color:var(--line);border-radius:10px;padding:10px;font-size:12px}
+body.manager-app .sidebar-bottom{border-color:var(--line);color:var(--muted)}
+body.manager-app .sidebar-bottom button{background:var(--surface)!important;color:var(--ink)!important}
+body.manager-app .workspace{container-type:inline-size}
+body.manager-app .workspace>header{background:var(--canvas);border-bottom:1px solid var(--line);padding:12px 26px;min-height:70px}
+body.manager-app #page-title{font-size:14px;color:var(--muted)}
+body.manager-app #content{padding:28px 28px 40px;max-width:1600px;margin:auto;width:100%;box-sizing:border-box}
+body.manager-app .page-head{margin:0 0 22px}
+body.manager-app .page-head h1{font-size:30px;line-height:1.25;font-weight:800;letter-spacing:-1.2px}
+body.manager-app .page-head .muted{font-size:14px;margin-top:9px}
+body.manager-app :is(.panel,.jb-card){border-radius:18px;border-color:var(--line);box-shadow:0 4px 20px #20262004}
+
+body.manager-app[data-workspace-page=home] #content{gap:18px}
+body.manager-app[data-workspace-page=home] .page-head{order:-6;margin:0}
+body.manager-app[data-workspace-page=home] #live-overview{order:-5;margin:0}
+body.manager-app[data-workspace-page=home] .dash-shortcuts{order:-4;margin:0}
+body.manager-app[data-workspace-page=home] #bot-setup{order:-3;margin:0}
+body.manager-app #live-overview .dash-live{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 4px 20px #20262004;position:relative;overflow:hidden}
+body.manager-app #live-overview .dash-live .panel-head{margin-bottom:24px;align-items:flex-start}
+body.manager-app #live-overview .dash-live h2{color:var(--ink);font-size:23px;letter-spacing:-.6px}
+body.manager-app #live-overview .dash-live .muted{color:var(--muted);font-size:13px}
+body.manager-app #live-overview .dash-live .primary{background:var(--accent);color:var(--design-on-accent)!important;border-color:var(--accent);border-radius:10px;padding:9px 14px}
+body.manager-app #live-overview .dash-live .primary:hover{background:var(--accent)!important;color:var(--design-on-accent)!important}
+body.manager-app #live-overview .dash-live .live-stats{gap:0;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0}
+body.manager-app #live-overview .dash-live .stat{background:transparent;border-radius:0;padding:18px 20px;border-right:1px solid var(--line);color:var(--ink)}
+body.manager-app #live-overview .dash-live .stat:last-child{border-right:0}
+body.manager-app #live-overview .dash-live .stat strong{color:var(--ink);font-size:42px;font-weight:750;letter-spacing:-1.5px}
+body.manager-app #live-overview .dash-live .stat :is(span,small){color:var(--muted)}
+body.manager-app .dash-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.manager-app .dash-shortcuts>span{grid-column:1/-1;font-size:15px;font-weight:750;color:var(--ink);margin:4px 0 2px}
+body.manager-app .dash-shortcuts button{display:flex;gap:12px;align-items:center;padding:17px;text-align:left;min-width:0;border-radius:14px;box-shadow:0 3px 10px #20262003}
+body.manager-app .dash-shortcuts button:hover{border-color:var(--accent);background:var(--blue-soft)}
+body.manager-app .dash-tool-icon{width:40px;height:40px;display:grid;place-items:center;background:var(--blue-soft);color:var(--accent);border-radius:12px;flex-shrink:0}
+body.manager-app .dash-tool-icon svg{width:22px;height:22px}
+body.manager-app .dash-tool-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+body.manager-app .dash-tool-copy b{font-size:14px;font-weight:750}
+body.manager-app .dash-tool-copy small{font-size:12px;color:var(--muted);line-height:1.4}
+body.manager-app .dash-tool-arrow{margin-left:auto;color:var(--muted);font-size:18px}
+body.manager-app .bot-setup{padding:20px;background:var(--surface);border:1px solid var(--line);border-top:1px solid var(--line)}
+body.manager-app .bot-setup h2{font-size:17px}
+body.manager-app .bot-setup>p{font-size:13px}
+body.manager-app .bot-setup ol{grid-template-columns:1fr;gap:0;margin-top:16px}
+body.manager-app .bot-step{grid-template-columns:28px minmax(0,1fr);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;gap:8px}
+body.manager-app .bot-step[data-done=true]{padding:12px 0;background:transparent}
+body.manager-app .bot-step-n{width:26px;height:26px;font-size:13px;border-radius:8px}
+body.manager-app .bot-step b{font-size:14px}
+body.manager-app .bot-step p{font-size:12px}
+body.manager-app .bot-step :is(.bot-step-acts,.bot-step-ok){grid-column:2;justify-content:flex-start}
+body.manager-app .bot-step button{font-size:12px;min-height:34px;padding:6px 12px;border-radius:8px}
+body.manager-app .bot-ops{margin:0}
+body.manager-app .bot-ops .panel{padding:22px}
+body.manager-app #recent-logs .log-row{padding:12px 0;border-bottom:1px solid var(--line)}
+body.manager-app .bot-chat{background:var(--surface);border-left:1px solid var(--line)}
+body.manager-app .bot-chat .bc-head{padding:20px 16px 16px}
+body.manager-app .bot-chat .bc-compose{margin:10px;border-radius:12px;padding:10px;border:1px solid var(--line)}
+body.manager-app [data-pp-list]{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:22px}
+body.manager-app [data-pp-list]>li{display:block;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+body.manager-app [data-pp-list]>li:hover{border-color:var(--accent);background:var(--blue-soft)}
+body.manager-app [data-pp-list] .pp-open{padding:18px!important;min-height:112px!important}
+body.manager-app [data-pp-list] .pp-n{font-size:16px;gap:7px}
+body.manager-app [data-pp-list] .pp-c{display:block;margin-top:12px;font-size:13px;color:var(--muted)}
+body.manager-app [data-pp-list] .pp-empty{grid-column:1/-1;padding:24px;text-align:center;background:var(--soft)}
+@container(min-width:960px){
+ body.manager-app[data-workspace-page=home] #content{display:grid!important;grid-template-columns:minmax(0,1fr) 300px;align-items:start;gap:20px}
+ body.manager-app[data-workspace-page=home] #content>.page-head{grid-column:1/-1;grid-row:1}
+ body.manager-app[data-workspace-page=home] #live-overview{grid-column:1;grid-row:2}
+ body.manager-app[data-workspace-page=home] .dash-shortcuts{grid-column:1;grid-row:3}
+ body.manager-app[data-workspace-page=home] #bot-setup{grid-column:2;grid-row:2/5}
+ body.manager-app[data-workspace-page=home] #operations-priority{grid-column:1;grid-row:4}
+ body.manager-app[data-workspace-page=home] #content>:is(#bot-records,#manager-stats,#history-fold,#migration-panel,#studio-together){grid-column:1/-1}
+}
+/* 송출: 고정 상태 막대와 도구 탐색, 독립된 시청 무대. */
+body.studio-app .dock-top{background:var(--canvas);color:var(--ink);padding:12px 16px;border-bottom:1px solid var(--line);gap:12px}
+body.studio-app .dock-top header :is(h1,p,span:not(.badge)){color:var(--ink)}
+body.studio-app .dock-top header h1{font-size:22px;letter-spacing:-.8px}
+body.studio-app .dock-top .command-bar{background:var(--soft);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:10px 14px!important}
+body.studio-app .dock-top .command-state{font-size:14px}
+body.studio-app .dock-top .command-state:not(.live){color:var(--ink)}
+body.studio-app .dock-top .command-bar p{color:var(--muted)}
+body.studio-app :where(.dock-top button){background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:8px}
+body.studio-app .dock-top .command-actions .primary{background:var(--accent);color:var(--design-on-accent)!important;border-color:var(--accent)}
+body.studio-app .dock-top :is(.badge:not(.hot),.muted){color:var(--muted)}
+body.studio-app .dock-body{padding:14px;gap:0;background:var(--canvas)}
+
+body.studio-app .dock-head{padding:12px 15px;min-height:52px;background:var(--surface)}
+body.studio-app .dock-head b{font-size:15px;font-weight:750}
+body.studio-app .dock-panel[data-panel=settings],body.studio-app .dock-settings-dialog{container-type:inline-size}
+body.studio-app .dock-tabs{position:static}
+body.studio-app .dock-tabs button{display:flex;align-items:center;gap:7px}
+body.studio-app .dock-tabs svg{width:18px;height:18px;flex-shrink:0}
+body.studio-app .dock-tab-help{flex:0 0 auto;padding:12px 16px;margin:0;border-bottom:1px solid var(--line);background:var(--surface)}
+body.studio-app .dock-page{padding:16px;gap:16px;background:var(--canvas)}
+body.studio-app .dock-page>.card{padding:18px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+body.studio-app .dock-page h2{font-size:17px;letter-spacing:-.4px}
+body.studio-app .dock-page #accountSection{border:1px solid var(--line);border-top:1px solid var(--line)}
+body.studio-app .dock-page #presetSection{background:var(--surface)}
+body.studio-app .dock-page :is(input:where(:not([type=checkbox])),select,textarea){border-radius:8px}
+body.studio-app .dock-panel[data-panel=viewer]{background:var(--surface);border-color:var(--line)}
+body.studio-app .dock-panel[data-panel=viewer] .viewer-stage{background:var(--well)}
+body.studio-app .viewer-screen{background:var(--soft);color:var(--muted);box-shadow:none}
+body.studio-app .chat-composer{border-radius:12px;background:var(--soft)}
+@container(min-width:420px){
+ body.studio-app .studio-settings-content{display:grid;grid-template-columns:80px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden!important;scrollbar-gutter:auto}
+ body.studio-app .studio-settings-content>.dock-tabs{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;padding:12px 7px;border-bottom:0;border-right:1px solid var(--line);overflow:auto;min-height:0}
+ body.studio-app .studio-settings-content>.dock-tabs button{flex-direction:column;justify-content:center;gap:7px;padding:8px 3px;min-height:58px;flex-shrink:0}
+ body.studio-app .studio-settings-content>.dock-tabs svg{width:20px;height:20px}
+ body.studio-app .studio-settings-content>.dock-tab-help{grid-column:2;grid-row:1}
+ body.studio-app .studio-settings-content>.dock-page{grid-column:2;grid-row:2;overflow:auto;min-height:0;scrollbar-gutter:stable}
+ body.studio-app .dock-settings-dialog .dock-page{padding:24px}
+}
+@media(max-width:1200px){body.manager-app #content{padding:24px 20px 36px}body.manager-app .workspace>header{padding:10px 16px}}
+@media(max-width:850px){body.manager-app .workspace-groups{flex-direction:row;flex-wrap:wrap;margin:12px 0}body.manager-app .workspace-groups button{padding:8px 12px}body.manager-app .nav-caption{display:none}body.manager-app>aside{padding:16px}body.manager-app .brand{margin:0}body.manager-app .dash-shortcuts{grid-template-columns:1fr}}
+/* 낮은 노트북 화면에서는 일곱 설정 탭을 모두 펼쳐 둔다. */
+@media(max-height:850px){
+ body.studio-app .dock-panel .studio-settings-content{display:flex;flex-direction:column;overflow:hidden!important}
+ body.studio-app .dock-panel .studio-settings-content>.dock-tabs{flex-direction:row;flex-shrink:0}
+ body.studio-app .dock-panel .studio-settings-content>.dock-tabs button{flex-direction:row;min-height:34px;padding:6px 8px;gap:5px}
+ body.studio-app .dock-panel .studio-settings-content>.dock-tabs svg{width:16px;height:16px}
+ body.studio-app .dock-panel .studio-settings-content>.dock-tab-help{flex-shrink:0;padding:9px 14px}
+ body.studio-app .dock-panel .studio-settings-content>.dock-page{flex:1;overflow:auto;min-height:0}
+}
+body.manager-app>aside #toggle-run{color:var(--ink)!important}
+body.manager-app:not([data-theme=on]) .bot-step-ok{color:#176d45}
+body.studio-app .dock-top :is(#stateBadge,#commandState):not(.hot):not(.live){background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+body.studio-app .dock-tab-picker{display:none}
+@container(max-width:419px){
+ body.studio-app .studio-settings-content{display:flex;flex-direction:column;overflow:hidden!important}
+ body.studio-app .studio-settings-content>.dock-tabs{display:none}
+ body.studio-app .dock-tab-picker{display:flex;align-items:center;gap:10px;flex:0 0 auto;margin:0;padding:10px 12px;background:var(--soft);border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
+ body.studio-app .dock-tab-picker select{flex:1;min-width:0;min-height:36px;padding:6px 8px;border-radius:8px;background:var(--surface);color:var(--ink);font-size:13px}
+ body.studio-app .studio-settings-content>.dock-page{flex:1;overflow:auto;min-height:0}
+}
+
+/* 시청 앱이 올라오기 전 빈 화면도 같은 톤으로 이어진다. 휴대폰 비율과 여백은 유지한다. */
+body.studio-app .viewer-slot{background:var(--surface);box-shadow:0 6px 20px #2026200a,inset 0 0 0 1px var(--line)}

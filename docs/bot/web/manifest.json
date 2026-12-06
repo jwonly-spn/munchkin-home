@@ -1,0 +1,12 @@
+{
+ "name": "먼치킨",
+ "short_name": "먼치킨",
+ "description": "휴대폰으로 먼치킨 봇을 설정하고 방송 상황을 봐요.",
+ "start_url": "/bot/",
+ "scope": "/bot/",
+ "display": "standalone",
+ "background_color": "#f2f3f5",
+ "theme_color": "#f2f3f5",
+ "lang": "ko",
+ "icons": [{"src": "/munchkin-256.png", "sizes": "256x256", "type": "image/png"}, {"src": "/munchkin-512.png", "sizes": "512x512", "type": "image/png"}]
+}

@@ -1,0 +1,301 @@
+/* 봇 프로그램(bot-shell.js · bot-chat-ui.js · manager-dashboard.js): 머리줄, 알림 띠, 오른쪽 채팅 칸, 시작하기, 예전 기록, 업데이트 한 줄, 방송 현황.
+   색은 프로그램 색(refined-theme.css 의 var(--…))만 쓴다. 어두운 화면(body[data-theme=on])은 그 값이 바뀌어 그대로 따라간다.
+   방송하면서 보는 화면이라 글씨는 15px 이상, 단추는 40px 이상. 채팅 줄 모양(.bc-*)은 bot-chat.css 가 덮어쓴다(여기서는 자리·크기만). */
+.manager-app{--bot-warn:#fff3d6;--bot-warn-ink:#7a4b00;--bot-bad:#ffe4e4;--bot-bad-ink:#a11d1d;--bot-good:#1f8a52;--bot-live:#c62828;--bot-chat-w:minmax(320px,380px)}
+body[data-theme=on].manager-app{--bot-warn:#3d3216;--bot-warn-ink:#ffd98a;--bot-bad:#401c1c;--bot-bad-ink:#ffaaaa;--bot-good:#5fd38a;--bot-live:#ff7a7f}
+
+/* 오른쪽 채팅 칸이 열려 있으면 세 칸: 메뉴 · 화면 · 채팅 */
+body.manager-app.bot-chat-on{grid-template-columns:218px minmax(0,1fr) var(--bot-chat-w)}
+.bot-chat{position:sticky;top:0;height:100dvh;min-width:0;display:flex;flex-direction:column;background:var(--surface);border-left:1px solid var(--line)}
+.bot-chat[hidden]{display:none!important}
+@media(max-width:1200px){body.manager-app.bot-chat-on{grid-template-columns:186px minmax(0,1fr) 320px}}
+/* 좁은 창: 채팅은 오른쪽에서 덮는 칸으로(화면을 좁히지 않는다) */
+@media(max-width:1000px){body.manager-app.bot-chat-on{grid-template-columns:186px minmax(0,1fr)}.bot-chat{position:fixed;right:0;top:0;bottom:0;width:min(380px,100vw);height:auto;z-index:60;box-shadow:-12px 0 40px #1822381f}}
+@media(max-width:850px){body.manager-app.bot-chat-on{display:block}}
+
+/* 머리줄: 한 줄. [시험용 기록] [봇 상태] [소리 상태] [TTS·효과음 정지] [콘텐츠] [송출] … [채팅 보기] */
+.bot-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 30px;background:var(--surface);border-bottom:1px solid var(--line);container:botbar/inline-size}
+/* manager.html 의 머리 한 줄(#bar-slot) 안에서는 자리만 차지한다(여백·테두리는 머리가 갖는다). 넘치면 줄이 바뀌지 않고 글이 줄어든다. */
+#bar-slot .bot-bar{flex-wrap:nowrap;padding:0;border:0;background:none;min-width:0;width:100%}
+.bot-bar>*{flex:none}
+.bot-bar [hidden]{display:none!important}
+/* 머리 안의 단추 크기 규칙(틀)보다 앞서도록 #bar-slot 을 함께 적는다 */
+:is(.bot-bar,#bar-slot .bot-bar) :is(button,select){min-height:40px;font-size:15px;padding:8px 14px;white-space:nowrap}
+/* 자리가 모자라면 콘텐츠 고르기가 먼저 줄어든다(소리 상태 글이 잘리지 않게) */
+.bot-bar select{width:auto;max-width:200px;min-width:96px;flex:0 6 200px;text-overflow:ellipsis}
+.bot-pill{display:inline-flex;align-items:center;gap:9px;font-weight:700;background:var(--soft);border:1px solid var(--line);color:var(--ink)}
+.bot-pill::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.bot-pill[data-state=live]::before{background:var(--bot-live);animation:bot-live 1.6s ease-in-out infinite}
+.bot-pill[data-state=waiting]::before{background:var(--bot-good)}
+.bot-pill[data-state=reconnecting]::before,.bot-pill[data-state=off]::before,.bot-pill[data-state=unlinked]::before,.bot-pill[data-state=paused]::before,.bot-pill[data-state=starting]::before{background:#d39b00}
+.bot-pill[data-state=owner]::before,.bot-pill[data-state=relink]::before,.bot-pill[data-state=scope]::before,.bot-pill[data-state=blocked]::before,.bot-pill[data-state=error]::before,.bot-pill[data-state=down]::before{background:var(--bot-bad-ink)}
+/* 봇을 멈춰 둔 방송·응답 없는 엔진은 칸 전체에 색을 준다(한눈에 보이게) */
+.bot-bar .bot-pill[data-state=paused]{background:var(--bot-warn);color:var(--bot-warn-ink);border-color:transparent}
+.bot-bar .bot-pill[data-state=down]{background:var(--bot-bad);color:var(--bot-bad-ink);border-color:transparent}
+/* 기록이 없어 봇이 방송에 들어가지 못함(2026-10-20) */
+.bot-bar .bot-pill[data-state=no-records]{background:var(--bot-bad);color:var(--bot-bad-ink);border-color:transparent}
+.bot-pill[data-state=no-records]::before{background:var(--bot-bad-ink)}
+/* 방송 중 작은 둘째 줄(2026-11-07): 입장 알림 · 매니저 · 봇 채팅 n초 전. "n초 전" 칸은 너비를 잡아 두어 1초마다 머리줄이 들썩이지 않게 */
+.bot-pill-lines{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;line-height:1.15;text-align:left}
+.bot-pill-sub{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.bot-pill-sub[data-tone=ok] .bot-pill-join{color:var(--bot-good)}
+.bot-pill-sub[data-tone=warn] .bot-pill-join{color:var(--bot-warn-ink)}
+.bot-pill-said{display:inline-block;min-width:6.4em;font-variant-numeric:tabular-nums}
+:is(.bot-bar,#bar-slot .bot-bar) .bot-pill[data-line=on]{padding-top:2px;padding-bottom:2px}
+@keyframes bot-live{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.bot-pill[data-state=live]::before,.bot-sound[data-state=play]::before{animation:none}}
+/* 소리 상태: 괜찮을 때는 조용하게, 문제가 있을 때만 색 */
+.bot-bar .bot-sound{display:inline-flex;align-items:center;gap:8px;font-weight:600;background:transparent;border:1px solid var(--line);color:var(--muted);flex:0 1 auto;min-width:0;overflow:hidden}
+.bot-sound span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bot-sound::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.bot-sound[data-state=ok]::before{background:var(--bot-good)}
+.bot-sound[data-state=play]::before{background:var(--bot-good);animation:bot-live 1.2s ease-in-out infinite}
+.bot-bar .bot-sound[data-state=play]{color:var(--ink)}
+.bot-bar .bot-sound[data-state=warn]{background:var(--bot-warn);color:var(--bot-warn-ink);border-color:transparent}
+.bot-sound[data-state=warn]::before{background:#d39b00}
+.bot-bar .bot-sound[data-state=bad]{background:var(--bot-bad);color:var(--bot-bad-ink);border-color:transparent}
+.bot-sound[data-state=bad]::before{background:var(--bot-bad-ink)}
+.bot-narrow{display:none}
+/* 시험용 기록으로 따로 켠 프로그램(부계정 시험 방송): 진짜 기록과 헷갈리지 않게 창 맨 위에 가로로 긴 띠(자리가 없으면 머리줄 맨 앞 표시) */
+.bot-test-band{padding:7px 30px;background:var(--bot-warn);color:var(--bot-warn-ink);font-size:14px;font-weight:800;text-align:center}
+.bot-test-band[hidden]{display:none}
+.bot-test-mark{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:800;background:var(--bot-warn);color:var(--bot-warn-ink)}
+.bot-test-mark[hidden]{display:none}
+.bot-studio{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);padding:0 4px;white-space:nowrap}
+.bot-studio[hidden]{display:none}
+.bot-dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.bot-studio[data-state=on] .bot-dot{background:var(--bot-good)}.bot-studio[data-state=live] .bot-dot{background:var(--bot-live)}
+.bot-bar .bot-chat-toggle{margin-left:auto;background:var(--blue-soft);color:var(--accent);border-color:var(--line);font-weight:700}
+/* 머리줄이 좁을 때(창을 반쯤 가려 두거나 채팅 칸을 연 때): 글을 줄인다. 봇 상태는 줄이지 않는다. */
+@container botbar (max-width:640px){.bot-wide{display:none}.bot-narrow{display:inline}:is(.bot-bar,#bar-slot .bot-bar) :is(button,select){padding:8px 11px}.bot-bar select{flex-basis:140px}.bot-studio span:last-child{display:none}}
+@container botbar (max-width:470px){.bot-bar{gap:6px}.bot-bar .bot-sound{max-width:120px}.bot-bar select{flex-basis:110px}}
+/* ⋯ 메뉴(#more-extra)에 들어간 "송출 프로그램 열기" */
+.bot-more-item{display:block;width:100%;text-align:left}
+/* 송출을 담은 먼치킨의 [송출(PC 방송)](2026-11-11): 머리줄에 늘 있다. 켜져 있으면 초록 테두리, PC 방송 중이면 빨간 테두리 */
+.bot-studio-inside{font-weight:700}
+.bot-studio-inside[data-state=on]{border-color:var(--bot-good)}.bot-studio-inside[data-state=live]{border-color:var(--bot-live);color:var(--bot-live)}
+
+/* 알림 띠: 한 번에 하나 */
+.bot-alerts:empty{display:none}
+.bot-alerts{padding:12px 30px 0}
+.bot-alert-strip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px 16px;border-radius:14px;font-size:15px;font-weight:600;background:var(--bot-warn);color:var(--bot-warn-ink)}
+.bot-alert-strip[data-tone=bad]{background:var(--bot-bad);color:var(--bot-bad-ink)}
+.bot-alert-strip span{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
+.bot-alert-strip button{min-height:40px;font-size:15px;padding:8px 16px}
+.bot-alert-strip button:not(.primary){background:transparent;border:1px solid currentColor;color:inherit}
+/* 띠 안의 "하는 법"(2026-11-07): 단추를 누르면 띠 아래쪽에 한 줄씩 */
+.bot-alert-how{flex:1 1 100%;margin:2px 0 0;padding:10px 14px 10px 30px;border-radius:10px;background:color-mix(in srgb,var(--surface) 55%,transparent);color:var(--ink);font-size:13.5px;font-weight:500;line-height:1.6}
+.bot-alert-how[hidden]{display:none}
+.bot-alert-how li+li{margin-top:4px}
+@media(max-width:1200px){.bot-alerts{padding:10px 22px 0}.bot-test-band{padding:7px 22px}}
+
+/* 업데이트 */
+.bot-update-banner{display:flex;align-items:center;gap:12px;padding:10px 30px;background:var(--blue-soft);color:var(--accent);font-size:15px;font-weight:600}
+.bot-update-banner[hidden]{display:none}
+.bot-update-banner.urgent{background:var(--bot-bad);color:var(--bot-bad-ink)}
+.bot-update-banner #updateBannerText{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.bot-update-banner button{flex:none;white-space:nowrap}
+.bot-update-banner.urgent #updateLater{background:transparent;border:1px solid currentColor;color:inherit}
+.bot-update{margin:0;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--soft)}
+.bot-update summary{font-size:13px;padding:4px 0;color:var(--ink)}
+.bot-update p{font-size:13px;line-height:1.55;color:var(--muted);margin:6px 0;overflow-wrap:anywhere}
+.bot-update button{width:100%;margin-top:4px}
+/* 직접 설치하는 판: 칸 없이 한 줄만(긴 안내는 마우스를 올리면 보인다) */
+.bot-update[data-phase=manual]{border:0;background:none;padding:0;border-radius:0}
+.bot-update[data-phase=manual] summary{display:none}
+.bot-update[data-phase=manual] p{margin:0;font-size:12px;line-height:1.45}
+
+/* 시작하기 */
+.bot-setup h2,.bot-records h2{font-size:18px}
+.bot-setup ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:4px}
+.bot-step{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.bot-step:last-child{border-bottom:0}
+.bot-step b{font-size:17px}
+.bot-step p{margin:2px 0 0;font-size:15px;color:var(--muted);line-height:1.55}
+.bot-step-n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue-soft);color:var(--accent);font-weight:800;font-size:15px}
+/* 끝난 단계는 한 줄로 줄인다(남은 일이 먼저 보이게) */
+.bot-step[data-done=true]{padding:7px 4px}
+.bot-step[data-done=true] .bot-step-n{width:24px;height:24px;font-size:13px;margin:0 4px;background:var(--accent);color:var(--surface)}
+.bot-step[data-done=true] b{font-size:15px;font-weight:600;opacity:.7}
+.bot-step[data-done=true] p{display:none}
+.bot-step-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.bot-step button{min-height:42px;font-size:15px;padding:9px 18px}
+.bot-step-ok{font-size:14px;font-weight:700;color:var(--bot-good)}
+/* 아직 누를 수 없는 단추의 까닭(기록을 먼저 시작해야 연결·켜기를 할 수 있다 — 2026-10-20) */
+.bot-step-hint{display:block;margin-top:4px;font-size:13px;font-weight:600;color:var(--bot-warn-ink)}
+/* 방송 전에 해 둘 것 — 고정 매니저 칸의 하는 법(2026-11-07) */
+.bot-step-how{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--ink)}
+.bot-step-how li+li{margin-top:2px}
+.bot-step[data-done=true] .bot-step-how{display:none}
+.bot-ready{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--blue-soft)}
+.bot-ready b{font-size:17px;color:var(--ink)}
+.bot-ready-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto;font-size:14px;color:var(--muted)}
+.bot-ready-links button{min-height:38px;font-size:14px;padding:7px 14px}
+@media(max-width:640px){.bot-step{grid-template-columns:32px minmax(0,1fr)}.bot-step-acts,.bot-step-ok{grid-column:2;justify-content:flex-start}}
+/* 처음 켜기 쉽게(2026-11-14): 고정 매니저·입장 알림 확인 칸의 "나중에 해도 돼요" */
+.bot-step-later{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--soft,var(--blue-soft));color:var(--muted);font-size:12px;font-weight:600;vertical-align:2px}
+/* 2026-11-15: 매니저 칸은 "꼭 해 주세요"(먼치킨이 제대로 일하려면 봇 계정이 매니저여야 한다) — 경고 색 꼬리표 · 매니저가 남은 준비 끝 줄 · 큰 칸 아래 안내 */
+.bot-step-must{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;background:var(--bot-warn);color:var(--bot-warn-ink);font-size:12px;font-weight:800;vertical-align:2px}
+.bot-ready[data-manager=left]{background:var(--bot-warn)}
+.bot-ready[data-manager=left] b{color:var(--bot-warn-ink)}
+.bot-hero-note.bot-hero-must{color:var(--bot-warn-ink);font-weight:700}
+/* 스푼 연결 차례: [스푼 연결하기] 하나만 크게(bot-shell.js setupHtml 의 bot-hero). 다른 판 디자인(control-desk·broadcast-design)의 시작하기 칸 규칙보다 앞서게 [data-key] 까지 붙인다. */
+body #content #bot-setup .bot-setup.bot-hero[data-key][data-focus]{margin:0 0 16px;padding:28px 28px 22px;border-radius:18px;border:2px solid var(--accent);background:var(--surface);text-align:center}
+body #content #bot-setup .bot-setup.bot-hero[data-key][data-focus] h2{margin:0;font-size:24px;line-height:1.35;color:var(--ink)}
+.bot-hero-lead{margin:10px auto 0;max-width:560px;font-size:16px;line-height:1.65;color:var(--ink)}
+.bot-hero-acts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:20px 0 6px}
+.bot-hero-acts .bot-hero-go{min-height:56px;min-width:240px;padding:12px 32px;font-size:19px;font-weight:800;border-radius:14px}
+.bot-hero-acts button:not(.bot-hero-go){min-height:44px;font-size:14px;padding:8px 16px}
+.bot-hero-note{margin:10px auto 0;max-width:560px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.bot-hero-warn{color:var(--bot-warn-ink,var(--ink));font-weight:600}
+.bot-hero-more{margin-top:18px;text-align:left;border-top:1px solid var(--line);padding-top:10px}
+.bot-hero-more>summary{cursor:pointer;font-size:14px;color:var(--muted);text-align:center;padding:4px 0}
+.bot-hero-more ol{margin-top:8px}
+/* 연결하기 전에는 대시보드의 다른 칸(방송 현황·봇이 한 일·통계 등 — 연결 전에는 비어 있다)을 접어 두고 그 단추만 보이게. 기록 옮기기 칸(PC 옮기기·다른 봇 가져오기)은 그대로 둔다. */
+#content:has(> #bot-setup .bot-hero[data-focus=on])>:is(.dash-shortcuts,#live-overview,#studio-together,#operations-priority,#bot-records,#manager-stats,#history-fold){display:none!important}
+#content:has(> #bot-setup .bot-hero[data-focus=on])>#bot-setup{grid-column:1/-1!important;grid-row:auto!important;width:min(760px,100%);justify-self:center}
+/* PC 옮기기 칸(새 기록일 때만 — manager.js MOVE_FOLD): 다른 봇 가져오기 칸과 같은 줄 너비·차례(그 칸 바로 위) */
+#content>#move-fold{grid-column:1/-1;order:5}
+.move-fold>summary{cursor:pointer}
+.move-fold .move-in{margin-top:10px;align-items:center;gap:12px 16px;flex-wrap:wrap}
+
+/* 예전 기록: 이을 사람이 있을 때만 칸, 아니면 한 줄. 방송 중에는 설명을 접는다. */
+.bot-records .panel-head{margin-bottom:0;align-items:center;gap:12px 16px;flex-wrap:wrap}
+.bot-records .toolbar{margin:0}
+.bot-records .toolbar button{min-height:42px;font-size:15px;padding:9px 18px}
+.bot-records p{font-size:15px;line-height:1.65}
+.bot-records .bot-records-note{margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--muted)}
+.bot-records-line{margin:0 2px 14px;font-size:14px;line-height:1.6}
+.bot-text-button{background:none!important;border:0!important;padding:0 2px;min-height:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+body[data-live=on] .bot-records .bot-records-note,body[data-live=on] .bot-records-line{display:none}
+body[data-live=on].manager-app .bot-records{padding-top:14px;padding-bottom:14px}
+
+/* 대시보드의 방송 현황(봇 프로그램): 상태 말과 색은 머리줄과 같다 */
+.dash-live .dash-pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px}
+.dash-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.dash-pill[data-state=live]::before{background:var(--bot-live)}
+.dash-pill[data-state=waiting]::before,.dash-pill[data-state=ok]::before{background:var(--bot-good)}
+.dash-live .dash-pill[data-state=paused],.dash-live .dash-pill[data-state=starting],.dash-live .dash-pill[data-state=off]{background:var(--bot-warn);color:var(--bot-warn-ink)}
+.dash-pill[data-state=paused]::before,.dash-pill[data-state=starting]::before,.dash-pill[data-state=off]::before{background:#d39b00}
+.dash-live .dash-pill[data-state=bad]{background:var(--bot-bad);color:var(--bot-bad-ink)}
+.dash-pill[data-state=bad]::before{background:var(--bot-bad-ink)}
+.dash-live .shield-dashboard button{margin-left:auto}
+/* 좁은 숫자 칸: 이름은 낱말에서만, 단위(스푼·명)는 쪼개지 않고 줄을 바꾼다 */
+.dash-live .live-stats .stat span,body[data-program=bot] #manager-stats .stat span{word-break:keep-all}
+.dash-live .live-stats .stat small,body[data-program=bot] #manager-stats .stat small{white-space:nowrap;margin-left:0}
+/* 숫자가 길어 단위가 다음 줄로 밀려도 빈 줄 없이 바로 아래에 붙는다 */
+.dash-live .live-stats .stat strong,body[data-program=bot] #manager-stats .stat strong{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;font-size:24px;line-height:1.3}
+/* 채팅 칸 */
+.bot-chat-box{display:flex;flex-direction:column;min-height:0;height:100%}
+.bc-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:16px 16px 8px}
+.bc-title{font-size:17px;margin:0}
+.bc-state,.bc-frozen{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--muted)}
+.bc-state[data-state=live]{background:var(--bot-bad);color:var(--bot-bad-ink)}
+.bc-frozen{background:var(--bot-warn);color:var(--bot-warn-ink)}
+.bc-frozen[hidden]{display:none}
+.bc-tools{margin-left:auto;display:flex;gap:4px}
+.bc-icon{min-height:36px;min-width:36px;padding:4px 8px;font-size:15px;background:transparent;border-color:transparent;color:var(--muted)}
+.bc-tabs{display:flex;gap:6px;padding:0 16px 8px}
+.bc-tab{min-height:38px;font-size:15px;padding:6px 14px;border:0;background:var(--soft);color:var(--muted)}
+.bc-tab[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.bc-badge{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--live,#c62828);color:var(--on-live,#fff);font-size:12px;line-height:20px;text-align:center}
+.bc-badge[hidden]{display:none}
+.bc-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 8px}
+.bc-chips[hidden]{display:none}
+.bc-chip{display:inline-flex;align-items:center;gap:7px;background:var(--soft);border-radius:999px;padding:3px 4px 3px 11px;font-size:14px;font-weight:700}
+.bc-chip-x{min-height:28px;min-width:28px;padding:0 6px;border:0;background:transparent;color:var(--muted);font-size:13px}
+.bc-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--fc-dot,var(--muted));flex:none}
+.bc-log{flex:1;min-height:0;overflow:auto;padding:4px 16px 8px;display:flex;flex-direction:column;gap:2px}
+.bc-log[hidden]{display:none}
+.bc-line{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.bc-line[data-kind=dj]{background:var(--blue-soft);border-radius:10px;padding:8px 8px;border-bottom:0}
+.bc-line[data-kind=bot]{opacity:.8}
+.bc-time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:3px}
+.bc-who{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.bc-name{font-size:15px;font-weight:700;color:var(--ink);background:none;border:0;padding:0;min-height:0;text-align:left}
+button.bc-name:hover{color:var(--accent);background:none;text-decoration:underline}
+.bc-kind{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--accent);color:var(--surface)}
+.bc-line[data-kind=bot] .bc-kind{background:var(--soft);color:var(--muted)}
+.bc-who .fc-star{min-height:28px;padding:0 6px;font-size:16px;border:0;background:transparent;color:var(--muted)}
+.bc-who .fc-star[aria-pressed=true]{color:#e0a100}
+.bc-text{margin:2px 0 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.bc-empty{color:var(--muted);font-size:15px;text-align:center;padding:24px 8px;margin:0}
+.bc-more{margin:0 16px 8px;min-height:38px;font-size:14px}
+.bc-more[hidden]{display:none}
+.bc-status{min-height:0;margin:0 16px;font-size:14px;color:var(--muted)}
+.bc-status:empty{display:none}
+.bc-compose{border-top:1px solid var(--line);padding:12px 16px 16px;display:grid;gap:6px}
+.bc-label{font-size:14px;font-weight:700;color:var(--ink)}
+.bc-input{width:100%;min-height:64px;font-size:15px;resize:vertical}
+.bc-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bc-count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bc-count[data-over=true]{color:var(--bot-bad-ink);font-weight:700}
+.bc-send{min-height:40px;font-size:15px;padding:8px 20px}
+.bc-why{margin:0;font-size:13px;color:var(--muted)}
+.bc-why[hidden]{display:none}
+
+/* 따로 띄운 채팅 창 */
+body.manager-app.bot-chat-page{display:block}
+body.bot-chat-page>aside,body.bot-chat-page>.workspace{display:none!important}
+.bot-chat-full{position:static;height:100dvh;border-left:0}
+
+/* 대시보드: 방송 중에는 방송 현황이 위로 올라간다(workspace.css). 남은 시작하기 할 일(예: 스푼 API 봇 꺼짐)은 그보다 위에 둔다. */
+body[data-program=bot][data-live=on] #bot-setup{order:-4}
+/* 봇 프로그램 대시보드는 창이 넓어도 한 줄로 쌓는다(넓은 창의 두 칸 배치는 예전 통합판 것). 순서는 그린 순서 그대로:
+   방송 현황 → 봇이 방금 한 일 → 예전 기록 → 통장 숫자 → 지난 기록(접힘). 방송 중에도 통장 숫자가 위로 올라가지 않는다. */
+body[data-program=bot][data-workspace-page=home] #content{display:flex;flex-direction:column}
+body[data-program=bot][data-workspace-page=home] #operations-priority{display:grid}
+body[data-program=bot][data-live=on] #manager-stats{order:0}
+body[data-program=bot][data-live=on] #operations-priority{order:-2}
+/* 확인이 필요한 처리가 없으면 그 칸을 숨기고 "봇이 방금 한 일"이 한 줄 전체를 쓴다 */
+#operations-priority.bot-ops{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+#operations-priority.bot-ops:has(>#pending-panel[hidden]){grid-template-columns:minmax(0,1fr)}
+@media(max-width:1050px){#operations-priority.bot-ops{grid-template-columns:minmax(0,1fr)}}
+/* 봇이 한 일 줄: 낱말 가운데서 줄을 바꾸지 않는다 */
+body[data-program=bot] #recent-logs .log-row{font-size:14px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
+body[data-program=bot] #recent-logs{max-height:320px}
+/* 엔진이 답하지 않는 동안: 마지막 숫자를 흐리게(말은 머리 아래 알림 띠가 한 번만) */
+#live-overview[data-down] .dash-live{opacity:.45}
+/* 지난 기록: 접어 둔 한 줄(예전 프로그램 기록 가져오기 칸과 같은 모양) */
+.manager-app .history-fold{margin:0 0 16px}
+.manager-app .history-fold>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-size:14px;list-style:none;cursor:pointer}
+.manager-app .history-fold>summary::-webkit-details-marker{display:none}
+.manager-app .history-fold[open]>summary{margin-bottom:12px}
+/* 어두운 화면: 공용 단추 바탕(workspace.css)이 이름·☆ 단추에 깔리지 않게 */
+body[data-theme=on] .bot-chat .bc-name,body[data-theme=on] .bot-chat .fc-star,body[data-theme=on] .bot-chat .bc-icon,body[data-theme=on] .bot-chat .bc-chip-x{background:transparent;border-color:transparent}
+body[data-theme=on] .bot-chat .bc-tab:not([aria-pressed=true]){background:var(--soft);color:var(--muted)}
+/* 따로 띄운 채팅 창은 좁아도(1000px 아래) 창을 가득 채운다: 위의 "덮는 칸" 규칙(오른쪽 380px 고정)을 이 창에서는 쓰지 않는다. 좁은 창 규칙 뒤에 둔다. */
+.bot-chat-full{position:static;width:auto;box-shadow:none}
+/* 대시보드 "송출과 같이 쓰기" 칸(2026-10-10, studio-together-ui.js): 송출과 이어진 적이 있는 PC 에만 */
+.st-card h3{margin:16px 0 6px;font-size:15px}
+.st-checks{list-style:none;margin:12px 0 6px;padding:0;display:grid;gap:6px}
+.st-checks li{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.5}
+.st-mark{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--muted);font-weight:800;font-size:13px}
+.st-checks li[data-state=ok] .st-mark{background:var(--bot-good);color:var(--surface)}
+.st-checks li[data-state=warn]{color:var(--bot-warn-ink)}
+.st-checks li[data-state=warn] .st-mark{background:var(--bot-warn);color:var(--bot-warn-ink);border:1px solid currentColor}
+.st-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:8px 2px;font-size:15px;border-bottom:1px solid var(--line)}
+.st-row:last-of-type{border-bottom:0}
+.st-row label{display:inline-flex;align-items:center;gap:8px}
+.st-row input[type=checkbox]{width:20px;height:20px}
+.st-row input[type=number]{width:110px;min-height:38px}
+.st-row select{width:auto;min-height:38px}
+.st-row .muted{font-size:13px}
+.st-min{border-bottom:0;margin-top:4px}
+.st-cmds{margin-top:12px}
+.st-cmds summary{cursor:pointer;font-weight:700;font-size:15px}
+.st-cmds ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.st-cmds li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:14px}
+.st-cmds code{padding:2px 8px;border-radius:6px;background:var(--soft);font-size:14px;white-space:nowrap}
+/* 80% 호출 안내: 방송 화면을 가리지 않도록 스크롤과 명확한 선택 두 개. */
+.bot-quota-host:has(> [hidden]){display:none}
+.quota-choice-dialog{width:min(620px,calc(100vw - 40px));max-height:calc(100vh - 48px);overflow:auto;padding:28px;border-radius:18px}
+.quota-choice-dialog h2{font-size:22px;margin:0 0 18px}
+.quota-choice-dialog p{font-size:15px;line-height:1.65;margin:12px 0}
+.quota-choice-dialog .quota-source{font-size:12px;opacity:.7}
+.quota-choice-actions{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:22px}
+.quota-choice-actions button{padding:10px 18px;min-height:44px}
+/* [봇 멈추기](2026-11-17 UI 검토 B4 — [소리 정지] 옆): 한 번 누른 뒤 4초 동안은 빨간 테두리로 "한 번 더 누르면 멈춰요". 멈춘 동안 [봇 다시 켜기]는 주 단추(.primary — tokens.css).
+   [새 소식](B5): 방송 중이라 미뤄 둔 업데이트 소식 — 파란 글·테두리로 눈에 띄게(누르면 바로 본다) */
+.bot-bar #bot-pause[data-armed=true]{border-color:var(--bad-line);color:var(--bad-ink);background:var(--bad-soft)}
+.bot-bar #bot-news{color:var(--accent);border-color:var(--accent)}

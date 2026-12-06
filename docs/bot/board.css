@@ -1,0 +1,690 @@
+/* 방송 상황판·후원 감사 목록(board-ui.js, thanks-ui.js). 방송하면서 1~2초 보고 단추 하나 누르는 화면이라 한 화면에 다 보이게 촘촘히 두되 이름·숫자는 크게.
+   색은 프로그램 토큰(refined-theme.css)을 쓰고, 손님 구분 낱말 띠(처음·N일 만·단골…)의 옅은 색만 여기서 정한다(어두운 화면 값 따로).
+   옅은 강조색은 var(--blue-soft)를 쓰는 자리에서 바로 읽는다(:root 에서 다른 이름으로 담으면 밝은 값으로 굳어 어두운 화면에서 글이 안 보인다). */
+:root{--jb-new:#fff3d6;--jb-new-ink:#7a4b00;--jb-long:#dff5ea;--jb-long1:#c8eedb;--jb-long2:#ade4c9;--jb-long-ink:#0f5e3d;--jb-reg:#e6efff;--jb-reg-ink:#1d4ea8;
+ --jb-back:#ffeadf;--jb-back-ink:#93360f;--jb-gift:#fde7f1;--jb-gift-ink:#99234f;--jb-q:#ece9ff;--jb-q-ink:#3f33a8;--jb-alert:#ffe4e4;--jb-alert-ink:#a11d1d;
+ --jb-good:#1f8a52;--jb-live:#c62828;--jb-on-accent:#fff}
+body[data-theme=on]{--jb-new:#3d3216;--jb-new-ink:#ffd98a;--jb-long:#173a2b;--jb-long1:#1d4a36;--jb-long2:#255d44;--jb-long-ink:#8fe6bd;--jb-reg:#1d2d4d;--jb-reg-ink:#a9c7ff;
+ --jb-back:#3d2519;--jb-back-ink:#ffbf9e;--jb-gift:#3d1a2a;--jb-gift-ink:#ffa6c9;--jb-q:#2c2850;--jb-q-ink:#c7bfff;--jb-alert:#401c1c;--jb-alert-ink:#ffaaaa;
+ --jb-good:#5fd38a;--jb-live:#ff6b7a;--jb-on-accent:#211d3b}
+
+.jb{font-size:15px;line-height:1.5;color:var(--ink);container:jb/inline-size}
+.jb *{box-sizing:border-box}
+.jb [hidden]{display:none!important}
+/* 맨 위 한 줄: 제목 · 탭 · 방송 상태 */
+.jb-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:10px}
+.jb-top h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.jb-note{margin-left:auto;font-size:14px;color:var(--muted)}
+/* 방송 중·더 보기·설정 탭: 모양은 프로그램 공통 탭(tokens.css 3. 탭 — 회색 묶음 안 고른 탭만 흰 칸). 예전 파란 꽉 찬 알약은 다른 화면 탭과 달라 없앴다(2026-11-16). */
+.jb-tabs{display:flex}
+.jb-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.jb-gap{margin-top:12px}
+
+/* 상태 줄(맨 위 줄 오른쪽) · 알림 띠 */
+.jb-status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:14px;color:var(--muted)}
+.jb-top .jb-status{flex:1 1 240px;min-width:0;justify-content:flex-end;flex-wrap:nowrap}
+.jb-st-title{flex:0 1 auto;min-width:0;max-width:20em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jb-live{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.jb-live i{width:10px;height:10px;border-radius:50%;background:var(--jb-live);animation:jb-pulse 1.6s ease-in-out infinite}
+.jb-live.off i{animation:none;background:var(--muted)}
+@keyframes jb-pulse{50%{opacity:.3}}
+.jb-ok{display:inline-flex;align-items:center;gap:6px;color:var(--jb-good);font-weight:600;white-space:nowrap}
+.jb-ok::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.jb-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 10px;padding:8px 14px;border-radius:12px;background:var(--jb-alert);color:var(--jb-alert-ink);font-size:15px;font-weight:700}
+.jb-banner>span{flex:1 1 240px;min-width:0}
+.jb-banner[data-tone=pause]{background:var(--jb-new);color:var(--jb-new-ink)}
+.jb-banner[data-tone=down]{background:var(--soft);color:var(--ink)}
+/* 두 번 연달아 받지 못하면: 숫자와 상태를 흐리게(지난 값이라는 표시) */
+.jb[data-down] .jb-running,.jb[data-down] .jb-num b,.jb[data-down] .jb-hint,.jb[data-down] .jb-status{opacity:.4}
+.jb[data-down] .jb-live i{animation:none;background:var(--muted)}
+
+/* 숫자 세 개: 한 줄, 낮게(90px 안쪽). 왼쪽에 이름과 숫자, 오른쪽에 짧은 글 두 줄까지.
+   숫자는 중간에서 줄이 바뀌지 않는다(11,690 이 "11,69 / 0"이 되지 않게). 아주 좁으면 위아래로. */
+.jb-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@container jb (max-width:420px){.jb-nums{grid-template-columns:minmax(0,1fr)}}
+.jb-num{container-type:inline-size;display:flex;align-items:center;justify-content:space-between;gap:4px 10px;padding:7px 14px;max-height:88px;overflow:hidden}
+.jb-num-main{flex:none;min-width:0}
+.jb-num h3{margin:0;font-size:13px;font-weight:600;color:var(--muted);word-break:keep-all;white-space:nowrap}
+.jb-num b{display:flex;flex-wrap:nowrap;align-items:baseline;column-gap:3px;font-size:28px;font-size:clamp(22px,14cqi,30px);font-weight:800;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:normal;word-break:keep-all;white-space:nowrap}
+.jb-num b small{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:0}
+.jb-hint{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0;font-size:13px;line-height:1.3;color:var(--muted);text-align:right}
+.jb-hint>span{max-width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jb-hint .jb-pill{font-size:12px;padding:0 8px}
+.jb-up{color:var(--jb-good);font-weight:700}
+.jb-down{color:var(--jb-alert-ink);font-weight:700}
+
+/* 진행 중(다른 기능의 칸: 하트 게이지·팀전·경매·신청곡·게임). 칸이 비면 숨긴다. 칸은 한 줄(40px)이고 창이 넓으면 옆으로 나란히.
+   칸의 테두리·바탕은 여기(.jb-run) 한 겹뿐: 칸 안 화면 파일이 스스로 그린 겉 상자(테두리·바탕·안쪽 여백)는 지운다.
+   칸 안 글은 한 줄로 두고 길면 줄인다(…). 맨 오른쪽 '›'는 그 화면을 연다.
+   게임 칸은 단추가 많아 한 줄을 다 쓰고 맨 위에 둔다(문제는 시간이 가니까).
+   신청곡(지금 곡 이름)·경매(물건·1등 닉네임·남은 시간)도 한 줄을 다 쓴다 — 반 칸이면 DJ가 가장 알고 싶은 이름이 잘린다.
+   하트 게이지·팀전처럼 숫자 하나뿐인 칸만 둘씩 나란히. */
+.jb-running{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:6px;margin-top:8px}
+.jb-run{display:flex;align-items:center;gap:4px;min-width:0;min-height:40px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:2px 4px 2px 14px}
+.jb-run[data-widget=games]{grid-column:1/-1;order:-1}
+.jb-run[data-widget=songs],.jb-run[data-widget=auction]{grid-column:1/-1}
+.jb-run-in{flex:1 1 auto;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;gap:6px 10px;overflow:hidden}
+.jb .jb-running .jb-run-in>:only-child{flex:1 1 auto;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;flex-wrap:nowrap}
+.jb .jb-running .jb-run *{overflow-wrap:break-word;word-break:keep-all}
+.jb-run:hover{border-color:var(--accent)}
+.jb-run-k{font-size:14px;color:var(--muted);font-weight:700;white-space:nowrap;flex:none}
+.jb-run-v{font-size:16px;font-weight:800;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.jb-run-in>.jb-run-v{flex:0 0 auto}
+.jb-bar{flex:1 1 80px;height:10px;border-radius:999px;background:var(--soft);overflow:hidden;min-width:48px}
+.jb-bar>span{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.jb .jb-go{flex:none;min-width:30px;min-height:34px;padding:0 8px;border:0;background:transparent;color:var(--muted);font-size:20px;font-weight:700;line-height:1;border-radius:9px!important}
+.jb .jb-go:hover{background:var(--soft);color:var(--accent)}
+/* 진행 중 칸 안의 작은 단추(정답·힌트·넘기기·끝내기·다음 곡) */
+.jb .jb-run-in .jb-mini{flex:none;min-height:32px;padding:3px 11px;font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:9px!important;background:var(--soft);color:var(--ink);white-space:nowrap}
+.jb .jb-run-in .jb-mini.primary{background:var(--accent);border-color:var(--accent);color:var(--jb-on-accent)}
+.jb .jb-run-in .jb-mini[data-armed]{background:var(--jb-alert);border-color:var(--jb-alert-ink);color:var(--jb-alert-ink)}
+
+/* 바로 시작: 켜 두었지만 지금은 하고 있지 않은 것의 시작 단추 한 줄 */
+.jb-starts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.jb-starts-k{font-size:13px;font-weight:700;color:var(--muted);margin-right:2px;white-space:nowrap}
+.jb .jb-start{min-height:32px;padding:3px 12px;font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:999px!important;background:var(--surface);color:var(--ink);white-space:nowrap}
+.jb .jb-start::before{content:"▶";font-size:9px;margin-right:6px;color:var(--accent);vertical-align:1px}
+.jb .jb-start:not(:disabled):hover{border-color:var(--accent);background:var(--surface)}
+.jb .jb-start.jb-confirm::before{content:none}
+
+/* 방송판(2026-10-25): 장면마다 DJ 가 고른 칸 — 작게(한 줄에 셋)·보통(둘)·크게(한 줄). 창이 좁으면 모두 한 줄 */
+.jb-scenebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 8px}
+.jb-scenebar:empty{display:none}
+.jb-scene{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.jb-scene>span{flex:none;white-space:nowrap}
+.jb .jb-scene select,.jb .jb-scene input{width:auto;min-width:120px;min-height:34px;padding:3px 10px;font-size:15px;font-weight:700;color:var(--ink);background:var(--surface);border:1px solid var(--field-line,var(--line));border-radius:10px;max-width:220px}
+/* 한 줄 12칸(2026-11-05): 작게 4 · 보통 6 · 크게 12칸 — 예전 6칸 줄(2·3·6)과 같은 모양. */
+.jb-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:start}
+.jb-grid:empty::before{content:"이 장면에는 칸이 없어요. [칸 고르기] → [＋ 칸 더하기]로 더해 주세요.";grid-column:1/-1;padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
+.jb-cell{grid-column:span 12;min-width:0}
+.jb-cell[data-size=m]{grid-column:span 6}
+.jb-cell[data-size=s]{grid-column:span 4}
+@container jb (max-width:900px){.jb-cell[data-size=s]{grid-column:span 6}}
+@container jb (max-width:620px){.jb-cell[data-size=m],.jb-cell[data-size=s]{grid-column:span 12}}
+/* 칸 크기를 직접 정한 장면(jb-free, board-ui.js 가 칸마다 자리·너비를 계산해 놓는다): 너비는 12칸 줄의 칸 단위, 높이는 10px 단위.
+   아래가 빈 자리로 다음 칸이 올라온다. 상황판이 좁으면(720px 아래) 모두 한 줄 전체로 쌓는다. */
+.jb-grid.jb-free{display:block;position:relative;min-height:40px}
+.jb-grid.jb-free>.jb-cell{position:absolute;left:0;top:0;width:100%;margin:0}
+.jb-grid.jb-free.jb-laid>.jb-cell{transition:left .16s ease,top .16s ease}
+.jb-grid.jb-free.jb-laid>.jb-cell.jb-resizing,.jb-grid.jb-free.jb-laid>.jb-cell.jb-place{transition:none}
+/* 높이를 정한 칸: 그 높이 안에서 내용이 넘치면 칸 안에서 내려 본다(방금 들어온 사람·후원 감사는 목록만 내려 보고 제목은 남는다) */
+.jb-cell[data-h]{display:flex;flex-direction:column}
+.jb-cell[data-h]>*{flex:none}
+.jb-cell[data-h]>:is(.jb-nums,.jb-running,.jb-miss,.jb-starts,.jb-card,.jb-fc,.desk-quiet){flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.jb-cell[data-h]>.jb-card{display:flex;flex-direction:column}
+.jb-cell[data-h]>.jb-card>*{flex:none}
+.jb-cell[data-h]>.jb-card>.jb-rows{flex:1 1 auto;min-height:0;max-height:none}
+.jb-cell[data-h] .jb-num{max-height:none}
+/* 좁은 칸(420px 아래)의 숫자 셋은 위아래로 */
+.jb-cell[data-narrow] .jb-nums{grid-template-columns:minmax(0,1fr)}
+.jb-cell[data-narrow] .jb-num{flex-direction:column;align-items:flex-start;justify-content:center;max-height:none}
+.jb-cell[data-narrow] .jb-hint{align-items:flex-start;text-align:left}
+.jb-cell[data-narrow] .jb-num b{font-size:clamp(20px,17cqi,30px)}
+.jb-grid>.jb-cell>.jb-running,.jb-grid>.jb-cell>.jb-miss,.jb-grid>.jb-cell>.jb-starts{margin-top:0}
+.jb-grid>.jb-cell>[data-sec]{padding:11px 16px 12px}
+.jb-grid:not(.jb-editing)>.jb-cell.jb-empty{display:none}
+.jb-park{display:none!important}
+/* 칸 고르는 동안: 칸마다 점선 테두리와 위 줄(⠿ 이름 · 작게·보통·크게 · ◀ ▶ · 빼기), 빈 칸은 "비어 있어요" */
+.jb-editing>.jb-cell{outline:2px dashed var(--line);outline-offset:3px;border-radius:14px}
+.jb-editing>.jb-cell.jb-drop{outline-color:var(--accent)}
+.jb-cell-edit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin:0 0 6px;padding:4px 6px 4px 10px;border-radius:10px;background:var(--soft)}
+.jb-ce-name{font-size:13px;font-weight:800;color:var(--ink);cursor:grab;user-select:none;white-space:nowrap}
+.jb-ce-acts{display:flex;flex-wrap:wrap;gap:4px}
+.jb .jb-ce-acts button{min-height:28px;padding:2px 9px;font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:8px!important;background:var(--surface);color:var(--ink)}
+.jb .jb-ce-acts button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--jb-on-accent)}
+.jb .jb-ce-acts button:disabled{opacity:.4}
+.jb-editing>.jb-cell.jb-empty::after{content:"지금은 비어 있어요 · 일이 생기면 여기에 보여요";display:block;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:13px}
+.jb-picker{margin:0 0 8px;display:grid;gap:8px}
+.jb-picker[hidden]{display:none}
+.jb-pick-g{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.jb-pick-g h3{margin:0 4px 0 0;font-size:13px;color:var(--muted);font-weight:800;width:100%}
+/* 기능 칸: 이름 · 진행 중 · '›' / 상태 줄 / 막대 / 단추 */
+.jb-fc{display:flex;flex-direction:column;gap:6px;padding:10px 12px 12px 14px}
+.jb-fc[data-state=live]{border-color:var(--accent)}
+.jb-fc[data-state=off]{opacity:.72}
+.jb-fc-head{display:flex;align-items:center;gap:8px;min-width:0}
+.jb-fc-head h3{margin:0;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jb-fc-st{flex:none;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--live,#c62828);color:var(--on-live,#fff)}
+.jb-fc-st[data-st=off]{background:var(--soft);color:var(--muted)}
+.jb-fc-head .jb-go{margin-left:auto}
+.jb-fc-lines{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:14px;color:var(--ink)}
+.jb-fc-lines li{overflow-wrap:anywhere;word-break:keep-all}
+.jb-fc-lines li:first-child{font-weight:700}
+.jb-fc-lines li+li{color:var(--muted)}
+.jb-fc .jb-fc-bar{display:block;flex:none;width:100%;height:10px}
+.jb-fc-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.jb .jb-fc-b{min-height:32px;padding:3px 12px;font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:999px!important;background:var(--surface);color:var(--ink);white-space:nowrap}
+.jb .jb-fc-b:not(:disabled):hover{border-color:var(--accent)}
+
+/* 두 칸: 방금 들어온 사람 · 후원 감사 */
+.jb-two,.jb-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px;margin-top:8px;align-items:start}
+.jb-two>.jb-card{padding:11px 16px 12px}
+/* 방금 들어온 사람: 한 줄 전체 + 안에 작은 칸(처음 · 오랜만 · 단골 · 다시 온 사람), 칸 머리 색 = 그 낱말 띠 색 */
+.jb-two>[data-sec=joins]{grid-column:1/-1}
+.jb-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px;margin-top:8px}
+.jb-groups[hidden]{display:none}
+.jb-group{min-width:0;border:1px solid var(--line);border-radius:12px;padding:0 10px 4px;background:var(--surface);overflow:hidden}
+.jb-group[hidden]{display:none}
+.jb-group h3{display:flex;align-items:center;gap:8px;margin:0 -10px 2px;padding:7px 12px;font-size:14px;font-weight:800}
+.jb-group h3 .jb-count{margin-left:auto;font-size:13px;font-weight:700}
+.jb-group[data-g=first] h3{background:var(--jb-new);color:var(--jb-new-ink)}
+.jb-group[data-g=longAbsent] h3{background:var(--jb-long);color:var(--jb-long-ink)}
+.jb-group[data-g=regular] h3{background:var(--jb-reg);color:var(--jb-reg-ink)}
+.jb-group[data-g=returning] h3{background:var(--jb-back);color:var(--jb-back-ink)}
+.jb-group[data-g=other] h3{background:var(--soft);color:var(--muted)}
+.jb-group .jb-rows{max-height:320px;margin:0}
+.jb-group .jb-row{padding:6px 0}
+.jb-group .jb-empty{padding:8px 0;font-size:13px}
+.jb-group[data-empty="1"]{opacity:.75}
+.jb-more{margin-top:0}
+.jb-stack{display:grid;gap:10px;min-width:0}
+.jb-sec-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.jb-sec-head h2{margin:0;font-size:16px;font-weight:800;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.jb-sec-head h2 small{font-size:13px;font-weight:500;color:var(--muted)}
+.jb-count{background:var(--soft);color:var(--muted);border-radius:999px;padding:0 9px;font-size:13px;font-weight:700}
+.jb-chips{display:flex;flex-wrap:wrap;gap:5px}
+.jb-sec-head .jb-chips{margin-left:auto}
+.jb .jb-chips button{border:1px solid var(--line);background:var(--surface);border-radius:999px!important;padding:3px 12px;min-height:32px;font-size:14px;font-weight:600;color:var(--muted)}
+.jb .jb-chips button[aria-pressed=true],.jb .jb-chips button[aria-pressed=true]:hover{background:var(--accent);border-color:var(--accent);color:var(--jb-on-accent)}
+.jb-rows{list-style:none;margin:4px 0 0;padding:0;max-height:560px;overflow:auto;overscroll-behavior:contain}
+.jb-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
+.jb-row:last-child{border-bottom:0}
+.jb-row.jb-in{animation:jb-in .35s ease-out}
+@keyframes jb-in{from{opacity:0;transform:translateY(-6px)}}
+/* 이름 줄과 작은 글(방금 · 봇이 인사함 …)은 자리가 있으면 한 줄에 이어 둔다 */
+.jb-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 10px;min-width:0}
+.jb-n{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:16px;font-weight:800;min-width:0}
+.jb .jb-name{border:0;background:transparent;padding:0;min-height:var(--target-min,24px);font:inherit;font-weight:800;color:var(--ink);text-align:left;overflow-wrap:anywhere;cursor:pointer;border-radius:4px!important}
+.jb .jb-name:hover{background:transparent;text-decoration:underline}
+/* 줄 안의 ☆(focused-chat.css 의 40px 단추)를 글자 크기에 맞춘다 */
+.jb .jb-n button.fc-star.fc-star{width:28px;min-width:28px;height:28px;min-height:28px;font-size:17px}
+.jb-c{font-size:14px;color:var(--muted);margin-top:1px;overflow-wrap:anywhere}
+.jb-c.jb-quote{color:var(--ink);font-size:15px}
+.jb-row.jb-did .jb-main{opacity:.45}
+/* 들어온 사람·후원 감사 칸이 좁으면(채팅 칸을 열었을 때·좁은 창·화면 크게 보기 — 2026-11-06) 단추를 이름 아래로 내린다.
+   예전에는 단추 둘이 줄의 반을 차지해 이름 · ☆ · jl 번호가 한 줄에 하나씩 세 줄로 쪼개졌다. */
+.jb-cell:is([data-cell=joins],[data-cell=thanks]){container:jbrows/inline-size}
+@container jbrows (max-width:330px){.jb-row{grid-template-columns:minmax(0,1fr);gap:6px}.jb-acts{justify-content:flex-start}}
+.jb-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.jb-empty{display:block;text-align:center;color:var(--muted);padding:18px 0;font-size:15px;list-style:none}
+.jb-newpill{display:block;margin:8px auto 0;border:0!important;background:var(--blue-soft,#eeecff)!important;color:var(--accent)!important;border-radius:999px!important;padding:4px 14px;min-height:34px;font-size:14px;font-weight:700}
+.jb-foot{margin-top:10px}
+
+/* 단추 */
+.jb .jb-btn{border:0;border-radius:11px!important;padding:10px 18px;min-height:44px;font-size:16px;font-weight:700;background:var(--accent);color:var(--jb-on-accent);white-space:nowrap}
+.jb .jb-btn:not(:disabled):hover{background:var(--accent);filter:brightness(1.07)}
+.jb .jb-btn.jb-btn-sm{min-height:36px;padding:6px 14px;font-size:14px;border-radius:10px!important}
+.jb .jb-ghost{border:1px solid var(--btn-line,var(--line));background:var(--btn-bg,var(--surface,#fff));color:var(--btn-ink,var(--ink));border-radius:10px!important;padding:6px 12px;min-height:38px;font-size:14px;font-weight:600;white-space:nowrap}
+.jb .jb-ghost.jb-sm{min-height:var(--control-h-sm,24px);padding:5px 11px;font-size:14px}
+.jb .jb-link{border:0;background:transparent;color:var(--accent);padding:5px 10px;min-height:36px;font-size:14px;font-weight:700;border-radius:10px!important}
+.jb .jb-link:hover{background:var(--blue-soft,#eeecff)}
+/* [인사함]·[감사함]·[답함](2026-11-17 UI 검토 B1): DJ 가 직접 했다는 표시라 단추 테두리 없이 회색 체크 상자 + 글. 눌러 둔 것은 회색 ✓.
+   봇이 채팅에 보내는 [봇 인사 보내기](.jb-greet)는 파란 테두리 + 종이비행기 — 둘이 한눈에 다르게. */
+.jb .jb-chk{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;border-radius:10px!important;padding:5px 8px 5px 4px;min-height:36px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.jb .jb-chk::before{content:"";display:inline-grid;place-items:center;width:16px;height:16px;border-radius:5px;border:2px solid var(--field-line,var(--line));background:var(--surface);flex:none;font-size:12px;line-height:1}
+.jb .jb-chk[aria-pressed=true],.jb .jb-chk[aria-pressed=true]:hover{background:transparent;border-color:transparent;color:var(--muted)}
+.jb .jb-chk[aria-pressed=true]::before{content:"✓";border-color:var(--muted);background:var(--muted);color:var(--surface)}
+.jb .jb-greet{display:inline-flex;align-items:center;gap:5px;min-height:var(--control-h,32px);padding:4px 11px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-size:13px;font-weight:700;white-space:nowrap}
+.jb .jb-greet:not(:disabled):hover{background:var(--blue-soft);color:var(--accent)}
+.jb .jb-greet svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.jb .jb-confirm,.jb .jb-confirm:hover{background:var(--jb-alert)!important;color:var(--jb-alert-ink)!important;border-color:var(--jb-alert-ink)!important}
+
+/* 낱말 띠: 색은 낱말을 돕기만 한다 */
+.jb-pill{display:inline-flex;align-items:center;font-size:13px;font-weight:700;border-radius:999px;padding:0 10px;white-space:nowrap;line-height:1.7}
+.jb-p-new{background:var(--jb-new);color:var(--jb-new-ink)}
+.jb-p-long{background:var(--jb-long);color:var(--jb-long-ink)}
+.jb-p-long[data-level="1"]{background:var(--jb-long1)}
+.jb-p-long[data-level="2"]{background:var(--jb-long2)}
+.jb-p-reg{background:var(--jb-reg);color:var(--jb-reg-ink)}
+.jb-p-back{background:var(--jb-back);color:var(--jb-back-ink)}
+.jb-p-gift{background:var(--jb-gift);color:var(--jb-gift-ink)}
+.jb-p-q{background:var(--jb-q);color:var(--jb-q-ink)}
+.jb-p-alert{background:var(--jb-alert);color:var(--jb-alert-ink)}
+.jb-p-soft{background:var(--soft);color:var(--muted)}
+.jb-p-sub{background:var(--jb-reg);color:var(--jb-reg-ink)}
+.jb-c .jb-p-sub{font-size:12px;padding:0 7px;margin-right:6px;vertical-align:1px}
+
+/* 놓친 질문(있을 때만, 진행 중 줄 바로 아래) · 기다리는 일 알림(.jb-notice: 메뉴판 신청·기록 삭제 요청 — 같은 모양, 글 하나 + 그 화면을 여는 단추) */
+.jb-miss{margin-top:8px;background:var(--jb-q);color:var(--jb-q-ink);border-radius:12px;padding:4px 6px 4px 12px}
+.jb .jb-miss .jb-chk,.jb .jb-miss .jb-link{min-height:30px;padding-top:2px;padding-bottom:2px}
+.jb-miss ul{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.jb-miss li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px}
+.jb-miss li>span:nth-child(2){flex:1 1 200px;min-width:0;overflow-wrap:break-word;word-break:keep-all}
+.jb-miss b{font-weight:800}
+.jb-miss li .jb-pill{background:var(--surface)}
+.jb-miss .jb-sub{color:inherit;opacity:.8;margin:2px 0 2px}
+.jb .jb-miss .jb-qmore{color:var(--jb-q-ink);text-decoration:underline;text-underline-offset:3px;min-height:30px;padding:2px 6px}
+.jb-notice{padding:4px 8px 4px 14px}
+.jb-notice li>span{flex:1 1 200px;min-width:0;font-weight:700;overflow-wrap:break-word;word-break:keep-all}
+.jb .jb-notice .jb-link{color:var(--jb-q-ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.jb .jb-notice .jb-link:hover,.jb .jb-miss .jb-link:hover{background:var(--surface)}
+
+/* 더 보기 */
+.jb-simple{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px;font-size:15px}
+.jb-simple li{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.jb-simple li>span:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.jb-simple li>span:last-child{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.jb-sub{color:var(--muted);font-size:14px;margin:8px 0 0}
+.jb-flow svg{display:block;width:100%;height:96px;margin-top:10px}
+.jb-flow polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.jb-flow line{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.jb-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:10px 0 0;font-size:15px}
+.jb-dl dt{color:var(--muted)}
+.jb-dl dd{margin:0;overflow-wrap:anywhere}
+
+/* 설정 */
+.jb-form{max-width:760px}
+.jb-field{display:grid;gap:6px;margin-top:16px}
+.jb-field>span,.jb-field>label{font-weight:700;font-size:15px}
+.jb-field small{font-size:14px;color:var(--muted)}
+/* 문구에 넣기: 누르면 그 칸의 커서 자리에 넣는다(글로 {nickname}을 외우지 않게) */
+.jb-vars{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.jb-vars>span{font-size:13px;color:var(--muted)}
+.jb .jb-vars button{min-height:30px;padding:3px 12px;border:1px solid var(--line);border-radius:999px!important;background:var(--surface);color:var(--ink);font-size:13px;font-weight:600}
+.jb .jb-vars button:hover{border-color:var(--accent);color:var(--accent);background:var(--surface)}
+.jb .jb-field input,.jb .jb-field select,.jb .jb-field textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--field-line,var(--line));border-radius:10px;background:var(--surface);color:var(--ink);min-height:44px;width:100%}
+.jb .jb-field textarea{min-height:110px}
+.jb-save{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px}
+.jb details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.jb summary{cursor:pointer;font-weight:700;color:var(--muted);font-size:15px}
+
+/* 후원 감사 목록 화면 */
+.jb-lines{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;grid-column:1/-1}
+.jb-lines li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:8px 12px;font-size:15px}
+.jb-lines li span{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+
+/* 촘촘하게(body[data-density=on]): 여백과 단추를 한 단계 더 줄인다 */
+body[data-density=on] .jb-top{margin-bottom:6px}
+body[data-density=on] .jb-top h1{font-size:18px}
+body[data-density=on] .jb .jb-tabs button{min-height:30px;padding:3px 12px}
+body[data-density=on] .jb-card{padding:10px 12px}
+body[data-density=on] .jb-num{padding:6px 12px}
+body[data-density=on] .jb-num b{font-size:clamp(20px,13cqi,26px)}
+body[data-density=on] .jb-running,body[data-density=on] .jb-starts,body[data-density=on] .jb-miss{margin-top:6px}
+body[data-density=on] .jb-run{min-height:38px}
+body[data-density=on] .jb-two{margin-top:6px;gap:6px}
+body[data-density=on] .jb-row{padding:5px 2px}
+body[data-density=on] .jb-n{font-size:15px}
+body[data-density=on] .jb .jb-chk,body[data-density=on] .jb .jb-ghost.jb-sm,body[data-density=on] .jb .jb-chips button{min-height:30px;padding-top:2px;padding-bottom:2px}
+
+@media (max-width:520px){.jb-card{padding:12px}.jb-note{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.jb-live i{animation:none}.jb-row.jb-in{animation:none}}
+
+/* 칸 따로 띄우기(2026-10-25): 칸 ↗ — 칸 위쪽 테두리 오른쪽의 작은 동그라미(마우스를 올리거나 칸 안에 포커스가 있을 때).
+   칸 밖 오른쪽으로 나가면 오른쪽 줄 칸에서 잘려서 테두리 안쪽에 둔다('›'·전체 보기와 겹치지 않게 테두리 위에 걸친다) */
+.jb-cell{position:relative}
+.jb .jb-pop{position:absolute;top:-11px;right:22px;z-index:2;width:24px;height:24px;min-height:0;padding:0;border:1px solid var(--line);border-radius:50%!important;background:var(--surface);color:var(--muted);font-size:14px;font-weight:800;line-height:1;cursor:pointer;opacity:0;transition:opacity .12s;box-shadow:none}
+.jb-cell:hover>.jb-pop,.jb-cell:focus-within>.jb-pop,.jb .jb-pop:focus-visible{opacity:1}
+.jb .jb-pop:hover{color:var(--accent);border-color:var(--accent)}
+.jb-editing .jb-pop{display:none}
+@media (hover:none){.jb .jb-pop{opacity:1}}
+/* 칸 크기·자리 바꾸기(2026-11-05 "웹 창처럼"): 마우스를 올리거나 칸 안에 포커스가 있을 때만 보인다.
+   오른쪽 아래 모서리 = 크기(끌기·화살표 키·두 번 누르면 높이 자동) · 오른쪽 끝 = 너비 · 아래 끝 = 높이 · 왼쪽 위 ⠿ = 끌어 옮기기(↗ 와 마주 보게) */
+/* 모서리 단추는 칸 모서리에 걸친 작은 동그란 네모(↗·⠿ 와 같은 모양) — 칸 안 목록의 스크롤 막대와 겹치지 않게 반쯤 밖에 둔다 */
+.jb .jb-rz-se{position:absolute;right:-8px;bottom:-8px;z-index:4;width:24px;height:24px;min-height:0;padding:0;border:1px solid var(--line);border-radius:8px!important;background:var(--surface);color:var(--muted);cursor:nwse-resize;opacity:0;transition:opacity .12s,color .12s;touch-action:none;box-shadow:none}
+.jb .jb-rz-se::before{content:"";position:absolute;inset:4px;background:linear-gradient(135deg,transparent 0 46%,currentColor 46% 54%,transparent 54% 66%,currentColor 66% 74%,transparent 74% 86%,currentColor 86% 94%,transparent 94%)}
+.jb .jb-rz-se:hover,.jb .jb-rz-se:focus-visible,.jb-resizing>.jb-rz-se{color:var(--accent);border-color:var(--accent);background:var(--surface)}
+.jb .jb-rz-se:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.jb-rz{position:absolute;z-index:3;touch-action:none}
+.jb-rz-e{top:16px;bottom:22px;right:-8px;width:11px;cursor:ew-resize}
+.jb-rz-s{left:16px;right:22px;bottom:-8px;height:11px;cursor:ns-resize}
+.jb-rz::after{content:"";position:absolute;border-radius:3px;background:var(--accent);opacity:0;transition:opacity .12s}
+.jb-rz-e::after{top:0;bottom:0;left:4px;width:3px}
+.jb-rz-s::after{left:0;right:0;top:4px;height:3px}
+.jb-rz:hover::after{opacity:.6}
+.jb .jb-mv{position:absolute;top:-11px;left:22px;z-index:4;display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--muted);font-size:13px;font-weight:800;line-height:1;cursor:grab;user-select:none;opacity:0;transition:opacity .12s;box-shadow:none}
+.jb .jb-mv:hover{color:var(--accent);border-color:var(--accent)}
+.jb .jb-mv:active{cursor:grabbing}
+.jb-cell:hover>.jb-rz-se,.jb-cell:focus-within>.jb-rz-se,.jb-cell:hover>.jb-mv{opacity:1}
+.jb-editing .jb-mv{display:none}
+@media (hover:none){.jb .jb-rz-se,.jb .jb-mv{opacity:1}}
+/* 끄는 동안: 점선 테두리 + "6칸 × 320px" · 커서는 끄는 방향 그대로 · 글자가 잡히지 않게 */
+.jb-grid>.jb-cell.jb-resizing{outline:2px dashed var(--accent);outline-offset:3px;border-radius:14px;z-index:5}
+.jb-size-tag{position:absolute;right:32px;bottom:6px;z-index:6;padding:3px 11px;border-radius:999px;background:var(--accent);color:var(--jb-on-accent);font-size:13px;font-weight:800;line-height:1.5;white-space:nowrap;pointer-events:none;box-shadow:none;font-variant-numeric:tabular-nums}
+.jb[data-rzdir]{user-select:none}
+.jb[data-rzdir=se],.jb[data-rzdir=se] *{cursor:nwse-resize!important}
+.jb[data-rzdir=e],.jb[data-rzdir=e] *{cursor:ew-resize!important}
+.jb[data-rzdir=s],.jb[data-rzdir=s] *{cursor:ns-resize!important}
+/* 끌어 옮기는 동안: 옮기는 칸은 흐리게, 놓일 자리는 놓을 칸 테두리 + 앞(왼쪽·위)·뒤(오른쪽·아래)에 파란 막대 */
+.jb-grid>.jb-cell.jb-dragging{opacity:.4}
+.jb-grid>.jb-cell[data-drop]{outline:2px solid var(--accent);outline-offset:3px;border-radius:14px}
+.jb-grid>.jb-cell[data-drop]::before{content:"";position:absolute;z-index:6;background:var(--accent);border-radius:4px;pointer-events:none;box-shadow:0 0 0 2px var(--surface)}
+.jb-grid>.jb-cell[data-drop=left]::before{left:-9px;top:-4px;bottom:-4px;width:5px}
+.jb-grid>.jb-cell[data-drop=right]::before{right:-9px;top:-4px;bottom:-4px;width:5px}
+.jb-grid>.jb-cell[data-drop=top]::before{top:-9px;left:-4px;right:-4px;height:5px}
+.jb-grid>.jb-cell[data-drop=bottom]::before{bottom:-9px;left:-4px;right:-4px;height:5px}
+.jb-ce-w{align-self:center;font-size:12px;font-weight:800;color:var(--accent);padding:0 4px}
+.jb-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* 제어실(방송 관리 창): 직접 크기를 정한 장면에서도 "놓친 질문" 칸을 직접 정했으면 비어 있을 때 "놓친 질문이 없어요"를 보여 준다(칸 자리가 비지 않게 — 기본 3칸 배치와 같은 모양) */
+body.desk-manager .jb-free:not(.jb-editing)>[data-cell=miss].jb-empty:is([data-w],[data-h]){display:block;padding:0;text-align:left}
+body.desk-manager .jb-free:not(.jb-editing)>[data-cell=miss].jb-empty[data-h]{display:flex}
+body.desk-manager .jb-free>[data-cell=miss]:is([data-w],[data-h]):has([data-miss][hidden])>.desk-quiet{display:block}
+/* 좁은 숫자 칸: 제어실 기본 배치처럼 숫자를 크게, 위아래로 */
+body.desk-manager .jb-cell[data-narrow] .jb-num{min-height:120px;padding:18px 20px}
+body.desk-manager .jb-cell[data-narrow] .jb-num b{font-size:clamp(24px,26cqi,42px)}
+@media (prefers-reduced-motion:reduce){.jb-grid.jb-free.jb-laid>.jb-cell{transition:none}}
+/* 칸 창(card.html): 그 칸만 창 가득 — 탭·장면 줄·안내 글·'›'는 없다 */
+.jb-solo .jb-top,.jb-solo [data-scenebar],.jb-solo [data-picker],.jb-solo .jb-foot,.jb-solo .jb-go,.jb-solo .jb-pop{display:none!important}
+.jb-solo .jb-grid>.jb-cell{grid-column:1/-1}
+.jb-solo .jb-grid:not(.jb-editing)>.jb-cell.jb-empty{display:block}
+.jb-solo .jb-grid>.jb-cell.jb-empty::after{content:"지금은 비어 있어요 · 일이 생기면 여기에 보여요";display:block;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:13px}
+.jb-solo .jb-banner{margin-bottom:8px}
+/* 숫자 칸 창: 좁은 창에서도 셋을 한 줄로(작은 글씨, 1분 변화 글은 숨긴다 — 큰 숫자만) */
+@container jb (max-width:420px){.jb-solo .jb-nums{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.jb-solo .jb-num{flex-direction:column;align-items:flex-start;padding:6px 10px}.jb-solo .jb-num .jb-hint{flex-direction:row;flex-wrap:nowrap;align-items:baseline;gap:4px;max-width:100%;overflow:hidden;font-size:12px;text-align:left}.jb-solo .jb-num b{font-size:clamp(18px,18cqi,26px)}}
+
+/* ── 2026-11-17 UI 검토(B1·B2·B3·B7) ── */
+/* B1 맨 위 한 줄: 탭(방송 중 · 더 보기 · 신청곡 · 후원 감사 · 메뉴판 신청 · 설정) + 방송 상태. 제목 "방송 상황판"은 화면 읽기 프로그램에만(.jb-sr). */
+.jb-top{flex-wrap:nowrap}
+.jb-top>.jb-tabs{flex:none;max-width:100%}
+.jb-top>.jb-status{flex:1 1 0;min-width:0;overflow:hidden}
+@container jb (max-width:820px){.jb-top .jb-st-title{display:none}}
+@container jb (max-width:640px){.jb-top .jb-status .jb-ok{display:none}}
+@container jb (max-width:560px){.jb-top{flex-wrap:wrap}.jb-top>.jb-status{flex-basis:100%;justify-content:flex-start}}
+/* [설정] 탭 맨 위 "화면 배치"(장면 고르기 · 칸 고르기 — 예전에는 [방송 중] 탭 위 셋째 줄) */
+.jb-layout{margin-bottom:12px}
+.jb-layout .jb-scenebar{margin:10px 0 0}
+/* B3 칸 안 스크롤 막대 없이: 방금 들어온 사람·후원 감사는 처음 몇 줄 + "n명(개) 더 보기", 상황판은 바깥 화면 하나만 스크롤한다.
+   (칸 높이를 DJ 가 직접 정한 장면 .jb-cell[data-h] 은 그 높이 안에서 예전처럼 칸 안을 내려 본다) */
+/*   (2026-11-17 최종 검토) 이 둘만 푼다 — "지금 방에 있는 사람"은 300명 방에서도 칸 안에서 내려 보고(560px) "새 항목" 알약이 그 칸을 맨 위로 올린다 */
+.jb .jb-rows[data-list="joins"],.jb [data-sec="thanks"] .jb-rows{max-height:none;overflow:visible}
+.jb .jb-rows-more{display:block;margin:6px 0 0 auto}
+.jb .jb-rows-more[hidden]{display:none}
+/* B7 칸 고르는 동안: 칸마다 [빼기] · [⋯](크기·차례 작은 칸). ⠿ 이름을 끌어 옮긴다. */
+.jb details.jb-ce-more{position:relative;margin:0;padding:0;border:0}
+.jb details.jb-ce-more>summary{display:grid;place-items:center;min-width:32px;min-height:28px;padding:0 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:16px;font-weight:800;line-height:1;cursor:pointer;list-style:none}
+.jb details.jb-ce-more>summary::-webkit-details-marker{display:none}
+.jb details.jb-ce-more>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.jb details.jb-ce-more[open]>summary{border-color:var(--accent);color:var(--accent)}
+.jb-ce-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:8;display:grid;grid-template-columns:auto auto;align-items:center;gap:6px 8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--paper-3,var(--surface));box-shadow:none;white-space:nowrap}
+/* 왼쪽 칸에서 열면 오른쪽으로 편다(board-ui.js toggle — 화면 밖으로 잘리지 않게) */
+.jb-ce-menu[data-side=right]{right:auto;left:0}
+.jb-ce-k{font-size:12px;font-weight:700;color:var(--muted)}
+.jb-ce-row{display:flex;flex-wrap:nowrap;gap:4px}
+/* 칸 고르는 동안에도 칸 줄(3칸 배치)은 그대로 — control-desk.css 의 기본 배치 규칙이 고르는 동안에도 걸린다. 고치는 줄은 칸 위에 얇게. */
+body.desk-manager .desk-default-board>.jb-cell>.jb-cell-edit{margin:0 0 6px}
+/* B11 칸 아래 "예: 밤톨님 어서 오세요!" */
+.jb-example{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.jb-example:empty{display:none}
+/* B2 창이 낮을 때(200% 확대 683×384 · 노트북 + 채팅 칸): 숫자 칸·질문 칸이 첫 화면에 보이게 위쪽 여백과 숫자 칸 높이를 줄인다 */
+@media (max-height:560px){
+ .jb-top{margin-bottom:8px}
+ body.desk-manager .jb-top{gap:8px;margin-bottom:8px}
+ body.desk-manager .desk-default-board .jb-num{min-height:0;padding:10px 14px}
+ body.desk-manager .desk-default-board .jb-num b{font-size:28px}
+ /* 짧은 글(최고·누적·1분 변화·후원 n명)은 숨기지 않고 한 줄로(2026-11-17 최종 검토 — 다 보려면 숫자 칸에 마우스를 올린다: title) */
+ body.desk-manager .desk-default-board .jb-num .jb-hint{flex-direction:row;flex-wrap:nowrap;align-items:baseline;gap:6px;max-width:100%;overflow:hidden;font-size:12px;text-align:left}
+ body.desk-manager .jb-miss{padding:12px 14px}
+ body.desk-manager .jb-miss:not(.jb-notice)::before{font-size:15px;margin-bottom:6px}
+ body.desk-manager .desk-quiet{min-height:0;padding:12px 14px}
+ body.desk-manager .jb-grid{gap:10px}
+}
+/* B3 큰 화면(1920 — 후원 감사 줄 이름과 [감사함]이 933px 떨어졌다): 칸이 넓으면 [감사함]·[인사함]을 그 줄 글 바로 뒤에 둔다 */
+@container jbrows (min-width:700px){.jb-row{grid-template-columns:minmax(0,max-content) auto;justify-content:start;column-gap:28px}}
+
+/* ══ 화이트 갤러리 목록 보기 (2026-11-19 작업 6) ══
+   봇 프로그램(body[data-program=bot])의 상황판 [목록 ›] 보기(.jb[data-view=list] — board-ui.js setView)만 다시 입힌다. 이 줄 아래의 모든 선택자는 body[data-program=bot] 로 시작한다
+   (tests/split/wg-list.test.mjs). 위의 규칙 값은 통합판·송출 봇 칸·통합판의 칸 창이 쓰는 그대로 — 고치지 않는다.
+   봇 프로그램의 칸 창(card.html — card-ui.js 가 body[data-program=bot] 를 붙인다)에는 0절의 줄 단추 모양만 닿는다(칸 창은 data-view 가 없다).
+   시안: 작업 폴더 기획\갈아엎기-20261119\f2\bot-mini.src.html(?state=list). 상자·테두리 없이 여백과 칸 제목(17px)으로만 나누고, 줄 사이 선도 없다.
+   글자 계단 13 · 15 · 17 · 큰 숫자 40. 누르는 곳: 줄 단추 40px · 글 단추 32px. 색은 wg-theme.css 의 --wg-* 만. */
+body[data-program=bot]{
+ --wg-i-right:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E");
+ --wg-i-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+ --wg-i-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+
+/* ── 0. 줄 단추: 안 한 줄 = 테두리 단추(높이 40) · 한 줄 = 초록 ✓ + "감사했어요"(단추 모양 없음). 봇 프로그램의 모든 상황판 줄(목록 보기 · 후원 감사 화면 · 칸 창)에 같게.
+      한 줄의 글은 data-did(감사했어요·인사했어요), 읽어 주는 이름은 aria-label("별사탕님 감사함") + aria-pressed 그대로 ── */
+body[data-program=bot] .jb :is(.jb-chk,.jb-grid .jb-row .jb-chk){justify-content:center;gap:6px;height:40px;min-height:40px;min-width:96px;padding:0 14px;border:1px solid var(--wg-hair-2);border-radius:var(--wg-r-m)!important;background:var(--wg-btn);box-shadow:var(--wg-btn-edge);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:550}
+body[data-program=bot] .jb :is(.jb-chk,.jb-grid .jb-row .jb-chk)::before{content:none}
+body[data-program=bot] .jb :is(.jb-chk,.jb-grid .jb-row .jb-chk):not(:disabled):hover{background:var(--wg-btn-hover);border-color:var(--wg-hair-2);color:var(--wg-ink)}
+body[data-program=bot] .jb :is(.jb-chk,.jb-grid .jb-row .jb-chk)[aria-pressed=true],body[data-program=bot] .jb :is(.jb-chk,.jb-grid .jb-row .jb-chk)[aria-pressed=true]:hover{gap:5px;padding:0;border-color:transparent;background:transparent;box-shadow:none;color:var(--wg-ink-2);font-weight:500}
+body[data-program=bot] .jb :is(.jb-chk,.jb-grid .jb-row .jb-chk)[aria-pressed=true]:not(:disabled):hover{background:var(--wg-wall-2)}
+body[data-program=bot] .jb :is(.jb-chk,.jb-grid .jb-row .jb-chk)[aria-pressed=true]::before{content:"";flex:none;width:16px;height:16px;border:0;border-radius:0;background:var(--wg-ok);-webkit-mask:var(--wg-i-check) center/contain no-repeat;mask:var(--wg-i-check) center/contain no-repeat}
+body[data-program=bot] .jb :is(.jb-chk,.jb-grid .jb-row .jb-chk)[aria-pressed=true][data-did]{font-size:0}
+body[data-program=bot] .jb :is(.jb-chk,.jb-grid .jb-row .jb-chk)[aria-pressed=true][data-did]::after{content:attr(data-did);font-size:var(--wg-t-sm)}
+/* (:is(.jb-chk,.jb-grid .jb-row .jb-chk) — 같은 단추를 가리키되 calm-onair.css 의 줄 단추 규칙(.jb .jb-grid .jb-row :is(.jb-chk…) 13px)보다 무겁게) */
+/* [봇 인사 보내기]: 글 단추(밑줄) — 봇이 채팅에 보내는 일이라 [인사함] 테두리 단추와 다르게 */
+body[data-program=bot] .jb .jb-greet{height:40px;min-height:40px;padding:0 8px;border:0;border-radius:var(--wg-r-s)!important;background:transparent;box-shadow:none;color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:550;text-decoration:underline;text-decoration-color:var(--wg-hair-2);text-decoration-thickness:1px;text-underline-offset:3px}
+body[data-program=bot] .jb .jb-greet:not(:disabled):hover{background:var(--wg-wall-2);color:var(--wg-ink)}
+body[data-program=bot] .jb .jb-greet svg{display:none}
+/* 봇이 인사함 ✓(회색 — 초록 ✓ 는 DJ 가 직접 한 일에만) */
+body[data-program=bot] .jb .jb-botok::after{content:"";display:inline-block;width:14px;height:14px;margin-left:3px;vertical-align:-2px;background:currentColor;-webkit-mask:var(--wg-i-check) center/contain no-repeat;mask:var(--wg-i-check) center/contain no-repeat}
+
+/* ── 1. 바깥 · 맨 윗줄(‹ 상황판 · 방 제목 · · · 장면 ▾ · 칸 바꾸기) ── */
+body[data-program=bot] #content:has(>.jb[data-view=list]){padding:0 40px 24px}
+body[data-program=bot] .jb[data-view=list]{max-width:1240px;font-size:var(--wg-t-sm);line-height:1.45;color:var(--wg-ink);letter-spacing:-.012em;word-break:keep-all}
+body[data-program=bot] .jb[data-view=list]>.wg-backrow{display:flex;align-items:center;gap:4px;height:52px;margin:0 0 0 -10px}
+body[data-program=bot] .jb[data-view=list] .wg-room{min-width:0;margin-left:10px;color:var(--wg-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-program=bot] .jb[data-view=list] .wg-sp{flex:1}
+body[data-program=bot] .jb[data-view=list] .wg-tools{display:flex;flex:none;align-items:center;gap:4px}
+body[data-program=bot] .jb[data-view=list]:not([data-wgtab=live]) .wg-tools{display:none}
+body[data-program=bot] .jb[data-view=list] .wg-scene{position:relative;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 10px;border-radius:var(--wg-r-s);color:var(--wg-ink-2);font-size:var(--wg-t-sm);font-weight:500;white-space:nowrap}
+body[data-program=bot] .jb[data-view=list] .wg-scene:hover{background:var(--wg-wall)}
+body[data-program=bot] .jb[data-view=list] .wg-scene::after{content:"";position:absolute;right:6px;top:8px;width:16px;height:16px;background:var(--wg-ink-2);pointer-events:none;-webkit-mask:var(--wg-i-down) center/contain no-repeat;mask:var(--wg-i-down) center/contain no-repeat}
+body[data-program=bot] .jb[data-view=list] .wg-scene select{appearance:none;-webkit-appearance:none;width:auto;min-width:0;max-width:180px;height:32px;min-height:0;margin:0;padding:0 22px 0 0;field-sizing:content;border:0;border-radius:var(--wg-r-s);background:transparent;box-shadow:none;color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:650;letter-spacing:inherit;cursor:pointer;text-overflow:ellipsis}
+body[data-program=bot] .jb[data-view=list] .wg-tool{display:inline-flex;align-items:center;gap:6px;height:32px;min-height:0;padding:0 10px;border:0;border-radius:var(--wg-r-s)!important;background:transparent;box-shadow:none;color:var(--wg-ink-2);font-size:var(--wg-t-sm);font-weight:500;white-space:nowrap}
+body[data-program=bot] .jb[data-view=list] .wg-tool:not(:disabled):hover{background:var(--wg-wall);color:var(--wg-ink)}
+body[data-program=bot] .jb[data-view=list] :is(.wg-tool,.wg-conn-acts,.sg-l-next) svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--wg-ink-2);stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── 2. 탭 줄: 조용한 글 탭(고른 탭만 먹색 + 밑줄) · 오른쪽에 방송 상태(방 제목은 윗줄, 연결은 아래 연결 상태 칸) ── */
+body[data-program=bot] .jb[data-view=list]>.jb-top{display:flex;flex-wrap:nowrap;align-items:center;gap:16px;min-height:36px;margin:0 0 6px}
+body[data-program=bot] .jb[data-view=list] .jb-tabs{gap:2px;width:auto;margin:0 0 0 -10px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+body[data-program=bot] .jb[data-view=list] .jb-tabs>button{position:relative;height:32px;min-height:0;padding:0 10px;border:0;border-radius:var(--wg-r-s)!important;background:transparent;box-shadow:none;color:var(--wg-ink-2);font-size:var(--wg-t-sm);font-weight:500;white-space:nowrap}
+body[data-program=bot] .jb[data-view=list] .jb-tabs>button:not(:disabled):hover{background:var(--wg-wall);box-shadow:none;color:var(--wg-ink)}
+body[data-program=bot] .jb[data-view=list] .jb-tabs>button[aria-current=page],body[data-program=bot] .jb[data-view=list] .jb-tabs>button[aria-current=page]:not(:disabled):hover{background:transparent;box-shadow:none;color:var(--wg-ink);font-weight:650}
+body[data-program=bot] .jb[data-view=list] .jb-tabs>button[aria-current=page]::after{content:"";position:absolute;left:10px;right:10px;bottom:1px;height:2px;border-radius:1px;background:var(--wg-ink)}
+body[data-program=bot] .jb[data-view=list] .jb-top>.jb-status{gap:4px 12px;font-size:var(--wg-t-sm);color:var(--wg-ink-2)}
+body[data-program=bot] .jb[data-view=list] .jb-live{gap:7px;font-weight:500;color:var(--wg-ink-2)}
+body[data-program=bot] .jb[data-view=list] .jb-live i{width:8px;height:8px;background:var(--wg-air)}
+body[data-program=bot] .jb[data-view=list] .jb-live.off i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--wg-ink-3)}
+body[data-program=bot] .jb[data-view=list] .jb-top :is(.jb-st-title,.jb-ok){display:none}
+body[data-program=bot] .jb[data-view=list] .jb-banner{margin:0 0 10px;padding:8px 14px;border-radius:var(--wg-r-m);background:var(--wg-warn-soft);color:var(--wg-warn);font-size:var(--wg-t-sm);font-weight:600}
+body[data-program=bot] .jb[data-view=list] .jb-banner[data-tone=down]{background:var(--wg-wall);color:var(--wg-ink)}
+
+/* ── 3. 숫자 한 줄: 청취자 23명 최고 31 누적 58 · 하트 412 1분 동안 +20 · 후원 350스푼 후원한 사람 3명 ── */
+body[data-program=bot] .jb[data-view=list] .jb-nums{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 52px;margin:0 0 4px;padding:4px 0 14px;white-space:nowrap}
+body[data-program=bot] .jb[data-view=list] .jb-nums .jb-num{container-type:normal;display:flex;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:10px;min-height:0;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+body[data-program=bot] .jb[data-view=list] .jb-nums .jb-num-main{display:flex;align-items:baseline;gap:10px}
+body[data-program=bot] .jb[data-view=list] .jb-nums .jb-num h3{font-size:var(--wg-t-sm);font-weight:450;color:var(--wg-ink-2)}
+body[data-program=bot] .jb[data-view=list] .jb-nums .jb-num-main b{font-size:40px;font-weight:600;line-height:1;letter-spacing:-.045em;color:var(--wg-ink)}
+body[data-program=bot] .jb[data-view=list] .jb-nums .jb-num-main b small{margin-left:0;font-size:var(--wg-t-sm)!important;font-weight:500;color:var(--wg-ink-2);letter-spacing:-.01em}
+body[data-program=bot] .jb[data-view=list] .jb-nums .jb-num .jb-hint{flex-direction:row;flex-wrap:nowrap;align-items:baseline;gap:10px;max-width:none;margin-left:2px;font-size:var(--wg-t-sm);line-height:1.45;color:var(--wg-ink-2);text-align:left;overflow:visible;font-variant-numeric:tabular-nums}
+body[data-program=bot] .jb[data-view=list] .jb-nums .jb-hint>span{overflow:visible}
+body[data-program=bot] .jb[data-view=list] .jb-nums .jb-hint b{display:inline;margin-left:3px;font-size:inherit;font-weight:600;letter-spacing:0;color:var(--wg-ink)}
+
+/* ── 4. 칸: 상자·테두리·그림자 없이. 칸 제목 17px, 수·덧글은 15px 덧글 색 ── */
+body[data-program=bot] .jb[data-view=list] :is(.jb-card,.jb-miss,.jb-starts,.jb-run){margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:inherit}
+body[data-program=bot] .jb[data-view=list] .jb-miss::before{content:none}
+body[data-program=bot] .jb[data-view=list] .desk-quiet{display:none}
+body[data-program=bot] .jb[data-view=list] .jb-grid>.jb-cell>:is(.jb-card,.jb-miss,.jb-starts),body[data-program=bot] .jb[data-view=list] .jb-running>.jb-run,body[data-program=bot] .jb[data-view=list] .wg-conn{margin-bottom:14px}
+body[data-program=bot] .jb[data-view=list] .jb-sec-head{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:36px}
+body[data-program=bot] .jb[data-view=list] .jb-sec-head h2{flex-wrap:nowrap;gap:8px;min-width:0;font-size:var(--wg-t-md);font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+body[data-program=bot] .jb[data-view=list] .jb-count{padding:0;border-radius:0;background:transparent;color:var(--wg-ink-2);font-size:var(--wg-t-sm);font-weight:600;font-variant-numeric:tabular-nums}
+body[data-program=bot] .jb[data-view=list] .jb-sub{margin:4px 0 0;font-size:var(--wg-t-sm);color:var(--wg-ink-2)}
+body[data-program=bot] .jb[data-view=list] .wg-quiet{display:flex;align-items:center;min-height:48px;margin:0;color:var(--wg-ink-2)}
+/* 글 단추(전체 보기 › · n명 더 보기 › · 지우기) */
+body[data-program=bot] .jb[data-view=list] .jb-link{display:inline-flex;align-items:center;gap:2px;height:32px;min-height:0;padding:0 10px;border:0;border-radius:var(--wg-r-s)!important;background:transparent;box-shadow:none;color:var(--wg-ink-2);font-size:var(--wg-t-sm);font-weight:500;text-decoration:none;white-space:nowrap}
+body[data-program=bot] .jb[data-view=list] .jb-link:not(:disabled):hover{background:var(--wg-wall);color:var(--wg-ink)}
+body[data-program=bot] .jb[data-view=list] .jb-sec-head>.jb-link{margin-left:auto;margin-right:-6px;padding-right:6px}
+body[data-program=bot] .jb[data-view=list] :is(.jb-sec-head>.jb-link,.jb-rows-more,.jb-qmore[data-qmore=all])::after{content:"";flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:var(--wg-i-right) center/contain no-repeat;mask:var(--wg-i-right) center/contain no-repeat}
+body[data-program=bot] .jb[data-view=list] :is(.jb-rows-more,.jb-qmore){display:flex;gap:6px;width:fit-content;height:40px;margin:0 0 0 -12px;padding:0 8px 0 12px}
+body[data-program=bot] .jb[data-view=list] .jb-rows-more+.jb-rows-more{margin-top:-4px}
+/* 높이를 정한 칸(.jb-cell[data-h] — 칸 안에서 내려 본다, 위 113줄 overflow:auto): 줄의 바깥 여백(-12px)이 가로 스크롤을 만들지 않게 내려 보는 상자 자체를 12px 넓히고 안쪽을 12px 띄운다 */
+body[data-program=bot] .jb[data-view=list] .jb-cell[data-h]>:is(.jb-card,.jb-miss,.jb-running,.jb-starts,.jb-fc){margin-inline:-12px;padding-inline:12px}
+/* 그 상자가 통째로 내려가게: 줄 묶음을 줄이지 않는다(줄이면 줄이 아래 [n명 더 보기]·[방금 나간 사람 보기] 위로 겹친다) */
+body[data-program=bot] .jb[data-view=list] .jb-cell[data-h]>.jb-card>.jb-rows{flex:none}
+
+/* ── 5. 줄(후원 감사 · 방금 들어온 사람 · 방에 있는 사람): 높이 50, 선 없음, 올리면 벽색 ── */
+body[data-program=bot] .jb[data-view=list] .jb-rows{margin:0 -12px;padding:0}
+body[data-program=bot] .jb[data-view=list] .jb-row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;min-height:50px;padding:5px 12px;border:0;border-radius:var(--wg-r-m);transition:background .12s var(--wg-ease)}
+body[data-program=bot] .jb[data-view=list] .jb-row:hover{background:var(--wg-wall)}
+body[data-program=bot] .jb[data-view=list] .jb-row .jb-main{flex:1 1 120px;flex-wrap:nowrap;align-items:center;gap:12px;min-width:0;opacity:1}
+body[data-program=bot] .jb[data-view=list] .jb-row .jb-n{flex:none;flex-wrap:nowrap;gap:6px;max-width:100%;font-size:var(--wg-t-sm);font-weight:650;letter-spacing:-.02em}
+body[data-program=bot] .jb[data-view=list] .jb-row .jb-name{min-width:60px;max-width:11em;min-height:40px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+body[data-program=bot] .jb[data-view=list] .jb-row .jb-name:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+body[data-program=bot] .jb[data-view=list] .jb-row .jb-c{flex:1 1 0;min-width:0;margin:0;font-size:var(--wg-t-sm);color:var(--wg-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-program=bot] .jb[data-view=list] .jb-row .jb-acts{flex:none;flex-wrap:nowrap;align-items:center;gap:4px;margin-left:auto}
+body[data-program=bot] .jb[data-view=list] .jb-row.jb-did,body[data-program=bot] .jb[data-view=list] .jb-row.jb-did :is(.jb-name,.jb-p-gift,.jb-say){color:var(--wg-ink-2)}
+body[data-program=bot] .jb[data-view=list] .jb-row.jb-did .jb-name{font-weight:550}
+body[data-program=bot] .jb[data-view=list] li.jb-empty{display:flex;align-items:center;min-height:48px;padding:0 12px;font-size:var(--wg-t-sm);color:var(--wg-ink-2);text-align:left}
+/* 후원 감사 줄: 이름 · 100스푼 “한마디” · · · 6분 전 · [감사함] */
+body[data-program=bot] .jb[data-view=list] .jb-p-gift{padding:0;border-radius:0;background:transparent;color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:600;line-height:inherit;font-variant-numeric:tabular-nums}
+body[data-program=bot] .jb[data-view=list] .jb-row .jb-c:has(>[data-ago]){display:flex;align-items:center;gap:12px;font-size:0}
+body[data-program=bot] .jb[data-view=list] .jb-row .jb-c:has(>[data-ago])>span{flex:none;font-size:var(--wg-t-sm)}
+body[data-program=bot] .jb[data-view=list] .jb-row .jb-c:has(>[data-ago])>.jb-dot{display:none}
+body[data-program=bot] .jb[data-view=list] .jb-row .jb-c:has(>[data-ago])>.jb-say{flex:1 1 0;min-width:0;color:var(--wg-ink);overflow:hidden;text-overflow:ellipsis}
+body[data-program=bot] .jb[data-view=list] .jb-row .jb-c:has(>[data-ago])>[data-ago]{margin-left:auto}
+body[data-program=bot] .jb[data-view=list] .jb-row .jb-c:has(>[data-ago])>.jb-say~[data-ago]{margin-left:0}
+/* 방금 들어온 사람: 제목 오른쪽에 "10분 동안 12명 · 5분 전보다 +3명" */
+body[data-program=bot] .jb[data-view=list] [data-sec=joins] .jb-sec-head h2{flex:1}
+body[data-program=bot] .jb[data-view=list] [data-c=joins]{display:inline-flex;gap:12px;margin-left:auto;font-weight:450;white-space:nowrap}
+body[data-program=bot] .jb[data-view=list] [data-c=joins] b{font-weight:600;color:var(--wg-ink)}
+body[data-program=bot] .jb[data-view=list] .jb-row .jb-n button.fc-star.fc-star{width:32px;min-width:32px;height:32px;min-height:32px}
+body[data-program=bot] .jb[data-view=list] [data-list=joins] .jb-c{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;font-size:var(--wg-t-sm)}
+body[data-program=bot] .jb[data-view=list] [data-list=joins] .jb-c-t{flex:none;order:-1}
+/* jl 번호(눌러 복사): 상자 없이 작은 덧글로 */
+body[data-program=bot] .jb[data-view=list] .jb-row .lid:focus-visible{outline-offset:-2px}
+body[data-program=bot] .jb[data-view=list] .jb-row .lid{flex:0 1 auto;min-width:0;overflow:hidden;padding:0 4px;border-color:transparent;background:transparent;color:var(--wg-ink-2);font-size:var(--wg-t-xs);font-weight:500}
+
+/* ── 6. 질문 · 기다리는 일(같은 줄 모양): 닉네임 “질문” · · · 3분 전 · 지우기 · [답함] ── */
+body[data-program=bot] .jb[data-view=list] .jb-miss ul{display:block;margin:0 -12px}
+body[data-program=bot] .jb[data-view=list] .jb-miss li{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;min-height:50px;padding:5px 12px;border:0;border-radius:var(--wg-r-m);font-size:var(--wg-t-sm);transition:background .12s var(--wg-ease)}
+body[data-program=bot] .jb[data-view=list] .jb-miss li:hover{background:var(--wg-wall)}
+body[data-program=bot] .jb[data-view=list] .jb-miss li>.jb-pill{display:none}
+body[data-program=bot] .jb[data-view=list] .jb-miss li>span:nth-child(2){flex:1 1 0;min-width:0;display:flex;align-items:baseline;gap:12px;font-size:var(--wg-t-sm);line-height:1.45}
+body[data-program=bot] .jb[data-view=list] .jb-miss li b{flex:none;min-width:60px;font-weight:650;letter-spacing:-.02em}
+body[data-program=bot] .jb[data-view=list] .jb-miss li small{display:inline;flex:none;margin-left:auto;font-size:var(--wg-t-sm)!important;color:var(--wg-ink-2);white-space:nowrap}
+body[data-program=bot] .jb[data-view=list] .jb-miss li>.jb-chk{min-height:40px;padding:0 14px}
+body[data-program=bot] .jb[data-view=list] .jb-miss li>.jb-link[data-dismiss]{height:40px;margin-right:4px;padding:0 8px;color:var(--wg-ink-2);font-weight:500}
+body[data-program=bot] .jb[data-view=list] .jb-notice li>span{flex:1 1 0;min-width:0;font-weight:450}
+body[data-program=bot] .jb[data-view=list] .jb-notice li>.jb-link{justify-content:center;height:40px;min-width:84px;padding:0 14px;border:1px solid var(--wg-hair-2);border-radius:var(--wg-r-m)!important;background:var(--wg-btn);box-shadow:var(--wg-btn-edge);color:var(--wg-ink);font-weight:550;text-decoration:none}
+body[data-program=bot] .jb[data-view=list] .jb-notice li>.jb-link:not(:disabled):hover{background:var(--wg-btn-hover)}
+body[data-program=bot] .jb[data-view=list] .jb-miss .jb-qmore{color:var(--wg-ink-2);text-decoration:none}
+
+/* ── 7. 신청곡 칸(songs-ui.js listWidgetHtml) · 그 밖의 진행 중 칸 · 바로 시작 칸 ──
+      무대가 이미 보여 주는 것은 접어 둔다: 진행 중 게임이 하나뿐이면 그 칸, 바로 시작이 무대 아래 줄에 다 들어가면 그 칸(board-ui.js 가 data-wg-games · data-wg-starts 를 붙인다).
+      칸 고르는 동안(jb-editing)에는 모두 보인다. */
+body[data-program=bot] .jb[data-view=list] .jb-running{display:block;margin:0}
+body[data-program=bot] .jb[data-view=list] .jb-run{display:flex;align-items:center;gap:8px;min-height:50px}
+body[data-program=bot] .jb[data-view=list]:not([data-wg-games]) .jb-grid:not(.jb-editing) .jb-run:not([data-widget=songs]){display:none}
+body[data-program=bot] .jb[data-view=list]:not([data-wg-starts]) .jb-grid:not(.jb-editing)>.jb-cell[data-cell=starts]{display:none}
+body[data-program=bot] .jb[data-view=list] .jb-run[data-widget=songs]{display:block;min-height:0}
+body[data-program=bot] .jb[data-view=list] .jb-run[data-widget=songs]>.jb-go{display:none}
+body[data-program=bot] .jb[data-view=list] .jb-run[data-widget=songs]>.jb-run-in{display:block;overflow:visible}
+body[data-program=bot] .jb[data-view=list] .jb-run-k{font-size:var(--wg-t-sm);font-weight:650;color:var(--wg-ink)}
+body[data-program=bot] .jb[data-view=list] .jb-run-v{font-size:var(--wg-t-sm);font-weight:600}
+body[data-program=bot] .jb[data-view=list] .jb-go{color:var(--wg-ink-2)}
+body[data-program=bot] .jb[data-view=list] .jb-go:hover{background:var(--wg-wall);color:var(--wg-ink)}
+body[data-program=bot] .jb[data-view=list] .jb-run-in .jb-mini{min-height:32px;border-color:var(--wg-hair-2);border-radius:var(--wg-r-s)!important;background:var(--wg-btn);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:550}
+body[data-program=bot] .jb[data-view=list] .jb-run-in .jb-mini.primary{border-color:var(--wg-ink);background:var(--wg-ink);color:var(--wg-on-ink)}
+body[data-program=bot] .jb[data-view=list] .jb-run-in .jb-mini[data-armed]{border-color:var(--wg-warn-edge);background:var(--wg-warn-soft);color:var(--wg-warn)}
+body[data-program=bot] .jb[data-view=list] .sg-l{display:block}
+body[data-program=bot] .jb[data-view=list] .sg-l-state{display:inline-flex;align-items:center;gap:7px;margin-left:auto;color:var(--wg-ink-2);white-space:nowrap}
+body[data-program=bot] .jb[data-view=list] .sg-l-state i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--wg-ok)}
+body[data-program=bot] .jb[data-view=list] .sg-l-state[data-open=false] i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--wg-ink-3)}
+body[data-program=bot] .jb[data-view=list] .sg-l .jb-sec-head>.jb-ghost{margin:0 0 0 2px}
+body[data-program=bot] .jb[data-view=list] .jb-ghost.jb-sm{font-size:var(--wg-t-sm);font-weight:550}
+body[data-program=bot] .jb[data-view=list] .sg-l .jb-sec-head>.jb-link{margin-left:0}
+body[data-program=bot] .jb[data-view=list] .sg-l-rows{list-style:none;margin:0 -12px;padding:0}
+body[data-program=bot] .jb[data-view=list] .sg-l-rows li{display:flex;align-items:center;gap:12px;min-height:50px;padding:5px 12px;border-radius:var(--wg-r-m);transition:background .12s var(--wg-ease)}
+body[data-program=bot] .jb[data-view=list] .sg-l-rows li:hover{background:var(--wg-wall)}
+body[data-program=bot] .jb[data-view=list] .sg-l-tag{flex:none;width:36px;color:var(--wg-ink-2)}
+body[data-program=bot] .jb[data-view=list] .sg-l-say{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-program=bot] .jb[data-view=list] .sg-l-say b{margin-right:8px;font-weight:600}
+body[data-program=bot] .jb[data-view=list] .sg-l-say i{font-style:normal;color:var(--wg-ink-2)}
+body[data-program=bot] .jb[data-view=list] .jb-starts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+body[data-program=bot] .jb[data-view=list] .jb-starts-k{display:flex;align-items:center;width:100%;min-height:36px;margin:0;font-size:var(--wg-t-md);font-weight:700;letter-spacing:-.02em;color:var(--wg-ink)}
+body[data-program=bot] .jb[data-view=list] .jb-start{min-height:40px;padding:0 16px 0 12px;border:1px solid var(--wg-hair-2);border-radius:var(--wg-r-m)!important;background:var(--wg-btn);box-shadow:var(--wg-btn-edge);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:550}
+body[data-program=bot] .jb[data-view=list] .jb-start::before{color:var(--wg-ink)}
+body[data-program=bot] .jb[data-view=list] .jb-start:not(:disabled):hover{border-color:var(--wg-hair-2);background:var(--wg-btn-hover)}
+body[data-program=bot] .jb[data-view=list] :is(.jb-confirm,.jb-confirm:hover){border-color:var(--wg-warn-edge)!important;background:var(--wg-warn-soft)!important;color:var(--wg-warn)!important}
+
+/* ── 8. 연결 상태: ● 모두 정상 + 확인된 것들 · [다시 연결] [놓친 소리 보기] ── */
+body[data-program=bot] .jb[data-view=list] .wg-connhome:empty{display:none}
+body[data-program=bot] .jb[data-view=list] .wg-conn-line{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-height:48px;margin:0;font-weight:550}
+body[data-program=bot] .jb[data-view=list] .wg-conn-line i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--wg-ok)}
+body[data-program=bot] .jb[data-view=list] .wg-conn-line[data-tone=warn]{color:var(--wg-warn)}
+body[data-program=bot] .jb[data-view=list] .wg-conn-line[data-tone=warn] i{background:var(--wg-warn)}
+body[data-program=bot] .jb[data-view=list] .wg-conn-line[data-tone=idle] i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--wg-ink-3)}
+body[data-program=bot] .jb[data-view=list] .wg-conn-sub{font-weight:450;color:var(--wg-ink-2)}
+body[data-program=bot] .jb[data-view=list] .wg-conn-acts{display:flex;flex-wrap:wrap;gap:8px}
+body[data-program=bot] .jb[data-view=list] .wg-conn-acts button{display:inline-flex;align-items:center;gap:6px;font-size:var(--wg-t-sm);font-weight:550}
+
+/* ── 9. 칸 줄: 기본 장면은 시안의 두 줄(왼쪽 62 = 후원 감사 · 질문 · 신청곡 · 기다리는 일 / 오른쪽 38 = 방금 들어온 사람 · 연결 상태), 숫자는 맨 위 한 줄.
+      DJ 가 고친 장면(12칸 줄 · 직접 놓은 칸)은 자리 그대로, 겉모양만. 좁으면 한 줄로(후원 감사 다음이 방금 들어온 사람) ── */
+body[data-program=bot] .jb[data-view=list] .jb-grid{gap:0 40px}
+body[data-program=bot] .jb[data-view=list] .jb-grid.jb-free{gap:16px 24px}
+body[data-program=bot] .jb[data-view=list] .jb-grid.jb-editing{row-gap:16px}
+body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);grid-template-rows:none;gap:0 56px;align-items:start}
+body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board.jb-editing{row-gap:16px}
+body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board>.jb-cell{grid-column:1;margin:0}
+body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board>.jb-cell[data-cell=nums]{grid-column:1/-1;grid-row:1}
+body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board>.jb-cell[data-cell=thanks]{grid-row:2}
+body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board>.jb-cell[data-cell=miss]{grid-row:3}
+body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board>.jb-cell[data-cell=running]{grid-row:4}
+body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board>.jb-cell[data-cell=notices]{grid-row:5}
+body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board>.jb-cell[data-cell=starts]{grid-row:6}
+body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board>.jb-cell[data-cell=joins]{grid-column:2;grid-row:2/8}
+@container jb (max-width:1020px){
+ body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board{grid-template-columns:minmax(0,56fr) minmax(0,44fr);gap:0 32px}
+ body[data-program=bot] .jb[data-view=list] .jb-nums{gap:6px 36px}
+}
+@container jb (max-width:760px){
+ body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board{grid-template-columns:minmax(0,1fr)}
+ body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board>.jb-cell[data-cell=joins]{grid-column:1;grid-row:3}
+ body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board>.jb-cell[data-cell=miss]{grid-row:4}
+ body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board>.jb-cell[data-cell=running]{grid-row:5}
+ body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board>.jb-cell[data-cell=notices]{grid-row:6}
+ body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board>.jb-cell[data-cell=starts]{grid-row:7}
+ body[data-program=bot] .jb[data-view=list] .jb-nums{gap:4px 20px;padding:2px 0 10px}
+ body[data-program=bot] .jb[data-view=list] .jb-nums .jb-num{gap:6px}
+ body[data-program=bot] .jb[data-view=list] .jb-nums .jb-num-main b{font-size:var(--wg-t-lg)}
+ body[data-program=bot] .jb[data-view=list] .wg-room{display:none}
+}
+/* 줄이 좁으면(방금 들어온 사람 칸 430px 아래) jl 번호는 접는다 — 더 보기 탭의 방에 있는 사람·청취자 카드에 그대로 있다. 잘린 글자("jl-")를 보이지 않게 */
+@container jbrows (max-width:430px){body[data-program=bot] .jb[data-view=list] [data-list=joins] .lid{display:none}}
+@media (max-width:1100px){body[data-program=bot] #content:has(>.jb[data-view=list]){padding:0 32px 16px}}
+@media (max-width:900px){
+ body[data-program=bot] #content:has(>.jb[data-view=list]){padding:0 16px 12px}
+ body[data-program=bot] .jb[data-view=list]>.wg-backrow{height:44px}
+}
+/* 기능 칸(장면에 더한 미니게임·신청곡 … 칸): 이름 17px · 상태 낱말 · 줄 · 단추 */
+body[data-program=bot] .jb[data-view=list] .jb-fc{gap:4px;margin-bottom:14px;padding:0;opacity:1}
+body[data-program=bot] .jb[data-view=list] .jb-fc-head{min-height:36px}
+body[data-program=bot] .jb[data-view=list] .jb-fc-head h3{font-size:var(--wg-t-md);font-weight:700;letter-spacing:-.02em}
+body[data-program=bot] .jb[data-view=list] .jb-fc-st{padding:0;border-radius:0;background:transparent;color:var(--wg-danger);font-size:var(--wg-t-xs);font-weight:650}
+body[data-program=bot] .jb[data-view=list] .jb-fc-st[data-st=off]{background:transparent;color:var(--wg-ink-2)}
+body[data-program=bot] .jb[data-view=list] .jb-fc-lines{font-size:var(--wg-t-sm)}
+body[data-program=bot] .jb[data-view=list] .jb-fc-lines li+li{color:var(--wg-ink-2)}
+body[data-program=bot] .jb[data-view=list] .jb-fc-b{min-height:36px;padding:0 14px;border-color:var(--wg-hair-2);border-radius:var(--wg-r-m)!important;background:var(--wg-btn);box-shadow:var(--wg-btn-edge);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:550}
+body[data-program=bot] .jb[data-view=list] .jb-fc-b:not(:disabled):hover{border-color:var(--wg-hair-2);background:var(--wg-btn-hover)}
+
+/* ── 10. 더 보기 · 설정 탭: 같은 방식(상자 없이 제목과 여백) ── */
+body[data-program=bot] .jb[data-view=list] .jb-more{gap:8px 56px;margin:0}
+body[data-program=bot] .jb[data-view=list] .jb-stack{gap:22px}
+body[data-program=bot] .jb[data-view=list] .jb-simple{gap:0;margin:0;font-size:var(--wg-t-sm)}
+body[data-program=bot] .jb[data-view=list] .jb-simple li{min-height:40px}
+body[data-program=bot] .jb[data-view=list] .jb-simple li>span:last-child{color:var(--wg-ink-2)}
+body[data-program=bot] .jb[data-view=list] .jb-dl{gap:8px 20px;margin:4px 0 0;font-size:var(--wg-t-sm)}
+body[data-program=bot] .jb[data-view=list] .jb-dl dt{color:var(--wg-ink-2)}
+body[data-program=bot] .jb[data-view=list] .jb-flow polyline{stroke:var(--wg-ink)}
+body[data-program=bot] .jb[data-view=list] .jb-flow line{stroke:var(--wg-hair)}
+body[data-program=bot] .jb[data-view=list] .jb-more-note{margin-top:20px}
+body[data-program=bot] .jb[data-view=list] [data-panel=settings]>.jb-card{margin-bottom:28px}
+body[data-program=bot] .jb[data-view=list] .jb-layout{padding-bottom:24px;border-bottom:1px solid var(--wg-hair)}
+body[data-program=bot] .jb[data-view=list] .jb-newpill{background:var(--wg-accent-soft)!important;color:var(--wg-accent-ink)!important}
+/* ── 11. 같은 묶음 화면(신청곡 · 후원 감사 · 메뉴판 신청): 위 탭 줄(#family-tabs)도 조용한 글 탭 · 후원 감사 목록 화면(thanks-ui.js — 같은 .jb[data-view=list])의 제목·거르기·문구 줄 ── */
+body[data-program=bot]:is([data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop]) .family-tabs{gap:2px;width:auto;margin:10px 40px 0 30px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+body[data-program=bot]:is([data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop]) .family-tabs>button{position:relative;height:32px;min-height:0;padding:0 10px;border:0;border-radius:var(--wg-r-s)!important;background:transparent;box-shadow:none;color:var(--wg-ink-2);font-size:var(--wg-t-sm);font-weight:500;white-space:nowrap}
+body[data-program=bot]:is([data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop]) .family-tabs>button:not(:disabled):hover{background:var(--wg-wall);box-shadow:none;color:var(--wg-ink)}
+body[data-program=bot]:is([data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop]) .family-tabs>button:is(.active,[aria-current=page],[aria-selected=true]),body[data-program=bot]:is([data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop]) .family-tabs>button:is(.active,[aria-current=page],[aria-selected=true]):not(:disabled):hover{background:transparent;box-shadow:none;color:var(--wg-ink);font-weight:650}
+body[data-program=bot]:is([data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop]) .family-tabs>button:is(.active,[aria-current=page],[aria-selected=true])::after{content:"";position:absolute;left:10px;right:10px;bottom:1px;height:2px;border-radius:1px;background:var(--wg-ink)}
+body[data-program=bot] .jb[data-view=list]>.jb-top h1{font-size:var(--wg-t-lg);font-weight:700;letter-spacing:-.02em}
+body[data-program=bot] .jb[data-view=list] .jb-note{font-size:var(--wg-t-sm);color:var(--wg-ink-2)}
+body[data-program=bot] .jb[data-view=list] .jb-gap{margin-top:4px}
+body[data-program=bot] .jb[data-view=list]>.jb-sub{margin-top:16px}
+body[data-program=bot] .jb[data-view=list] .jb-sec-head>.jb-chips{margin-left:auto}
+body[data-program=bot] .jb[data-view=list] .jb-lines li{border-radius:var(--wg-r-m);background:var(--wg-wall);font-size:var(--wg-t-sm)}
+@media (prefers-reduced-motion:reduce){body[data-program=bot] .jb[data-view=list] :is(.jb-row,.jb-miss li,.sg-l-rows li){transition:none}}
+/* 2026-11-19 작업 7: 윗줄에 작은 ON AIR 등 + 방송 시간이 생겨, 목록 보기 탭 줄 오른쪽의 "● 방송 중 · 시간"(방송 전·봇 멈춤 글 포함 — 윗줄의 등·상태 알약이 같은 말을 한다)은 숨긴다(.jb-status 는 상황판에만 있다). */
+body[data-program=bot] .jb[data-view=list] .jb-top>.jb-status{display:none}

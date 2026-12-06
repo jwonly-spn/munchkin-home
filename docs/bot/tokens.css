@@ -1,0 +1,239 @@
+/* 먼치킨 디자인 기준값(tokens) — 봇(manager·card)·송출(index·cue·bot-window) 화면이 함께 쓰는 한 곳.
+   2026-11-16 UI 검토(Task 1): 색·간격·모서리·글자 크기·그림자·상태색(good/warn/bad/live)·입력칸 테두리·스위치·단추·탭을 여기서만 정한다.
+   모든 앱 HTML 이 이 파일을 맨 끝에 불러온다(같은 무게의 예전 규칙보다 늦게 와서 이긴다 — 아래 부품 규칙의 무게는 (0,1,1)이다).
+   화면이 스스로 붙이는 모양 파일(bot.css·board.css·bot-chat.css 등)은 이 파일보다 늦게 붙으므로, 그 파일 안에서도 아래 기준값(var(--…))을 쓴다.
+   기준: 글 대비 4.5:1 이상(큰 글 3:1), 입력칸·스위치 테두리 3:1 이상, 누르는 칸 24px 이상(자주 누르는 것 32px), 읽는 글 12px 이상. */
+
+/* ── 1. 기준값 ───────────────────────────────────────────── */
+/* A5 재질(2026-11-17, 사용자 확정 시안 기획\디자인방향-20261117\tokens.css): 흑연 바탕 · 가는 선 · 색은 뜻이 있는 곳(방송 중·고른 것·소리)에만 · 그림자 없음.
+   시안은 oklch 로 적었다. 여기서는 같은 색을 hex 로 적는다(화면 검사 도구·화면 코드가 rgb 값만 읽는다) — 주석 괄호 안이 시안 값(밝기% 채도 색상).
+   이름은 예전 이름 그대로 두고 값만 바꿨다: canvas = 시안 paper(칸 바깥 바탕) · surface/paper = paper-2(칸) · soft = 한 단계 다른 칸(마우스 올림·탭 묶음).
+   tests/split/a5-tokens.test.mjs 가 시안 값과 같은지·대비(글 4.5:1, 입력칸 선 3:1)를 잰다. */
+/* 밝은 화면 */
+body:is(.manager-app,.studio-app,.card-window,.cue-window){
+  /* 바탕 — well 88% · paper 92.5% · paper-2 96.5% · paper-3 98.6% · paper-4 89% (색상 260, 채도 .002~.005) */
+  --well:#d6d7da;--bg:#e5e6e9;--canvas:#e5e6e9;--surface:#f2f3f5;--paper:#f2f3f5;--soft:#e5e6e9;--paper-3:#fafafc;--paper-4:#d9dbde;
+  /* 글 — ink 21% · ink-2(muted) 40% · ink-3 50% */
+  --ink:#17181b;--muted:#46484b;--ink-3:#616367;
+  /* 선 — rule 85% · rule-soft 90% */
+  --line:#ccced1;--rule-soft:#dcdee1;
+  /* 꼭 보여야 하는 선(입력칸·고르기 칸 테두리): 시안 62% 는 칸 바깥 바탕(canvas) 위 2.9:1 이라 조금 진하게 — 59%: 칸 3.7:1 · 바탕 3.3:1 */
+  --field-line:#7b7d81;
+  /* 강조(고른 것·지금 단계·주 단추): 화면들이 강조색을 글자색으로도 쓰므로(color:var(--accent)) 밝은 화면은 시안의 진한 쿠키색 선 쪽 oklch(50% .11 65) —
+     글로 써도 칸 5.6:1 · 바탕 4.9:1, 그 위 흰 글 6.2:1. 옅은 칠(accent-wash)은 시안 oklch(80% .13 75 / .22) */
+  --accent:#8d5406;--blue:#8d5406;--accent-wash:#eeb15438;--blue-soft:#f4e6ce;--design-on-accent:#fff;--on-accent:var(--design-on-accent);--design-focus:#a76100;
+  --jb-q:#f4e6ce;--jb-q-ink:#6e4108;--desk-shadow:none;
+  /* 꺼진 스위치 바탕: 칸 4.0:1 */
+  --switch-off:#75777b;--switch-knob:#fff;
+  /* 상태색 — 글(-ink)은 칸·연한 바탕(-soft) 모두 4.5:1 이상, 방송 중 채움(live) 위 흰 글 5.4:1. live-text = 방송 중 글자색(시안 50% .19 27) */
+  --good:#137738;--good-ink:#196632;--good-soft:#dff6e2;
+  --warn:#7d5e07;--warn-ink:#6c4c02;--warn-soft:#fbf0cf;
+  --bad:#db2c2b;--bad-ink:#b7191c;--bad-soft:#ffe9e6;--bad-line:#dc8c85;
+  --live:#cc2827;--live-ink:#b7191c;--live-text:#b7191c;--live-soft:#ffe9e6;--on-live:#fff;
+  /* 소리 막대: ok 초록 → hot 노랑 → clip 빨강(시안 64% .16 150 · 76% .15 85 · 58% .21 27) */
+  --meter-ok:#2aa654;--meter-hot:#dca81c;--meter-clip:#db2c2b;
+  /* 사람 이름 색 6가지(시안 50% .13 25 · 48% .12 145 · 48% .12 240 · 50% .11 65 · 48% .12 300 · 48% .1 195) — 칸·바탕 모두 4.5:1 이상 */
+  --name-1:#a03f3c;--name-2:#286f2f;--name-3:#00649a;--name-4:#8d5406;--name-5:#694b96;--name-6:#006e6f;
+  /* 채팅 칸 이름 색(chat-view.js 가 사람마다 0~9 중 하나를 고른다) = 위 6색을 차례로. 어두운 화면은 --name-* 값만 바뀐다 */
+  --cn0:var(--name-1);--cn1:var(--name-2);--cn2:var(--name-3);--cn3:var(--name-4);--cn4:var(--name-5);--cn5:var(--name-6);--cn6:var(--name-1);--cn7:var(--name-2);--cn8:var(--name-3);--cn9:var(--name-4);
+  /* 간격(4px 단위) */
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;
+  /* 모서리 — A5 조작 칸 둥글기 6px(--radius-ctl) */
+  --radius-sm:6px;--radius:9px;--radius-md:12px;--radius-lg:16px;--radius-xl:20px;--radius-pill:999px;--radius-ctl:6px;
+  /* 글자 크기 단계 — 읽는 글은 --text-xs(12px)보다 작게 쓰지 않는다. A5 다섯 단계: 작은 글 12 · 조작 13 · 채팅 14 · 칸 제목 15 · 상태 표시창 22 */
+  --text-xs:12px;--text-sm:13px;--text-md:14px;--text-lg:16px;--text-xl:20px;--text-2xl:24px;--text-3xl:30px;
+  --text-cap:12px;--text-ui:13px;--text-chat:14px;--text-head:15px;--text-lcd:22px;
+  /* 그림자: A5 는 쓰지 않는다(칸은 가는 선으로 나눈다) */
+  --shadow-1:none;--shadow-2:none;--shadow-3:none;
+  /* 누르는 칸 크기: 보통 단추 32px · 작은 단추 24px(누르는 칸 바닥값) */
+  --control-h:32px;--control-h-sm:24px;--target-min:24px;
+  /* 큰 단추(한 화면에 하나뿐인 가장 중요한 일 — 송출 '방송 시작'·미리설정 '다음 단계'). 200% 확대에서도 40px 아래로 줄이지 않는다 */
+  --control-h-lg:40px;
+  color:var(--ink);background:var(--canvas);color-scheme:light}
+/* 어두운 화면(송출의 처음 화면 — theme.js) */
+body[data-theme=on]:is(.manager-app,.studio-app,.card-window,.cue-window){
+  /* 바탕 — well 14% · paper 17.5% · paper-2 20.5% · paper-3 24% · paper-4 28.5% (색상 260, 채도 .006~.007), 위로 갈수록 밝아짐 */
+  --well:#08090c;--bg:#0f1113;--canvas:#0f1113;--surface:#16171a;--paper:#16171a;--soft:#1d1f23;--paper-3:#1d1f23;--paper-4:#282a2e;
+  /* 글 — ink 93% · ink-2(muted) 77% · ink-3 64%(ink-3 은 paper-3 보다 어두운 바탕에서만) */
+  --ink:#e6e8ea;--muted:#b2b4b7;--ink-3:#8a8c90;
+  /* 선 — rule 30% · rule-soft 25.5% · 입력칸 선: 시안 52% 는 회색 칸(soft) 위 2.99:1 이라 53%(3.1:1) */
+  --line:#2c2e31;--rule-soft:#212326;--field-line:#6a6c6f;
+  /* 강조 쿠키색 oklch(81% .13 75) · 그 위 글 accent-ink oklch(22% .03 70) 9.5:1 · 옅은 칠 / .12 · 초점 oklch(83% .15 75) */
+  --accent:#f2b458;--blue:#f2b458;--accent-wash:#f2b4581f;--blue-soft:#392710;--design-on-accent:#24180a;--design-focus:#ffb846;
+  --jb-q:#392710;--jb-q-ink:#f5cd90;--desk-shadow:none;
+  --switch-off:#727578;--switch-knob:#e6e8ea;
+  /* 상태색 — good·warn·bad = 소리 막대의 ok·hot·clip, 글(-ink)은 칸·-soft 위 4.5:1 이상 */
+  --good:#5fd37f;--good-ink:#5fd37f;--good-soft:#172c1c;
+  --warn:#f0cf4c;--warn-ink:#f0cf4c;--warn-soft:#2f2910;
+  --bad:#f84c45;--bad-ink:#fe6c61;--bad-soft:#391a17;--bad-line:#923b34;
+  /* 방송 중 채움 oklch(55% .2 27) 위 글 oklch(98% .005 27) 5.1:1 · 방송 중 글자색 oklch(71% .18 27) */
+  --live:#cc2827;--live-ink:#fe6c61;--live-text:#fe6c61;--live-soft:#391a17;--on-live:#fcf7f7;
+  --meter-ok:#5fd37f;--meter-hot:#f0cf4c;--meter-clip:#f84c45;
+  /* 사람 이름 색(시안 78% .1 25 · 80% .1 145 · 80% .09 230 · 82% .1 80 · 79% .09 300 · 80% .09 190) */
+  --name-1:#f19e97;--name-2:#95cf96;--name-3:#7ec9ed;--name-4:#e6bd77;--name-5:#c3aeec;--name-6:#73d1ca;
+  color-scheme:dark}
+
+
+/* ── 무게(specificity) ──────────────────────────────────────
+   아래 부품 규칙은 모두 body:is(…) :where(…) 모양이라 무게가 (0,1,1) 이다(긴 목록은 :where 안에 두어 무게를 더하지 않는다).
+   이 파일이 맨 끝에 오므로 같은 무게의 예전 규칙은 이 파일이 이기고, 화면마다 크기·자리만 따로 정하는 더 무거운 규칙은 그대로 이긴다.
+   색·모양을 덮던 예전 규칙(!important 포함)은 이 파일로 옮기며 지웠다 — 새 화면에서 같은 부품의 색을 다시 박지 말 것. */
+
+/* ── 2. 단추: 4가지 모양 × 2 크기 ──────────────────────────────
+   새 화면은 .ui-btn(보통) + .ui-btn--primary / --quiet / --danger, 작은 단추는 .ui-btn--sm.
+   이미 있는 단추는 아래 목록으로 같은 모양에 묶었다(HTML 이름은 그대로).
+   · 주 단추: 그 화면에서 가장 중요한 일 하나(저장·시작) — 강조색 채움
+   · 보통: 흰 바탕·회색 선(모든 button 의 바탕 모양)
+   · 조용한: 바탕·선 없이 글만(덜 중요한 일)
+   · 위험: 되돌릴 수 없는 지우기·방송 종료 — 빨간 글·빨간 선(누르면 묻는 창은 화면마다 그대로).
+     묻는 창 안의 마지막 "지우기"는 빨간 채움·흰 글(같은 위험, 마지막 확인이라 채움)
+   크기: 보통 32px(--control-h) · 작게 24px(--control-h-sm) */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(button){min-height:var(--control-h)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--control-h);padding:5px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);font-size:var(--text-sm);font-weight:600;cursor:pointer;text-decoration:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--sm,button.small,button.jb-sm,button.mgr-small,button.rb-mini,.kg-btn.small,.md-btn.small,.tn-btn.small){min-height:var(--control-h-sm)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn.ui-btn--sm){padding:2px 10px;font-size:var(--text-xs)}
+/* 주 단추 — 저장 단추는 바꾼 것이 없어도 늘 이 모양(예전에는 흰 단추·파란 단추 두 가지였다). 마우스를 올려도 강조색 그대로(조금 어둡게) */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--primary,button.primary,button.live,.kg-btn.primary,#savePreset,.save-bar #save){background:var(--accent);color:var(--on-accent);border-color:transparent}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--primary,button.primary,button.live,.kg-btn.primary,#savePreset,.save-bar #save):not(:disabled):hover{background:var(--accent);color:var(--on-accent);border-color:transparent;box-shadow:inset 0 0 0 1px var(--on-accent);filter:brightness(.94)}
+/* 조용한 단추 */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--quiet,button.quiet,button.jb-link,button.cg-quiet){background:transparent;border-color:transparent;box-shadow:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--quiet,button.quiet,button.jb-link,button.cg-quiet):not(:disabled):hover{background:var(--soft);border-color:transparent}
+/* 보통 단추로 묶기: 상황판·최초 박제판의 회색 단추(.jb-ghost)도 흰 바탕·회색 선 */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.jb button.jb-ghost){background:var(--surface);border-color:var(--line)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.jb button.jb-ghost):not(:disabled):hover{background:var(--soft)}
+/* 위험 단추: 화면마다 달랐던 지우기 4가지(검은 글·빨간 글·보통 단추·빨간 선)와 송출 방송 종료를 하나로 */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--danger,button.danger,button.stop,button.pk-danger,button.shop-danger,button.ss-danger,button.pp-warn,button.cg-danger,button.fb-del,button.md-x,
+  button[data-delete],button[data-remove],button[data-remove-item],button[data-remove-reward],button[data-remove-board],button[data-clear-all],button[data-slots-clear],button[data-del-slot],button[data-forget],button[data-forget-id],button.tn-btn[data-del],
+  #balance-remove-all,#balance-remove-picked,#rb-remove-all,#activity-remove-all,#show-delete,#confirm-delete,#access-key-remove,#azure-remove,#st-remove){
+  background:var(--surface);color:var(--bad-ink);border:1px solid var(--bad-line);box-shadow:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--danger,button.danger,button.stop,button.pk-danger,button.shop-danger,button.ss-danger,button.pp-warn,button.cg-danger,button.fb-del,button.md-x,
+  button[data-delete],button[data-remove],button[data-remove-item],button[data-remove-reward],button[data-remove-board],button[data-clear-all],button[data-slots-clear],button[data-del-slot],button[data-forget],button[data-forget-id],button.tn-btn[data-del],
+  #balance-remove-all,#balance-remove-picked,#rb-remove-all,#activity-remove-all,#show-delete,#confirm-delete,#access-key-remove,#azure-remove,#st-remove):not(:disabled):hover{background:var(--bad-soft);color:var(--bad-ink);border-color:var(--bad-ink)}
+/* 화면이 스스로 붙이는 공통 단추 모양(.jb .jb-ghost · .pk button · .kg-page .kg-btn …)은 tokens 보다 늦게 붙어 같은 무게면 이긴다.
+   그래서 그런 규칙은 색을 직접 박지 않고 var(--btn-bg|--btn-ink|--btn-line, 그 화면 값) 를 쓴다 — 주·위험 단추는 여기서 그 세 값을 정해 둔다(무게로 싸우지 않고 값으로 따른다). */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--primary,button.primary,button.live,.kg-btn.primary,#savePreset,.save-bar #save){--btn-bg:var(--accent);--btn-ink:var(--on-accent);--btn-line:transparent}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--danger,button.danger,button.stop,button.pk-danger,button.shop-danger,button.ss-danger,button.pp-warn,button.cg-danger,button.fb-del,button.md-x,
+  button[data-delete],button[data-remove],button[data-remove-item],button[data-remove-reward],button[data-remove-board],button[data-clear-all],button[data-slots-clear],button[data-del-slot],button[data-forget],button[data-forget-id],button.tn-btn[data-del],
+  #balance-remove-all,#balance-remove-picked,#rb-remove-all,#activity-remove-all,#show-delete,#confirm-delete,#access-key-remove,#azure-remove,#st-remove){
+  --btn-bg:var(--surface);--btn-ink:var(--bad-ink);--btn-line:var(--bad-line)}
+/* 묻는 창(calm-ui confirmBox — 최초 박제판 지우기·뽑기판 다시 섞기)의 마지막 위험 단추: 빨간 채움·흰 글. 두 테마 모두 #c62828 위 흰 글 5.6:1 */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(dialog.calm-confirm button.danger),
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(dialog.calm-confirm button.danger):not(:disabled):hover{background:var(--live);border-color:var(--live);color:var(--on-live);box-shadow:none;filter:none}
+
+/* ── 3. 탭: 한 모양(회색 묶음 안에서 고른 탭만 다른 칸) ─────────────
+   봇: 화면 안 탭(.tabs)·묶음 탭(.family-tabs)·상황판 탭(.jb-tabs)·게임 탭(.calm-tabs)·키우기 탭(.kg-tabs) / 송출: 방송 설정 탭(.dock-tabs)·봇 칸 탭(.bp-tabs).
+   고른 탭 = .active 또는 aria-selected / aria-pressed / aria-current. 예전에는 테두리 상자·회색 묶음·파란 꽉 찬 알약 세 가지였다.
+   줄이 넘치면 두 줄로 꺾이지 않고 옆으로 밀어 본다. */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs){display:flex;flex-wrap:nowrap;gap:2px;width:fit-content;max-width:100%;box-sizing:border-box;padding:3px;background:var(--soft);border:0;border-radius:11px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;box-shadow:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)[hidden]{display:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button){flex:none;min-height:var(--control-h);padding:5px 13px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:var(--text-sm);font-weight:600;white-space:nowrap;box-shadow:none}
+/* 마우스를 올리면 글만 진하게 — 고른 탭은 칸 모양을 그대로 둔다 */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button):not(:disabled):not(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page]):hover{background:transparent;color:var(--ink)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])),
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])):not(:disabled):hover{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
+/* 어두운 화면: 고른 탭은 한 단계 밝은 칸(시안 paper-4), 선 없이 */
+body[data-theme=on]:is(.manager-app,.studio-app,.card-window,.cue-window) :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])),
+body[data-theme=on]:is(.manager-app,.studio-app,.card-window,.cue-window) :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])):not(:disabled):hover{background:var(--paper-4);box-shadow:none}
+/* 송출 방송 설정 칸이 좁을 때(노트북 1366 = 481px): 아이콘을 빼고 글만 — 일곱 탭이 한 줄에 들어간다 */
+@container (max-width:600px){
+ body.studio-app .dock-panel .studio-settings-content>.dock-tabs svg{display:none}
+ body.studio-app .dock-panel .studio-settings-content>.dock-tabs>button{padding:4px 8px}
+}
+
+/* ── 4. 상태 표시(작은 꼬리표) ───────────────────────────────
+   방송 중 = 빨간 채움·흰 글(+ 흰 점 — 색을 못 봐도 알아보게). 새 화면은 .ui-badge--live / --good / --warn / --bad 를 쓴다.
+   (송출·봇의 .badge.ok · .command-state.ready 는 예전처럼 회색 꼬리표 그대로 — 찾은 문제가 아니라 바꾸지 않았다) */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.pill,.badge){font-size:var(--text-xs)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.badge.hot,.command-state.live,.ui-badge--live){display:inline-flex;align-items:center;background:var(--live);color:var(--on-live);border-color:transparent;font-weight:750}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.badge.hot,.command-state.live,.ui-badge--live)::before{content:"";flex:none;width:7px;height:7px;margin-right:6px;border-radius:50%;background:currentColor}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-badge--good){background:var(--good-soft);color:var(--good-ink);border-color:transparent}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-badge--warn){background:var(--warn-soft);color:var(--warn-ink);border-color:transparent}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-badge--bad){background:var(--bad-soft);color:var(--bad-ink);border-color:transparent}
+/* 송출 맨 위 줄: 방송 중이면 상태 칸 왼쪽 띠도 빨강 */
+body.studio-app .dock-top .command-bar:has(.command-state.live){border-left:4px solid var(--live)}
+
+/* ── 5. 입력칸: 테두리 3:1 ─────────────────────────────────── */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){border-color:var(--field-line)}
+/* 회색 바탕만 있고 선이 없던 칸(메뉴 찾기)도 선을 보인다 */
+body.desk-manager .shell-search input{border-color:var(--field-line)}
+/* 채팅 쓰는 칸은 바깥 상자가 칸이다(안쪽 글 칸은 선 없음 그대로) */
+body.studio-app .chat-composer{border-color:var(--field-line)}
+
+/* ── 6. 스위치: 꺼짐도 보이게(카드와 3:1 이상), 켜짐은 강조색 + 손잡이 오른쪽 ── */
+/* 송출 창 켜고 끄는 줄(방송 준비 등) — 예전에는 입력칸 공통 규칙이 꺼진 바탕을 흰색으로 덮어 카드 위에서 사라졌다 */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.toggle-row input){background:var(--switch-off);border:0;border-radius:var(--radius);box-shadow:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.toggle-row input)::before{background:var(--switch-knob);box-shadow:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.toggle-row input:checked){background:var(--accent)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.toggle-row input:disabled){opacity:.45;cursor:default}
+
+/* ── 7. 고르기 칸(체크 상자): 보이는 상자 18px, 누르는 칸 24px ──
+   스위치 모양으로 그리는 칸(.toggle-row·.bd-switch·봇 화면 #content 안 설정 줄의 켜고 끄기)은 빼고 모든 체크 상자.
+   (#content 밖 — 칸 창·묻는 창 — 의 설정 줄 체크 상자는 스위치 규칙이 닿지 않으므로 이 체크 상자 모양을 받는다) */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(input[type=checkbox]:not(.toggle-row input,.bd-switch,#content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input)){
+  appearance:none;-webkit-appearance:none;position:relative;flex:none;box-sizing:border-box;width:var(--target-min);height:var(--target-min);min-width:var(--target-min);min-height:var(--target-min);margin:0;padding:0;
+  border:3px solid transparent;border-radius:7px;background:var(--surface);background-clip:padding-box;box-shadow:inset 0 0 0 2px var(--field-line);cursor:pointer;vertical-align:middle}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(input[type=checkbox]:not(.toggle-row input,.bd-switch,#content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input):is(:checked,:indeterminate)){background:var(--accent);background-clip:padding-box;box-shadow:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(input[type=checkbox]:not(.toggle-row input,.bd-switch,#content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input):checked)::after{content:"";position:absolute;left:6px;top:2px;width:4px;height:9px;border:solid var(--on-accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(input[type=checkbox]:not(.toggle-row input,.bd-switch,#content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input):indeterminate)::after{content:"";position:absolute;left:3px;right:3px;top:7px;height:2px;background:var(--on-accent);border-radius:1px}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(input[type=checkbox]:not(.toggle-row input,.bd-switch,#content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input):disabled){opacity:.45;cursor:default}
+
+/* ── 8. 누르는 칸 바닥값(24px) ──────────────────────────────── */
+/* 눌러서 복사하는 jl 번호 칩(21px → 24px)·상황판 이름 단추(23px → 24px, 보이는 모양은 글 그대로) */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.lid,.jb .jb-name){min-height:var(--target-min)}
+/* 송출 봇 칸의 작은 › 단추(22px 너비 → 24px) · 글처럼 생긴 청취자 이름 단추(통장 표 — 두 글자 이름이면 23.6px → 24px) */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.bp-go,.listener-link){min-width:var(--target-min)}
+/* 글처럼 생긴 작은 단추(채팅 이름·☆ 지정 채팅·상황판 이름): 보이는 모양은 그대로, 누르는 자리만 위아래로 넓힌다(18px → 26px) */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.bot-chat-box button.bc-name,.bot-chat-box .bc-who button.fc-star,.jb button.jb-name){position:relative}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.bot-chat-box button.bc-name,.bot-chat-box .bc-who button.fc-star,.jb button.jb-name)::after{content:"";position:absolute;inset:-4px -2px}
+/* 송출 DJ 채팅 줄의 이름(2026-12-06 1.0.0 다듬기 B13 남은 — 이름 줄 18px): 보이는 모양은 그대로, 누르는 자리만 위 5px · 아래 3px(26px).
+   위는 줄 위 여백(--chat-gap) 안, 아래는 글 줄 위 빈자리 안이라 이웃 줄을 덮지 않는다. 이름 단추 안에서만(이어 쓴 줄은 단추가 없다) */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.chat-panel .chat-person>.chat-person-names){position:relative}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.chat-panel .chat-person>.chat-person-names)::after{content:"";position:absolute;inset:-5px 0 -3px}
+
+/* ── 9. 좁은 창·낮은 창(노트북 1366×768 · 200% 확대 683×384) ──────────
+   맨 위 줄과 탭 줄이 차지하는 높이를 줄여 내용이 첫 화면에 더 많이 보이게 한다. 탭 줄은 3. 탭 에서 이미 옆으로 밀어 본다.
+   (이 묶음은 화면 자리 규칙이라 예전 자리 규칙과 같은 무게로 적었다) */
+/* 송출 매니저 탭: '새로고침' 단추가 좁은 칸에서 세 줄로 꺾이던 것(노트북 1366) */
+body.studio-app #refreshManagersButton{flex:none;white-space:nowrap}
+/* 송출 상태 칸은 늘 가로 한 줄(styles.css 의 낮은 창 규칙이 세로로 쌓아 맨 위 줄이 두 배로 커졌다) */
+body.studio-app .dock-top .command-bar{flex-direction:row;align-items:center}
+/* 좁은 창: 글이 길면 말줄임(전체 글은 마우스를 올리면 보인다), 단추는 같은 줄 오른쪽 */
+@media (max-width:1000px){
+ /* 상태 칸 옆(같은 첫 줄)에 방송 시작·종료 자리(.dock-go)가 온다 — 150px 부터 줄어든다 */
+ body.studio-app .dock-top .command-bar{flex:1 1 150px;flex-wrap:nowrap}
+ body.studio-app .dock-top .command-bar>div:first-child{flex:1 1 auto}
+ /* styles.css 의 좁은·낮은 창 규칙(단추 줄을 한 줄 전체로 늘림 · 세로로 쌓기)이 상태 칸을 두 줄로 만들었다 */
+ body.studio-app .dock-top .command-actions{width:auto;flex:none}
+ body.studio-app .dock-top .command-actions button{flex:none}
+}
+@media (max-height:500px){
+ body.studio-app .dock-top{padding:4px 10px;gap:4px 8px}
+ body.studio-app .dock-top header .mark{width:24px!important;height:24px!important}
+ body.studio-app .dock-top header h1{font-size:14px}
+ body.studio-app .dock-top .command-bar{padding:2px 4px 2px 10px!important}
+ body.studio-app .dock-body{padding:0}
+ body.studio-app .dock-head{min-height:38px;padding:4px 10px}
+ body.studio-app .dock-panel .studio-settings-content>.dock-tabs{margin:4px 8px}
+ body.studio-app .studio-settings-content>.dock-tab-help{padding:3px 12px}
+ /* DJ 채팅 칸이 낮으면(683×384 에서 60px 쯤) 가운데 뜬 빈 칸 안내가 연결 안내 글과 겹쳤다(예전부터) — 안내 글 바로 아래 줄로 */
+ body.studio-app .chat-panel .chat-empty{position:static;margin:2px 20px 0;text-align:left}
+ /* 봇: 머리 줄·묶음 탭·화면 제목을 얇게 */
+ body.desk-manager .workspace>header{min-height:0;padding:4px 14px}
+ body.desk-manager .family-tabs{margin:6px 14px 0}
+ body.desk-manager #content{padding:10px 14px 14px;scroll-padding-top:60px}
+ body.desk-manager .page-head{margin-bottom:10px}
+ body.desk-manager .page-head h1{font-size:var(--text-xl)}
+ body.desk-manager #content .tabs{margin-bottom:8px}
+}
+
+/* ── 10. 접는 칸: 펼침 표시는 꺾쇠(>) 하나 · 톱니는 선 아이콘 ──────────
+   예전에는 ▶ 세모(기본 모양)·▸▾ 글자·> 꺾쇠가 섞여 있었다. 단추처럼 생긴 접는 칸(⋯ 메뉴·? 안내 등)은 뺀다. */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(details:not(.calm-fold,.desk-guide,.rl-about,.kg-more,.fb-endpop,.chat-more,.quick-messages,.cue-more,.rp-more,.sl-fold,.command-help,.gp-fold,.jb-ce-more,.s2i-fold,.bm-spoon-how)>summary){list-style:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(details:not(.calm-fold,.desk-guide,.rl-about,.kg-more,.fb-endpop,.chat-more,.quick-messages,.cue-more,.rp-more,.sl-fold,.command-help,.gp-fold,.jb-ce-more,.s2i-fold,.bm-spoon-how)>summary)::-webkit-details-marker{display:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(details:not(.calm-fold,.desk-guide,.rl-about,.kg-more,.fb-endpop,.chat-more,.quick-messages,.cue-more,.rp-more,.sl-fold,.command-help,.gp-fold,.jb-ce-more,.s2i-fold,.bm-spoon-how)>summary)::before{content:"";display:inline-block;flex:none;width:7px;height:7px;margin:0 10px 2px 2px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;vertical-align:middle}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(details[open]:not(.calm-fold,.desk-guide,.rl-about,.kg-more,.fb-endpop,.chat-more,.quick-messages,.cue-more,.rp-more,.sl-fold,.command-help,.gp-fold,.jb-ce-more,.s2i-fold,.bm-spoon-how)>summary)::before{transform:rotate(45deg)}
+@media (prefers-reduced-motion:reduce){body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(details>summary)::before{transition:none}}
+/* 톱니 선 아이콘(접는 칸 "설정" 제목 앞 — calm-ui.js 가 "⚙ " 를 이것으로 바꾼다). 색은 글 색을 따른다. */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-gear){display:inline-block;flex:none;width:15px;height:15px;margin-right:6px;vertical-align:-2px;background:currentColor;opacity:.75;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'/%3E%3C/svg%3E") center/contain no-repeat}

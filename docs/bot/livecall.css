@@ -1,0 +1,237 @@
+/* 먼치킨 송출 — 라이브콜 판 "사진 자리형"(2026-11-28, 시안3 그대로 — docs/20261127-livecall.md). 라콜 방송일 때만 쓰인다. 얼굴(프로필 사진)과 이름만 보인다.
+   나머지(게스트 모두 끄기·초대·최근 내린 사람·알림 소리·스푼 화면 열기·베타 안내)는 판 머리 ⋯ 안, 사람별 일은 오른쪽 클릭 안.
+   자리가 밀리지 않게: 무대는 위에서부터, "마이크 꺼짐"·"신청" 줄은 판 아래에 붙어 있다(무대 사람이 늘어도 신청 사진이 안 움직인다). 맨 아래 한 줄 자리는 알림·내리기 칸이 쓴다.
+   색·간격은 송출 토큰(wg-studio.css 의 --wg-*)만 쓴다 — 어두운 화면(body[data-theme=on])은 그 토큰이 바뀌어 저절로 맞는다. 클래스는 시안3 의 .l3-* 그대로. */
+
+/* 'call' 칸(채팅 왼쪽 384 — 칸 배치는 studio-layout.js): 머리 + 판. 손잡이 점은 없다(이 칸은 끌어 옮기지 않는다) */
+body[data-program=studio] .dock-panel[data-panel=call]{display:flex;flex-direction:column;min-height:0;background:var(--wg-paper)}
+body[data-program=studio] .dock-panel[data-panel=call]>.dock-content{flex:1 1 0;min-height:0;padding:0;overflow:hidden}
+body[data-program=studio] .dock-panel[data-panel=call]>.dock-head .dock-head-tools{margin-left:auto}
+body[data-program=studio] .dock-panel[data-panel=call]>.dock-head .dock-grip{cursor:default;background:none}
+body[data-program=studio] .dock-panel[data-panel=call]>.dock-head .dock-grip::before{display:none}
+/* 칸 배치(studio-layout.js withCallColumn): 자리가 모자라면 방송 설정 칸을 아이콘 줄로 접는다(.wg-rail-call — 좁은 창 접기 .wg-rail-only 와 달리 그림 + 이름 72px 그대로, 판만 숨는다.
+   탭을 누르면 그 탭을 고른 채 [크게 보기] 창). 그래도 모자라면 라이브콜 칸이 DJ 채팅 칸 위에 얹힌다 — 그 사이 줄(.dock-split-fixed)은 끌 수 없다. */
+body[data-program=studio] .dock-col.wg-stack.wg-rail-call{grid-template-columns:72px}
+body[data-program=studio] .dock-col.wg-stack.wg-rail-call>.dock-panel{display:none}
+/* (이 파일은 index.html 에서 tokens.css 앞에 실린다 — 뒤에 오는 wg-studio-panels.css 의 탭 줄 규칙을 이기도록 선택자를 .dock-col.wg-stack.wg-rail-call 로 길게 쓴다) */
+/* 접힌 동안에는 열려 있는 판이 없다 → 고른 탭의 종이 타일·어두운 화면의 왼쪽 막대를 그리지 않는다(시안3). [크게 보기] 창 안의 탭 줄은 예전 그대로 */
+body[data-program=studio] .dock-col.wg-stack.wg-rail-call>.dock-tabs>.dock-tab[aria-pressed=true]{background:transparent;color:var(--wg-ink-2);font-weight:500;box-shadow:none}
+body[data-program=studio] .dock-col.wg-stack.wg-rail-call>.dock-tabs>.dock-tab[aria-pressed=true]:hover{background:var(--wg-wall-2);color:var(--wg-ink)}
+body[data-program=studio][data-theme=on] .dock-col.wg-stack.wg-rail-call>.dock-tabs>.dock-tab[aria-pressed=true]{background:transparent}
+body[data-program=studio][data-theme=on] .dock-col.wg-stack.wg-rail-call>.dock-tabs>.dock-tab[aria-pressed=true]:hover{background:var(--wg-wall-2)}
+body[data-program=studio][data-theme=on] .dock-col.wg-stack.wg-rail-call>.dock-tabs>.dock-tab[aria-pressed=true]::before{content:none}
+body[data-program=studio] .dock-split.dock-split-fixed{cursor:default}
+body[data-program=studio] .dock-gutter.dock-gutter-fixed{cursor:default}
+/* 판을 열지 못했을 때의 작은 대체(app.js createCallLink — livecall-ui.js 에 기대지 않는다): 한 줄 + [스푼 화면 열기] */
+body[data-program=studio] .l3-lost{display:grid;justify-items:start;gap:12px;padding:16px;font-family:var(--wg-font);color:var(--wg-ink)}
+body[data-program=studio] .l3-lost p{margin:0;font-size:14px;font-weight:600;line-height:1.4}
+/* 채팅 칸 위에 얹혔을 때(data-stacked — 칸이 낮다): 무대가 아래 칸을 덮지 않게 판 전체를 위아래로 민다(무대는 제 높이 그대로) */
+body[data-program=studio] .dock-panel[data-panel=call][data-stacked] .l3{overflow-y:auto;scrollbar-width:thin}
+body[data-program=studio] .dock-panel[data-panel=call][data-stacked] .l3-stagewrap{flex:1 0 auto}
+
+body[data-program=studio] .l3-n{margin-left:8px;font-size:13px;font-weight:600;letter-spacing:0;color:var(--wg-ink-2);font-variant-numeric:tabular-nums}
+body[data-program=studio] .l3-more{all:unset;box-sizing:border-box;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--wg-r-s);color:var(--wg-ink-2);cursor:pointer}
+body[data-program=studio] .l3-more:is(:hover,[aria-expanded=true]){background:var(--wg-wall)}
+body[data-program=studio] .l3-more:focus-visible{outline:2px solid var(--wg-accent);outline-offset:1px}
+body[data-program=studio] .l3-more svg{width:18px;height:18px;fill:currentColor}
+
+body[data-program=studio] .l3{--a1:68px;--a2:44px;--a3:52px;--g1:20px;--slot:66px;--ring:color-mix(in srgb,var(--wg-ink) 8%,transparent);
+  position:relative;display:flex;flex-direction:column;height:100%;box-sizing:border-box;padding:6px 16px 0;overflow:hidden;font-family:var(--wg-font);color:var(--wg-ink);user-select:none;-webkit-user-select:none}
+body[data-program=studio] .l3[data-compact]{--a1:56px;--a2:40px;--a3:46px;--g1:12px;--slot:60px}
+body[data-program=studio] .l3 ol{list-style:none;margin:0;padding:0}
+body[data-program=studio] .l3 h2{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:13px;font-weight:600;line-height:18px;letter-spacing:-.01em;color:var(--wg-ink-2)}
+body[data-program=studio] .l3-fault{flex:none;margin:4px 0 0;padding:9px 12px;border-radius:var(--wg-r-m);background:var(--wg-warn-soft);color:var(--wg-warn);font-size:13.5px;font-weight:600;line-height:1.35}
+body[data-program=studio] .l3-fault[hidden]{display:none}
+body[data-program=studio] .l3-fault[data-soft]{background:var(--wg-wall);color:var(--wg-ink-2)}
+body[data-program=studio] .l3[data-fault] :is(.l3-stagewrap,.l3-off,.l3-ask){opacity:.38;filter:saturate(.3)}
+
+/* 사람 한 명 = 그림 + 이름 */
+body[data-program=studio] .l3-p{display:flex;flex-direction:column;align-items:center;min-width:0}
+body[data-program=studio] .l3-who{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;max-width:100%;border-radius:12px;cursor:grab;touch-action:none}
+body[data-program=studio] .l3-who:focus-visible{outline:2px solid var(--wg-accent);outline-offset:3px}
+body[data-program=studio] .l3-av{position:relative;flex:none;width:var(--av);height:var(--av);border-radius:50%;background:var(--wg-wall);transition:box-shadow .18s var(--wg-ease)}
+body[data-program=studio] .l3-av img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;-webkit-user-drag:none;transition:opacity .25s var(--wg-ease),filter .25s var(--wg-ease)}
+body[data-program=studio] .l3-av::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px var(--ring);pointer-events:none}
+body[data-program=studio] img.l3-cat{object-position:50% 12%;background:#FBEFE3}
+/* 사진이 없거나 깨졌을 때: 닉네임 첫 글자 동그라미(채팅의 .chat-avatar 와 같은 방식) */
+body[data-program=studio] .l3-ini{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--wg-wall-2);color:var(--wg-ink-2);font-size:calc(var(--av) * .4);font-weight:700;line-height:1;letter-spacing:0}
+body[data-program=studio] .l3-ghost .l3-ini,body[data-program=studio] .l3-gone .l3-ini{font-size:24px}
+body[data-program=studio] .l3-nm{display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;font-size:14px;font-weight:600;line-height:18px;letter-spacing:-.015em;color:var(--wg-ink)}
+body[data-program=studio] .l3-nm>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body[data-program=studio] .l3-dj{flex:none;padding:0 5px;border-radius:999px;background:var(--wg-ink);color:var(--wg-on-ink);font-size:12px;font-weight:700;line-height:16px;letter-spacing:.02em}
+
+/* 무대: 내 자리 + 올라온 게스트. 말하는 사람만 초록 고리. 방금 올린 사람은 연결될 때까지 옅게 */
+body[data-program=studio] .l3-stagewrap{flex:1 1 0;min-height:0}
+body[data-program=studio] .l3-stage{--av:var(--a1);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g1) 4px;padding:calc(var(--g1) - 4px) 0 0}
+body[data-program=studio] .l3-stage .l3-who{gap:8px}
+body[data-program=studio] .l3[data-compact] .l3-stage .l3-who{gap:6px}
+body[data-program=studio] .l3-p[data-say=talk] .l3-av{box-shadow:0 0 0 3px var(--wg-paper),0 0 0 6px var(--wg-meter),0 0 0 11px color-mix(in srgb,var(--wg-meter) 15%,transparent)}
+body[data-program=studio] .l3-p[data-join] .l3-av :is(img,.l3-ini){opacity:.38}
+/* 보내는 중(답을 기다리는 사람): 연결 중과 같은 옅기 */
+body[data-program=studio] .l3-p[data-wait] .l3-av :is(img,.l3-ini){opacity:.38}
+/* 내 카드: 누르면 내 마이크 끄기/켜기 */
+body[data-program=studio] .l3-me .l3-who{cursor:pointer}
+body[data-program=studio] .l3-empty .l3-av{background:none}
+body[data-program=studio] .l3-empty .l3-av::after{box-shadow:none;border:1.5px dashed var(--wg-hair-2)}
+body[data-program=studio] .l3-empty[data-hot] .l3-av{background:var(--wg-accent-soft)}
+body[data-program=studio] .l3-empty[data-hot] .l3-av::after{border-color:var(--wg-accent)}
+body[data-program=studio] .l3-empty .l3-nm{visibility:hidden}
+
+/* 마이크 꺼짐 — 옅은 선으로만 두른 칸. 끄는 동안에만 파랗게 또렷해진다 */
+body[data-program=studio] .l3-row{display:flex;gap:10px;min-height:calc(var(--av) + 24px);margin:-4px -4px 0;padding:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+body[data-program=studio] .l3-row::-webkit-scrollbar{display:none}
+body[data-program=studio] .l3-off{--av:var(--a2);flex:none;margin:12px 0 0;padding:10px 12px 8px;border-radius:var(--wg-r-l);box-shadow:inset 0 0 0 1px var(--wg-hair);transition:background .16s var(--wg-ease),box-shadow .16s var(--wg-ease)}
+body[data-program=studio] .l3-off .l3-p{flex:none;width:calc(var(--av) + 16px)}
+body[data-program=studio] .l3-off .l3-av :is(img,.l3-ini){opacity:.7;filter:saturate(.65)}
+body[data-program=studio] .l3-off .l3-nm{font-size:12.5px;font-weight:500;color:var(--wg-ink-2)}
+body[data-program=studio] .l3:not([data-drag=stage]) .l3-off[data-none]{box-shadow:none}
+body[data-program=studio] .l3-mute{position:absolute;right:-3px;bottom:-3px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--wg-paper);box-shadow:0 0 0 1px var(--ring),0 1px 2px rgba(27,27,29,.1)}
+body[data-program=studio] .l3-mute::before{content:"";width:12px;height:12px;background:var(--wg-ink-2);-webkit-mask:var(--wg-i-micoff) center/contain no-repeat;mask:var(--wg-i-micoff) center/contain no-repeat}
+
+/* 신청 — 그림을 한 번 누르면 바로 올라간다(마우스를 올리면 "올리기") */
+body[data-program=studio] .l3-ask{--av:var(--a3);flex:none;margin:12px 0 0;padding:0 12px}
+body[data-program=studio] .l3-ask .l3-p{flex:none;width:calc(var(--av) + 14px)}
+body[data-program=studio] .l3-ask .l3-who{cursor:pointer}
+body[data-program=studio] .l3-ask .l3-nm{font-size:13px}
+body[data-program=studio] .l3-cnt{min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:999px;background:var(--wg-air-fill);color:#fff;font-size:12px;font-weight:700;line-height:18px;text-align:center;font-variant-numeric:tabular-nums}
+body[data-program=studio] .l3-cnt[hidden]{display:none}
+body[data-program=studio] .l3-up{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:rgba(27,27,29,.62);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:-.01em;opacity:0;transition:opacity .12s var(--wg-ease)}
+body[data-program=studio] .l3:not([data-drag],[data-full]) .l3-ask .l3-who:is(:hover,:focus-visible,[data-hover]) .l3-up{opacity:1}
+
+/* 맨 아래 한 줄 자리: 평소엔 비어 있고, 알림 한 줄이나(저절로 사라짐) 끄는 동안의 빨간 내리기 칸이 여기에 나온다 */
+body[data-program=studio] .l3-slot{position:relative;flex:none;height:var(--slot)}
+body[data-program=studio] :is(.l3-out,.l3-toast){position:absolute;left:0;right:0;top:8px;bottom:10px;display:grid;place-items:center;margin:0;box-sizing:border-box;border-radius:var(--wg-r-l);font-size:13.5px;font-weight:600;letter-spacing:-.01em;line-height:1.3;text-align:center;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .16s var(--wg-ease),transform .16s var(--wg-ease),background .12s,border-color .12s}
+body[data-program=studio] .l3-out{border:1.5px dashed var(--wg-danger-edge);background:var(--wg-air-soft);color:var(--wg-danger);font-size:14px}
+body[data-program=studio] .l3:is([data-drag=stage],[data-drag=off]) .l3-out{opacity:1;transform:none}
+body[data-program=studio] .l3-out[data-hot]{border-style:solid;border-color:var(--wg-air-fill);background:color-mix(in srgb,var(--wg-air-fill) 16%,var(--wg-paper))}
+body[data-program=studio] .l3-toast{left:50%;right:auto;width:max-content;max-width:100%;padding:0 16px;border-radius:20px;background:var(--wg-ink);color:var(--wg-on-ink);transform:translate(-50%,6px)}
+body[data-program=studio] .l3:not([data-drag=stage],[data-drag=off]) .l3-toast[data-on]{opacity:1;transform:translate(-50%,0)}
+/* 내린 직후 알림의 [다시 부르기](그 사람을 다시 부를 수 있을 때만 붙는다) — 단추가 있을 때만 알림이 눌린다 */
+body[data-program=studio] .l3-toast[data-act]{display:flex;align-items:center;gap:10px;padding:0 7px 0 16px}
+body[data-program=studio] .l3:not([data-drag=stage],[data-drag=off]) .l3-toast[data-on][data-act]{pointer-events:auto}
+body[data-program=studio] .l3-toast button{all:unset;box-sizing:border-box;flex:none;height:30px;padding:0 12px;border-radius:15px;background:color-mix(in srgb,var(--wg-on-ink) 18%,transparent);color:var(--wg-on-ink);font-size:13px;font-weight:700;letter-spacing:-.01em;line-height:30px;cursor:pointer;white-space:nowrap}
+body[data-program=studio] .l3-toast button:hover{background:color-mix(in srgb,var(--wg-on-ink) 28%,transparent)}
+body[data-program=studio] .l3-toast button:focus-visible{outline:2px solid var(--wg-on-ink);outline-offset:2px}
+
+/* 끄는 동안만: 놓을 수 있는 자리가 빛난다 */
+body[data-program=studio] .l3[data-drag=stage] .l3-off{background:var(--wg-accent-soft);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--wg-accent) 45%,transparent)}
+body[data-program=studio] .l3[data-drag=stage] .l3-off[data-hot]{box-shadow:inset 0 0 0 2px var(--wg-accent)}
+body[data-program=studio] .l3[data-drag=stage] .l3-off h2{color:var(--wg-accent-ink)}
+body[data-program=studio] .l3-p[data-held] .l3-av :is(img,.l3-ini){opacity:.18;filter:saturate(.3)}
+body[data-program=studio] .l3-p[data-held] .l3-av{box-shadow:none}
+body[data-program=studio] .l3-p[data-held] :is(.l3-nm,.l3-mute){opacity:.3}
+body[data-program=studio][data-l3-drag],body[data-program=studio][data-l3-drag] *{cursor:grabbing!important}
+body[data-program=studio] .l3-ghost{position:fixed;z-index:70;border-radius:50%;transform:rotate(-5deg) scale(1.06);box-shadow:0 0 0 3px var(--wg-paper),0 18px 30px -10px rgba(27,27,29,.45),0 4px 8px rgba(27,27,29,.12);pointer-events:none;transition:box-shadow .12s}
+body[data-program=studio] .l3-ghost img,body[data-program=studio] .l3-gone img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+body[data-program=studio] .l3-ghost[data-v=out]{box-shadow:0 0 0 3px var(--wg-air-fill),0 18px 30px -10px rgba(27,27,29,.45)}
+body[data-program=studio] .l3-ghost[data-v=no] :is(img,.l3-ini){opacity:.6}
+body[data-program=studio] .l3-gone{position:fixed;z-index:69;border-radius:50%;pointer-events:none}
+/* 바꾸기: 꽉 찼을 때 신청 그림을 무대 사람 위에 올리면 그 사람에게 표시 */
+body[data-program=studio] .l3-swapmark{position:absolute;inset:0;display:none;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--wg-accent) 78%,transparent);color:#fff}
+body[data-program=studio] .l3-swapmark svg{width:42%;height:42%}
+body[data-program=studio] .l3-p[data-swap] .l3-swapmark{display:grid}
+body[data-program=studio] .l3-p[data-swap] .l3-av{box-shadow:0 0 0 3px var(--wg-paper),0 0 0 6px var(--wg-accent)}
+body[data-program=studio] .l3-ghost .l3-swapmark{display:none}
+body[data-program=studio] .l3-bubble{position:fixed;z-index:72;max-width:280px;padding:7px 11px;border-radius:10px;background:var(--wg-ink);color:var(--wg-on-ink);font:600 13px/1.35 var(--wg-font);letter-spacing:-.01em;pointer-events:none;box-shadow:0 8px 18px -8px rgba(0,0,0,.4)}
+
+/* 메뉴(⋯ · 오른쪽 클릭) */
+body[data-program=studio] .l3-menu{position:fixed;z-index:75;display:flex;flex-direction:column;min-width:212px;box-sizing:border-box;padding:6px;border-radius:var(--wg-r-l);background:var(--wg-paper);box-shadow:var(--wg-pop);font-family:var(--wg-font)}
+body[data-program=studio][data-theme=on] .l3-menu{background:var(--wg-wall)}
+body[data-program=studio] .l3-menu button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px;height:36px;padding:0 10px;border-radius:var(--wg-r-s);font-size:14px;font-weight:500;letter-spacing:-.01em;color:var(--wg-ink);cursor:pointer;white-space:nowrap}
+body[data-program=studio] .l3-menu button:is(:hover,:focus-visible){background:var(--wg-wall)}
+body[data-program=studio][data-theme=on] .l3-menu button:is(:hover,:focus-visible){background:var(--wg-wall-2)}
+body[data-program=studio] .l3-menu button:focus-visible{outline:2px solid var(--wg-accent);outline-offset:-2px}
+body[data-program=studio] .l3-menu button[disabled]{color:var(--wg-ink-2);cursor:default;background:none}
+body[data-program=studio] .l3-menu button[data-danger]{color:var(--wg-danger)}
+body[data-program=studio] .l3-menu small{font-size:12.5px;font-weight:500;color:var(--wg-ink-2)}
+body[data-program=studio] .l3-menu hr{width:auto;height:1px;margin:5px 4px;border:0;background:var(--wg-hair)}
+/* 메뉴가 화면보다 길어지면(초대할 사람이 많을 때) 메뉴 안에서 민다 */
+body[data-program=studio] .l3-menu{max-height:calc(100vh / var(--page-zoom,1) - 16px);overflow-y:auto;scrollbar-width:thin}
+body[data-program=studio] .l3-menu button,body[data-program=studio] .l3-menu hr{flex:none}
+/* 초대 창(⋯ › 초대하기): 받은 사람(작은 사진 + 닉네임) + "보낸 초대"(사람마다 취소). 긴 닉네임은 말줄임 */
+body[data-program=studio] .l3-menu-list{width:264px;max-width:calc(100vw - 16px)}
+body[data-program=studio] .l3-menu-list button{gap:10px}
+body[data-program=studio] .l3-menu button>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body[data-program=studio] .l3-menu button[data-who]>span{flex:1 1 auto;text-align:left}
+body[data-program=studio] .l3-menu-av{order:-1;flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;overflow:hidden;background:var(--wg-wall-2);color:var(--wg-ink-2);font-size:12px;font-weight:700;font-style:normal;line-height:1;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wg-ink) 8%,transparent)}
+body[data-program=studio] .l3-menu-av img{display:block;width:100%;height:100%;object-fit:cover}
+body[data-program=studio] .l3-menu button[disabled] .l3-menu-av{opacity:.5}
+body[data-program=studio] .l3-menu small.l3-menu-do{flex:none;padding:0 9px;border-radius:999px;background:var(--wg-wall);color:var(--wg-ink);font-weight:600;line-height:24px}
+body[data-program=studio][data-theme=on] .l3-menu small.l3-menu-do{background:var(--wg-wall-2)}
+body[data-program=studio] .l3-menu button:is(:hover,:focus-visible) small.l3-menu-do{background:var(--wg-paper)}
+body[data-program=studio] .l3-menu-h{flex:none;padding:6px 10px 4px;font-size:12.5px;font-weight:600;line-height:18px;letter-spacing:-.01em;color:var(--wg-ink-2)}
+body[data-program=studio] .l3-menu-note{flex:none;margin:0;padding:8px 10px;font-size:13.5px;font-weight:500;line-height:1.4;letter-spacing:-.01em;color:var(--wg-ink-2);word-break:keep-all;overflow-wrap:anywhere}
+
+
+body[data-program=studio] .l3[data-still] :is(.l3-av,.l3-av img,.l3-off,.l3-out,.l3-toast,.l3-up){transition:none!important}
+body[data-program=studio] .l3[data-still] .l3-out{transform:none}
+@media (prefers-reduced-motion:reduce){body[data-program=studio] :is(.l3-av,.l3-av img,.l3-off,.l3-out,.l3-toast,.l3-up,.l3-ghost){transition:none!important}body[data-program=studio] :is(.l3-out,.l3-toast){transform:none}}
+
+/* ── 방송 전(livecall-prep.js — 시안3 "후-1-방송전"): 방송 준비 판 맨 위 "어떤 방송인가요?" 상자. 일반 방송 / 라콜 방송(베타) + 라콜일 때 안내 두 줄 + 켤 수 없을 때 노란 띠 ── */
+body[data-program=studio] .l3-modebox{display:flex;flex-direction:column;gap:10px;margin:0 0 16px}
+body[data-program=studio] .l3-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;min-width:0;margin:0;padding:0;border:0}
+body[data-program=studio] .l3-mode legend{float:none;grid-column:1/-1;margin:0 0 8px;padding:0;font-size:var(--wg-t-md);font-weight:700;letter-spacing:-.02em;color:var(--wg-ink)}
+body[data-program=studio] .l3-mode label{position:relative;display:grid;place-items:center;height:40px;margin:0;padding:0 2px;background:var(--wg-wall);cursor:pointer}
+body[data-program=studio] .l3-mode label:nth-of-type(1){border-radius:var(--wg-r-m) 0 0 var(--wg-r-m)}
+body[data-program=studio] .l3-mode label:nth-of-type(2){border-radius:0 var(--wg-r-m) var(--wg-r-m) 0}
+body[data-program=studio] .l3-mode input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+body[data-program=studio] .l3-mode label>span{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:36px;border-radius:var(--wg-r-s);color:var(--wg-ink-2)}
+body[data-program=studio] .l3-ico{display:contents}
+body[data-program=studio] .l3-mode svg{flex:none;width:15px;height:15px}
+body[data-program=studio] .l3-mode strong{font-size:var(--wg-t-xs);font-weight:550;white-space:nowrap}
+body[data-program=studio] .l3-mode input:checked+span{background:var(--wg-paper);color:var(--wg-ink);box-shadow:var(--wg-tile)}
+body[data-program=studio][data-theme=on] .l3-mode input:checked+span{background:var(--wg-wall-2)}
+body[data-program=studio] .l3-mode input:checked+span strong{font-weight:700}
+body[data-program=studio] .l3-mode input:focus-visible+span{outline:3px solid var(--wg-accent);outline-offset:1px}
+/* 방송 중에는 바꿀 수 없다(잠금): 고른 쪽은 그대로 또렷하고 안 고른 쪽만 옅게 */
+body[data-program=studio] .l3-mode label:has(input:disabled),body[data-program=studio] .l3-mode input:disabled{cursor:default}
+body[data-program=studio] .l3-mode input:disabled:not(:checked)+span{opacity:.5}
+body[data-program=studio] .l3-beta{display:inline-grid;place-items:center;flex:none;height:18px;padding:0 6px;border-radius:var(--wg-r-pill);background:var(--wg-accent-soft);color:var(--wg-accent-ink);font-size:12px;font-weight:700;line-height:1}
+body[data-program=studio] .l3-mode-note{display:flex;flex-direction:column;gap:6px;padding:0 4px}
+body[data-program=studio] .l3-mode-note[hidden]{display:none}
+/* (둘째 줄은 길어서 두세 줄로 접힌다 — 그림은 첫 줄 높이에 맞춘다) */
+body[data-program=studio] .l3-mode-note p{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:var(--wg-t-sm);font-weight:600;letter-spacing:-.02em;line-height:1.4;color:var(--wg-ink)}
+body[data-program=studio] .l3-mode-note svg{flex:none;width:16px;height:16px;margin-top:calc((1.4em - 16px) / 2);color:var(--wg-ink-2)}
+body[data-program=studio] .l3-mode-note p>span:last-child{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+/* 켤 수 없음 띠(노랑 + 닫기) */
+body[data-program=studio] .l3-mode-band{display:flex;align-items:flex-start;gap:8px;margin:0;padding:9px 6px 9px 12px;border-radius:var(--wg-r-m);background:var(--wg-warn-soft);color:var(--wg-warn);font-size:13.5px;font-weight:600;line-height:1.4;letter-spacing:-.01em}
+body[data-program=studio] .l3-mode-band[hidden]{display:none}
+body[data-program=studio] .l3-mode-band>span{flex:1 1 auto;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+body[data-program=studio] .l3-mode-band-x{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:28px;height:28px;margin:-4px 0;border-radius:var(--wg-r-s);color:inherit;cursor:pointer}
+body[data-program=studio] .l3-mode-band-x:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+body[data-program=studio] .l3-mode-band-x:focus-visible{outline:2px solid var(--wg-accent);outline-offset:1px}
+body[data-program=studio] .l3-mode-band-x svg{width:14px;height:14px}
+/* 라콜 마이크 칸(소리 탭 맨 위 — 라콜 모드에서만): 고르기 + 음량 막대 둘(마이크 · PC 소리) + 한 줄. 기존 소리 확인·장치·분리 입력 칸은 라콜 모드에서 접어 둔다(지우지 않는다 — 일반 방송으로 돌아오면 그대로) */
+body[data-program=studio] .l3-micbox[hidden]{display:none}
+body[data-program=studio] .l3-micbox select{width:100%;min-width:0}
+/* 막대 두 줄: 이름(마이크 · PC 소리) + 막대 */
+body[data-program=studio] .l3-micbars{display:grid;gap:7px;margin:10px 0 8px}
+body[data-program=studio] .l3-microw{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:-.01em;color:var(--wg-ink-2)}
+body[data-program=studio] .l3-miclevel{height:6px;border-radius:var(--wg-r-pill);background:var(--wg-wall-2);overflow:hidden}
+body[data-program=studio] .l3-miclevel i{display:block;height:100%;border-radius:inherit;background:var(--wg-meter);transition:width .12s linear}
+body[data-program=studio] .l3-mic-msg[hidden]{display:none}
+body[data-program=studio][data-lc-mode=livecall] :is(#soundMeterSection,#audioSection,#mixerSection){display:none}
+@media (prefers-reduced-motion:reduce){body[data-program=studio] .l3-miclevel i{transition:none}}
+/* ── 목소리 에코(voice-echo-ui.js — 2026-11-28 과제 18): 소리 탭 카드. 끄기·약하게·노래방(방송 전 상자의 고르기 조각 .l3-mode 를 세 칸으로) + 스위치 둘(.toggle-row) + 노래 싱크 줄. 일반·라콜 둘 다에서 보인다. 색은 기존 변수만 ── */
+body[data-program=studio] .ve{display:flex;flex-direction:column;gap:10px}
+body[data-program=studio] .ve>*{margin-top:0;margin-bottom:0}
+body[data-program=studio] .ve-title{font-size:var(--wg-t-md);font-weight:700;letter-spacing:-.02em;color:var(--wg-ink)}
+body[data-program=studio] .l3-mode.ve-levels{grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-program=studio] .l3-mode.ve-levels label:nth-of-type(2){border-radius:0}
+body[data-program=studio] .l3-mode.ve-levels label:nth-of-type(3){border-radius:0 var(--wg-r-m) var(--wg-r-m) 0}
+body[data-program=studio] .ve :is(.hint,small){word-break:keep-all;overflow-wrap:anywhere}
+body[data-program=studio] .ve-note{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:var(--wg-r-m);background:var(--wg-warn-soft)}
+body[data-program=studio] .ve [hidden]{display:none}
+body[data-program=studio] .ve-note .ve-note-text{margin:0;font-weight:600;color:var(--wg-warn)}
+body[data-program=studio] .ve .toggle-row{align-items:flex-start}
+body[data-program=studio] .ve .toggle-row>span{min-width:0}
+body[data-program=studio] .ve .toggle-row input{flex:none;margin-top:4px}
+/* 노래 싱크 줄: 종이 바탕 그대로 두고 왼쪽 가는 줄로만 묶는다(벽 색 상자에 넣으면 벽 색 단추가 글자처럼 보인다) */
+body[data-program=studio] .ve-sync{display:flex;flex-direction:column;gap:8px;padding:2px 0 2px 12px;border-left:2px solid var(--wg-hair)}
+body[data-program=studio] .ve-sync>p{margin:0}
+body[data-program=studio] .ve-sync-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+body[data-program=studio] .ve-stepper{display:flex;align-items:center;gap:4px}
+body[data-program=studio] .ve-stepper button{flex:none;min-width:36px;padding-left:0;padding-right:0;font-weight:700}
+body[data-program=studio] .ve-stepper .ve-ms{width:72px;min-width:0;text-align:center}
+body[data-program=studio] .ve-unit{font-size:var(--wg-t-xs);color:var(--wg-ink-2);margin-right:2px}
+body[data-program=studio] .ve-sync-now{font-weight:600;color:var(--wg-ink)}

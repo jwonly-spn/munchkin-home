@@ -1,0 +1,12 @@
+/* 팝업 알림 고르기 창(2026-11-17 A6 — popup-controller.js, 시안 a5.html ?panel=1 .pick-pop): 여섯 스위치 + 묶기 설명.
+   송출 창의 묻는 창(.studio-dialog)·켜고 끄는 줄(.toggle-row) 모양을 그대로 쓰고 너비·글 크기만 정한다. 색은 tokens.css 값. */
+dialog.popup-picker{width:min(360px,calc(100vw - 32px));box-sizing:border-box}
+.popup-picker h3{margin:0 0 var(--space-1);font-size:var(--text-head);font-weight:620;color:var(--ink)}
+.popup-picker .popup-picker-row{min-height:40px;margin:0;padding:var(--space-2) 0;border-bottom:1px solid var(--rule-soft)}
+/* 스위치는 누르는 칸 24px 이상(줄 전체도 눌린다) */
+.popup-picker .popup-picker-row input{height:24px;min-height:24px}
+.popup-picker .popup-picker-row input::before{top:3px}
+.popup-picker .popup-picker-row strong{font-size:var(--text-chat);font-weight:620;color:var(--ink)}
+.popup-picker .popup-picker-note{margin:var(--space-2) 0 0;font-size:var(--text-cap);line-height:1.5;color:var(--muted)}
+.popup-picker .popup-picker-actions{display:flex;justify-content:flex-end;margin-top:var(--space-3)}
+.popup-picker .popup-picker-actions button{min-height:var(--control-h);padding:0 var(--space-4)}

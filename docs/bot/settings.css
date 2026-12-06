@@ -1,0 +1,331 @@
+/* 설정 화면(입장·감사·지정 인사·단축 명령어·효과음·TTS·펀딩·룰렛·산책·애청지수·기타 기능·콘텐츠별 설정),
+   스푼 API 봇, 기록 잇기의 모습. 이 화면들의 JS가 처음 그릴 때 붙인다. 색은 프로그램 토큰(refined-theme.css)만 쓴다. */
+
+/* ── 공통 조각 ── */
+.st-hint{margin:6px 0 10px;font-size:12.5px;color:var(--muted);line-height:1.6}
+/* 봇 프로그램: 알아볼 수 없는 고유닉 칸 아래의 작은 글(core-editor.js markTag) */
+.st-tag-warn{display:block;margin:4px 0 0;font-size:12px;line-height:1.45;color:#8a5a00}
+body[data-theme=on] .st-tag-warn{color:#ffd27a}
+.st-count{margin-left:3px;font-size:12px;font-weight:600;opacity:.7}
+.st-status{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--soft);color:var(--ink);font-size:13px;line-height:1.5}
+.st-status[hidden]{display:none}
+.st-status[data-tone=ok]{color:#1b7a4b}
+.st-status[data-tone=todo]{background:#fff5e0;color:#7a5200}
+body[data-theme=on] .st-status[data-tone=ok]{color:#86e0ad}
+body[data-theme=on] .st-status[data-tone=todo]{background:#4a3d20;color:#ffdf9a}
+.st-state[data-tone=ok]{color:#1b7a4b}
+.st-state[data-tone=warn]{color:#8a5a00}
+.st-state[data-tone=bad]{color:#b42318;font-weight:650}
+body[data-theme=on] .st-state[data-tone=ok]{color:#86e0ad}
+body[data-theme=on] .st-state[data-tone=warn]{color:#ffd27a}
+body[data-theme=on] .st-state[data-tone=bad]{color:#ffa3a3}
+/* 상태 줄 안의 단추(소리 [다시 연결]) */
+.st-state .st-inline-btn{margin-left:6px;min-height:32px;padding:4px 14px;font-size:13px;font-weight:700;vertical-align:middle}
+.st-summary{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:var(--blue-soft);color:var(--ink);font-size:13px;line-height:1.7}
+.st-summary b{font-weight:700}
+
+/* 문구에 넣을 말(변수) 단추 */
+.st-vars{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.st-vars>span{margin-right:2px;font-size:12px;color:var(--muted)}
+.st-vars button{min-height:28px;padding:3px 11px;border:1px solid var(--line);border-radius:999px!important;background:var(--surface);color:var(--ink);font-size:12px;font-weight:600}
+.st-vars button:hover{border-color:var(--accent);color:var(--accent)}
+
+/* 채팅에 나가는 문구 칸: 격자의 한 칸에 끼우지 않고 한 줄 전체, 3줄 높이(DJ가 가장 자주 고치는 칸) */
+.form-grid>.field.st-wide{grid-column:1/-1}
+.field.st-wide>textarea{width:100%;max-width:none;min-height:76px;word-break:keep-all;overflow-wrap:break-word}
+/* 제목 줄 오른쪽의 켜기 칸(체크 하나뿐인 설정을 격자 칸 하나로 두지 않는다) */
+.st-headline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:8px}
+.st-headline h2{margin:0}
+.st-inline-check{display:inline-flex;align-items:center;gap:7px;margin-left:auto;padding:5px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:650;color:var(--ink);cursor:pointer}
+.st-inline-check input{width:18px;height:18px;margin:0}
+
+/* 접어 두는 칸 */
+details.st-fold{margin:12px 0 0;padding-top:2px;border-top:1px solid var(--line)}
+details.st-fold>summary{padding:9px 0 7px;font-size:13px;font-weight:650;color:var(--muted)}
+details.st-fold[open]>summary{color:var(--ink)}
+details.st-fold .form-grid{padding-top:4px}
+/* 반복 문구 나눠 올리기(2026-11-12): 메시지 칸 바로 아래 작은 접는 칸 */
+details.st-split{margin:6px 0 0}
+details.st-split>summary{padding:4px 0;font-size:12.5px;font-weight:650;color:var(--accent);cursor:pointer}
+details.st-split[open]>summary{color:var(--ink)}
+details.st-split .st-list{margin-top:4px}
+td.ct-main:has(>details.st-split){flex-direction:column;align-items:stretch}
+
+/* 줄 더하기·예시 넣기 */
+.st-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.st-add .add-row{margin-top:0}
+.st-add .muted{font-size:12px}
+p.empty.st-empty{padding:22px 12px 6px}
+
+/* 새 줄 표시 · 저장 전에 고칠 칸 */
+@keyframes st-flash{from{background-color:var(--blue-soft);box-shadow:0 0 0 2px var(--accent) inset}}
+tr.st-new{animation:st-flash 1.8s ease-out}
+.st-bad{outline:3px solid #e5484d!important;outline-offset:2px;border-color:#e5484d!important}
+body[data-theme=on] .st-bad{outline-color:#ff8a8f!important;border-color:#ff8a8f!important}
+@media(prefers-reduced-motion:reduce){tr.st-new{animation:none}}
+
+/* 소리 파일 칸: 파일명 · 듣기 · 바꾸기 · 빼기 · 음량 */
+.st-audio{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.st-audio-name{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:650;color:var(--ink)}
+.st-audio button,.st-audio .st-file>span{display:inline-flex;align-items:center;min-height:28px;padding:3px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.st-audio button:hover,.st-audio .st-file:hover>span{background:var(--blue-soft)}
+.st-audio .st-file{position:relative;display:inline-flex}
+.st-audio .st-file input[type=file]{position:absolute;inset:0;width:100%;height:100%;min-height:0;min-width:0;max-width:none;padding:0;border:0;opacity:0;cursor:pointer}
+.st-audio .st-file:focus-within>span{outline:3px solid #aca5ff;outline-offset:2px}
+.st-audio .st-vol{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);white-space:nowrap}
+.st-audio .st-vol input[type=number]{width:62px;min-width:0;max-width:62px;min-height:28px;padding:3px 6px;font-size:12px}
+.st-audio audio{display:none}
+
+/* 표: 넓을 때는 표 그대로, 좁을 때(화면 폭 약 900px 아래)는 줄마다 두 줄 카드 */
+.st-list{container:stlist/inline-size;min-width:0}
+.st-list .row-actions button{min-width:30px}
+@container stlist (max-width:900px){
+ .st-list>.table-wrap{max-height:none;overflow:visible;border:0;border-radius:0}
+ .st-list>.table-wrap>table{display:block;min-width:0;width:100%}
+ .st-list>.table-wrap>table>thead{display:none}
+ .st-list>.table-wrap>table>tbody{display:grid;gap:8px}
+ .st-list>.table-wrap>table>tbody>tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+ .st-list>.table-wrap>table>tbody>tr:hover{background:var(--surface)}
+ .st-list>.table-wrap>table>tbody>tr::after{content:'';order:6;flex-basis:100%;height:0;margin-top:-6px}
+ .st-list>.table-wrap>table>tbody>tr>td{display:block;min-width:0;padding:0;border:0}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-num{order:0;flex:none;min-width:16px;font-size:12px;font-weight:600;color:var(--muted)}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-key{order:1;flex:0 1 132px;min-width:86px}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-main{order:2;flex:1 1 190px}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-side{order:3;flex:none;display:flex;align-items:center;gap:5px}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-side>input{width:84px;min-width:0}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-use{order:4;flex:none;display:flex;align-items:center;gap:5px}
+ .st-list>.table-wrap>table>tbody>tr>td.row-actions{order:5;flex:none;margin-left:auto;white-space:nowrap}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-chip{order:7;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;max-width:100%;padding:4px 8px;border-radius:10px;background:var(--soft)}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-chip:has(details[open]){flex-basis:100%}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-use::before,.st-list>.table-wrap>table>tbody>tr>td.ct-side::before,.st-list>.table-wrap>table>tbody>tr>td.ct-chip::before{content:attr(data-label);font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-chip:empty{display:none}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-chip:has(>details:only-child)::before{display:none}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-main>small:empty{display:none}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-main>small{display:block;margin-top:2px;font-size:12px}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-key>input,.st-list>.table-wrap>table>tbody>tr>td.ct-key>select,.st-list>.table-wrap>table>tbody>tr>td.ct-main>input,.st-list>.table-wrap>table>tbody>tr>td.ct-main>textarea{width:100%;min-width:0;max-width:none}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-main>textarea{min-height:42px}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-chip>input:not([type=checkbox]),.st-list>.table-wrap>table>tbody>tr>td.ct-chip>select,.st-list>.table-wrap>table>tbody>tr>td.ct-chip .field input:not([type=checkbox]),.st-list>.table-wrap>table>tbody>tr>td.ct-chip .field select{width:auto;min-width:0;max-width:150px;min-height:28px;padding:3px 8px;font-size:12.5px}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-chip>input[type=number],.st-list>.table-wrap>table>tbody>tr>td.ct-chip .field input[type=number]{width:78px}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-chip .field{flex-direction:row;align-items:center;gap:5px}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-chip .field>span{font-size:12px;color:var(--muted);white-space:nowrap}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-chip details{margin:0;min-width:0}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-chip details[open]{flex:1 1 100%;min-width:0}
+ .st-list>.table-wrap>table>tbody>tr>td.ct-chip summary{max-width:none;padding:3px 0}
+ .st-list>.table-wrap>table>tbody>tr>td.row-actions button{min-height:30px;padding:4px 8px;border:1px solid var(--line);background:var(--surface);font-size:12px}
+ .st-list>.table-wrap>table>tbody>tr.st-off{opacity:.62}
+}
+
+/* 효과음·TTS */
+.st-tts-tools{display:grid;gap:4px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.st-tts-tools .toolbar{margin:0 0 4px}
+.st-tts-tools p{margin:0}
+.azure-guide ol{margin:6px 0;padding-left:20px;line-height:1.8}
+#tts-azure .toolbar input{max-width:260px}
+#tts-supertonic{margin-bottom:12px}
+#tts-supertonic .st-progress{width:100%;height:10px}
+#tts-azure .toolbar select{width:auto}
+
+/* 명령어 안내(화면 맨 아래 접힌 칸) */
+.command-help code{font:inherit;font-weight:650}
+
+/* 룰렛: 안쪽 스크롤 칸 없이 */
+.st-list>.roulette-table{max-height:none;min-height:0}
+.st-list>.roulette-table .row-actions{white-space:nowrap}
+.st-list .reward-target,.st-list .reward-pieces{margin-bottom:0}
+@container stlist (min-width:900.01px){
+ .st-list>.roulette-table table{min-width:860px}
+ .st-list>.roulette-table td:nth-child(2)>input{min-width:150px}
+ .st-list>.roulette-table select{min-width:100px}
+}
+@container stlist (max-width:900px){
+ .st-list>.roulette-table .reward-detail{width:auto;max-width:100%;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+ .st-list>.roulette-table .reward-target,.st-list>.roulette-table .reward-pieces{min-width:0}
+}
+.st-roulette-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.st-roulette-tools label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.st-sum{font-weight:650}
+.st-sum[data-ok=false]{color:#b42318}
+body[data-theme=on] .st-sum[data-ok=false]{color:#ffa3a3}
+.st-only-on tr.st-off{display:none!important}
+/* 청취자 이름 칸: 글자 중간에서 줄을 바꾸지 않는다(좁으면 말줄임) */
+td.st-name{white-space:nowrap;min-width:6.5em;max-width:14em;overflow:hidden;text-overflow:ellipsis}
+
+/* ── 스푼 API 봇 ── */
+.sl-card{display:grid;gap:12px}
+.sl-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.sl-dot{flex:none;width:11px;height:11px;border-radius:50%;background:var(--muted)}
+.sl-card[data-state=waiting] .sl-dot{background:#2fa56a}
+.sl-card[data-state=live] .sl-dot{background:#e5484d}
+.sl-card[data-state=reconnecting] .sl-dot,.sl-card[data-state=connecting] .sl-dot{background:#e0a030}
+.sl-card[data-state=owner] .sl-dot,.sl-card[data-state=relink] .sl-dot,.sl-card[data-state=scope] .sl-dot,.sl-card[data-state=blocked] .sl-dot,.sl-card[data-state=error] .sl-dot{background:#e5484d}
+.sl-title{margin:0;font-size:19px;font-weight:750;letter-spacing:-.03em}
+.sl-line .sl-right{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+.sl-next{margin:0;font-size:14px;line-height:1.65;color:var(--ink)}
+.sl-bot{margin:0;font-size:13px;color:var(--muted)}
+.sl-bot b{color:var(--ink)}
+.sl-card .notice{margin:0}
+.sl-about{margin:0;font-size:12.5px;color:var(--muted)}
+details.st-pfold>summary{padding:0;font-size:14.5px;font-weight:700;color:var(--ink)}
+details.st-pfold[open]>summary{margin-bottom:12px}
+details.panel.st-pfold{margin:0 0 16px}
+details.sl-fold ol,details.sl-fold ul{margin:0;padding-left:20px;line-height:1.9;color:var(--muted);font-size:13px}
+details.sl-fold .stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:10px}
+details.sl-fold .stat strong{font-size:15px;letter-spacing:0}
+details.sl-fold .toolbar input{max-width:320px}
+.panel.sl-ask{border:2px solid var(--accent)}
+.panel.sl-ask h2{margin-bottom:8px}
+.panel.sl-ask p{font-size:14px;line-height:1.6}
+
+/* ── 기록 잇기 ── */
+.rl-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 10px}
+.rl-top .tabs{margin:0}
+.rl-top .rl-tabs button{min-height:36px;padding:6px 14px;font-size:13.5px}
+.rl-tools{display:flex;flex:1 1 200px;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.rl-tools input{flex:0 1 200px;min-width:90px;min-height:34px;padding:6px 10px}
+.rl-tools button{flex:none;min-height:34px}
+details.rl-about{margin:0 0 10px}
+details.rl-about>summary{padding:0;font-size:13px;line-height:1.6;color:var(--muted);list-style:none}
+details.rl-about>summary::-webkit-details-marker{display:none}
+details.rl-about>summary u{margin-left:6px;color:var(--accent);text-underline-offset:3px;white-space:nowrap}
+details.rl-about>div{margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.7}
+details.rl-about>div p{margin:0 0 4px}
+.rl-people{gap:6px;margin-bottom:12px}
+.rl-person{display:grid;grid-template-columns:minmax(96px,160px) minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:7px 10px;border-radius:12px}
+.rl-who{display:block;min-width:0}
+.rl-who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}
+.rl-who .muted{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.rl-choices{gap:4px;margin:0;min-width:0}
+.rl-choices>p{font-size:13px}
+.rl-choice{gap:10px;padding:5px 9px;border-radius:10px;font-size:13.5px;min-width:0}
+.rl-choice input{width:20px;height:20px}
+.rl-old{gap:1px 8px}
+.rl-old b{font-size:14px}
+.rl-old small{font-size:12px}
+.rl-pill{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:650;color:var(--muted);white-space:nowrap}
+.rl-pill[data-match=same]{border-color:transparent;background:#dff5e8;color:#17663f}
+.rl-pill[data-match=request]{border-color:transparent;background:var(--blue-soft);color:var(--accent)}
+body[data-theme=on] .rl-pill[data-match=same]{background:#234a36;color:#9be8bd}
+.rl-search{margin:0}
+.rl-search summary{padding:4px 0;font-size:12px;white-space:nowrap}
+.rl-search[open]{grid-column:1/-1}
+.rl-search .toolbar{margin:4px 0}
+.rl-bar{padding:10px 14px;font-size:14px}
+.rl-bar button{min-height:38px;padding:7px 16px;font-size:14px}
+.rl-results ul{font-size:14px}
+.rl-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.rl-row+.rl-row{margin-top:6px}
+#rl-body{margin-bottom:16px}
+#rl-body>div>p.empty{padding:28px 12px}
+.rl-row>div:first-child{flex:1 1 240px;min-width:0}
+.rl-row b{font-size:14.5px}
+.rl-row p{margin:2px 0 0;font-size:13px}
+/* 기록 잇기 합치기(2026-10-14): 이어진 청취자 줄 아래 "합쳤어요 · …" 한 줄, 숨은 기록 합치기 칸(좁은 창에서는 단추가 아래로 내려간다 — rl-row 가 감싼다) */
+.rl-row .rl-merged{flex-basis:100%;padding:7px 10px;border-radius:10px;background:var(--soft);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.rl-hidden .panel-head{flex-wrap:wrap;gap:6px 10px}
+.rl-hidden>p{margin:4px 0 10px;font-size:13px;line-height:1.6}
+.rl-hidden .rl-row p{overflow-wrap:anywhere}
+.rl-row .toolbar{margin:0}
+.rl-people{container:rlpeople/inline-size}
+@container rlpeople (max-width:500px){.rl-person{grid-template-columns:minmax(0,1fr) auto}.rl-who{grid-column:1}.rl-choices{grid-column:1/-1;grid-row:2}.rl-search{grid-column:2;grid-row:1}.rl-search[open]{grid-column:1/-1;grid-row:3}}
+
+/* 애청지수 목록: 닉네임 아래에 고유닉, 좁으면 채팅·좋아요 칸을 접는다 */
+.st-act{container:stact/inline-size;min-width:0}
+.act-table td,.act-table th{white-space:nowrap}
+.act-table .act-tag{display:block;font-size:12px;color:var(--muted)}
+.act-table .listener-link{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container stact (max-width:640px){.act-table .act-opt{display:none}.act-table td,.act-table th{padding:9px 8px}}
+/* 애청지수 선택 삭제·전체 삭제(2026-10-09): 통장 목록 지우기와 같은 모양(표 위 줄 · 확인 칸 · 고르기 칸), 지운 뒤 안내 줄 */
+.act-table th.pick,.act-table td.pick{width:38px;text-align:center}
+.act-table th.pick input,.act-table td.pick input{width:18px;height:18px}
+.act-remove{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.act-remove #activity-picked{margin-right:auto}
+.act-remove-confirm:not([hidden]){display:grid;gap:8px;margin:0 0 12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.act-remove-confirm p{margin:0}
+.act-remove-confirm .error:empty{display:none}
+.act-clear-note:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.act-clear-note span{flex:1 1 260px}
+.act-remove-confirm[hidden],.act-clear-note[hidden]{display:none}
+/* 룰렛 › 청취자 보관함(2026-10-28): 목록(고르기 칸 · 줄 누르면 열기) · 청취자 창(줄마다 숫자 칸 · 고른 것 지우기) */
+.rb-tools #rb-picked{margin-right:auto}
+.rb-table td,.rb-table th{white-space:nowrap}
+.rb-table th.pick,.rb-table td.pick{width:38px;text-align:center}
+.rb-table th.pick input,.rb-table td.pick input{width:18px;height:18px}
+.rb-table .rb-row{cursor:pointer}
+.rb-table .rb-row:hover td{background:var(--soft)}
+.rb-table .rb-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.rb-table .rb-who b{display:block;max-width:240px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.rb-table .rb-who .lid{margin:3px 0 0}
+.rb-table .rb-n{text-align:right;font-variant-numeric:tabular-nums}
+.rb-table td.rb-n{font-weight:600}
+.rb-table td.rb-n small{margin-left:2px;font-size:12px;font-weight:500;color:var(--muted)}
+.rb-table td.rb-zero{color:var(--muted);font-weight:400}
+.rb-table .rb-go{width:1%;text-align:right}
+dialog.rb-dialog{width:min(720px,94vw);padding:22px 24px}
+.rb-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.rb-title{min-width:0}
+.rb-title h2{margin:0;font-size:20px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.rb-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px;font-size:12.5px;color:var(--muted)}
+.rb-meta .lid{margin-left:0}
+.rb-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.rb-chips span{display:inline-flex;align-items:baseline;gap:4px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--soft);font-size:12.5px;color:var(--muted)}
+.rb-chips b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.rb-sec{margin-top:16px}
+.rb-sec-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
+.rb-sec-head h3{margin:0 auto 0 0;font-size:14.5px}
+.rb-all{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.rb-all input{width:16px;height:16px}
+.rb-mini{padding:5px 10px;font-size:12.5px}
+.rb-lines{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rb-line{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:9px 12px;border-top:1px solid var(--line)}
+.rb-line:first-child{border-top:0}
+.rb-line.rb-dirty{background:var(--blue-soft)}
+.rb-line.rb-gone .rb-label b{color:var(--muted)}
+.rb-label{min-width:0}
+.rb-label b{display:block;font-weight:600;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.rb-label small{display:block;margin-top:1px;font-size:12px;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
+.rb-pick{width:18px;height:18px;margin:0}
+.rb-qty{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.rb-qty input{width:96px;text-align:right;font-variant-numeric:tabular-nums}
+.rb-qty span{min-width:2.4em}
+.rb-empty{margin:0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;font-size:13px;color:var(--muted)}
+.rb-note{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+.rb-dialog .error{margin:8px 0 0}
+.rb-dialog .error:empty{display:none}
+.rb-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.rb-gap{flex:1}
+
+/* 산책 청취자 기록: 좁은 창에서도 옆으로 밀지 않게 */
+#walk-records{container:stwalk/inline-size}
+@container stwalk (max-width:780px){
+ #walk-records table{min-width:0}
+ #walk-records th{white-space:normal;line-height:1.3}
+ #walk-records th,#walk-records td{padding:8px 6px}
+ #walk-records th:nth-child(2),#walk-records td:nth-child(2){width:104px}
+ #walk-records th:nth-child(n+3),#walk-records td:nth-child(n+3){width:62px}
+ #walk-records th:last-child,#walk-records td:last-child{width:68px}
+}
+
+/* 룰렛 청취자 보관함(보기만 하는 표): 보상 편집 표의 최소 너비(930px)를 쓰지 않아 옆으로 밀지 않는다 */
+#roulette-records .roulette-table table{min-width:0}
+#roulette-records .roulette-table th{white-space:normal;word-break:keep-all}
+
+/* 산책 동행 친구·기본 결과(보기만 하는 짧은 표): 최소 너비 없이 칸에 맞춘다 */
+.walk-table.walk-fit table{min-width:0}
+.walk-table.walk-fit td{white-space:normal;word-break:keep-all}
+
+/* 콘텐츠별 설정 */
+#content-name{max-width:300px}
+/* 룰렛 보상 줄(좁은 창): 항목이 많아서 조금 더 촘촘하게 */
+@container stlist (max-width:900px){
+ .st-list>.roulette-table>table>tbody{gap:6px}
+ .st-list>.roulette-table>table>tbody>tr{padding:7px 10px;gap:4px 8px}
+ .st-list>.roulette-table>table>tbody>tr::after{margin-top:-4px}
+}
+details.panel.st-pfold.command-help{margin-top:12px}/* 문구 칸 아래 "예: 밤톨님 어서 오세요!"(2026-11-17 UI 검토 B11 — core-editor.js paintExamples). 자리표시가 없는 글이면 비어서 숨는다.
+   칸을 누르면 "넣을 수 있는 말" 칩 줄(.st-vars)이 그 칸 바로 아래로 온다(chipsUnder). */
+.st-example{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.st-example:empty{display:none}
+textarea[data-setting]~.st-vars,.st-example+.st-vars{margin:6px 0 2px}
+/* 메시지 칸(표 안)에 예시 줄·칩 줄이 들어 있으면 칸 아래로 쌓는다(옆으로 붙지 않게 — 반복 문구 나눠 올리기와 같은 방식) */
+td.ct-main:has(>.st-example:not(:empty),>.st-vars){flex-direction:column;align-items:stretch}
+body.desk-manager #content .core-table td.ct-main:has(>.st-example:not(:empty),>.st-vars){flex-direction:column;align-items:stretch}

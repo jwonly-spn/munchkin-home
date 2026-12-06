@@ -1,0 +1,31 @@
+/* 2026-11-20 PC 모드 7 — 최고가 아닌 모드(균형·가벼움·초경량)에서 흐림과 계속 도는 반짝을 끈다.
+   <html data-pc-mode="…"> 는 pc-mode.js 가 붙인다. 최고이거나 아직 모드를 받기 전이면 아무것도 바꾸지 않는다.
+   봇 화면(manager.html)과 송출 화면(index.html · 콘텐츠 미리설정 창 cue.html · 봇 칸 창 bot-window.html — 2026-11-21 PC 모드 10c)에 연결한다
+   (tokens.css 가 마지막 모양 파일이어야 해서 그 앞에 — 여기 규칙은 !important 라 순서와 상관없다).
+   <html data-pc-mode> 를 붙이는 곳은 창마다 하나: 봇 화면·딸린 창은 pc-mode.js, 송출 본 창은 모드 단추(studio-mode.js — 이미 같은 알림을 듣고 있다).
+
+   계속 도는 애니메이션 — `grep -n "animation:.*infinite" app/public/*.css` 로 찾은 것:
+   넣은 것(봇 화면이 쓰는 CSS)
+     board.css  .jb-live i                           상황판 "방송 중" 점 (멈추면 빨간 점 그대로 + 글자)
+     bot.css    .bot-pill[data-state=live]::before   윗줄 방송 상태 알약의 점 (멈추면 점 그대로 + 글자)
+     bot.css    .bot-sound[data-state=play]::before  소리 재생 중 점 (멈추면 초록 점 그대로 + 글자)
+   넣은 것(송출 화면이 쓰는 CSS — PC 모드 10c. 모두 흐려졌다 돌아오는 깜빡임이라 멈추면 또렷한 채로 남고, 뜻은 글자가 알린다)
+     cue.css        .cue-banner[data-tone=live] .cue-chip   진행 띠의 표시 (멈추면 빨간 칸 + 글자 그대로)
+     cue.css        .cue .cue-card.live .cue-card-flag      지금 나가는 카드의 "ON AIR"·"리허설" 표시 (글자 그대로)
+     cue.css        .cue-poll-live                          "● 투표 중" (글자 그대로)
+     recording.css  .rec-banner[data-tone=live] .cue-chip   녹음 띠의 "LIVE" 표시 (글자 그대로)
+     styles.css     .meter span.checking                    5초 소리 확인 중 막대 (파란 막대 그대로 + 바로 아래 안내 글)
+   뺀 것: 없음(화이트 갤러리 wg-studio*.css 에는 계속 도는 애니메이션이 없다).
+   봇·송출 화면 CSS 에 계속 도는 애니메이션을 새로 넣으면 여기에도 넣는다(tests/split/pc-mode-bot.test.mjs · pc-mode-studio-fx.test.mjs 가 지킨다). */
+:root[data-pc-mode]:not([data-pc-mode="best"]) *,
+:root[data-pc-mode]:not([data-pc-mode="best"]) *::before,
+:root[data-pc-mode]:not([data-pc-mode="best"]) *::after,
+:root[data-pc-mode]:not([data-pc-mode="best"]) ::backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root[data-pc-mode]:not([data-pc-mode="best"]) .jb-live i,
+:root[data-pc-mode]:not([data-pc-mode="best"]) .bot-pill[data-state=live]::before,
+:root[data-pc-mode]:not([data-pc-mode="best"]) .bot-sound[data-state=play]::before,
+:root[data-pc-mode]:not([data-pc-mode="best"]) .cue-banner[data-tone=live] .cue-chip,
+:root[data-pc-mode]:not([data-pc-mode="best"]) .cue .cue-card.live .cue-card-flag,
+:root[data-pc-mode]:not([data-pc-mode="best"]) .cue-poll-live,
+:root[data-pc-mode]:not([data-pc-mode="best"]) .rec-banner[data-tone=live] .cue-chip,
+:root[data-pc-mode]:not([data-pc-mode="best"]) .meter span.checking{animation:none!important}

@@ -1,0 +1,865 @@
+/* B · 방송 제어실. 흰색/차콜의 연속된 바탕, 읽는 순서와 작은 강조색. */
+/* 바탕·글·선·강조색 기준값(--bg·--surface·--ink·--line·--accent …)과 어두운 화면 값은 tokens.css 한 곳으로 옮겼다(2026-11-16). */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(button,input,select,textarea){font-family:JunSans,'Segoe UI','Malgun Gothic',sans-serif;font-size:13px;letter-spacing:-.02em}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) summary{min-height:36px}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(small,.hint,.muted,.pill,.eyebrow,.st-count,.st-list td::before){font-size:12px}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--design-focus)!important;outline-offset:3px}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(button,input:where(:not([type=checkbox])),select,textarea){border-radius:9px!important}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(button){border-color:var(--line)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(input,textarea,select){color:var(--ink);background:var(--surface)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(button):not(:disabled):hover{background:var(--soft);border-color:var(--line);filter:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(.panel,.card,.jb-card){background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--desk-shadow)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(.stat,.metric){background:var(--surface);border-color:var(--line);border-radius:12px;box-shadow:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) .primary-metric{background:var(--surface)!important;border:1px solid var(--line)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) .primary-metric :is(strong,span,small){color:var(--ink)!important}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(.table-wrap,.panel-inset){border-color:var(--line);border-radius:12px}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) th{background:var(--soft);color:var(--muted);font-size:12px;font-weight:600}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(td,th){border-color:var(--line)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) tbody tr:hover{background:var(--soft)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) h1{letter-spacing:-1.2px;font-weight:720}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) h2{letter-spacing:-.45px;font-weight:680}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(.pill,.badge):not(.hot){background:var(--soft);color:var(--muted);border-color:var(--line);border-radius:6px}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(.st-new,.jb-live i){animation:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) dialog::backdrop{background:#18181b55;backdrop-filter:blur(5px)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(#toast,.studio-toast){background:var(--ink);color:var(--surface);border-radius:12px}
+/* 명령어 글(<code>): 기본 고정폭 글꼴에는 한글이 없어 "!메 뉴  번 호" 처럼 띄엄띄엄·작게 보였다(통장·룰렛 머리 설명 등, 2026-11-06) → 본문 글꼴 그대로, 조금 굵게.
+   :where 로 감싸 화면마다 따로 정한 code 모양이 있으면 그것이 이긴다. */
+:where(body.desk-manager) code{font-family:inherit;font-size:inherit;font-weight:650}
+/* 좁은 탐색 레일. 메뉴는 모두 검색 가능한 별도 창에 그대로 둔다. */
+/* 화면 크게 보기(body zoom 115%·130%)를 켜면 100vh 도 배율만큼 커져 창보다 길어진다(2026-10-26 DJ 제보 — 위·아래가 잘림) → 배율로 나눈다(꺼져 있으면 1). */
+body.manager-app.desk-manager{display:flex!important;flex-direction:row;gap:0;padding-left:80px;min-height:0;height:calc(100vh / var(--page-zoom,1));overflow:hidden}
+body.desk-manager .workspace{min-width:0;min-height:0;flex:1;height:calc(100vh / var(--page-zoom,1));display:flex;flex-direction:column;overflow:hidden;overflow:clip;container:desk-workspace/inline-size}
+body.desk-manager .workspace>header{flex-shrink:0;padding:10px 26px;min-height:60px;background:var(--canvas);border-bottom:1px solid var(--line)}
+body.desk-manager #content{flex:1;min-height:0;overflow:auto;padding:28px;max-width:none;margin:0;scroll-padding-top:150px;scroll-padding-bottom:88px}
+body.desk-manager .family-tabs{flex-shrink:0;margin:14px 28px 0}
+body.desk-manager .page-head{margin-bottom:22px;gap:14px}
+body.desk-manager .page-head h1{font-size:30px}
+.desk-nav{position:fixed;left:0;top:0;bottom:0;z-index:20;width:80px;background:var(--canvas);border-right:1px solid var(--line);padding:18px 8px 14px;display:flex;flex-direction:column;gap:8px}
+body.desk-manager .desk-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:100%;background:transparent;color:var(--muted);border:0;min-height:61px;padding:9px 3px;font-size:12px;line-height:1.2;font-weight:550;border-radius:12px!important}
+.desk-nav svg{width:21px;height:21px;flex:none}
+body.desk-manager .desk-nav .desk-brand{font-size:12px;color:var(--ink);font-weight:700;gap:8px;margin-bottom:15px}
+.desk-brand img{width:34px;height:34px;border-radius:50%}
+body.desk-manager .desk-nav button[aria-current=page]{background:var(--surface);color:var(--accent);box-shadow:inset 0 0 0 1px var(--line);font-weight:700}
+.desk-nav-foot{margin-top:auto;display:flex;flex-direction:column;gap:5px}
+/* 키우기·추억앨범(2026-11-05, control-desk.js): 아래쪽 묶음(봇 연결·찾기·도움말 위). 위 칸들과 가는 선으로 나눈다. */
+.desk-nav-extra{margin-top:auto;display:flex;flex-direction:column;gap:5px}
+.desk-nav-extra::before{content:'';display:block;height:1px;margin:2px 14px 3px;background:var(--line)}
+.desk-nav-extra[hidden],body.desk-manager .desk-nav button[hidden]{display:none}
+/* 추억앨범 칸 위 "테스터 모집중"(2026-11-27 — 베타 모집 중 · manager.js paintBetaNav) */
+body.desk-manager[data-beta-recruit=on] .desk-nav button[data-desk-page=album]{position:relative;overflow:visible}
+body.desk-manager[data-beta-recruit=on] .desk-nav button[data-desk-page=album]::after{content:'테스터 모집중';position:absolute;top:-6px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 6px;border-radius:999px;background:#e0446a;color:#fff;font-size:9.5px;font-weight:800;line-height:15px;letter-spacing:-.3px;box-shadow:0 1px 3px rgba(224,68,106,.35);pointer-events:none}
+.desk-nav-extra:not([hidden])+.desk-nav-foot{margin-top:0}
+/* 창 높이가 낮을 때(installNavFit — 넘치면 1→2→3 단계로 줄인다, 그래도 넘치면 줄만 스크롤) */
+.desk-nav{flex-wrap:nowrap;overflow:hidden auto;scrollbar-width:none}
+.desk-nav::-webkit-scrollbar{display:none}
+.desk-nav>*{flex-shrink:0}
+body.desk-manager .desk-nav.desk-fit-1{padding:12px 8px 10px;gap:4px}
+body.desk-manager .desk-nav.desk-fit-1 button{min-height:50px;padding:6px 3px;gap:5px}
+body.desk-manager .desk-nav.desk-fit-1 .desk-brand{margin-bottom:6px}
+body.desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3){padding:8px 6px;gap:2px}
+body.desk-manager .desk-nav.desk-fit-2 button{min-height:43px;padding:4px 2px;gap:3px;font-size:12px}
+body.desk-manager .desk-nav.desk-fit-3 button{min-height:37px;padding:3px 2px;gap:2px;font-size:12px}
+body.desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) .desk-brand{font-size:0;gap:0;margin-bottom:2px}
+.desk-nav.desk-fit-2 svg{width:19px;height:19px}
+.desk-nav.desk-fit-3 svg{width:18px;height:18px}
+.desk-nav.desk-fit-2 .desk-brand img{width:28px;height:28px}
+.desk-nav.desk-fit-3 .desk-brand img{width:24px;height:24px}
+.desk-nav:is(.desk-fit-1,.desk-fit-2,.desk-fit-3) :is(.desk-nav-foot,.desk-nav-extra){gap:2px}
+.desk-nav:is(.desk-fit-2,.desk-fit-3) .desk-nav-extra::before{margin:1px 14px 2px}
+body.desk-manager .desk-menu{width:min(780px,calc(100vw / var(--page-zoom,1) - 48px));max-height:calc(100vh / var(--page-zoom,1) - 48px);padding:0}
+.desk-menu-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line)}
+.desk-menu-head h2{margin:0;font-size:22px}
+body.desk-manager .desk-menu>aside{display:flex;flex-direction:column;padding:20px 24px;max-height:calc(100vh / var(--page-zoom,1) - 150px);overflow:auto;background:var(--surface)}
+.desk-menu .brand{display:none}
+body.desk-manager .desk-menu .workspace-groups{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px;margin:16px 0;padding:4px;background:var(--soft);border-radius:10px}
+body.desk-manager .desk-menu .workspace-groups button{flex:1;min-width:125px;padding:10px;justify-content:center;font-size:13px;border-radius:7px!important;gap:8px}
+body.desk-manager .desk-menu #navigation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 0;overflow:visible}
+body.desk-manager .desk-menu #navigation button{margin:0;min-height:42px;font-size:13px;white-space:normal;border:1px solid transparent}
+body.desk-manager .desk-menu #navigation button.active{background:var(--blue-soft);color:var(--accent)!important;border-color:var(--line);box-shadow:none}
+body.desk-manager .desk-menu .shell-search input{font-size:15px;min-height:46px;background:var(--canvas)}
+body.desk-manager .desk-menu .nav-caption{font-size:12px;color:var(--muted)}
+body.desk-manager .desk-menu .sidebar-help{background:var(--canvas);border-color:var(--line);margin-top:18px}
+body.desk-manager .desk-menu .shell-search-results{max-height:300px}
+/* 홈(대시보드) 배치는 아래 "홈 정리"(2026-11-07) 구역에 있다. */
+body.desk-manager .dash-tool-arrow{display:none}
+body.desk-manager .bot-step{grid-template-columns:26px minmax(0,1fr);border:0;border-bottom:1px solid var(--line);padding:14px 0;gap:8px;background:transparent}
+body.desk-manager .bot-step[data-done=true]{background:transparent;padding:12px 0}
+body.desk-manager .bot-step p{overflow-wrap:anywhere;line-height:1.7}
+body.desk-manager .bot-step b{font-size:13px}
+body.desk-manager .bot-step-n{background:var(--soft);color:var(--muted);border-radius:50%}
+body.desk-manager .bot-step[data-done=true] .bot-step-n{background:var(--soft);color:var(--ink)}
+/* 상황판: 기본 장면만 역할별 3열. 사용자 장면은 기존 순서·크기를 따른다. */
+body.desk-manager .jb-top{gap:14px;margin-bottom:14px}
+body.desk-manager .jb-top h1{font-size:27px;letter-spacing:-.8px}
+body.desk-manager .jb-grid{gap:14px}
+/* 가운데 줄 5칸(진행 중·질문·알림·후원 감사·바로 시작) 가운데 빈 칸은 숨지만, 양옆 긴 칸(숫자·들어온 사람)이 키를 다섯 줄에 나눠 줘
+   가운데 칸 사이가 들쭉날쭉 벌어졌다(2026-11-06) → 남는 키는 마지막 줄(1fr)이 받는다. */
+/* 줄 사이 틈(row-gap)도 빈 줄마다 생겨서 0 으로 두고, 가운데 칸마다 아래 여백 14px 를 준다. */
+body.desk-manager .jb-grid.desk-default-board{display:grid;grid-template-columns:200px minmax(0,1fr) 340px;grid-template-rows:auto auto auto auto 1fr;align-items:start;grid-auto-flow:row;gap:0 14px}
+body.desk-manager .desk-default-board>.jb-cell:not([data-cell=nums]):not([data-cell=joins]){margin-bottom:14px}
+body.desk-manager .desk-default-board>[data-cell=nums]{grid-column:1;grid-row:1/6}
+body.desk-manager .desk-default-board>[data-cell=running]{grid-column:2;grid-row:1}
+body.desk-manager .desk-default-board>[data-cell=miss]{grid-column:2;grid-row:2}
+body.desk-manager .desk-default-board>[data-cell=notices]{grid-column:2;grid-row:4}
+body.desk-manager .desk-default-board>[data-cell=thanks]{grid-column:2;grid-row:5}
+body.desk-manager .desk-default-board>[data-cell=starts]{grid-column:2;grid-row:3}
+body.desk-manager .desk-default-board>[data-cell=joins]{grid-column:3;grid-row:1/6}
+body.desk-manager .desk-default-board .jb-nums{grid-template-columns:1fr;gap:12px}
+/* max-height:none — board.css 의 .jb-num{max-height:88px;overflow:hidden} 이 이 칸(min-height 100~135px)을 100px 로 묶어 채팅 칸을 열거나 화면 크게 보기·좁은 창에서 "최고·누적·후원 n명" 줄이 잘렸다(2026-11-06) */
+body.desk-manager .desk-default-board .jb-num{flex-direction:column;align-items:flex-start;min-height:135px;max-height:none;padding:20px}
+body.desk-manager .jb-num b{font-size:42px;font-weight:650;letter-spacing:-1.5px}
+body.desk-manager .jb-card{padding:20px;border-radius:16px}
+body.desk-manager .jb-row{padding:14px 0}
+body.desk-manager .jb-n{flex-wrap:wrap;gap:6px}
+body.desk-manager .jb-acts{flex-wrap:wrap;gap:6px}
+body.desk-manager .jb-rows[data-list="joins"],body.desk-manager [data-sec="thanks"] .jb-rows{max-height:none;overflow:visible}
+body.desk-manager .jb-miss{padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);margin:0}
+body.desk-manager .jb-miss:not(.jb-notice)::before{content:'먼저 답해 주세요';display:block;font-size:17px;font-weight:700;margin-bottom:14px}
+body.desk-manager .jb-miss li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+body.desk-manager .jb-miss li>.jb-pill{grid-column:1/-1;justify-self:start;background:var(--blue-soft);color:var(--accent)}
+body.desk-manager .jb-miss li>span:nth-child(2){font-size:14px;line-height:1.6}
+body.desk-manager .jb-miss li small{display:block;color:var(--muted)}
+body.desk-manager .jb-miss .jb-link{color:var(--accent)}
+body.desk-manager .jb-starts{padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:0;gap:8px}
+body.desk-manager .jb-starts-k{width:100%;font-size:14px;color:var(--ink);margin:0 0 4px}
+body.desk-manager .jb-start{min-height:36px;border-radius:8px!important}
+body.desk-manager .desk-quiet{display:none;padding:22px;min-height:156px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+body.desk-manager .desk-quiet h2{font-size:17px;margin:12px 0 7px}
+body.desk-manager .desk-quiet p{font-size:13px;line-height:1.6;color:var(--muted);margin:0}
+.desk-check{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--muted)}
+body.desk-manager .desk-default-board:not(.jb-editing)>[data-cell=miss].jb-empty{display:block;padding:0;text-align:left}
+body.desk-manager .desk-default-board:not(.jb-editing)>[data-cell=miss]:has([data-miss][hidden])>.desk-quiet{display:block}
+/* ── 설정 화면(2026-11-05 다시 정리 — 사용자 "설정 화면이 전부 읽기 어렵고, 프로그램이 복잡하고 불편해 보여") ──
+   모양만 바꾼다: 칸 이름(data-setting·aria-label·id)·저장 동작·단축키는 그대로. 홈·상황판·청취자 카드·목록 화면·키우기·추억앨범은 넓은 그대로 둔다.
+   · 읽기 좋은 너비(1120px)  · 이름(과 작은 도움말)은 왼쪽, 칸은 내용 크기만큼 오른쪽  · 목록 한 줄은 한두 줄  · 저장 줄은 바꾼 것이 있을 때만 아래에 떠 있다 */
+body.desk-manager #content{scroll-padding-top:16px}
+body.desk-manager:not(:is([data-workspace-page=home],[data-workspace-page=board],[data-workspace-page=people],[data-workspace-page=report],[data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop],[data-workspace-page=firstboard],[data-workspace-page=kiugi],[data-workspace-page=album])) #content>*{max-width:1120px}
+body.desk-manager:not(:is([data-workspace-page=home],[data-workspace-page=board],[data-workspace-page=people],[data-workspace-page=report],[data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop],[data-workspace-page=firstboard],[data-workspace-page=kiugi],[data-workspace-page=album])) .page-head{margin:0 0 18px;gap:10px 16px;align-items:flex-start}
+body.desk-manager:not(:is([data-workspace-page=home],[data-workspace-page=board],[data-workspace-page=people],[data-workspace-page=report],[data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop],[data-workspace-page=firstboard],[data-workspace-page=kiugi],[data-workspace-page=album])) .page-head h1{margin:0;font-size:24px;line-height:1.3;letter-spacing:-.6px}
+body.desk-manager:not(:is([data-workspace-page=home],[data-workspace-page=board],[data-workspace-page=people],[data-workspace-page=report],[data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop],[data-workspace-page=firstboard],[data-workspace-page=kiugi],[data-workspace-page=album])) .page-head>div>p{max-width:80ch;margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+body.desk-manager:not(:is([data-workspace-page=home],[data-workspace-page=board],[data-workspace-page=people],[data-workspace-page=report],[data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop],[data-workspace-page=firstboard],[data-workspace-page=kiugi],[data-workspace-page=album])) .page-head>button{min-height:34px;padding:6px 12px;font-size:13px}
+body.desk-manager:not(:is([data-workspace-page=home],[data-workspace-page=board],[data-workspace-page=people],[data-workspace-page=report],[data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop],[data-workspace-page=firstboard],[data-workspace-page=kiugi],[data-workspace-page=album])) .page-head>div:first-child{flex:1 1 360px;min-width:0}
+body.desk-manager .panel{padding:24px;margin-bottom:18px;scroll-margin-top:16px}
+body.desk-manager:not(:is([data-workspace-page=home],[data-workspace-page=board],[data-workspace-page=people],[data-workspace-page=report],[data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop],[data-workspace-page=firstboard],[data-workspace-page=kiugi],[data-workspace-page=album])) #content .panel{padding:20px 22px;margin:0 0 12px;border-radius:14px}
+body.desk-manager .panel>h2{font-size:18px;margin-bottom:14px}
+body.desk-manager #content :is(.panel>h2,.panel-head h2){margin:0 0 6px;font-size:16px;line-height:1.4;letter-spacing:-.3px;font-weight:700}
+body.desk-manager #content .panel-head{margin:0 0 10px;gap:8px 12px;align-items:flex-start}
+body.desk-manager #content .panel-head p{margin:2px 0 0}
+/* 이 화면 설정 찾기(control-desk.js installSettingsFinder): 머리 오른쪽의 작은 돋보기 — 누르면 펼쳐진다. 구역 바로가기는 4개 이상일 때만, 찾는 동안에는 찾은 설정. 위에 붙어 다니지 않는다(칸을 가리지 않게) */
+.desk-find{display:flex;align-items:center;flex:none;margin-left:auto}
+.desk-find[hidden]{display:none}
+body.desk-manager .desk-setting-search{display:flex;align-items:center;gap:7px;box-sizing:border-box;width:36px;height:36px;max-width:100%;padding:0 9px;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:10px;cursor:text}
+body.desk-manager .desk-setting-search:is(:focus-within,:has(input:not(:placeholder-shown))){width:260px;border-color:var(--accent)}
+body.desk-manager .desk-setting-search:focus-within{outline:3px solid var(--design-focus);outline-offset:2px}
+.desk-setting-search svg{width:17px;height:17px;flex:none;color:var(--muted)}
+body.desk-manager .desk-setting-search input{flex:1;width:auto;min-width:0;min-height:0;height:34px;padding:0;border:0!important;background:transparent;font-size:13px}
+body.desk-manager .desk-setting-search input:focus-visible{outline:none!important}
+.desk-settings-bar{position:static;margin:-8px 0 16px;padding:0;border:0;background:none}
+.desk-settings-bar[data-state=quiet]{display:none}
+.desk-setting-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.desk-settings-bar:not([data-state=find]) .desk-setting-tools{display:none}
+.desk-setting-count{font-size:12.5px;color:var(--muted)}
+body.desk-manager .desk-filter-reset{min-height:28px;padding:3px 10px;font-size:12px}
+.desk-section-jumps{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}
+.desk-section-jumps:empty,.desk-section-jumps[hidden]{display:none}
+.desk-section-jumps::before{content:'바로 가기';margin-right:4px;font-size:12px;color:var(--muted)}
+body.desk-manager .desk-section-jumps button{min-height:28px;padding:3px 10px;border:0;border-radius:999px!important;background:transparent;color:var(--accent);font-size:12.5px;font-weight:600}
+body.desk-manager .desk-section-jumps button:not(:disabled):hover{background:var(--blue-soft)}
+.desk-find-results{display:flex;flex-wrap:wrap;gap:6px}
+.desk-find-results:empty{display:none}
+body.desk-manager .desk-find-results button{min-height:30px;padding:4px 12px;border:0;background:var(--blue-soft);color:var(--accent);font-size:12.5px}
+[data-desk-match]{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+[data-desk-filtered]{display:none!important}
+.desk-filter-empty{padding:20px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13.5px}
+/* 긴 안내 글은 접어 둔다(control-desk.js): 작은 "? 설정 안내" 글자 단추 */
+body.desk-manager .desk-guide{margin:0 0 10px;padding:0;border:0;background:none}
+body.desk-manager .desk-guide>summary{display:inline-flex;align-items:center;gap:6px;min-height:28px;margin:0;padding:2px 0;font-size:12.5px;font-weight:600;color:var(--accent);list-style:none}
+body.desk-manager .desk-guide>summary::-webkit-details-marker{display:none}
+body.desk-manager .desk-guide>summary::before{content:'?';display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--blue-soft);font-size:11px;font-weight:800}
+body.desk-manager .desk-guide[open]>summary{margin:0 0 2px;color:var(--accent)}
+body.desk-manager .desk-guide .st-hint{margin:2px 0 8px;font-size:13px;line-height:1.7}
+/* 탭: 한 덩어리로 묶인 작은 탭(고른 탭만 흰 칸) */
+/* 화면 안 탭 모양은 tokens.css(3. 탭) — 여기서는 아래 여백만 */
+body.desk-manager #content .tabs{margin:0 0 14px}
+body.desk-manager #content .tabs .st-count{margin-left:4px;color:var(--muted)}
+body.desk-manager #content .tabs #add-roulette{color:var(--accent)}
+/* 안내 글·문구에 넣을 말 */
+body.desk-manager #content :is(.st-hint,.panel>p.muted){max-width:760px;margin:4px 0 12px;font-size:12.5px;line-height:1.65;color:var(--muted)}
+body.desk-manager #content .st-vars{gap:6px;margin:0 0 10px;padding:0}
+body.desk-manager #content .st-vars>span{font-size:12px;color:var(--muted)}
+body.desk-manager #content .st-vars button{min-height:28px;padding:3px 10px;border:0;border-radius:999px!important;background:var(--soft);color:var(--ink);font-size:12px;font-weight:600}
+body.desk-manager #content .st-summary{margin:0 0 12px;padding:12px 16px;border-radius:12px;background:var(--soft);color:var(--ink);line-height:1.65}
+/* 설정 칸: 이름(과 작은 도움말)은 왼쪽, 칸은 오른쪽에 내용 크기만큼(숫자 120px). 넓으면 두 줄씩 나란히, 여러 줄 문구 칸은 한 줄 전체 */
+body.desk-manager .field{gap:6px;min-width:0}
+body.desk-manager .field>span{font-size:13px;line-height:1.5;color:var(--ink);font-weight:550}
+body.desk-manager .field>input:not([type=checkbox]),body.desk-manager .field>select{min-height:38px;padding:7px 11px}
+body.desk-manager textarea{min-height:72px;line-height:1.6;padding:9px 12px;resize:vertical}
+body.desk-manager #content :is(.form-grid,.core-table) textarea,body.desk-manager #content .panel>.field>textarea{field-sizing:content;min-height:56px;max-height:320px}
+body.desk-manager #content .form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:0 40px;margin:4px 0 0;padding:0}
+body.desk-manager #content .form-grid>.field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:2px 16px;min-width:0;min-height:52px;margin:0;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+body.desk-manager #content .form-grid>.field>span{grid-column:1;grid-row:1;font-size:13.5px;font-weight:550;line-height:1.45;color:var(--ink)}
+body.desk-manager #content .form-grid>.field>small{grid-column:1;font-size:12px;line-height:1.5;color:var(--muted)}
+body.desk-manager #content .form-grid>.field>:not(span):not(small){grid-column:2;grid-row:1;justify-self:end;max-width:100%}
+body.desk-manager #content .form-grid>.field:has(>small)>:not(span):not(small){grid-row:1/span 2}
+body.desk-manager #content .form-grid>.field:has(>small~small)>:not(span):not(small){grid-row:1/span 3}
+body.desk-manager #content .form-grid>.field:has(>small~small){grid-column:1/-1}
+body.desk-manager #content .form-grid>.field>small{max-width:72ch}
+body.desk-manager #content .form-grid>.field>:is(input:not([type=checkbox]):not([type=radio]),select){min-height:38px;padding:7px 11px;font-size:13.5px}
+body.desk-manager #content .form-grid>.field>input[type=number]{width:120px}
+body.desk-manager #content .form-grid>.field>input:is([type=text],[type=search],[type=password],[type=url],[type=email],:not([type])){width:240px}
+body.desk-manager #content .form-grid>.field>input:is([type=date],[type=time],[type=datetime-local]){width:auto}
+body.desk-manager #content .form-grid>.field>select{width:auto;min-width:128px;max-width:280px}
+body.desk-manager #content .form-grid>.field>.private-input{width:260px}
+body.desk-manager #content .form-grid>.field:is(.st-wide,.wide,:has(>textarea)){grid-column:1/-1;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:6px}
+body.desk-manager #content .form-grid>.field:is(.st-wide,.wide,:has(>textarea))>*{grid-column:1;grid-row:auto;justify-self:stretch;width:100%}
+body.desk-manager #content .form-grid>.field:has(>input[type=checkbox]){cursor:pointer}
+/* 칸 묶음 밖에 따로 놓인 고르기·입력 칸(목소리 고르기 등)도 내용 크기만큼 */
+body.desk-manager #content :is(.panel,.panel-inset)>.field>select{width:auto;min-width:200px;max-width:min(100%,360px)}
+body.desk-manager #content :is(.panel,.panel-inset)>.field>input:not([type=checkbox]):not([type=radio]){max-width:420px}
+/* 비어 있는 접는 칸(넣을 설정이 없는 "세부 설정")은 보이지 않게 */
+body.desk-manager #content details:has(>.form-grid:empty):not(:has(>:not(summary):not(.form-grid))){display:none}
+/* 켜고 끄는 칸: 작은 스위치(저장을 눌러야 적용 — 저장 줄이 강조된다) */
+body.desk-manager #content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:40px;height:24px;min-height:0;margin:0;padding:0;border:0;border-radius:999px!important;cursor:pointer;background:radial-gradient(circle at 12px 50%,var(--switch-knob) 0 8px,transparent 8.6px),var(--switch-off)}
+body.desk-manager #content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input[type=checkbox]:checked{background:radial-gradient(circle at 28px 50%,var(--surface) 0 8px,transparent 8.6px),var(--accent)}
+body.desk-manager #content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input[type=checkbox]:disabled{opacity:.45;cursor:default}
+/* 통장 설정: 켜고 끄는 줄도 같은 모양(긴 도움말이 있는 줄은 한 줄 전체) */
+body.desk-manager #content .bank-switches{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:0 40px;margin:6px 0 4px}
+body.desk-manager #content .bank-switches>.field.check{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:2px 16px;min-height:52px;margin:0;padding:7px 0;border:0;border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent);border-radius:0;background:none;cursor:pointer}
+body.desk-manager #content .bank-switches>.field.check>span{grid-column:1;grid-row:1;font-size:13.5px;font-weight:550}
+body.desk-manager #content .bank-switches>.field.check>input{grid-column:2;grid-row:1}
+body.desk-manager #content .bank-switches>.field.check>small{grid-column:1;flex:none;max-width:90ch;font-size:12px;line-height:1.55;color:var(--muted)}
+body.desk-manager #content .bank-switches>.field.check:has(>small){grid-column:1/-1}
+body.desk-manager #content .bank-tier-table{min-width:0;width:100%}
+body.desk-manager #content .bank-tier-table :is(td,th){padding:8px 14px;vertical-align:middle}
+body.desk-manager #content .bank-tier-table td input:not([type=checkbox]){width:130px;min-width:0;min-height:36px;padding:6px 10px}
+body.desk-manager #content .bank-tier-table .field{display:flex;align-items:center;margin:0}
+/* 멤버 등급 표(2026-11-22 — 이모지·이름 칸 · 줄마다 [지우기] · 표 아래 [+ 등급 추가]): 이름 칸이 남는 자리를 쓰고, 좁은 창에서는 표만 옆으로 밀린다 */
+body.desk-manager #content .bank-tier-table{min-width:760px!important}
+body.desk-manager #content .bank-tier-table th.bt-on{width:76px}
+body.desk-manager #content .bank-tier-table th.bt-emoji{width:84px}
+body.desk-manager #content .bank-tier-table th.bt-num{width:164px}
+body.desk-manager #content .bank-tier-table th.bt-act{width:96px}
+body.desk-manager #content .bank-tier-table td.bt-emoji input{width:56px;text-align:center;font-size:16px}
+body.desk-manager #content .bank-tier-table td.bt-name input{width:100%}
+body.desk-manager #content .bank-tier-table td.bt-name .field{display:block}
+body.desk-manager #content .bank-tier-add{margin-top:12px}
+body.desk-manager #content .st-inline-check{gap:8px;padding:4px 12px 4px 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+/* 접는 칸·줄 더하기·빈 목록·명령어 안내 */
+body.desk-manager :is(details.st-fold,.command-help){margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
+body.desk-manager details>summary{color:var(--muted);font-size:13px;line-height:1.6;padding:10px 0;cursor:pointer}
+body.desk-manager details[open]>summary{color:var(--ink);margin-bottom:10px}
+body.desk-manager #content details.st-fold{margin:14px 0 0;padding:2px 0 0}
+body.desk-manager #content details.st-fold>summary{min-height:34px;padding:7px 0;font-size:13px;font-weight:600}
+body.desk-manager #content details.st-fold[open]>summary{margin-bottom:4px}
+body.desk-manager #content details.panel.command-help{margin:12px 0 0;padding:2px 22px;border-top:1px solid var(--line)}
+body.desk-manager #content details.panel.command-help>summary{min-height:44px;padding:11px 0;font-size:13.5px;font-weight:650}
+body.desk-manager #content .st-add{gap:8px;margin-top:10px}
+body.desk-manager #content .st-add button{min-height:34px;padding:5px 14px;font-size:13px}
+body.desk-manager #content .st-add .add-row{color:var(--accent);font-weight:650}
+body.desk-manager #content p.empty.st-empty{margin:4px 0 0;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;text-align:left;font-size:13px;color:var(--muted)}
+/* 저장 줄: 바꾼 것이 없으면 내용 끝에 얌전히(칸을 가리지 않게), 바꾼 것이 있으면 아래에 떠 있는 강조 줄. Ctrl+S 는 그대로 */
+body.desk-manager .save-bar{position:static;z-index:7;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:14px 0 10px;padding:7px 7px 7px 16px;background:transparent;border:1px solid var(--line);border-radius:12px;box-shadow:none}
+body.desk-manager .save-bar #save-status{font-size:13px;color:var(--muted)}
+body.desk-manager .save-bar .st-sum{margin-left:auto;font-size:13px}
+body.desk-manager .save-bar button{min-width:88px;min-height:36px;padding:6px 16px}
+body.desk-manager .save-bar[data-dirty=true]{position:sticky;bottom:12px;background:var(--blue-soft);border-color:var(--accent);box-shadow:none}
+body.desk-manager .save-bar[data-dirty=true] #save-status{color:var(--accent);font-weight:650}
+/* 문구·효과음·단축 명령어 목록(core-editor.js table): 한 항목 = 한두 줄. 1줄 = 번호·이름 칸·문구·사용·↑↓ 삭제, 2줄 = 대상·지연·소리 같은 작은 칸.
+   문구가 없는 목록(후원 효과음)은 한 줄에 모두. 값·순서·단추는 원래 표의 것을 그대로 쓴다(머리 줄만 숨긴다). */
+body.desk-manager .core-table{border:0;overflow:visible;max-height:none}
+body.desk-manager .core-table>table{display:block;min-width:0;width:100%}
+body.desk-manager .core-table>table>thead{display:none}
+body.desk-manager #content .core-table>table>tbody{display:grid;gap:8px}
+body.desk-manager #content .core-table>table>tbody>tr{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 12px 10px 42px;border:1px solid var(--line);border-radius:12px;background:var(--surface);opacity:1}
+body.desk-manager #content .core-table>table>tbody>tr:hover{background:var(--surface)}
+body.desk-manager #content .core-table>table>tbody>tr::after{content:'';display:block;order:5;flex-basis:100%;height:0;margin-top:-8px}
+body.desk-manager #content .core-table>table>tbody>tr:not(:has(>td.ct-main))::after{display:none}
+body.desk-manager #content .core-table>table>tbody>tr>td{display:flex;align-items:center;gap:6px;min-width:0;padding:0;border:0;border-radius:0;background:transparent;order:3}
+body.desk-manager #content .core-table>table>tbody>tr>td.ct-num{position:absolute;left:0;top:10px;width:42px;min-height:36px;justify-content:center;font-size:12.5px;font-weight:700;color:var(--muted)}
+body.desk-manager #content .core-table>table>tbody>tr>td.ct-num::before{content:none}
+body.desk-manager #content .core-table>table>tbody>tr>td.ct-key{order:1;flex:none}
+body.desk-manager #content .core-table>table>tbody>tr>td.ct-main{order:2;flex:1 1 320px}
+body.desk-manager #content .core-table>table>tbody>tr>td.ct-use{order:3;flex:none;min-height:0;padding:0;background:transparent}
+body.desk-manager #content .core-table>table>tbody>tr>td.row-actions{order:4;flex:none;gap:2px;margin:0 0 0 auto}
+body.desk-manager #content .core-table>table>tbody>tr>td.ct-chip{order:6;flex:none;flex-wrap:wrap;max-width:100%;padding:0;border-radius:0;background:transparent}
+body.desk-manager #content .core-table>table>tbody>tr:not(:has(>td.ct-main))>td.ct-chip{order:2}
+body.desk-manager #content .core-table>table>tbody>tr>td.ct-chip:has(>details[open]){flex-basis:100%}
+body.desk-manager #content .core-table>table>tbody>tr>td[data-label]::before{display:inline;content:attr(data-label);font-size:12.5px;font-weight:550;color:var(--muted);white-space:nowrap}
+body.desk-manager #content .core-table>table>tbody>tr>td:is(.ct-main,.ct-chip:has(>details:only-child))::before{display:none}
+body.desk-manager #content .core-table td :is(input:not([type=checkbox]),select){width:auto;min-width:0;max-width:100%;min-height:36px;padding:6px 10px;font-size:13px}
+body.desk-manager #content .core-table td input[type=number]{width:96px;min-width:0}
+body.desk-manager #content .core-table td input:is([type=text],:not([type])){width:170px;min-width:0}
+body.desk-manager #content .core-table td select{min-width:96px}
+body.desk-manager #content .core-table td.ct-main :is(textarea,input){width:100%;min-width:0}
+/* 반복 문구 나눠 올리기(2026-11-12): 메시지 칸 아래에 "채팅 나눠 올리기"(옆으로 붙지 않게) */
+body.desk-manager #content .core-table>table>tbody>tr>td.ct-main:has(>details.st-split){flex-direction:column;align-items:stretch}
+body.desk-manager #content .core-table td textarea{min-height:40px;padding:8px 11px;line-height:1.5;font-size:13.5px}
+body.desk-manager #content .core-table td.row-actions button{min-width:32px;min-height:32px;padding:4px 8px;font-size:13px}
+/* 차례 바꾸기(↑↓)는 조용한 단추, 지우기는 공통 위험 단추(tokens.css) */
+body.desk-manager #content .core-table td.row-actions button:not([data-delete]){border:1px solid transparent;background:transparent;color:var(--muted);box-shadow:none}
+body.desk-manager #content .core-table td.row-actions button:not([data-delete]):not(:disabled):hover{background:var(--soft);color:var(--ink)}
+body.desk-manager #content .core-table td.row-actions button:disabled{opacity:.3}
+body.desk-manager #content .core-table>table>tbody>tr.st-off{border-style:dashed;background:var(--canvas)}
+body.desk-manager #content .core-table>table>tbody>tr.st-off>td:not(.ct-use):not(.row-actions){opacity:.6}
+body.desk-manager #content .st-audio{gap:6px}
+body.desk-manager #content .core-table .st-audio-name{flex:0 0 auto;width:180px;max-width:180px}
+body.desk-manager .st-audio button,body.desk-manager .st-audio .st-file>span{min-height:32px;padding:4px 11px;font-size:12.5px}
+body.desk-manager #content .st-audio .st-vol input[type=number]{width:68px;max-width:68px;min-height:32px;padding:4px 8px}
+/* 촘촘하게(⋯ 메뉴) */
+body.desk-manager[data-density=on] #content .panel{padding:14px 18px}
+body.desk-manager[data-density=on] #content :is(.form-grid>.field,.bank-switches>.field.check){min-height:44px;padding:4px 0}
+body.desk-manager[data-density=on] #content .core-table>table>tbody>tr{padding-top:7px;padding-bottom:7px}
+body.desk-manager :is(.listener-card,.k-card,.game-card){border-color:var(--line);box-shadow:none;border-radius:14px}
+body.desk-manager .lid{background:var(--soft);color:var(--muted);border-color:var(--line);border-radius:6px!important;font-weight:550}
+/* 송출: 시청 / 방송 설정 / 채팅·봇. 칸 너비와 숨김은 studio-layout.js가 계산한다. */
+body.studio-app .dock-top{padding:10px 16px;gap:10px;background:var(--canvas)}
+body.studio-app .dock-top header h1{font-size:18px;font-weight:700}
+body.studio-app .dock-top .command-bar{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 16px!important}
+body.studio-app .dock-tools{gap:6px;flex-wrap:wrap}
+body.studio-app .dock-body{padding:0;background:var(--surface)}
+/* A5 평평한 칸: 상자·둥근 모서리·그림자 없이, 칸 사이는 studio-layout.css 의 가는 선 하나(.dock-gutter::before·.dock-split::before) */
+body.studio-app .dock-panel{border:0;border-radius:0;box-shadow:none}
+body.studio-app .dock-head{min-height:50px;padding:9px 12px 9px 18px}
+body.studio-app .dock-gutter{position:relative}
+body.studio-app .dock-gutter:hover::after{content:'';position:absolute;width:2px;background:var(--accent);left:3px;top:40%;bottom:40%;border-radius:4px}
+body.studio-app .dock-panel .studio-settings-content{display:flex;flex-direction:column;overflow:hidden!important}
+body.studio-app .dock-panel .studio-settings-content>.dock-tabs{flex-direction:row;flex-shrink:0}
+body.studio-app .dock-panel .studio-settings-content>.dock-tabs button{flex-direction:row;gap:6px;flex-shrink:0}
+body.studio-app .dock-panel .studio-settings-content>.dock-tabs svg{width:16px;height:16px}
+body.studio-app .studio-settings-content>.dock-tab-help{flex:0 0 auto;padding:10px 18px;font-size:12px;border-bottom:1px solid var(--line);margin:0;background:var(--surface)}
+body.studio-app .studio-settings-content>.dock-page{flex:1;min-height:0;overflow:auto;padding:0;gap:0;scroll-padding-top:20px;background:var(--surface)}
+/* 방송 설정 칸 안의 묶음(section.card)은 카드 안의 카드가 아니라 칸 너비 그대로 · 묶음 사이 가는 선 하나 */
+body.studio-app .studio-settings-content>.dock-page>.card{border:0;border-radius:0;box-shadow:none;background:transparent}
+body.studio-app .studio-settings-content>.dock-page>.card~.card{border-top:1px solid var(--line)}
+body.studio-app .studio-settings-content>.dock-page[hidden]{display:none!important}
+body.studio-app .dock-settings-dialog .studio-settings-content{display:flex;flex-direction:column;overflow:hidden!important}
+body.studio-app .dock-settings-dialog .dock-tabs{flex-direction:row;flex-wrap:wrap;flex-shrink:0}
+body.studio-app .dock-settings-dialog .dock-tabs button{flex-direction:row;padding:10px 14px;min-height:38px}
+body.studio-app .dock-settings-dialog .dock-tab-help{flex-shrink:0}
+body.studio-app .dock-settings-dialog .dock-page{padding:26px}
+body.studio-app .dock-settings-dialog .dock-tab-picker{display:none!important}
+body.studio-app .dock-settings-dialog .dock-tabs{display:flex!important}
+body.studio-app .dock-panel .card{padding:20px;border-radius:13px;box-shadow:none}
+body.studio-app .dock-panel :is(.field,label){font-size:13px}
+body.studio-app .dock-panel textarea{min-height:88px;line-height:1.6}
+body.studio-app .dock-panel .form-grid{gap:16px}
+body.studio-app .desk-prep{padding:6px 0 2px;margin:0;background:transparent}
+body.studio-app .desk-eyebrow{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 10px}
+body.studio-app .desk-prep h2{font-size:28px;letter-spacing:-1.1px;font-weight:650;margin:0 0 10px}
+body.studio-app .desk-prep-copy{font-size:13px;color:var(--muted);margin:0;line-height:1.6}
+body.studio-app .viewer-stage{background:var(--well)}
+body.studio-app .viewer-slot{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+body.studio-app .viewer-screen{background:var(--canvas);color:var(--muted);flex-direction:column;font-size:12px;line-height:1.8}
+.desk-viewer-mark{width:42px;height:42px;margin-bottom:14px;opacity:.85}
+body.studio-app .viewer-screen.frozen .desk-viewer-mark{visibility:hidden}
+body.studio-app .dock-panel[data-panel=chat] .dock-head{flex-wrap:wrap}
+body.studio-app .dock-panel[data-panel=chat] .studio-tabs{flex-wrap:wrap;justify-content:flex-end}
+body.studio-app .dock-panel[data-panel=chat] .studio-tabs button{min-height:30px;font-size:12px;padding:5px 7px}
+body.studio-app .chat-composer{background:var(--soft);border:1px solid var(--line);border-radius:12px}
+body.studio-app .dock-panel .chat-composer textarea{min-height:32px;max-height:92px;background:transparent;border:0;padding:7px 3px;line-height:1.5}
+body.studio-app .dock-panel[data-panel=events] .dock-content{padding:12px}
+body.studio-app .bot-link-hint{background:var(--soft);border-color:var(--line);color:var(--ink)}
+body.studio-app .bot-link-chip{background:var(--surface);border-color:var(--line);color:var(--ink);border-radius:9px!important}
+body.studio-app .studio-bot-panel{font-size:13px}
+@container(max-width:419px){body.studio-app .dock-panel .studio-settings-content>.dock-tabs{display:none}body.studio-app .dock-tab-picker{display:flex;background:var(--surface)}body.studio-app .desk-prep h2{font-size:24px}}
+@media(min-width:1600px){body.desk-manager .jb-grid.desk-default-board{grid-template-columns:250px minmax(0,1fr) 400px;gap:0 20px}body.desk-manager .desk-default-board>.jb-cell:not([data-cell=nums]):not([data-cell=joins]){margin-bottom:20px}body.studio-app .studio-settings-content>.dock-page{padding:26px}}
+@media(max-width:1200px){body.desk-manager #content{padding:22px}body.desk-manager .workspace>header{padding:10px 20px}body.desk-manager .jb-grid.desk-default-board{grid-template-columns:150px minmax(0,1fr) 285px;gap:0 12px}body.desk-manager .desk-default-board>.jb-cell:not([data-cell=nums]):not([data-cell=joins]){margin-bottom:12px}body.desk-manager .jb-card,body.desk-manager .jb-miss{padding:16px}body.desk-manager .desk-default-board .jb-num{padding:16px;min-height:130px}body.desk-manager .jb-num b{font-size:36px}body.desk-manager .jb-miss li{grid-template-columns:minmax(0,1fr) auto}.jb-miss li>.jb-link{justify-self:end}body.studio-app .dock-top{padding:8px 12px}body.studio-app .studio-settings-content>.dock-page{padding:0}body.studio-app .desk-prep h2{font-size:23px}body.studio-app .dock-body{padding:0}body.desk-manager .core-table>table>tbody>tr{gap:12px;padding:16px}}
+@media(max-width:950px){body.desk-manager .jb-grid.desk-default-board{grid-template-columns:1fr 290px;grid-template-rows:auto auto auto auto auto 1fr}body.desk-manager .desk-default-board>[data-cell=nums]{grid-column:1/-1;grid-row:1;margin-bottom:14px}body.desk-manager .desk-default-board .jb-nums{grid-template-columns:repeat(3,1fr)}body.desk-manager .desk-default-board>[data-cell=running]{grid-column:1;grid-row:2}body.desk-manager .desk-default-board>[data-cell=miss]{grid-column:1;grid-row:3}body.desk-manager .desk-default-board>[data-cell=notices]{grid-column:1;grid-row:5}body.desk-manager .desk-default-board>[data-cell=thanks]{grid-column:1;grid-row:6}body.desk-manager .desk-default-board>[data-cell=starts]{grid-column:1;grid-row:4}body.desk-manager .desk-default-board>[data-cell=joins]{grid-column:2;grid-row:2/7}}
+@media(max-width:760px){body.manager-app.desk-manager{padding-left:64px}.desk-nav{width:64px;padding:12px 5px}.desk-nav button{font-size:12px!important}.desk-nav .desk-brand{font-size:0!important}.desk-nav-foot .desk-nav-item{min-height:49px}body.desk-manager #content{padding:18px}.desk-menu #navigation{grid-template-columns:repeat(2,1fr)!important}body.desk-manager .jb-grid.desk-default-board{display:flex;flex-direction:column;gap:14px}body.desk-manager .desk-default-board>.jb-cell{margin-bottom:0!important}.desk-default-board>.jb-cell{width:100%}.desk-settings-bar{position:static}.desk-setting-search{max-width:none}body.desk-manager .core-table td{grid-column:span 3}body.desk-manager .family-tabs{margin:10px 18px 0}}
+/* 채팅을 함께 열면 실제 본문 너비에 맞춘다. 창 전체 너비로만 판단하지 않는다. */
+@container desk-workspace (max-width:1100px){
+ body.desk-manager .jb-grid.desk-default-board{grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:auto auto auto auto auto 1fr}
+ body.desk-manager .desk-default-board>[data-cell=nums]{grid-column:1/-1;grid-row:1;margin-bottom:14px}
+ body.desk-manager .desk-default-board .jb-nums{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.desk-manager .desk-default-board>[data-cell=running]{grid-column:1;grid-row:2}
+ body.desk-manager .desk-default-board>[data-cell=miss]{grid-column:1;grid-row:3}
+ body.desk-manager .desk-default-board>[data-cell=notices]{grid-column:1;grid-row:5}
+ body.desk-manager .desk-default-board>[data-cell=thanks]{grid-column:1;grid-row:6}
+ body.desk-manager .desk-default-board>[data-cell=starts]{grid-column:1;grid-row:4}
+ body.desk-manager .desk-default-board>[data-cell=joins]{grid-column:2;grid-row:2/7}
+ body.desk-manager .desk-default-board .jb-num{min-height:0;padding:14px 18px}
+ body.desk-manager .desk-default-board .jb-num b{font-size:34px}
+}
+/* 머리줄(2026-11-06 두 줄로 → 2026-11-07 한 줄로 정리, 아래 "머리줄 정리" 구역). 좁은 본문 규칙도 그 구역에 모았다. */
+@container desk-workspace (max-width:750px){
+ body.desk-manager .jb-grid.desk-default-board{display:flex;flex-direction:column;gap:14px}body.desk-manager .desk-default-board>.jb-cell{margin-bottom:0!important}
+ body.desk-manager .desk-default-board>.jb-cell{width:100%}
+ body.desk-manager .desk-default-board .jb-nums{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.desk-manager .desk-default-board .jb-num b{font-size:30px}
+ body.desk-manager .desk-settings-bar{position:static}
+ body.desk-manager .core-table td{grid-column:span 3}
+ body.desk-manager .core-table td.ct-main{grid-column:1/-1}
+ body.desk-manager .page-head{flex-wrap:wrap}
+}
+body.desk-manager>.bot-chat{flex:0 0 360px;width:360px;min-width:0}
+body.desk-manager .kg-cr{--kc-spot:var(--surface);--kc-mid:var(--canvas);--kc-edge:var(--soft);--kc-glass:var(--surface)}
+body.desk-manager .kg-bigstage,body.desk-manager .kg-tile-art{background:var(--soft)}
+/* 전체 메뉴 한눈에(2026-10-25, control-desk.js allMenuSections): 묶음 탭·"선택한 묶음의 메뉴" 대신 모든 묶음을 칸으로 펼친다. 묶음 화면의 탭까지 한 번에. */
+/* 2026-11-05 사용자 "전체 메뉴가 복잡해": 묶음마다 칸(아이콘·이름·한 줄 설명), 묶음 화면의 탭은 작은 단추 줄로. 아래쪽 도움말·봇 상태는 한 줄로 작게. */
+body.desk-manager .desk-menu{width:min(1080px,calc(100vw / var(--page-zoom,1) - 48px))}
+body.desk-manager .desk-menu .workspace-groups,body.desk-manager .desk-menu .nav-caption,body.desk-manager .desk-menu #navigation{display:none!important}
+.desk-allmenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px;margin:16px 0 4px;align-items:start}
+.desk-all-group{padding:12px 10px 10px;border:1px solid var(--line);border-radius:14px;background:var(--canvas)}
+.desk-all-head{display:flex;align-items:flex-start;gap:10px;padding:2px 6px 8px}
+.desk-all-head>svg{width:20px;height:20px;flex:none;margin-top:1px;color:var(--accent)}
+.desk-all-group .desk-all-head h3{margin:0;padding:0;font-size:15px;font-weight:750;color:var(--ink);letter-spacing:0}
+.desk-all-head p{margin:2px 0 0;font-size:12px;line-height:1.35;color:var(--muted)}
+.desk-all-list{display:flex;flex-direction:column;gap:1px}
+.desk-all-chips{display:flex;flex-wrap:wrap;gap:4px;padding:2px 6px 6px 10px}
+body.desk-manager .desk-all-chip{min-height:26px!important;height:auto!important;margin:0;padding:3px 10px!important;font-size:12.5px!important;font-weight:550;line-height:1.3;color:var(--ink)!important;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:999px!important;box-shadow:none!important;cursor:pointer}
+body.desk-manager .desk-all-chip:hover,body.desk-manager .desk-all-chip:focus-visible{border-color:var(--accent)!important;color:var(--accent)!important;outline:none}
+body.desk-manager .desk-all-chip[aria-current=page]{background:var(--blue-soft)!important;color:var(--accent)!important;border-color:var(--accent)!important}
+.desk-all-family{font-weight:700}
+body.desk-manager .desk-menu .sidebar-help{display:inline-flex;width:auto;min-height:0;margin:14px 0 0;padding:6px 12px;font-size:13px;background:transparent;border:1px solid var(--line);border-radius:999px!important;color:var(--muted)}
+body.desk-manager .desk-menu .sidebar-bottom{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:10px;padding:10px 2px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.desk-all-item{display:block;width:100%;min-height:31px;margin:0;padding:5px 10px;text-align:left;font-size:14px;font-weight:600;color:var(--ink)!important;background:transparent!important;border:0!important;border-radius:8px!important;box-shadow:none!important;white-space:normal;cursor:pointer}
+.desk-all-item:hover,.desk-all-item:focus-visible{background:var(--soft)!important;outline:none}
+.desk-all-item[aria-current=page]{background:var(--blue-soft)!important;color:var(--accent)!important}
+.desk-all-sub{padding-left:24px;font-size:13px;font-weight:500;min-height:28px;position:relative}
+.desk-all-sub::before{content:"";position:absolute;left:13px;top:50%;width:5px;height:5px;border-radius:50%;background:var(--line);transform:translateY(-50%)}
+.desk-all-family-name{margin:6px 0 0;padding:4px 10px;font-size:14px;font-weight:700;color:var(--ink)}
+/* 왼쪽 아이콘 줄 펼침(control-desk.js installFlyouts): 마우스를 올리면 그 묶음의 화면·탭 */
+.desk-fly{position:fixed;z-index:60;min-width:200px;max-width:260px;max-height:calc(100vh / var(--page-zoom,1) - 16px);overflow:auto;padding:8px;background:var(--paper-3,var(--surface));border:1px solid var(--line);border-radius:12px;box-shadow:none;display:flex;flex-direction:column;gap:1px}
+.desk-fly-title{margin:2px 0 4px;padding:0 10px;font-size:12px;font-weight:750;color:var(--muted)}
+body.desk-manager .desk-fly .desk-all-item{min-height:30px!important;height:auto!important;padding:4px 10px!important;line-height:1.35}
+body.desk-manager .desk-fly .desk-all-item.desk-all-sub{min-height:27px!important;padding-left:24px!important}
+body.desk-manager .desk-menu .desk-all-item{min-height:30px!important;height:auto!important;padding:4px 10px!important;line-height:1.35}
+body.desk-manager .desk-menu .desk-all-item.desk-all-sub{min-height:27px!important;padding-left:24px!important}
+/* 송출 창 맨 위 줄 얇게(2026-10-25 사용자 "상단에 먼치킨 송출·라이브 토픽 확인 이런 칸을 좀 줄이고 실제 방송 설정·채팅 크기를 키워줘"):
+   한 줄(약 50px)에 이름 · 준비 상태 한 줄 · 단추. 판 번호 줄은 이름에 마우스를 올리면 보인다(studio-layout.js header.title). */
+body.studio-app .dock-top{padding:6px 12px;gap:6px 10px;align-items:center}
+body.studio-app .dock-top header{gap:8px;flex:none}
+body.studio-app .dock-top header .mark{width:28px!important;height:28px!important}
+body.studio-app .dock-top header h1{font-size:16px;letter-spacing:-.4px;white-space:nowrap;line-height:1.2}
+body.studio-app .dock-top header p{display:none}
+body.studio-app .dock-top header .badge{font-size:12px;padding:2px 8px}
+body.studio-app .dock-top .command-bar{flex:1 1 380px;min-width:0;padding:4px 6px 4px 12px!important;border-radius:10px;gap:10px}
+body.studio-app .dock-top .command-bar>div:first-child{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}
+body.studio-app .dock-top .command-bar .command-state{flex:none;font-size:12px;white-space:nowrap}
+body.studio-app .dock-top .command-bar p{margin:0;min-width:0;font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.studio-app .dock-top .command-bar p:empty{display:none}
+body.studio-app .dock-top .command-actions{flex:none;flex-wrap:nowrap;gap:6px}
+body.studio-app .dock-top :is(.dock-quick,.dock-tools) button,body.studio-app .dock-top .dock-content-pick{min-height:30px;padding:3px 9px;font-size:12px}
+body.studio-app .dock-right{gap:6px 8px}
+/* 노트북 화면(1366px 등)에서도 한 줄에 들어가게 단추를 조금 더 작게 */
+@media(max-width:1520px){
+ body.studio-app .dock-top{gap:6px 8px;padding:5px 10px}
+ body.studio-app .dock-top .command-bar{flex-basis:110px}
+ body.studio-app .dock-top :is(.dock-quick,.dock-tools) button,body.studio-app .dock-top .dock-content-pick{padding:3px 8px;font-size:12px;min-height:30px}
+ body.studio-app .dock-right,body.studio-app .dock-quick,body.studio-app .dock-tools{gap:5px}
+}
+/* ⋯ 더 보기(2026-11-15): 튜토리얼·어두운 화면·화면 구성·송출 계정 로그인 */
+body.studio-app .dock-more{position:relative;display:flex}
+body.studio-app .dock-top .dock-tools .dock-more-toggle{min-width:34px;padding:3px 8px;font-size:16px;line-height:1;letter-spacing:1px}
+body.studio-app .dock-more-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;display:grid;gap:2px;min-width:190px;padding:6px;background:var(--paper-3,var(--surface));border:1px solid var(--line);border-radius:12px;box-shadow:none}
+body.studio-app .dock-more-menu[hidden]{display:none}
+body.studio-app .dock-top .dock-more-menu button{display:flex;align-items:center;gap:8px;width:100%;justify-content:flex-start;min-height:36px;padding:6px 10px;font-size:13px;text-align:left;background:transparent;border:0;border-radius:8px;color:var(--ink);box-shadow:none}
+body.studio-app .dock-top .dock-more-menu button:hover,body.studio-app .dock-top .dock-more-menu button:focus-visible{background:var(--soft)}
+/* 방송 도구 단추 앞 선 아이콘(그림 문자 대신 — 봇 화면 메뉴와 같은 모양) */
+body.studio-app .tool-ico{display:inline-flex;width:15px;height:15px;margin-right:5px;vertical-align:-3px;flex:none}
+body.studio-app .tool-ico svg{width:100%;height:100%}
+body.studio-app .dock-body{padding:0}
+body.studio-app .dock-head{min-height:42px;padding:6px 10px 6px 14px}
+body.studio-app .dock-head b{font-size:14px}
+/* 방송 설정 칸: 탭 줄·안내 줄·"좋은 방송의 시작" 머리를 줄여 설정이 더 많이 보이게 */
+body.studio-app .dock-panel .studio-settings-content>.dock-tabs{margin:8px 10px;padding:3px;gap:2px}
+body.studio-app .dock-panel .studio-settings-content>.dock-tabs button{min-height:var(--control-h);padding:4px 9px;font-size:12px}
+body.studio-app .studio-settings-content>.dock-tab-help{padding:6px 14px}
+body.studio-app .desk-eyebrow{margin:0 0 4px}
+body.studio-app .desk-prep h2{font-size:20px;letter-spacing:-.6px;margin:0 0 4px}
+/* 칸 옮기기(2026-10-25 "창 위치를 마음대로 — 프리미어·DAW처럼"): 칸 제목을 끌면 놓을 자리가 파랗게 보인다 */
+body.studio-app .dock-grip{cursor:grab;user-select:none}
+body.studio-app .dock-grip:hover{color:var(--accent)}
+body.dock-dragging,body.dock-dragging *{cursor:grabbing!important;user-select:none!important}
+.dock-ghost{position:fixed;z-index:2147483000;pointer-events:none;padding:6px 12px;border-radius:8px;background:var(--accent);color:var(--design-on-accent,#fff);font-size:13px;font-weight:700;box-shadow:none}
+.dock-drop{position:fixed;z-index:2147482999;pointer-events:none;display:flex;align-items:center;justify-content:center;border:2px solid var(--accent);border-radius:12px;background:color-mix(in srgb,var(--accent) 20%,transparent);box-sizing:border-box}
+.dock-drop span{padding:7px 16px;border-radius:999px;background:var(--accent);color:var(--design-on-accent,#fff);font-size:14px;font-weight:800;box-shadow:none;white-space:nowrap}
+.dock-stash{display:none!important}
+/* 따로 띄운 봇 칸 창(bot-window.html): 창 가득 봇 칸 하나 */
+body.bot-window{margin:0;height:100vh;overflow:hidden;background:var(--canvas)}
+body.bot-window .bot-window-panel{height:100vh;border-radius:0;border:0}
+body.bot-window .bot-window-panel>.dock-content{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:10px}
+body.bot-window .bot-alert{margin:0}
+/* 송출 창 사용감 다듬기(2026-11-06, docs/20261106-ux-studio.md) */
+/* DJ 채팅 칸 제목 줄의 탭: broadcast-design.css 의 overflow-x:auto 가 세로도 auto 로 만들고 고른 탭 밑줄(1px 아래)이 넘쳐 ▲▼ 스크롤 막대가 생겼다 → 넘치면 줄을 바꾼다(control-desk.css flex-wrap) */
+body.studio-app .dock-panel[data-panel=chat] .studio-tabs{overflow:visible}
+/* 0.20.1: 좁은 DJ 채팅 칸(683 폭 = 1366 화면 200% 에서 240px)은 탭 다섯 개가 한 줄에 하나씩 쌓여 머리가 167px — 채팅이 64px 만 보였다(예전부터).
+   칸 머리 안쪽 너비 280px 아래(칸 약 304px 아래)면 탭 줄을 제목 아래 한 줄 전체로 내리고, 넘치면 옆으로 밀어 본다(프로그램 공통 탭과 같은 방식 — tokens.css 3. 탭).
+   잰 값(머리 높이, 예전 → 지금): 칸 240~260px 171 → 95 · 270~280px 139 → 95 · 290~300px 107 → 95 · 310px 넘으면 75 그대로(두 줄 꺾기가 더 낮다).
+   고른 탭 밑줄(1px 아래)이 ▲▼ 막대를 만들지 않게 세로는 숨기고 아래를 2px 띄운다. 보통 칸(1366 에서 328px · 911 폭에서 317px)은 위 두 줄 꺾기 그대로. */
+body.studio-app .dock-panel[data-panel=chat]>.dock-head{container:chathead/inline-size}
+@container chathead (max-width:280px){
+ body.studio-app .dock-panel[data-panel=chat] .dock-head-tools{order:3;flex:1 0 100%;justify-content:flex-start}
+ body.studio-app .dock-panel[data-panel=chat] .chat-toolbar{justify-content:flex-start}
+ body.studio-app .dock-panel[data-panel=chat] .studio-tabs{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:2px!important}
+ body.studio-app .dock-panel[data-panel=chat] .studio-tabs>button{flex:none}
+}
+/* 방송 종료·지우기 단추는 빨간 글자(누르면 한 번 묻는다) — 방송 중에 다른 단추와 헷갈리지 않게 */
+/* 노트북 화면: 방송 중이면 맨 위 줄 첫 글(제목·토픽)은 접고 상태 줄(소리 확인·끊김 안내)을 남긴다 — 둘 다 마우스를 올리면 보인다 */
+/* 방송 중: 노트북(1366)에서도 방송 제목이 "방송 중" 옆 한 줄에 보인다(넘치면 말줄임, 전체 글은 마우스를 올리면). 자리가 모자라면 그 뒤 글(공개 범위·시간)이 먼저 줄어든다.
+   예전에는 1599px 아래에서 제목을 숨겼다(2026-11-16 UI 검토 S1). */
+body.studio-app .dock-top .command-state.live~#commandSummary{flex:0 1 auto;color:var(--ink);font-weight:650}
+body.studio-app .dock-top .command-state.live~#resultText{flex:0 1000 auto}
+body.studio-app .dock-top .command-state.live~#resultText.is-alert{flex:0 1 auto}
+body.studio-app .dock-top .command-state.live~#commandSummary:has(~#resultText.is-alert){flex:0 1000 auto}
+/* 알림 안의 단추(칸을 끈 뒤 "되돌리기"): 단추가 있을 때만 누를 수 있게 */
+body.studio-app .studio-toast{display:flex;align-items:center;gap:10px}
+body.studio-app .studio-toast.show.has-action{pointer-events:auto}
+body.studio-app .studio-toast-action{flex:none;min-height:30px!important;padding:3px 10px;background:transparent!important;color:inherit!important;border:1px solid currentColor!important}/* "방송 제목 변경" 접기 글자: styles.css 의 고정 회색(#4f545c)이 어두운 화면에서 2.2:1 로 거의 안 보였다 → 화면 색 변수 */
+body.studio-app #liveConsole summary{color:var(--muted);font-weight:600}/* 편지함·투표 탭: 예전 두 화면 방식의 규칙(방송 중 화면에서만 보임, refined-theme.css)이 칸 배치에서는 탭을 통째로 비웠다 → 늘 보이고, 방송 전에는 칸이 잠긴 채 "방송을 시작하면…" 안내 */
+body.studio-app.dock-ready #spoonPlaySection{display:block!important}/* 박제 창 설정 줄: 체크 칸이 styles.css 의 input{width:100%} 를 받아 큰 빈 상자로 늘어나고 이름표가 한 글자씩 줄을 바꿨다("최/소/스/푼") */
+body.studio-app .capture-settings{gap:8px 16px;align-items:center}
+body.studio-app .capture-settings label{display:inline-flex;align-items:center;gap:6px;margin:0;flex:none;white-space:nowrap;font-size:13px;font-weight:600}
+body.studio-app .capture-settings input[type=checkbox]{width:var(--target-min,18px);height:var(--target-min,18px);min-height:var(--target-min,0);margin:0;flex:none}
+body.studio-app .capture-settings input[type=number]{width:76px;flex:none}
+/* ── 머리줄 정리(2026-11-07 사용자 "UI가 너무 지저분해" — 즐겨찾기가 넘쳐 잘리고 튜토리얼·디스코드·문의하기·⋯ 가 둘째 줄로 내려갔다) ──
+   한 줄: [봇 상태 · 소리 상태 · 소리 정지 · 콘텐츠] [즐겨찾기 — 들어가는 만큼, 나머지는 "+n ▾" 메뉴(control-desk.js installPinFit) · ☆] [튜토리얼 · 디스코드 · 문의하기 · ⋯]
+   본문이 좁아지면 차례로: 튜토리얼은 ? 만 → 디스코드·문의하기는 ⋯ 메뉴 안으로 → 소리 글 줄임·소리 정지는 ■ 만 → 그래도 좁으면 두 줄(잘리지 않게). */
+body.desk-manager .workspace>header{display:flex;flex-wrap:nowrap;align-items:center;gap:8px 14px;min-height:56px;padding:9px 20px;background:var(--canvas);border-bottom:1px solid var(--line)}
+body.desk-manager .workspace>header>#bar-slot{flex:none;min-width:0!important;max-width:100%}
+/* 봇 머리줄: 크기 담기(container)를 풀어 글 크기만큼 자리를 잡는다(좁을 때 줄이는 일은 아래 desk-workspace 규칙이 한다) */
+body.desk-manager #bar-slot .bot-bar{container-type:normal;width:auto;flex-wrap:nowrap;gap:6px;padding:0;border:0;background:none}
+body.desk-manager #bar-slot .bot-bar :is(button,select){min-height:34px;height:34px;padding:0 12px;font-size:13px;font-weight:650;white-space:nowrap}
+body.desk-manager #bar-slot .bot-bar :is(.bot-pill,.bot-sound){gap:7px;border-radius:999px!important}
+body.desk-manager #bar-slot .bot-bar .bot-pill::before{width:8px;height:8px}
+body.desk-manager #bar-slot .bot-bar .bot-sound{flex:none;max-width:none;overflow:visible}
+body.desk-manager #bar-slot .bot-bar #bot-sounds{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+body.desk-manager #bar-slot .bot-bar #bot-sounds::before{content:"";width:9px;height:9px;border-radius:2px;background:currentColor;flex:none}
+body.desk-manager #bar-slot .bot-bar select{flex:0 1 auto;width:auto;min-width:0;max-width:190px;padding:0 28px 0 12px}
+body.desk-manager #bar-slot .bot-bar .bot-test-mark{padding:5px 10px;font-size:12.5px}
+body.desk-manager #bar-slot .bot-bar .bot-studio{gap:6px;font-size:12.5px}
+body.desk-manager #bar-slot .bot-bar .bot-chat-toggle{margin-left:0}
+/* 즐겨찾기: 남는 자리만큼(넘치는 것은 "+n ▾" 메뉴로). 조용한 칩 — 상태 칩보다 눈에 덜 띄게 */
+body.desk-manager .workspace>header>.favs{position:relative;flex:1 1 0;min-width:36px;max-width:none;display:flex;flex-wrap:nowrap;align-items:center;gap:4px}
+body.desk-manager .workspace>header>.favs:has(#pin-list:not(:empty)){min-width:140px}
+body.desk-manager .workspace>header>.favs:has(#pin-list:empty){min-width:max-content}
+body.desk-manager .workspace>header>.favs .pin-list{flex:0 1 auto;min-width:0;overflow:hidden;gap:4px}
+body.desk-manager .workspace>header>.favs .pin-list button{min-height:32px;height:32px;padding:0 10px;border:0;border-radius:999px!important;background:transparent;color:var(--ink);font-size:13px;font-weight:600;gap:5px}
+body.desk-manager .workspace>header>.favs .pin-list button:not(:disabled):hover{background:var(--soft)}
+body.desk-manager .workspace>header>.favs .pin-list button.active{background:var(--blue-soft);color:var(--accent)}
+body.desk-manager .workspace>header>.favs .pin-list button[data-pin-over]{display:none}
+body.desk-manager .workspace>header>.favs #pin-page{min-height:32px;height:32px;min-width:32px;padding:0 9px;font-size:14px}
+body.desk-manager .workspace>header>.favs #pin-page:not([aria-pressed=true]){border-style:dashed}
+body.desk-manager .pin-more{flex:none;min-height:32px!important;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px!important;background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:650;white-space:nowrap}
+body.desk-manager .pin-more[hidden]{display:none}
+body.desk-manager .pin-more[aria-expanded=true],body.desk-manager .pin-more.has-current{border-color:transparent;background:var(--blue-soft);color:var(--accent)}
+body.desk-manager .pin-more-menu{position:absolute;top:calc(100% + 8px);z-index:50;display:flex;flex-direction:column;gap:2px;min-width:190px;max-width:280px;max-height:min(60vh,420px);overflow:auto;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--paper-3,var(--surface));box-shadow:none}
+body.desk-manager .pin-more-menu[hidden]{display:none}
+body.desk-manager .pin-more-menu .pin-more-title{margin:2px 0 4px;padding:0 10px;font-size:12px;font-weight:700;color:var(--muted)}
+body.desk-manager .pin-more-menu button{display:flex;align-items:center;justify-content:flex-start;width:100%;gap:8px;min-height:34px;padding:6px 10px;border:0;background:transparent;color:var(--ink);text-align:left;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:none}
+body.desk-manager .pin-more-menu button::before{content:"★";font-size:10px;color:var(--accent)}
+body.desk-manager .pin-more-menu button.active{background:var(--blue-soft);color:var(--accent)}
+/* 오른쪽 단추: 같은 크기·조용한 모양(문의하기만 강조색 글자) */
+body.desk-manager .workspace>header>.header-actions{flex:none;margin-left:0;gap:4px}
+/* manager.css 의 좁은 창 규칙(header>div{width:100%;justify-content:space-between})이 즐겨찾기·단추 묶음을 한 줄씩 차지하게 했다 */
+body.desk-manager .workspace>header>:is(#bar-slot,.favs,.header-actions){width:auto;justify-content:flex-start}
+/* (아이디 규칙은 refined-theme.css 의 .manager-app #… 를 이기게 하나씩 적는다 — :is(…#id) 로 묶으면 좁을 때 규칙까지 이겨 버린다) */
+body.desk-manager .header-actions>.tour-open,body.desk-manager .workspace>header #discord-open,body.desk-manager .workspace>header #support-open{min-height:34px;height:34px;padding:0 11px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:13px;font-weight:650;box-shadow:none}
+body.desk-manager .header-actions>.tour-open:not(:disabled):hover,body.desk-manager .workspace>header #discord-open:not(:disabled):hover{background:var(--soft);border-color:transparent;color:var(--ink)}
+body.desk-manager .workspace>header #support-open{color:var(--accent);background:var(--blue-soft)}
+body.desk-manager .workspace>header #support-open:not(:disabled):hover{color:var(--accent);background:var(--blue-soft);border-color:var(--accent)}
+body.desk-manager .workspace>header #discord-open::before{width:8px;height:8px}
+body.desk-manager .header-actions>.tour-open::before{width:17px;height:17px;font-size:11px}
+body.desk-manager .workspace>header #more-toggle{width:34px;min-height:34px;height:34px;padding:0;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:18px;box-shadow:none}
+body.desk-manager .workspace>header #more-toggle[aria-expanded=true]{border-color:transparent;background:var(--blue-soft);color:var(--accent)}
+/* ⋯ 메뉴: 본문이 좁아 머리에서 빠진 디스코드·문의하기는 맨 위에 */
+body.desk-manager .more-menu .desk-more-proxy{display:none}
+body.desk-manager .more-menu{min-width:220px;max-height:calc(100vh / var(--page-zoom,1) - 90px);overflow:auto}
+body.desk-manager .more-menu .more-keys{margin:6px 4px 2px;padding:8px 8px 2px;border-top:1px solid var(--line);font-size:12px;line-height:1.7;color:var(--muted)}
+@container desk-workspace (max-width:1099px){
+ body.desk-manager .workspace>header .tour-open{width:34px;padding:0;justify-content:center;font-size:0;gap:0}
+}
+@container desk-workspace (max-width:899px){
+ body.desk-manager .workspace>header :is(#discord-open,#support-open){display:none!important}
+ body.desk-manager .more-menu .desk-more-proxy:not([data-off]){display:block}
+}
+@container desk-workspace (max-width:719px){
+ body.desk-manager #bar-slot .bot-wide{display:none}
+ body.desk-manager #bar-slot .bot-narrow{display:inline}
+ body.desk-manager #bar-slot .bot-bar #bot-sounds{width:34px;padding:0;justify-content:center;font-size:0;gap:0}
+ body.desk-manager #bar-slot .bot-bar .bot-studio span:last-child{display:none}
+ body.desk-manager #bar-slot .bot-bar :is(button,select){padding:0 10px}
+ body.desk-manager .workspace>header{padding:8px 14px;gap:8px 10px}
+}
+/* 글이 길어 넘칠 때(control-desk.js installHeaderFit — 본문 너비와 상관없이 실제로 넘치면 한 단계씩) */
+body.desk-manager .workspace>header.desk-tight-1 .tour-open{width:34px;padding:0;justify-content:center;font-size:0;gap:0}
+body.desk-manager .workspace>header.desk-tight-1 :is(#discord-open,#support-open){display:none!important}
+body.desk-manager .workspace>header.desk-tight-1 .more-menu .desk-more-proxy:not([data-off]){display:block}
+body.desk-manager .workspace>header.desk-tight-2 #bar-slot .bot-wide{display:none}
+body.desk-manager .workspace>header.desk-tight-2 #bar-slot .bot-narrow{display:inline}
+body.desk-manager .workspace>header.desk-tight-2 #bar-slot .bot-bar #bot-sounds{width:34px;padding:0;justify-content:center;font-size:0;gap:0}
+body.desk-manager .workspace>header.desk-tight-2 #bar-slot .bot-bar select{max-width:140px}
+body.desk-manager .workspace>header.desk-tight-2 #bar-slot .bot-bar .bot-studio span:last-child{display:none}
+body.desk-manager .workspace>header.desk-tight-3{flex-wrap:wrap;row-gap:6px}
+body.desk-manager .workspace>header.desk-tight-3>#bar-slot{flex:1 1 100%}
+body.desk-manager .workspace>header.desk-tight-3 #bar-slot .bot-bar{flex-wrap:wrap}/* 아주 좁으면(창을 반만 쓰거나 화면 크게 보기 130% + 채팅) 잘리지 않게 두 줄: 위 = 봇 상태·소리, 아래 = 즐겨찾기 · 단추 */
+@container desk-workspace (max-width:559px){
+ body.desk-manager .workspace>header{flex-wrap:wrap;row-gap:6px}
+ body.desk-manager .workspace>header>#bar-slot{flex:1 1 100%}
+ body.desk-manager #bar-slot .bot-bar{flex-wrap:wrap}
+}
+body.studio-app .capture-settings select{width:auto;max-width:100%}
+
+/* ── 홈 정리(2026-11-07 calm): 위에서 아래로 읽는 차례 = 지금 방송(숫자 셋) → 바로 가기 → 봇이 한 일. 오른쪽 칸 = 시작하기(남은 일이 있을 때)
+   또는(준비가 다 끝났으면) 봇이 한 일. 예전 세 칸 배치는 시작하기가 끝나 칸이 비면 오른쪽에 큰 빈 구멍이 남았다. ── */
+body.desk-manager[data-workspace-page=home] #content{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(280px,340px);grid-auto-rows:min-content;gap:16px 20px;align-content:start}
+body.desk-manager[data-workspace-page=home] #content>*{order:0;min-width:0;margin:0}
+body.desk-manager[data-workspace-page=home] #content>.page-head{grid-column:1/-1;grid-row:1;margin:0 0 2px}
+body.desk-manager[data-workspace-page=home] #content>.page-head h1{font-size:26px;letter-spacing:-.9px;margin:0}
+body.desk-manager[data-workspace-page=home] #content>.page-head .muted{margin:4px 0 0;font-size:13px}
+body.desk-manager[data-workspace-page=home] #content>#live-overview{grid-column:1;grid-row:2}
+body.desk-manager[data-workspace-page=home] #content>.dash-shortcuts{grid-column:1;grid-row:3}
+body.desk-manager[data-workspace-page=home] #content>#operations-priority{grid-column:1;grid-row:4}
+body.desk-manager[data-workspace-page=home] #content>#bot-setup{grid-column:2;grid-row:2/span 3;align-self:start}
+body.desk-manager[data-workspace-page=home] #content>:is(#studio-together,#bot-records,#manager-stats,#history-fold,#migration-panel,#fresh-panel,#import-area){grid-column:1/-1}
+body.desk-manager[data-workspace-page=home] #content>#studio-together{order:1}
+body.desk-manager[data-workspace-page=home] #content>#bot-records{order:2}
+body.desk-manager[data-workspace-page=home] #content>#manager-stats{order:3}
+body.desk-manager[data-workspace-page=home] #content>#history-fold{order:4}
+body.desk-manager[data-workspace-page=home] #content>#migration-panel{order:5}
+body.desk-manager[data-workspace-page=home] #content>:is(#bot-records,#migration-panel,#studio-together):empty{display:none}
+/* 시작하기가 다 끝나(칸이 비면) 오른쪽 칸 = 봇이 방금 한 일 */
+body.desk-manager[data-workspace-page=home] #content:has(>#bot-setup:empty)>#operations-priority{grid-column:2;grid-row:2/span 2;align-self:stretch}
+body.desk-manager[data-workspace-page=home] #content:has(>#bot-setup:empty)>#bot-setup{display:none}
+body.desk-manager[data-workspace-page=home] #content:has(>#bot-setup:empty)>#operations-priority.bot-ops{grid-template-columns:minmax(0,1fr);align-content:start}
+body.desk-manager[data-workspace-page=home] #content:has(>#bot-setup:empty) #recent-logs{max-height:none}
+body.desk-manager[data-workspace-page=home] #content:has(>#bot-setup:empty)>#operations-priority #recent-panel{height:100%;box-sizing:border-box;display:flex;flex-direction:column}
+body.desk-manager[data-workspace-page=home] #content:has(>#bot-setup:empty)>#operations-priority #recent-logs{flex:1 1 0;min-height:160px;max-height:none}
+/* 처음 켰을 때(기록 없음): 시작하기 → 새로 시작 → 예전 봇 기록 가져오기를 한 줄로, 읽기 좋은 너비 */
+body.desk-manager[data-workspace-page=home] #content:has(>#fresh-panel){grid-template-columns:minmax(0,860px)}
+body.desk-manager[data-workspace-page=home] #content:has(>#fresh-panel)>#bot-setup{grid-column:1;grid-row:auto}
+/* 지금 방송: 제목·한 줄 · [방송 상황판 보기] + 숫자 셋을 나란히 */
+body.desk-manager[data-workspace-page=home] #content>#live-overview .dash-live{margin:0;padding:18px 20px 6px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:none;color:var(--ink)}
+body.desk-manager[data-workspace-page=home] #content>#live-overview .dash-live .panel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 12px}
+body.desk-manager[data-workspace-page=home] #content>#live-overview .dash-live .panel-head h2{margin:0;font-size:19px;letter-spacing:-.5px}
+body.desk-manager[data-workspace-page=home] #content>#live-overview .dash-live .panel-head p{margin:3px 0 0;font-size:12.5px}
+body.desk-manager[data-workspace-page=home] #content>#live-overview .dash-live .panel-head .primary{min-height:36px;padding:0 14px;border-radius:10px!important;font-size:13px}
+body.desk-manager[data-workspace-page=home] #content>#live-overview .dash-live .live-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+body.desk-manager[data-workspace-page=home] #content>#live-overview .dash-live .stat{padding:14px 16px 12px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+body.desk-manager[data-workspace-page=home] #content>#live-overview .dash-live .stat:first-child{border-left:0;padding-left:0}
+body.desk-manager[data-workspace-page=home] #content>#live-overview .dash-live .stat:last-child{grid-column:auto}
+body.desk-manager[data-workspace-page=home] #content>#live-overview .dash-live .stat span{font-size:12.5px;color:var(--muted)}
+body.desk-manager[data-workspace-page=home] #content>#live-overview .dash-live .stat strong{display:flex;align-items:baseline;gap:4px;margin-top:2px;font-size:36px;line-height:1.2;font-weight:700;letter-spacing:-1.2px;color:var(--ink)}
+body.desk-manager[data-workspace-page=home] #content>#live-overview .dash-live .stat small{font-size:13px;font-weight:600;letter-spacing:0;color:var(--muted)}
+body.desk-manager[data-workspace-page=home] #content>#live-overview .shield-dashboard{display:flex;align-items:center;gap:8px;margin:0 -20px;padding:10px 20px;border-top:1px solid var(--line);font-size:13px}
+/* 바로 가기: 아이콘 + 이름 한 줄(작은 설명) — 예전 큰 카드(140px) 넷이 화면 가운데를 다 차지했다 */
+body.desk-manager[data-workspace-page=home] #content>.dash-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(190px,calc((100% - 24px) / 4)),1fr));gap:8px;margin:0}
+body.desk-manager[data-workspace-page=home] #content>.dash-shortcuts>span{grid-column:1/-1;margin:2px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
+body.desk-manager[data-workspace-page=home] #content>.dash-shortcuts button{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border:1px solid var(--line);border-radius:12px!important;background:var(--surface);color:var(--ink);text-align:left;box-shadow:none}
+body.desk-manager[data-workspace-page=home] #content>.dash-shortcuts button:not(:disabled):hover{border-color:var(--accent);background:var(--blue-soft)}
+body.desk-manager[data-workspace-page=home] #content>.dash-shortcuts .dash-tool-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--soft);color:var(--ink);flex:none}
+body.desk-manager[data-workspace-page=home] #content>.dash-shortcuts .dash-tool-icon svg{width:19px;height:19px}
+body.desk-manager[data-workspace-page=home] #content>.dash-shortcuts .dash-tool-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
+body.desk-manager[data-workspace-page=home] #content>.dash-shortcuts .dash-tool-copy b{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.desk-manager[data-workspace-page=home] #content>.dash-shortcuts .dash-tool-copy small{font-size:12px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 봇이 한 일·확인할 처리 */
+body.desk-manager[data-workspace-page=home] #content>#operations-priority{gap:16px;margin:0}
+body.desk-manager[data-workspace-page=home] #content>#operations-priority .panel{margin:0;padding:16px 18px;border-radius:16px}
+body.desk-manager[data-workspace-page=home] #content>#operations-priority .panel h2{margin:0 0 6px;font-size:15px}
+body.desk-manager[data-workspace-page=home] #recent-logs{max-height:260px;overflow:auto;scrollbar-width:thin}
+body.desk-manager[data-workspace-page=home] #recent-logs .log-row{padding:8px 0;font-size:13px;line-height:1.5;border-bottom:1px solid var(--line)}
+body.desk-manager[data-workspace-page=home] #recent-logs .log-row:last-child{border-bottom:0}
+body.desk-manager[data-workspace-page=home] #recent-logs .log-row .muted{margin-right:6px;font-size:12px;font-variant-numeric:tabular-nums}
+/* 시작하기 */
+body.desk-manager[data-workspace-page=home] #content>#bot-setup .bot-setup{margin:0;padding:16px 18px;border-radius:16px}
+body.desk-manager[data-workspace-page=home] #content>#bot-setup .bot-setup h2{margin:0;font-size:15px}
+body.desk-manager[data-workspace-page=home] #content>#bot-setup .bot-setup ol{margin-top:6px}
+body.desk-manager[data-workspace-page=home] #content>#bot-setup .bot-step p{margin:2px 0 0;font-size:12.5px;line-height:1.55}
+body.desk-manager[data-workspace-page=home] #content>#bot-setup .bot-step{grid-template-columns:26px minmax(0,1fr) auto;align-items:center}
+body.desk-manager[data-workspace-page=home] #content>#bot-setup .bot-step .bot-step-acts{grid-column:2/-1}
+body.desk-manager[data-workspace-page=home] #content>#bot-setup .bot-step .bot-step-ok{grid-column:3;grid-row:1;font-size:12px}
+/* 맨 아래 "다른 봇 기록 가져오기"(migration-ui.js compact): 지난 기록 보기처럼 한 줄 */
+body.desk-manager[data-workspace-page=home] #migration-panel>details.migration-compact{margin:0;padding:0;border-radius:12px;box-shadow:none}
+body.desk-manager[data-workspace-page=home] #migration-panel>details.migration-compact>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-height:0;margin:0;padding:10px 14px;font-size:13.5px;color:var(--ink);list-style:none}
+body.desk-manager[data-workspace-page=home] #migration-panel>details.migration-compact>summary::-webkit-details-marker{display:none}
+body.desk-manager[data-workspace-page=home] #migration-panel>details.migration-compact[open]{padding-bottom:14px}
+body.desk-manager[data-workspace-page=home] #migration-panel>details.migration-compact>:not(summary){margin-left:14px;margin-right:14px}
+/* 아래 숫자 넷: 작게 */
+body.desk-manager[data-workspace-page=home] #content>#manager-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+body.desk-manager[data-workspace-page=home] #content>#manager-stats .stat{padding:10px 14px;border-radius:12px;box-shadow:none}
+body.desk-manager[data-workspace-page=home] #content>#manager-stats .stat strong{display:flex;align-items:baseline;gap:3px;font-size:20px;line-height:1.3;letter-spacing:-.5px}
+body.desk-manager[data-workspace-page=home] #content>#history-fold>summary{padding:10px 14px;border-radius:12px;font-size:13.5px}
+/* 예전 기록 잇기 알림(bot-shell.js recordsHtml) */
+body.desk-manager[data-workspace-page=home] #content>#bot-records .bot-records{margin:0;padding:14px 18px;border-radius:16px}
+body.desk-manager[data-workspace-page=home] #content>#bot-records .bot-records h2{margin:0;font-size:15px}
+body.desk-manager[data-workspace-page=home] #content>#bot-records :is(.bot-records p,.bot-records-line){margin:2px 0 0;font-size:13px;line-height:1.55}
+body.desk-manager[data-workspace-page=home] #content>#bot-records .toolbar button{min-height:34px;padding:0 14px;font-size:13px}
+@media(min-width:1600px){body.desk-manager[data-workspace-page=home] #content{grid-template-columns:minmax(0,1fr) 380px;gap:18px 24px}}
+/* 본문이 좁으면(채팅 칸·화면 크게 보기·좁은 창) 한 줄로 쌓는다: 지금 방송 → 시작하기 → 바로 가기 → 봇이 한 일 → 나머지 */
+@container desk-workspace (max-width:999px){
+ body.desk-manager[data-workspace-page=home] #content{grid-template-columns:minmax(0,1fr)!important}
+ body.desk-manager[data-workspace-page=home] #content>:is(#live-overview,.dash-shortcuts,#operations-priority,#bot-setup){grid-column:1!important;grid-row:auto!important}
+ body.desk-manager[data-workspace-page=home] #content>.page-head{order:-5}
+ body.desk-manager[data-workspace-page=home] #content>#live-overview{order:-4}
+ body.desk-manager[data-workspace-page=home] #content>#bot-setup{order:-3}
+ body.desk-manager[data-workspace-page=home] #content>.dash-shortcuts{order:-2}
+ body.desk-manager[data-workspace-page=home] #content>#operations-priority{order:-1}
+ body.desk-manager[data-workspace-page=home] #content:has(>#bot-setup:empty) #recent-logs{max-height:320px}
+ body.desk-manager[data-workspace-page=home] #content>#manager-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container desk-workspace (max-width:520px){
+ body.desk-manager[data-workspace-page=home] #content>#live-overview .dash-live .stat strong{font-size:28px}
+ body.desk-manager[data-workspace-page=home] #content>#live-overview .dash-live .stat{padding:12px 10px 10px}
+}
+
+/* ── 전체 메뉴·메뉴 찾기 정리(2026-11-07 calm) ──
+   묶음 칸을 줄(row)에 맞춰 늘어놓으면 키가 다른 칸 사이에 큰 빈 구멍이 생겼다 → 세로로 채우는 단(column)으로.
+   찾는 동안에는 묶음 칸을 숨기고 찾은 화면만 입력 칸 바로 아래 목록으로. 아래쪽 도움말·봇 상태는 한 줄. */
+body.desk-manager .desk-menu>aside>*{flex-shrink:0}
+body.desk-manager .desk-menu>aside{padding:16px 22px 18px}
+body.desk-manager .desk-menu .desk-menu-head{padding:14px 22px}
+body.desk-manager .desk-menu .desk-menu-head h2{font-size:19px}
+body.desk-manager .desk-menu .desk-menu-head button{min-height:34px;padding:0 14px}
+body.desk-manager .desk-menu .desk-allmenu{display:block;columns:4 230px;column-gap:12px;margin:14px 0 2px}
+body.desk-manager .desk-menu .desk-all-group{display:block;width:100%;box-sizing:border-box;break-inside:avoid;margin:0 0 12px}
+body.desk-manager .desk-menu .shell-search{margin:0}
+body.desk-manager .desk-menu .shell-search input{min-height:42px;font-size:14px}
+body.desk-manager .desk-menu .search-results{position:static;margin:8px 0 0;padding:4px;max-height:none;box-shadow:none;border-radius:12px}
+body.desk-manager .desk-menu .search-results button{min-height:40px;padding:8px 12px;font-size:14px}
+body.desk-manager .desk-menu:has(#shell-search-results:not([hidden])) .desk-allmenu{display:none}
+body.desk-manager .desk-menu .sidebar-help{align-self:flex-start;margin:6px 0 0;order:0}
+/* 찾는 동안 창이 줄어도 입력 칸이 제자리에 있게 위쪽에 붙인다(가운데 정렬이면 글자를 칠 때마다 창이 위아래로 움직였다) */
+body.desk-manager dialog.desk-menu[open]{margin:max(24px,7vh) auto auto;max-height:calc(100vh / var(--page-zoom,1) - max(24px,7vh) - 24px)}
+body.desk-manager .desk-menu .sidebar-bottom{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 0}
+
+/* ── 알림 띠·업데이트 띠·묻는 창·도움말 정리(2026-11-07 calm) ── */
+/* 머리 아래 알림 띠(bot-shell.js strip): 글 한 줄 + 단추 — 예전 15px·굵은 글·40px 단추가 화면 위를 크게 차지했다. 좌우 여백은 머리와 같게 */
+body.desk-manager .workspace>.bot-alerts{padding:10px 20px 0}
+body.desk-manager .bot-alerts .bot-alert-strip{gap:8px 12px;padding:9px 10px 9px 16px;border-radius:12px;font-size:13.5px;font-weight:600;line-height:1.5}
+body.desk-manager .bot-alerts .bot-alert-strip span{flex:1 1 280px}
+body.desk-manager .bot-alerts .bot-alert-strip button{min-height:34px;padding:0 14px;font-size:13px}
+body.desk-manager .workspace>.bot-update-banner{gap:10px;padding:8px 10px 8px 20px;font-size:13px}
+body.desk-manager .workspace>.bot-update-banner button{min-height:32px;padding:0 12px;font-size:12.5px}
+/* 묻는 창(manager.js ask): 하는 일 단추는 오른쪽 끝(강조 하나), 되돌릴 수 없는 "버리고 이동"은 왼쪽에 떨어뜨리고 빨간 글자 */
+body.desk-manager .ask-dialog{padding:20px 20px 16px}
+body.desk-manager .ask-actions{justify-content:flex-end;gap:8px}
+body.desk-manager .ask-actions .primary{order:2}
+body.desk-manager .ask-actions [data-ask=drop]{order:-1;margin-right:auto;color:#b42318;border-color:#e3a59d;background:var(--surface)}
+body[data-theme=on].desk-manager .ask-actions [data-ask=drop]{color:#ffb4a9;border-color:#86423a}
+/* 처음 오셨나요?(help-ui.js tabifyHelp): 다섯 묶음 = 작은 탭. 탭 줄은 위에 붙어 있고, 묶음 제목(h3)은 탭 이름이 대신한다 */
+body.desk-manager .ops-help .operations-body.help-tabbed{padding-top:0;min-height:min(340px,50vh)}
+body.desk-manager .ops-help .help-tabs{position:sticky;top:0;z-index:1;margin:0 0 12px;box-shadow:0 0 0 6px var(--surface)}
+body.desk-manager .ops-help .help-pane>h3:first-child{display:none}
+body.desk-manager .ops-help .help-pane>h3{margin:16px 0 8px;font-size:14px}
+body.desk-manager .ops-help .help-step{padding:10px 12px}
+body.desk-manager .ops-help .help-step p{font-size:13.5px;line-height:1.6}
+body.desk-manager .ops-help .help-step button,body.desk-manager .ops-help .operations-body p>button{min-height:32px;padding:0 12px;font-size:13px}
+body.desk-manager .ops-help .help-foot{gap:8px 12px}
+body.desk-manager .ops-help .help-foot .muted{font-size:12px}
+/* 업데이트 소식 창(whats-new.js)의 ✕: 어두운 화면의 공용 단추 바탕이 깔리지 않게 */
+body.desk-manager .wn .wn-x{background:transparent!important;border:0!important;color:var(--muted)!important}
+body.desk-manager .wn .wn-x:hover{background:var(--soft)!important;color:var(--ink)!important}
+/* ── 송출 창 UI 검토 고침(2026-11-17, 기획\UI검토-20261116\studio findings) ── */
+/* S2 방송 시작·종료 자리(studio-layout.js .dock-go): 맨 위 줄 오른쪽 끝. 방송 시작은 맨 위 줄 단 하나의 채움(주) 단추 — 40px·15px 굵게.
+   방송 중에는 같은 자리에 "방송 중 · 00:12:34"(빨간 표) + 방송 종료(위험 단추). 상태 칸의 "방송 중"은 이 자리로 옮겨 두 번 보이지 않게 한다. */
+.studio-app .dock-go{display:flex;align-items:center;flex:none}
+.studio-app .dock-go .command-actions{flex:none;flex-wrap:nowrap;align-items:center;gap:var(--space-2)}
+/* 단추마다 클래스(index.html go-start·go-stop·go-next) — 크기는 tokens(--control-h-lg 40px · --control-h 32px) */
+.studio-app .dock-go .go-start{min-height:var(--control-h-lg);padding:0 20px;font-size:var(--text-lg);font-weight:750;border-radius:var(--radius);white-space:nowrap}
+.studio-app .dock-go :is(.go-stop,.go-next,.live-clock){min-height:var(--control-h);padding:0 14px;font-size:var(--text-sm);font-weight:700;white-space:nowrap}
+.studio-app .dock-go .live-clock{display:inline-flex;align-items:center;border-radius:var(--radius);font-size:var(--text-md);font-weight:750;font-variant-numeric:tabular-nums}
+.studio-app .dock-go .live-clock[hidden]{display:none}
+.dock-top .command-bar .command-state.live{display:none}
+/* 예전 두 화면 방식(칸 배치가 아닌 판)에서는 시계를 상태 칸이 대신한다 */
+.command-bar .live-clock{display:none}
+/* S8 봇 입구 하나: 봇 상태 표(누르면 봇 연결 창) — 상황판·봇 프로그램 열기는 ⋯ 메뉴 안 */
+/* S5 배경 탭 → A5-3 배경판(2026-11-17, bg-board.js): 폴더 고르기 · 지금 배경 · 배경판(사진 목록)이 맨 위, 사진 등록·폴더 연결은 아래 접는 칸(studio-layout.js).
+   한 줄에 3장(칸이 440px 이상이면 4장 — studio-layout.js bgGridColumns 가 --bg-cols 를 정한다) · 3:4 사진 · 사진 아래 [번호] 이름(앞 아홉 장만 1~9).
+   지금 방송에 나가는 사진은 쿠키색 테두리 + 사진 위 "방송 중" 표(글로도 — 색을 못 봐도). 다음 방송으로 고른 사진도 쿠키색 테두리. 색은 tokens.css 값만, 그림자 없음. */
+body.studio-app.dock-ready #backgroundSection{display:flex;flex-direction:column;gap:10px;padding:12px}
+/* 칸 탭 이름이 이미 "배경"이라 칸 안 제목은 화면에서만 숨긴다(방송 중 사진이 한 줄 더 보이게 — 화면 읽기 프로그램에는 제목이 그대로 남는다) */
+body.studio-app.dock-ready #backgroundSection>h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+body.studio-app.dock-ready #backgroundSection>#currentBackgroundText,body.studio-app.dock-ready #backgroundSection>#backgroundMessage,body.studio-app.dock-ready #backgroundSection>#backgroundGroups{margin:0}
+body.studio-app.dock-ready #backgroundList{grid-template-columns:repeat(var(--bg-cols,3),minmax(0,1fr));gap:12px 6px;margin:0}
+body.studio-app.dock-ready #backgroundList .background-card{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;cursor:pointer}
+body.studio-app.dock-ready #backgroundList .background-thumb{position:relative;display:block}
+body.studio-app.dock-ready #backgroundList .background-card img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:var(--radius-ctl);outline:1px solid var(--rule-soft);outline-offset:-1px;background:var(--soft)}
+body.studio-app.dock-ready #backgroundList .background-card:is(.selected,.on-air) img{outline:2px solid var(--accent);outline-offset:2px}
+/* 방송에 나가고 있는 사진: 사진 위 쿠키색 "방송 중" 표(글 — 색을 못 봐도 알 수 있게) */
+body.studio-app.dock-ready #backgroundList .background-onair{position:absolute;top:5px;left:5px;display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:4px;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:620;line-height:1;pointer-events:none}
+/* 이름은 두 줄까지(좁은 칸 — 200% 확대 — 에서도 잘리지 않게, 아주 긴 이름만 두 줄 끝에서 줄임표 · 전체 이름은 툴팁·칸 이름) */
+body.studio-app.dock-ready #backgroundList .background-name{display:flex;align-items:flex-start;gap:5px;min-width:0;font-size:12px;line-height:18px;color:var(--muted)}
+body.studio-app.dock-ready #backgroundList .background-name strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-width:0;overflow:hidden;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:12px;font-weight:420;color:inherit}
+body.studio-app.dock-ready #backgroundList .background-card:is(.selected,.on-air) .background-name{color:var(--ink)}
+body.studio-app.dock-ready #backgroundList .background-card:is(.selected,.on-air) .background-name strong{font-weight:620}
+body.studio-app.dock-ready #backgroundList .background-key{flex:none;display:inline-grid;place-items:center;min-width:18px;height:18px;box-sizing:border-box;padding:0 4px;border-radius:4px;background:var(--paper-4);color:var(--ink);font-size:12px;font-variant-numeric:tabular-nums}
+body.studio-app.dock-ready #backgroundList .background-detail{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.studio-app.dock-ready #backgroundList .background-detail:empty{display:none}
+/* 직접 등록한 사진 고치기: 사진 오른쪽 위 ⋯ 단추(24px, 키보드로도 닿는다) → 작은 메뉴(이름 변경 · 이미지 교체 · 지우기). 오른쪽 클릭으로도 연다. */
+body.studio-app.dock-ready #backgroundList .background-more-button{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:24px;min-width:24px;height:24px;min-height:24px;padding:0;border:0;border-radius:4px;background:var(--surface);color:var(--ink)}
+body.studio-app.dock-ready #backgroundList .background-more-button:not(:disabled):hover{background:var(--paper-3)}
+body.studio-app.dock-ready #backgroundList .background-more-button svg{width:16px;height:16px}
+body.studio-app.dock-ready #backgroundList .background-actions{position:absolute;top:32px;left:4px;right:4px;z-index:3;display:grid;grid-template-columns:1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:var(--radius-ctl);background:var(--paper-3)}
+body.studio-app.dock-ready #backgroundList .background-actions button{min-width:0;min-height:28px;padding:2px 6px;font-size:12px;white-space:nowrap}
+/* 배경판 맨 끝 "사진 넣기" 칸(누르면 사진 더하기 · 폴더 연결 칸을 연다) */
+body.studio-app.dock-ready #backgroundList .background-add-tile{display:grid;place-items:center;align-content:center;gap:6px;aspect-ratio:3/4;height:auto;min-height:0;padding:0;border:1px dashed var(--field-line);border-radius:var(--radius-ctl);background:transparent;color:var(--muted);font-size:12px}
+body.studio-app.dock-ready #backgroundList .background-add-tile:not(:disabled):hover{background:var(--soft);color:var(--ink)}
+body.studio-app.dock-ready #backgroundList .background-add-tile svg{width:16px;height:16px}
+/* 빈 판 안내 글(2026-11-17 최종 검토): 칸 하나에 좁게 접히지 않게 한 줄 전체 */
+body.studio-app.dock-ready #backgroundList .background-empty{grid-column:1/-1;margin:0}
+/* 폴더 고르기(배경판 맨 위, 예전 묶음 단추 줄) */
+body.studio-app.dock-ready #backgroundGroups .background-group-pick{display:flex;align-items:center;gap:8px;margin:0;font-size:12px;color:var(--muted)}
+body.studio-app.dock-ready #backgroundGroups .background-group-pick select{flex:1;min-width:0;height:32px;font-size:13px}
+/* 지금 방송 배경 한 줄: 경고 상자가 아니라 작은 글(방송 중 사진은 배경판의 "방송 중" 표가 알려 준다) */
+body.studio-app.dock-ready #backgroundSection>#currentBackgroundText{padding:0;border:0;background:transparent;color:var(--muted);font-size:12px;line-height:1.4}
+body.studio-app .background-more{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+body.studio-app .background-more>summary{min-height:40px;padding:8px 12px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center}
+body.studio-app .background-more-body{display:flex;flex-direction:column;gap:10px;padding:4px 12px 12px}
+body.studio-app .background-more-body .background-add{grid-template-columns:1fr;gap:8px}
+/* S3 방송 중: 방송 설정 칸 위 탭 안내 한 줄("방송 중에도 제목과 공지를 바꿀 수 있어요.")은 접는다 — 봇 칸과 나눠 쓰는 왼쪽 열에서 설정이 더 보이게 */
+body.studio-app[data-studio-view=live] .studio-settings-content>.dock-tab-help{display:none}
+/* S6 지금 들어오는 소리(input-mixer-ui.js paintMeters): 소리 칸 맨 위 막대 두 개. 들어오면 초록, 안 들어오면 빨강(글로도 "소리 없음") */
+body.studio-app .sound-meters{display:flex;flex-direction:column;gap:8px}
+body.studio-app .sound-meters .section-heading{margin:0;align-items:baseline}
+body.studio-app .sound-meters h2{margin:0;font-size:16px}
+body.studio-app .sound-meter{display:grid;grid-template-columns:96px minmax(0,1fr) 72px;align-items:center;gap:10px}
+body.studio-app .sound-meter-name{font-size:14px;font-weight:700}
+body.studio-app .sound-bar{display:block;height:14px;border-radius:999px;background:var(--soft);border:1px solid var(--field-line);overflow:hidden}
+body.studio-app .sound-bar>span{display:block;height:100%;width:0;border-radius:inherit;background:var(--muted);transition:width .25s}
+body.studio-app .sound-bar>span[data-state=ok]{background:var(--good)}
+body.studio-app .sound-bar>span[data-state=quiet]{background:var(--live);min-width:6px}
+body.studio-app .sound-meter b{font-size:13px;white-space:nowrap}
+body.studio-app .sound-meter:has(span[data-state=quiet]) b{color:var(--live-ink)}
+body.studio-app .sound-meters #soundMeterHint{margin:0;font-size:13px}
+body.studio-app .sound-meters .sound-check-big{align-self:flex-start;min-height:44px;padding:0 22px;font-size:15px;font-weight:750}
+/* S8 봇 칸: 방송판의 빠른 단추·장면 고르기는 기능 칸 아래 접는 칸으로(studio-bot-panel.js bp-more). 다른 탭에 같은 단추가 있는 칸은 "진행 탭에서"로 */
+.bp-more{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.bp-more>summary{min-height:36px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center}
+.bp-more[open]>summary{border-bottom:1px solid var(--line)}
+.bp-more>:not(summary){margin:8px 10px}
+.bp .bp-card button.bp-go-tab{align-self:flex-start;margin:0;padding:2px 4px}
+/* S10 칸 옮기기 손잡이: 칸 제목 앞 점 여섯 개(선 그림, 그림 문자 아님) · 누르는 칸 32px 높이 · 마우스를 올리면 손 모양과 파란 점 */
+body.studio-app .dock-head .dock-grip{display:inline-flex;align-items:center;gap:6px;min-height:32px;min-width:32px;padding:0 8px 0 2px;margin-left:-4px;border-radius:8px}
+body.studio-app .dock-grip::before{content:"";flex:none;width:16px;height:20px;background:currentColor;opacity:.55;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20' fill='%23000'%3E%3Ccircle cx='5' cy='4' r='1.8'/%3E%3Ccircle cx='11' cy='4' r='1.8'/%3E%3Ccircle cx='5' cy='10' r='1.8'/%3E%3Ccircle cx='11' cy='10' r='1.8'/%3E%3Ccircle cx='5' cy='16' r='1.8'/%3E%3Ccircle cx='11' cy='16' r='1.8'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20' fill='%23000'%3E%3Ccircle cx='5' cy='4' r='1.8'/%3E%3Ccircle cx='11' cy='4' r='1.8'/%3E%3Ccircle cx='5' cy='10' r='1.8'/%3E%3Ccircle cx='11' cy='10' r='1.8'/%3E%3Ccircle cx='5' cy='16' r='1.8'/%3E%3Ccircle cx='11' cy='16' r='1.8'/%3E%3C/svg%3E") center/contain no-repeat}
+body.studio-app .dock-grip:hover{background:var(--soft)}
+body.studio-app .dock-grip:hover::before{opacity:1}
+/* S11 방송 준비 진행 표시(app.js paintPrepProgress): 맨 위 줄 "준비 n/5"와 같은 다섯 가지. 끝난 것은 ✓ 작은 표, 남은 것은 단추 */
+body.studio-app #prepProgress{display:flex;flex-direction:column;gap:8px;padding:14px 20px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+body.studio-app #prepProgress:empty{display:none}
+body.studio-app #prepProgress .prep-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:0}
+body.studio-app #prepProgress .prep-head strong{font-size:16px}
+body.studio-app #prepProgress .prep-head span{font-size:13px;color:var(--muted)}
+body.studio-app #prepProgress .prep-list{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+body.studio-app #prepProgress .prep-list li[data-done="1"]{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;background:var(--good-soft);color:var(--good-ink);font-size:12px;font-weight:700}
+body.studio-app #prepProgress .prep-list li[data-done="0"] button{min-height:32px;font-size:13px;font-weight:700;border-color:var(--accent);color:var(--accent)}
+/* S3 DJ 채팅 칸: 칸 안쪽 여백(위아래 20px · 쓰는 칸 아래 12px)을 줄여 채팅 목록을 길게 — 노트북(1366×768) 방송 중 채팅 10개 넘게 */
+body.studio-app.dock-ready .dock .chat-panel{padding:6px 10px 8px}
+body.studio-app.dock-ready .dock .chat-panel .chat-composer{margin-bottom:2px}
+/* 좁은 창(200% 확대 683px 등): 방송 시작·종료 자리를 첫 줄(이름·상태 줄 옆)로 올리고 방송 도구는 둘째 줄 — 맨 위 줄이 세 줄로 커지지 않게 */
+@media (max-width:1000px){
+ body.studio-app .dock-top .dock-right{display:contents}
+ body.studio-app .dock-top .dock-go{order:1;margin-left:auto}
+ /* A5-2: 첫 줄 = 이름·상태 줄·방송 시작/종료(맨 오른쪽), 둘째 줄 = 상태 표시창(한 줄 전체), 셋째 줄 = 모드 고르기·방송 도구 */
+ body.studio-app .dock-top :is(.dock-quick,.dock-tools,.dock-right>.mode-switch){order:3}
+ body.studio-app .dock-top .lcd{order:2;flex:1 1 100%}
+ .studio-app .dock-go .go-start{padding:0 12px;font-size:var(--text-md)}
+ .studio-app .dock-go :is(.go-stop,.go-next,.live-clock){padding:0 10px}
+ /* 위급 띠·봇 알림 띠: 한 줄에 다 안 들어가면 단추를 다음 줄로(가로로 넘치지 않게) */
+ .live-alerts,.bot-alert{flex-wrap:wrap}
+ .live-alerts-main{flex:1 1 100%}
+ .bot-alert-text{flex:1 1 60%}
+}

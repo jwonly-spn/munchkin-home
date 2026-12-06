@@ -1,0 +1,228 @@
+/* 먼치킨 송출 — 후원 팝업 카드 "화이트 갤러리" (2026-11-20, 송출 과제 7. 뼈대는 popup-card.js 의 .wg — 송출 프로그램의 후원 · 팔로우 · 구독 … 카드).
+   사용자: "후원 오면 휴대폰 모양 시청 화면 안 위 가운데 팝업 + 먼치킨 캐릭터가 나오면서 '누구누구 님 몇 스푼 후원' 애니메이션. 자동 박제에는 안 찍히게."
+   · 이 카드는 시청 화면 위 투명 알림 창(popup-overlay.html)에서만 그린다 → 박제(스푼 화면만 찍는다)에 안 찍힌다.
+   · 투명 창 = 카드 크기 그대로. 창 밖은 잘리므로 모든 조각(먼치킨 · 쿠키 · 부스러기 · 커진 글)은 카드 상자 안에서만 움직인다(카드 overflow:hidden).
+     그림자도 창 밖이라 안 보인다 → 카드 안쪽 1px 테(밝게 먹 10% · 어둡게 흰 16%)로 가장자리를 잡는다.
+   · 카드 너비로 세 모양(data-shape — popup-card.js cardShape): wide 230px 이상 · mid 150~229px · narrow 150px 밑.
+   · 등장 장면(약 1.4초, 한 가지 — 금액에 따라 바꾸지 않는다. 새 카드에 .enter 가 붙을 때 한 번):
+       0~0.26초 카드가 12px 위에서 내려오며 나타남 → 0.12~0.62초 먼치킨이 아래에서 쏙(살짝 넘쳤다 제자리) → 0.3~0.74초 금액 쿠키가 통 · 0.42~1.4초 부스러기 셋이 위로
+       → 0.38~0.96초 "○○ 님 / n스푼 후원!"이 크게 튀어 올라 머묾 → 0.96~1.3초 그 글이 그대로 작아지며 제목 자리에 앉음 → 1.1~1.44초 한마디 · 단추 · 톱니 · 닫기 · 다음 알림 · 시간 선.
+     조각마다 시작 시각은 --d. 멈춰 보기: 카드에 data-freeze 와 --t(초)를 주면 모든 조각이 그 시각에 선다(popup-overlay.html?t=0.7 — 사진용).
+   · 움직임 줄이기(prefers-reduced-motion)면 움직임 없이 바로 차분한 카드(부스러기 안 보임 · 시간 선 멈춤). 계속 도는 움직임은 없다.
+   · 모든 규칙은 body[data-program=studio] .popup-card.wg 로 시작한다(통합판 · 봇 · 빨간 소리 끊김 카드에는 닿지 않는다). popup-card.css 의 기존 값은 고치지 않는다.
+   · 글은 12px 밑으로 내려가지 않는다. 누르는 곳: 넓음 닫기 · 톱니 32 · [감사 인사] 34 / 보통 32 · 32 / 좁음 28 · 30(시안이 정한 예외) / 한 줄 닫기 32 · 30 · 28. */
+
+/* ── 넓음(기본): 왼쪽 그림 칸 76px + 글 ── */
+body[data-program=studio] .popup-card.wg{--d:0s;--bk:1.25;--by:20px;display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-areas:"art ttl" "art msg" "art acts";align-content:start;align-items:start;gap:0;
+  padding:12px 10px 14px 0;border:0;border-radius:16px;background:var(--wg-paper);color:var(--wg-ink);font-family:var(--wg-font);letter-spacing:-.02em;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(27,27,29,.1)}
+body[data-program=studio][data-theme=on] .popup-card.wg{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+body[data-program=studio] .popup-card.wg .popup-art{grid-area:art;position:relative;align-self:stretch;min-height:96px}
+body[data-program=studio] .popup-card.wg .popup-art img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+/* 먼치킨: 칸(.popup-cat)은 제자리에 서 있고 그 안에서 그림이 아래에서 올라온다. 칸 아래 8px 은 흐려지는 가림막 — 올라오는 동안 얼굴이 일자로 잘려 보이지 않는다(고침 1).
+   다 올라온 뒤 흐려진 발밑은 쿠키 뒤 · 카드 아래 끝 밖이라 안 보인다 */
+body[data-program=studio] .popup-card.wg .popup-cat{--d:.12s;position:absolute;left:4px;top:-4px;width:70px;height:53px;-webkit-mask-image:linear-gradient(to top,transparent,#000 8px);mask-image:linear-gradient(to top,transparent,#000 8px)}
+body[data-program=studio] .popup-card.wg .popup-cat-img{width:100%;height:100%;object-fit:contain}
+body[data-program=studio] .popup-card.wg .popup-cookie{--d:.3s;position:absolute;left:9px;top:32px;width:60px;height:60px;display:grid;place-items:center}
+body[data-program=studio] .popup-card.wg .popup-cookie img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+body[data-program=studio] .popup-card.wg .popup-cookie-num{position:relative;margin-top:6px;font-size:16px;font-weight:800;letter-spacing:-.04em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;color:#5E3418}
+body[data-program=studio] .popup-card.wg .popup-cookie-num.c2{font-size:14px}
+body[data-program=studio] .popup-card.wg .popup-cookie-num.c1{font-size:12.5px}
+body[data-program=studio] .popup-card.wg .popup-cookie-num.hide{visibility:hidden}
+/* 부스러기 쿠키 셋: 쿠키 양옆에서 위로(먼치킨 얼굴 · 글에 걸리지 않게). 평소에는 안 보인다 */
+body[data-program=studio] .popup-card.wg .popup-crumb{--d:.42s;--up:-40px;position:absolute;width:18px;height:18px;opacity:0}
+body[data-program=studio] .popup-card.wg .popup-crumb.c1{left:8px;top:62px;--dx:-2px;--r:-40deg}
+body[data-program=studio] .popup-card.wg .popup-crumb.c2{--d:.5s;left:57px;top:50px;--dx:-5px;--r:30deg}
+body[data-program=studio] .popup-card.wg .popup-crumb.c3{--d:.58s;left:58px;top:74px;--dx:-3px;--r:60deg}
+/* 쿠키가 없는 종류(좋아요 · 입장 · 팔로우 · 구독): 먼치킨만 — 카드 아래 끝에 앉혀 아래에서 쏙 */
+body[data-program=studio] .popup-card.wg[data-cookie="0"] .popup-art{min-height:44px}
+body[data-program=studio] .popup-card.wg[data-cookie="0"] .popup-cat{top:auto;bottom:-16px}
+/* 시간 선은 먼치킨 앞에서 시작한다(얼굴 · 발 위를 지나가지 않게) */
+body[data-program=studio] .popup-card.wg[data-cookie="0"] .popup-life{left:78px}
+
+/* 제목 두 줄: 이름(길면 글자 단위로 … — "님"은 남는다) / 둘째 줄(늘 다 보인다 — 수는 코발트 굵게). 닫기 · 톱니 자리만큼 첫 줄 오른쪽을 비운다 */
+body[data-program=studio] .popup-card.wg .popup-title{--d:.38s;grid-area:ttl;display:block;min-width:0;margin:0;font-size:16px;font-weight:600;letter-spacing:-.03em;line-height:1.32;color:var(--wg-ink);
+  white-space:normal;overflow:visible;text-overflow:clip;-webkit-line-clamp:none;transform-origin:0 0}
+body[data-program=studio] .popup-card.wg .popup-l1{position:relative;display:flex;min-width:0;padding-right:62px}
+body[data-program=studio] .popup-card.wg .popup-name{min-width:0;overflow:hidden;white-space:nowrap;font-weight:800;unicode-bidi:isolate}
+body[data-program=studio] .popup-card.wg .popup-tail{flex:none;white-space:pre}
+body[data-program=studio] .popup-card.wg .popup-l2{position:relative;display:block;white-space:nowrap;overflow:hidden}
+body[data-program=studio] .popup-card.wg .popup-l2i{display:inline-block}
+body[data-program=studio] .popup-card.wg .popup-num{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums;color:var(--wg-accent-ink)}
+body[data-program=studio] .popup-card.wg .popup-l2.nohw .popup-l2i .popup-hw{display:none}
+/* 아주 큰 금액 · 가장 좁은 카드: 12px 로도 안 들어가면 줄을 바꿔서라도 금액을 다 보인다 */
+body[data-program=studio] .popup-card.wg .popup-l2.wrap{white-space:normal;overflow-wrap:anywhere}
+body[data-program=studio] .popup-card.wg .popup-l2.wrap .popup-l2i{display:inline}
+/* 재는 자(눈에 안 보임 — popup-card.js fitWg) */
+body[data-program=studio] .popup-card.wg .popup-ruler{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none}
+body[data-program=studio] .popup-card.wg .popup-l1 .popup-ruler{font-weight:800}
+
+body[data-program=studio] .popup-card.wg .popup-body{--d:1.12s;grid-area:msg;margin:3px 0 0;font-size:15px;line-height:1.4;color:var(--wg-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-program=studio] .popup-card.wg .popup-acts{--d:1.16s;grid-area:acts;display:flex;align-items:center;justify-content:flex-start;gap:10px;margin:8px 0 0;min-width:0}
+body[data-program=studio] .popup-card.wg .popup-primary{flex:none;height:34px;min-height:0;padding:0 12px;border:0;border-radius:var(--wg-r-m);background:var(--wg-ink);color:var(--wg-on-ink);
+  font:inherit;font-size:15px;font-weight:650;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;transition:filter .16s var(--wg-ease)}
+body[data-program=studio] .popup-card.wg .popup-primary:hover{filter:var(--wg-btn-primary-hover)}
+body[data-program=studio] .popup-card.wg .popup-primary:active{transform:scale(.98)}
+body[data-program=studio] .popup-card.wg .popup-more{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:550;color:var(--wg-ink-2);white-space:nowrap}
+body[data-program=studio] .popup-card.wg .popup-more-label{white-space:pre}
+/* "다음 알림 n" 단추(2026-11-21 정할 것 5 — 누르면 바로 다음 카드): 글처럼 보이는 작은 단추(바탕 없음 · 마우스를 올리면 벽 색) */
+body[data-program=studio] .popup-card.wg .popup-more{display:inline-flex;align-items:center;min-height:28px;margin:0;padding:0 6px;border:0;border-radius:8px;background:transparent;font-family:inherit;line-height:1;text-align:left;box-shadow:none;cursor:pointer}
+body[data-program=studio] .popup-card.wg .popup-more[hidden]{display:none}
+body[data-program=studio] .popup-card.wg .popup-more:hover{background:var(--wg-wall)}
+body[data-program=studio] .popup-card.wg .popup-more:focus-visible{outline:3px solid var(--wg-accent);outline-offset:1px}
+/* 채팅 입력 칸에 글을 쓰는 동안(정할 것 8 — 송출 창이 시간을 멈춤): 시간 선을 세운다 */
+body[data-program=studio] .popup-card.wg[data-paused] .popup-timer{animation-play-state:paused}
+body[data-program=studio] .popup-card.wg .popup-more-n{font-weight:700;font-variant-numeric:tabular-nums;color:var(--wg-ink)}
+body[data-program=studio] .popup-card.wg .popup-btns{--d:1.1s;position:absolute;top:6px;right:6px;display:flex}
+body[data-program=studio] .popup-card.wg .popup-icon-btn{flex:none;width:32px;height:32px;min-height:0;border-radius:var(--wg-r-s);background:transparent;color:var(--wg-ink-2)}
+body[data-program=studio] .popup-card.wg .popup-gear svg{width:18px;height:18px}
+body[data-program=studio] .popup-card.wg .popup-icon-btn:hover{background:var(--wg-wall);color:var(--wg-ink)}
+body[data-program=studio] .popup-card.wg :is(.popup-primary,.popup-icon-btn):focus-visible{outline-offset:-3px}
+/* 남은 시간 선: 가는 길 위에서 줄어든다(시간 · 멈춤은 popup-card.css 의 .popup-timer 그대로 — 마우스를 올리면 멈춘다) */
+body[data-program=studio] .popup-card.wg .popup-life{--d:1.1s;position:absolute;left:14px;right:14px;bottom:5px;height:2px;border-radius:1px;background:var(--wg-hair);overflow:hidden}
+body[data-program=studio] .popup-card.wg .popup-timer{position:absolute;inset:0;height:auto;border-radius:1px;background:var(--wg-ink-3)}
+
+/* ── 보통(150~229px — 1024 창 · 125% 배율): 같은 것을 작게. [감사 인사] 줄은 카드 너비로 아래. 톱니는 ⋯ › 팝업 알림 고르기 ── */
+body[data-program=studio] .popup-card.wg[data-shape=mid]{grid-template-columns:54px minmax(0,1fr);grid-template-areas:"art ttl" "art msg" "acts acts";padding:10px 8px 11px 0}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-art{min-height:58px}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-cat{left:3px;top:-3px;width:50px;height:38px}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-cookie{left:7px;top:19px;width:42px;height:42px}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-cookie-num{margin-top:5px;font-size:13px}
+body[data-program=studio] .popup-card.wg[data-shape=mid] :is(.popup-cookie-num.c2,.popup-cookie-num.c1){font-size:12px}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-crumb{width:14px;height:14px}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-crumb.c1{left:7px;top:42px}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-crumb.c2{left:42px;top:34px}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-crumb.c3{left:42px;top:50px}
+body[data-program=studio] .popup-card.wg[data-shape=mid][data-cookie="0"] .popup-art{min-height:36px}
+body[data-program=studio] .popup-card.wg[data-shape=mid][data-cookie="0"] .popup-cat{top:auto;bottom:-13px}
+/* 쿠키가 없는 보통 카드: 단추 줄("다음 알림 n")은 글 칸 아래에(먼치킨이 아래 끝에 앉아 있어 카드 너비 줄이면 겹친다) */
+body[data-program=studio] .popup-card.wg[data-shape=mid][data-cookie="0"]{grid-template-areas:"art ttl" "art msg" "art acts"}
+body[data-program=studio] .popup-card.wg[data-shape=mid][data-cookie="0"] .popup-acts{margin-left:0}
+body[data-program=studio] .popup-card.wg[data-shape=mid][data-cookie="0"] .popup-life{left:56px}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-title{font-size:15px;line-height:1.3}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-l1{padding-right:28px}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-body{margin-top:2px;font-size:14px}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-acts{margin:4px 0 0 10px;gap:8px}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-primary{height:32px;padding:0 11px;font-size:14px}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-gear{display:none}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-btns{top:4px;right:4px}
+body[data-program=studio] .popup-card.wg[data-shape=mid] .popup-life{left:10px;right:10px;bottom:4px}
+
+/* ── 좁음(150px 밑 — 683 창): 두 줄(이름 / 금액) + [감사 인사]. 먼치킨은 카드 오른쪽 아래 끝에서 쏙. 쿠키 · 한마디 · 다음 알림 · 톱니는 숨긴다(채팅 줄 · ⋯ 메뉴에 있다). 글은 모두 12px ── */
+body[data-program=studio] .popup-card.wg[data-shape=narrow]{grid-template-columns:minmax(0,1fr) 28px;grid-template-areas:"ttl ttl" "acts art";padding:5px 6px 7px 8px;border-radius:12px}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] .popup-art{min-height:0;margin:0 -6px -7px 0}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] .popup-cat{left:auto;right:-3px;top:auto;bottom:-5px;width:36px;height:27px;z-index:1}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] :is(.popup-cookie,.popup-body,.popup-more){display:none}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] .popup-gear{display:none}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] .popup-crumb{--up:-22px;width:10px;height:10px}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] .popup-crumb.c1{left:-6px;top:-4px}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] .popup-crumb.c2{left:24px;top:-8px}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] .popup-crumb.c3{display:none}
+/* 단추 줄이 없는 종류(팔로우 등): 먼치킨이 글을 덮지 않게 그림 칸만큼 키를 남긴다 */
+body[data-program=studio] .popup-card.wg[data-shape=narrow][data-cookie="0"] .popup-art{min-height:22px}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] .popup-title{font-size:12px;line-height:1.3}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] .popup-l1{padding-right:24px}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] .popup-acts{margin:4px 0 0}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] .popup-primary{height:30px;padding:0 6px;font-size:12px;border-radius:7px}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] .popup-btns{top:1px;right:1px}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] .popup-close{width:28px;height:28px}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] .popup-close svg{width:15px;height:15px}
+body[data-program=studio] .popup-card.wg[data-shape=narrow] .popup-life{left:8px;right:40px;bottom:3px}
+body[data-program=studio] .popup-card.wg[data-shape=narrow][data-cookie="0"] .popup-life{left:8px}
+
+/* ── 3초 뒤 한 줄(시간은 live-popups.js 그대로): 넓음 = 먼치킨 얼굴 · 두 줄 · [감사 인사] · 닫기(높이 50) / 보통 = 얼굴 빼고 / 좁음 = 두 줄 · 닫기만.
+      마우스를 올리면 다시 크게(등장 장면은 다시 하지 않는다 — popup-card.js 가 .enter 를 뗀다) ── */
+body[data-program=studio] .popup-card.wg.slim{display:flex;align-items:center;gap:6px;min-height:50px;padding:0 6px 0 0;animation:wg-popup-slim .24s var(--wg-ease) both}
+body[data-program=studio] .popup-card.wg.slim .popup-art{flex:none;align-self:stretch;width:46px;min-height:0;margin:0}
+body[data-program=studio] .popup-card.wg.slim .popup-cat{left:4px;right:auto;top:auto;bottom:-6px;width:44px;height:33px}
+body[data-program=studio] .popup-card.wg.slim :is(.popup-cookie,.popup-crumb,.popup-body,.popup-more,.popup-gear,.popup-life){display:none}
+body[data-program=studio] .popup-card.wg.slim .popup-title{flex:1;font-size:13.5px;line-height:1.3;letter-spacing:-.025em}
+body[data-program=studio] .popup-card.wg.slim .popup-l1{padding-right:0}
+body[data-program=studio] .popup-card.wg.slim .popup-acts{flex:none;margin:0}
+body[data-program=studio] .popup-card.wg.slim .popup-primary{height:32px;padding:0 10px;font-size:13px;border-radius:var(--wg-r-s)}
+body[data-program=studio] .popup-card.wg.slim .popup-btns{position:static;flex:none}
+body[data-program=studio] .popup-card.wg.slim .popup-close{width:32px;height:32px}
+body[data-program=studio] .popup-card.wg[data-shape=mid].slim{min-height:46px;padding:0 4px 0 10px;gap:4px}
+body[data-program=studio] .popup-card.wg[data-shape=mid].slim .popup-art{display:none}
+body[data-program=studio] .popup-card.wg[data-shape=mid].slim .popup-primary{padding:0 8px}
+body[data-program=studio] .popup-card.wg[data-shape=mid].slim .popup-close{width:30px;height:30px}
+body[data-program=studio] .popup-card.wg[data-shape=narrow].slim{min-height:40px;padding:0 2px 0 8px;gap:2px}
+body[data-program=studio] .popup-card.wg[data-shape=narrow].slim :is(.popup-art,.popup-acts){display:none}
+body[data-program=studio] .popup-card.wg[data-shape=narrow].slim .popup-title{font-size:12px}
+/* 한 줄에서 금액이 안 들어가면 [감사 인사]를 접는다(popup-card.js) · 그래도 넘쳐 줄을 바꾸면 카드가 그만큼 커진다(금액은 늘 다 보인다) */
+body[data-program=studio] .popup-card.wg.slim.tight .popup-acts{display:none}
+body[data-program=studio] .popup-card.wg.slim .popup-l2.wrap{margin-bottom:3px}
+body[data-program=studio] .popup-card.wg[data-shape=narrow].slim .popup-close{width:28px;height:28px}
+
+/* 숨긴 것은 꼭 숨는다(위에서 display 를 정한 규칙이 hidden 을 이기지 않게) */
+body[data-program=studio] .popup-card.wg [hidden]{display:none!important}
+
+/* ── 등장 장면(새 카드에 .enter 가 붙을 때 한 번) ── */
+body[data-program=studio] .popup-card.wg.enter{animation:wg-popup-in .26s var(--wg-ease) var(--d) both}
+body[data-program=studio] .popup-card.wg.enter .popup-cat-img{animation:wg-popup-cat .5s cubic-bezier(.22,1.2,.36,1) var(--d) both}
+body[data-program=studio] .popup-card.wg.enter .popup-cookie{animation:wg-popup-pop .44s cubic-bezier(.22,1.3,.36,1) var(--d) both}
+body[data-program=studio] .popup-card.wg.enter .popup-crumb{animation:wg-popup-crumb .82s var(--wg-ease) var(--d) both}
+body[data-program=studio] .popup-card.wg.enter .popup-title{animation:wg-popup-ttl .92s var(--wg-ease) var(--d) both}
+body[data-program=studio] .popup-card.wg.enter .popup-body{animation:wg-popup-calm .28s var(--wg-ease) var(--d) both}
+body[data-program=studio] .popup-card.wg.enter .popup-acts{animation:wg-popup-calm .28s var(--wg-ease) var(--d) both}
+body[data-program=studio] .popup-card.wg.enter .popup-btns{animation:wg-popup-fade .28s var(--wg-ease) var(--d) both}
+body[data-program=studio] .popup-card.wg.enter .popup-life{animation:wg-popup-fade .28s var(--wg-ease) var(--d) both}
+@keyframes wg-popup-in{from{opacity:0;transform:translateY(-12px) scale(.98)}to{opacity:1;transform:none}}
+/* 먼치킨 그림: 칸 아래(가림막 밖)에서 제자리로 쏙 — 칸 밖은 안 보이고 칸 아래 끝은 흐려져 있어 솟는 선이 부드럽다 */
+@keyframes wg-popup-cat{from{transform:translateY(100%)}to{transform:none}}
+@keyframes wg-popup-pop{0%{opacity:0;transform:scale(.3) rotate(-14deg)}55%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes wg-popup-crumb{0%{opacity:0;transform:translate(0,12px) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--up)) rotate(var(--r)) scale(1)}}
+/* 등장 글: 크게 튀어 오름(0.38~0.66초) → 머묾(~0.96초) → 그대로 작아지며 제목 자리로(~1.3초). --bk(배율) · --by(자리)는 popup-card.js 가 카드에 맞춰 잰다 */
+@keyframes wg-popup-ttl{0%{opacity:0;transform:translateY(calc(var(--by) + 12px)) scale(calc(var(--bk) * .84))}
+  20%{opacity:1;transform:translateY(calc(var(--by) - 3px)) scale(calc(var(--bk) * 1.05))}
+  30%{opacity:1;transform:translateY(var(--by)) scale(var(--bk))}
+  63%{opacity:1;transform:translateY(var(--by)) scale(var(--bk))}
+  100%{opacity:1;transform:none}}
+/* 나중에 들어오는 것(한마디 · 단추 · 톱니 · 닫기 · 시간 선): 들어오기 전에는 눌리지도 않는다(visibility) */
+@keyframes wg-popup-calm{from{opacity:0;visibility:hidden;transform:translateY(5px)}to{opacity:1;visibility:visible;transform:none}}
+@keyframes wg-popup-fade{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+@keyframes wg-popup-slim{from{opacity:.5;transform:scaleY(.92)}to{opacity:1;transform:none}}
+/* 멈춰 보기(사진용): 모든 조각을 --t 초에 세운다 */
+body[data-program=studio] .popup-card.wg[data-freeze],body[data-program=studio] .popup-card.wg[data-freeze] *{animation-play-state:paused!important;animation-delay:calc(var(--d,0s) - var(--t,0s))!important}
+/* 움직임 줄이기: 움직임 없이 바로 차분한 카드(제목은 제자리 · 부스러기는 안 보임 · 시간 선은 남은 만큼 멈춘 채 — popup-card.css) */
+@media (prefers-reduced-motion:reduce){body[data-program=studio] .popup-card.wg,body[data-program=studio] .popup-card.wg *{animation:none!important;transition:none!important}}
+
+/* ── 마지막 고침(2026-11-21) ─────────────────────────────────────────────────────────────
+   어둡게: 먼치킨이 솟는 0.1~0.3초, 칸 아래 8px 흐림이 어두운 카드 위에서 밝은 털과 만나 가로줄처럼 보였다 → 어두운 화면에서만, 솟는 동안만 흐림을 길게(22px) 했다가
+   제자리에 앉으면 밝은 화면과 같은 8px 로 돌아온다(다 앉은 뒤 모습은 밝게와 같다 — 발이 어두워지지 않는다). 밝은 화면 값 · 시각표는 위 그대로. 한 번만 움직인다. */
+@property --wg-cat-fade{syntax:'<length>';inherits:false;initial-value:8px}
+body[data-program=studio][data-theme=on] .popup-card.wg .popup-cat{-webkit-mask-image:linear-gradient(to top,transparent,#000 var(--wg-cat-fade));mask-image:linear-gradient(to top,transparent,#000 var(--wg-cat-fade))}
+body[data-program=studio][data-theme=on] .popup-card.wg.enter .popup-cat{animation:wg-popup-catfade .5s linear var(--d) both}
+@keyframes wg-popup-catfade{from{--wg-cat-fade:22px}60%{--wg-cat-fade:22px}to{--wg-cat-fade:8px}}
+
+/* 빨간 소리 끊김 카드(예전 뼈대 .popup-card.bad — 송출에서도 이 뼈대 그대로, 끌 수 없는 가장 급한 알림). 과제 6 뒤로 알림 창이 휴대폰 화면 폭 − 24(1366 에서 238 · 125% 187 · 1024 에서 172)라
+   예전 값(제목 두 줄까지 · 본문 한 줄 말줄임 · 낱말 중간 꺾임)으로는 글이 잘렸다. 송출에서만: 낱말 단위로 줄을 바꾸고 자르지 않는다(창 높이는 카드 높이를 따라간다 — popup-overlay.js measure),
+   "끌 수 없어요" 글과 [소리 확인]은 각각 한 줄 전체. 통합판의 소리 카드(popup-card.css)는 그대로. */
+body[data-program=studio] .popup-card.bad{grid-template-columns:auto minmax(0,1fr);column-gap:8px;row-gap:8px;align-items:start;padding:12px;overflow:visible}
+body[data-program=studio] .popup-card.bad .popup-glyph{grid-column:1;grid-row:1;width:32px;height:32px}
+body[data-program=studio] .popup-card.bad .popup-text{grid-column:2;grid-row:1}
+body[data-program=studio] .popup-card.bad .popup-title,body[data-program=studio] .popup-card.bad .popup-body{display:block;white-space:normal;overflow:visible;text-overflow:clip;-webkit-line-clamp:none;word-break:keep-all;overflow-wrap:anywhere}
+body[data-program=studio] .popup-card.bad .popup-title{font-size:17px;line-height:1.3}
+body[data-program=studio] .popup-card.bad .popup-body{margin-top:4px;font-size:14px;line-height:1.4}
+body[data-program=studio] .popup-card.bad .popup-more{grid-column:1 / -1;grid-row:2;font-size:13px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+body[data-program=studio] .popup-card.bad .popup-acts{grid-column:1 / -1;grid-row:3;justify-content:stretch}
+body[data-program=studio] .popup-card.bad .popup-primary{flex:1 1 auto;width:100%;height:36px;min-height:32px}
+/* 좁은 카드(휴대폰 폭이 작은 창 — 1024 · 배율 125%): 그림과 글을 조금 줄여 줄 수를 아낀다(글 13px 이상) */
+@media (max-width:229px){
+  body[data-program=studio] .popup-card.bad{padding:10px;column-gap:8px;row-gap:6px}
+  body[data-program=studio] .popup-card.bad .popup-glyph{width:28px;height:28px;border-radius:8px}
+  body[data-program=studio] .popup-card.bad .popup-glyph svg{width:16px;height:16px}
+  body[data-program=studio] .popup-card.bad .popup-title{font-size:15px}
+  body[data-program=studio] .popup-card.bad .popup-body{font-size:13px}
+}
+
+/* ── 접근성 고침(2026-11-21) ──
+   소리 끊김 카드의 읽어 주는 한 줄(popup-card.js .popup-say — 화면에는 안 보인다): 뜻이 바뀔 때만(처음 · n번째가 바뀔 때) 읽고, 1초마다 바뀌는 "n초째" 글은 읽지 않는다(고침 4) */
+body[data-program=studio] .popup-card.bad .popup-say{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 고대비(Windows 고대비 테마 — forced-colors, 고침 1): 카드 가장자리(보통은 안쪽 그림자 테 · 바탕색이라 고대비에서 지워져 시청 화면과 섞인다) · 남은 시간 선. 단추 선은 wg-studio.css 12절이 같이 그린다 */
+@media (forced-colors:active){
+  body[data-program=studio] .popup-card.wg{border:2px solid CanvasText!important}
+  body[data-program=studio] .popup-card.bad{border:2px solid CanvasText!important}
+  body[data-program=studio] .popup-card.wg .popup-life{forced-color-adjust:none;background:Canvas!important;outline:1px solid GrayText}
+  body[data-program=studio] .popup-card.wg .popup-timer{forced-color-adjust:none;background:CanvasText!important}
+  body[data-program=studio] .popup-card.bad .popup-timer{forced-color-adjust:none;background:CanvasText!important}
+}

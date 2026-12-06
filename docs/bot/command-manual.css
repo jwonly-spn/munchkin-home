@@ -1,0 +1,20 @@
+/* 명령어 모음(2026-11-07, command-manual.js). 색은 control-desk.css 변수(밝은·어두운 화면 모두). */
+.cm-panel{display:flex;flex-direction:column;gap:6px}
+.cm-actions{margin:0 0 4px}
+.cm-actions .calm-tag{font-size:12px}
+.cm-notice{margin:4px 0 6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-family:inherit;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.cm-tabs{margin-top:6px}
+.cm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;align-items:start}
+.cm-group{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px 8px;min-width:0}
+.cm-head{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+.cm-head h3{flex:1;margin:0;font-size:14.5px;font-weight:750;color:var(--ink)}
+body .cm-head .cm-copy{min-height:28px!important;height:auto!important;padding:2px 10px!important;font-size:12.5px!important;border-radius:999px!important}
+.cm-rows{display:flex;flex-direction:column}
+.cm-row{display:grid;grid-template-columns:minmax(84px,max-content) 1fr;gap:10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line)}
+.cm-row:first-child{border-top:0}
+/* 명령어는 한글이라 고정폭 글꼴(영문 전용)을 쓰지 않는다 — 글자 사이가 벌어져 보였다 */
+.cm-row code{font-family:inherit;font-size:13.5px;font-weight:700;line-height:1.45;color:var(--accent);background:none;padding:0;white-space:nowrap}
+.cm-row span{font-size:13px;line-height:1.5;color:var(--ink);min-width:0}
+body .cm-link{min-height:0!important;height:auto!important;padding:0!important;border:0!important;background:none!important;color:var(--accent)!important;font-size:inherit!important;text-decoration:underline;cursor:pointer}
+.cm-print-frame{position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
+@media(max-width:760px){.cm-list{grid-template-columns:1fr}}

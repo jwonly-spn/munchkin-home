@@ -1,0 +1,268 @@
+/* 화이트 갤러리 상황판 무대 (2026-11-19, 봇 프로그램만 — board-stage-ui.js 가 붙인다).
+   시안: 작업 폴더 기획\갈아엎기-20261119\f2\bot-mini.src.html 의 무대 부분을 그대로 옮겼다(자리·크기·움직임 값).
+   · 모든 선택자는 body[data-program=bot] 로 시작한다 — 통합판·송출·심사용에는 닿지 않는다.
+   · 색은 wg-theme.css 의 --wg-* 만 쓴다. 고정 색은 그림에만(ON AIR 등의 유리·테, 쿠키 위 금액 글자, 그림자).
+   · 움직임은 한 번씩만(계속 도는 것 없음). "움직임 줄이기"면 모두 바로. 창 높이는 vh 로 재지 않는다(화면 크게 보기 배율) — 넘치면 board-stage-ui.js 의 fit 이 접시를 줄인다.
+   tests/split/wg-stage.test.mjs 가 범위·움직임·누르는 곳 높이를 본다. */
+
+/* ── 틀: 무대 보기일 때만 화면(#content)을 무대용으로 — 여백 없이 한 장, 아래 줄은 바닥에 ── */
+body[data-program=bot] #content:has(>.jb[data-view=stage]){display:flex;flex-direction:column;padding:0;overflow-x:hidden}
+body[data-program=bot] .jb[data-view=stage]{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+body[data-program=bot] .wg-stagehost{--wg-sign-a:#2C2D32;--wg-sign-b:#101114;--wg-crumb:#5A2E12;
+  flex:1 1 0;min-height:0;display:flex;flex-direction:column;position:relative;
+  font:450 var(--wg-t-sm)/1.45 var(--wg-font);letter-spacing:-.012em;word-break:keep-all;color:var(--wg-ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body[data-program=bot][data-theme=on] .wg-stagehost{--wg-sign-a:#3A3B41;--wg-sign-b:#1C1D21}
+body[data-program=bot] .wg-stagehost[hidden],body[data-program=bot] .wg-stagehost [hidden]{display:none!important}
+body[data-program=bot] .wg-stagehost :where(p,h2,ol){margin:0}
+body[data-program=bot] .wg-stagehost img{display:block;user-select:none;-webkit-user-drag:none}
+body[data-program=bot] .wg-stagehost .wg-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+body[data-program=bot] .wg-stagehost .wg-ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── 단추: 흰 바탕 + 1px 테 + 옅은 그림자 · 주 단추는 먹색 채움 · 조용한 글 단추 ── */
+body[data-program=bot] .wg-stagehost .wg-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;min-height:0;padding:0 12px;border:0;border-radius:var(--wg-r-m)!important;
+  background:var(--wg-btn);box-shadow:0 0 0 1px var(--wg-hair-2),var(--wg-btn-edge);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:550;line-height:1;white-space:nowrap;filter:none;
+  transition:background-color .12s var(--wg-ease),transform .08s var(--wg-ease)}
+body[data-program=bot] .wg-stagehost .wg-btn:not(:disabled):hover{background:var(--wg-btn-hover);filter:none}
+body[data-program=bot] .wg-stagehost .wg-btn:not(:disabled):active{transform:scale(.98)}
+body[data-program=bot] .wg-stagehost .wg-btn:disabled{opacity:.42;cursor:default}
+body[data-program=bot] .wg-stagehost .wg-btn.wg-primary{background:var(--wg-ink);color:var(--wg-on-ink);font-weight:650;box-shadow:var(--wg-btn-primary-edge)}
+body[data-program=bot] .wg-stagehost .wg-btn.wg-primary:not(:disabled):hover{background:var(--wg-ink);filter:var(--wg-btn-primary-hover)}
+body[data-program=bot] .wg-stagehost .wg-btn.wg-quiet{background:none;box-shadow:none;color:var(--wg-ink-2);font-weight:500}
+body[data-program=bot] .wg-stagehost .wg-btn.wg-quiet:not(:disabled):hover{background:var(--wg-wall);color:var(--wg-ink)}
+body[data-program=bot] .wg-stagehost .wg-btn.wg-md{height:44px;padding:0 18px;border-radius:12px!important}
+body[data-program=bot] .wg-stagehost .wg-btn.wg-xl{height:52px;padding:0 26px 0 20px;border-radius:14px!important;font-size:var(--wg-t-md);gap:8px}
+body[data-program=bot] .wg-stagehost .wg-btn.wg-xl .wg-ic{stroke-width:2px}
+body[data-program=bot] .wg-stagehost .wg-text{display:inline-flex;align-items:center;gap:2px;height:32px;min-height:0;padding:0 8px;border:0;border-radius:var(--wg-r-s)!important;background:none;box-shadow:none;color:var(--wg-ink-2);font-size:var(--wg-t-sm);font-weight:500;line-height:22px;white-space:nowrap}
+body[data-program=bot] .wg-stagehost .wg-text b{font-weight:650;color:var(--wg-ink);margin:0 .3em;font-variant-numeric:tabular-nums}
+body[data-program=bot] .wg-stagehost .wg-text:not(:disabled):hover{background:var(--wg-wall);color:var(--wg-ink);filter:none}
+
+/* ── 오른쪽 위 [목록 n ›] ── */
+body[data-program=bot] .wg-stagehost .wg-lists{position:absolute;right:14px;top:8px;z-index:3;gap:2px;padding:0 6px 0 12px}
+body[data-program=bot] .wg-stagehost .wg-cnt{display:inline-block;margin:0 2px 0 4px;font-weight:650;color:var(--wg-ink);font-variant-numeric:tabular-nums}
+body[data-program=bot] .wg-stagehost .wg-cnt:empty{display:none}
+body[data-program=bot] .wg-stagehost .wg-bump{animation:wg-bump .3s var(--wg-spring) 1}
+@keyframes wg-bump{40%{transform:scale(1.35)}}
+
+/* ── 무대: 알림 하나만 가운데 크게. 선·칸 없음 ── */
+body[data-program=bot] .wg-stage{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;position:relative;isolation:isolate;padding:4px 40px 0;overflow:hidden}
+/* 문제(하는 법을 펼치면 길다)와 후원(화면 크게 보기 배율이 높아 접시를 가장 작게 줄여도 넘칠 때)은 세로로 굴릴 수 있다 — 가로는 그대로 숨김 */
+body[data-program=bot] .wg-stage:is([data-kind=problem],[data-kind=gift]){overflow-y:auto}
+body[data-program=bot] .wg-stagehost .wg-stage:is(:focus,:focus-visible){outline:0!important}
+body[data-program=bot] .wg-stage>.wg-view{margin:auto 0;flex:none}
+body[data-program=bot] .wg-view{display:flex;flex-direction:column;align-items:center;max-width:100%;text-align:center;transition:opacity .16s var(--wg-ease),transform .16s var(--wg-ease)}
+body[data-program=bot] .wg-view.wg-leave{opacity:0;transform:translateY(-8px)}
+/* 들어오는 움직임: 글·단추는 아래에서 살짝(한 번). --d = 묶음 전체 늦춤 · --o = 조각마다 늦춤 */
+body[data-program=bot] .wg-view>:is(p,h2,ol,span,button,.wg-act,.wg-sign,.wg-clock,.wg-sit,.wg-worry,.wg-g-time,.wg-g-acts,.wg-g-more,.wg-g-card){animation:wg-rise .36s var(--wg-ease) both;animation-delay:calc(var(--d,0s) + var(--o,0s))}
+@keyframes wg-rise{from{opacity:0;transform:translateY(10px)}}
+/* 처음 그릴 때·같은 카드를 고쳐 그릴 때는 움직이지 않는다 */
+body[data-program=bot] .wg-view[data-enter=none] *{animation:none!important}
+
+/* 문제가 있는데 후원이 오면: 문제는 한 줄 띠로 줄고 무대는 후원에게 */
+body[data-program=bot] .wg-band{flex:none;display:flex;align-items:center;gap:8px;max-width:calc(100% - 150px);height:40px;margin-top:8px;padding:0 4px 0 14px;border-radius:12px;background:var(--wg-warn-soft);box-shadow:inset 0 0 0 1px var(--wg-warn-edge);color:var(--wg-warn);font-weight:650;white-space:nowrap;animation:wg-rise .3s var(--wg-ease) both 1}
+body[data-program=bot] .wg-band .wg-ic{stroke-width:2px}
+body[data-program=bot] .wg-band>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body[data-program=bot] .wg-band button{flex:none;height:32px;min-height:0;padding:0 12px;margin-left:6px;border:0;border-radius:var(--wg-r-s)!important;background:none;box-shadow:none;color:inherit;font-size:var(--wg-t-sm);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+body[data-program=bot] .wg-band button:not(:disabled):hover{background:var(--wg-warn-edge);filter:none}
+body[data-program=bot] .wg-stage:has(>.wg-view[data-enter=none])>.wg-band{animation:none}
+
+/* 1 아무 일 없음: ON AIR 등이 주인공. 번짐은 등 둘레로만, 바닥에 붉은 반사 하나(계속 숨쉬는 빛은 넣지 않는다) */
+body[data-program=bot] .wg-sign{position:relative;padding:6px;border-radius:26px;background:linear-gradient(180deg,var(--wg-sign-a),var(--wg-sign-b));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 30px rgba(220,51,36,.34),0 2px 4px rgba(27,27,29,.12),0 16px 26px -18px rgba(27,27,29,.38)}
+body[data-program=bot] .wg-sign::after{content:"";position:absolute;left:14%;right:14%;top:calc(100% + 16px);height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(220,51,36,.3),transparent);z-index:-1}
+body[data-program=bot] .wg-lit{display:grid;place-items:center;width:300px;height:110px;border-radius:20px;background:linear-gradient(180deg,var(--wg-lamp-a),var(--wg-lamp-b));color:#fff;font-weight:800;font-size:48px;line-height:1;letter-spacing:.07em;padding-left:.07em;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -14px 24px -14px rgba(90,10,4,.5);text-shadow:0 0 22px rgba(255,255,255,.5)}
+/* 후원이 오는 순간: 등이 두 번 반짝 → 윗자리(--sx,--sy)로 올라가 앉음 */
+body[data-program=bot] .wg-sign.wg-flare .wg-lit{animation:wg-flare .9s var(--wg-ease) 1}
+@keyframes wg-flare{0%,100%{filter:none}18%{filter:brightness(1.35) saturate(1.15);box-shadow:0 0 0 8px var(--wg-air-glow),0 0 44px rgba(255,84,66,.75)}40%{filter:none}58%{filter:brightness(1.28) saturate(1.1);box-shadow:0 0 0 7px var(--wg-air-glow),0 0 36px rgba(255,84,66,.6)}}
+body[data-program=bot] .wg-view .wg-sign.wg-to-seat{animation:wg-toseat .34s var(--wg-ease) both 1}
+@keyframes wg-toseat{to{opacity:0;transform:translate(var(--sx,0px),var(--sy,-140px)) scale(.3)}}
+body[data-program=bot] .wg-view.wg-fade>:not(.wg-sign){opacity:0;transition:opacity .2s var(--wg-ease)}
+/* 방송 전: 꺼진 등(빛·반사 없음) + "방송 전" */
+body[data-program=bot] .wg-idle[data-on="0"] .wg-sign{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 4px rgba(27,27,29,.12),0 16px 26px -18px rgba(27,27,29,.38)}
+body[data-program=bot] .wg-idle[data-on="0"] .wg-sign::after{content:none}
+body[data-program=bot] .wg-idle[data-on="0"] .wg-lit{background:linear-gradient(180deg,#4A4B52,#33343A);color:rgba(255,255,255,.34);text-shadow:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -14px 24px -14px rgba(0,0,0,.45)}
+body[data-program=bot] .wg-clock{margin-top:40px;font-size:40px;font-weight:600;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;--o:.06s}
+body[data-program=bot] .wg-clock.wg-off{font-size:28px;letter-spacing:-.04em;color:var(--wg-ink-2)}
+body[data-program=bot] .wg-sit{width:150px;height:150px;margin:18px 0 6px;--o:.12s}
+body[data-program=bot] .wg-helper{color:var(--wg-ink-2);--o:.14s}
+
+/* 2 후원: 먼치킨(뒤) → 접시 → 쿠키(앞). 그림 '합친 모습' 비율 그대로(1024×1550 판을 .34 로) */
+body[data-program=bot] .wg-gift{padding:18px 0 14px}
+body[data-program=bot] .wg-dish{position:relative;width:348px;height:516px;flex:none;margin-top:-7px}
+body[data-program=bot] .wg-dish img{position:absolute;left:0}
+body[data-program=bot] .wg-dish .wg-peek{top:0;width:348px;height:261px;animation:wg-peek .46s var(--wg-spring) both 1;animation-delay:calc(var(--d,0s) + .86s)}
+@keyframes wg-peek{0%{opacity:0;transform:translateY(150px)}30%{opacity:1}}
+body[data-program=bot] .wg-dish .wg-plate{top:178.5px;width:348px;height:348px;filter:drop-shadow(0 24px 22px rgba(112,84,52,.24));animation:wg-serve .44s var(--wg-ease) both 1;animation-delay:var(--d,0s)}
+@keyframes wg-serve{from{opacity:0;transform:translateY(28px) scale(.96)}}
+body[data-program=bot] .wg-dish .wg-big{position:absolute;left:0;top:178.5px;width:348px;height:348px;transform-origin:50% 62%;animation:wg-land .56s var(--wg-spring) both 1;animation-delay:calc(var(--d,0s) + .26s)}
+body[data-program=bot] .wg-dish .wg-big img{position:static;width:100%;height:100%;filter:drop-shadow(0 8px 8px rgba(112,70,30,.22))}
+@keyframes wg-land{0%{opacity:0;transform:translateY(-90px) scale(.5) rotate(-18deg)}55%{opacity:1;transform:translateY(0) scale(1.06,.94) rotate(2deg)}78%{transform:scale(.98,1.03) rotate(-1deg)}}
+/* 금액: 구운 반죽에 찍힌 숫자 — 쿠키 빈 면(가운데 약 60%) 안에. 자리 수에 맞춘 크기(data-fit)에서 시작하고, 그래도 넘치면 fit 이 줄인다 */
+body[data-program=bot] .wg-dish .wg-amt{position:absolute;left:20%;right:20%;top:58.5%;transform:translateY(-50%);display:grid;place-items:center;font:400 96px/1 var(--wg-jua);color:var(--wg-crumb);letter-spacing:-.01em;white-space:nowrap;text-shadow:0 -1px 0 rgba(255,238,205,.5),0 2px 1px rgba(74,36,12,.28)}
+body[data-program=bot] .wg-dish .wg-amt[data-fit=l]{font-size:72px}
+body[data-program=bot] .wg-dish .wg-amt[data-fit=xl]{font-size:48px}
+body[data-program=bot] .wg-dish .wg-amt i{font-style:normal;display:inline-block}
+body[data-program=bot] .wg-dish .wg-c{filter:drop-shadow(0 6px 6px rgba(112,70,30,.2));animation:wg-drop .52s var(--wg-spring) both 1;animation-delay:calc(var(--d,0s) + var(--o,0s))}
+@keyframes wg-drop{from{transform:translateY(-280px) rotate(-90deg);opacity:0}60%{opacity:1}}
+/* 감사한 뒤 다음 알림: 먼치킨·접시는 그대로 있고 쿠키만 새로 통 */
+body[data-program=bot] .wg-gift[data-enter=next] :is(.wg-peek,.wg-plate){animation:none}
+body[data-program=bot] .wg-gift[data-enter=next] .wg-big{animation-delay:var(--d,0s)}
+body[data-program=bot] .wg-gift[data-enter=next] .wg-c{animation-delay:calc(var(--d,0s) + var(--o,0s) - .3s)}
+body[data-program=bot] .wg-gift[data-enter=next]>:is(.wg-what,.wg-quote,.wg-act){--d:-.3s}
+body[data-program=bot] .wg-what{display:flex;justify-content:center;max-width:100%;margin-top:12px;font-size:28px;font-weight:700;letter-spacing:-.04em;line-height:34px;white-space:nowrap;--o:.5s}
+body[data-program=bot] .wg-who{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+body[data-program=bot] .wg-what>span{flex:none}
+body[data-program=bot] .wg-quote{max-width:24em;font-size:22px;font-weight:500;letter-spacing:-.03em;line-height:28px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;--o:.56s}
+body[data-program=bot] .wg-act{position:relative;flex:none;margin-top:12px;--o:.64s}
+body[data-program=bot] .wg-stagehost .wg-gift .wg-btn.wg-xl{height:48px}
+body[data-program=bot] .wg-next{font-weight:500;color:var(--wg-ink-2);line-height:22px;white-space:nowrap}
+body[data-program=bot] .wg-next b{font-weight:650;color:var(--wg-ink);font-variant-numeric:tabular-nums;display:inline-block}
+body[data-program=bot] .wg-act .wg-next{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:16px}
+/* [감사했어요]를 누른 뒤 잠깐: 그 카드는 그대로, 단추만 "했다"는 모습(초록 ✓)으로 */
+body[data-program=bot] .wg-stagehost .wg-stage[data-thanked] .wg-thank{background:var(--wg-ok-soft);color:var(--wg-ok);box-shadow:none;pointer-events:none;filter:none}
+
+/* 3 게임: 제목 → 큰 흰 칸(초성 · 범위 · % · 팀 점수) → 남은 시간 막대 하나 → 단추. 조각 칸([data-g])은 비면 숨는다 */
+body[data-program=bot] .wg-g-title{display:inline-flex;align-items:baseline;gap:10px;font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.3}
+body[data-program=bot] .wg-g-title span{font-weight:500;color:var(--wg-ink-2);font-variant-numeric:tabular-nums}
+body[data-program=bot] .wg-tiles{max-width:100%;margin-top:20px}
+body[data-program=bot] .wg-row{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;max-width:100%}
+body[data-program=bot] .wg-tiles b{display:grid;place-items:center;flex:none;width:140px;height:140px;border-radius:28px;background:var(--wg-btn);box-shadow:0 0 0 1px var(--wg-hair),0 1px 2px rgba(27,27,29,.05),0 22px 32px -22px rgba(27,27,29,.3);font-size:72px;font-weight:700;line-height:1;letter-spacing:0;white-space:nowrap;animation:wg-rise .36s var(--wg-ease) both 1;animation-delay:calc(var(--d,0s) + var(--o,0s))}
+body[data-program=bot][data-theme=on] .wg-tiles b{box-shadow:0 0 0 1px var(--wg-hair-2),0 22px 32px -22px #000}
+/* 초성이 많으면 칸을 줄인다(5~6 · 7~10 · 더 많으면 더 작게. 그래도 넘치면 줄을 바꾼다) */
+body[data-program=bot] .wg-row[data-fit=m]{gap:12px}
+body[data-program=bot] .wg-row[data-fit=m] b{width:104px;height:104px;border-radius:22px;font-size:54px}
+body[data-program=bot] .wg-row[data-fit=s]{gap:10px}
+body[data-program=bot] .wg-row[data-fit=s] b{width:76px;height:76px;border-radius:16px;font-size:40px}
+body[data-program=bot] .wg-row[data-fit=xs]{gap:8px}
+body[data-program=bot] .wg-row[data-fit=xs] b{width:60px;height:60px;border-radius:14px;font-size:30px}
+body[data-program=bot] .wg-tiles b.wg-wide{width:auto;min-width:140px;padding:0 40px;font-variant-numeric:tabular-nums}
+/* 문제 사이("다음 문제 준비 중"): 같은 높이의 조용한 자리 — 화면이 들썩이지 않게 */
+body[data-program=bot] .wg-tiles b.wg-wait{background:var(--wg-wall);box-shadow:none;color:var(--wg-ink-2);font-size:22px;font-weight:600;letter-spacing:-.03em}
+/* 팀: 이름(작게) 위 · 점수(크게) 아래. 앞서는 팀만 먹색 */
+body[data-program=bot] .wg-tiles b.wg-team{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:auto;min-width:168px;max-width:260px;padding:0 24px;color:var(--wg-ink-2);font-weight:600;font-variant-numeric:tabular-nums}
+body[data-program=bot] .wg-tiles b.wg-team em{font-style:normal;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:var(--wg-t-md);font-weight:600;letter-spacing:-.02em;line-height:1.2}
+body[data-program=bot] .wg-tiles b.wg-team.wg-lead{color:var(--wg-ink);font-weight:700}
+body[data-program=bot] .wg-row[data-fit=m] b.wg-team{font-size:52px}
+body[data-program=bot] .wg-row[data-fit=s] b.wg-team{font-size:40px}
+body[data-program=bot] .wg-row[data-teams] b.wg-team{height:140px;border-radius:28px}
+body[data-program=bot] .wg-row[data-teams="4"]{gap:12px}
+body[data-program=bot] .wg-row[data-teams="4"] b.wg-team{min-width:140px;padding:0 18px}
+/* 새 문제가 나오면 초성 칸이 한 번 통 들어온다(board-stage-ui.js 가 wg-pop 을 다시 붙인다 — 움직임 줄이기면 붙이지 않는다) */
+body[data-program=bot] .wg-stagehost .wg-view .wg-tiles.wg-pop b{animation:wg-rise .36s var(--wg-ease) both 1!important;animation-delay:var(--o,0s)!important}
+/* 남은 시간: 줄어드는 막대 하나 + 같은 줄에 "0:24". 계속 도는 꾸밈이 아니라 진짜 남은 시간이다 */
+body[data-program=bot] .wg-g-time{display:flex;align-items:center;gap:14px;width:452px;max-width:100%;margin-top:28px;--o:.24s}
+body[data-program=bot] .wg-g-time:empty{display:none}
+body[data-program=bot] .wg-game:is([data-gk=chosung],[data-gk=updown]) .wg-g-time:empty{display:block;height:20px}
+body[data-program=bot] .wg-bar{flex:1;height:8px;border-radius:4px;background:var(--wg-wall-2);overflow:hidden}
+body[data-program=bot] .wg-bar i{display:block;height:100%;border-radius:4px;background:var(--wg-ink);transition:width 1s linear}
+body[data-program=bot] .wg-g-time b{min-width:44px;font-size:var(--wg-t-lg);font-weight:600;letter-spacing:-.035em;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+body[data-program=bot] .wg-g-meta{margin-top:14px;color:var(--wg-ink-2);font-variant-numeric:tabular-nums;--o:.26s}
+body[data-program=bot] .wg-g-meta b{color:var(--wg-ink);font-weight:600}
+body[data-program=bot] .wg-g-acts{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;margin-top:30px;--o:.3s}
+body[data-program=bot] .wg-stagehost .wg-g-acts .wg-end{margin-left:16px}
+body[data-program=bot] .wg-stagehost .wg-g-acts .wg-open{padding:0 12px 0 18px;gap:10px}
+/* 끝내기를 한 번 누른 모습("한 번 더" — games-ui.js 가 data-armed 를 붙인다) */
+body[data-program=bot] .wg-stagehost .wg-g-acts .wg-end[data-armed],body[data-program=bot] .wg-stagehost .wg-g-acts .wg-end[data-armed]:hover{background:var(--wg-warn-soft);color:var(--wg-warn);box-shadow:inset 0 0 0 1px var(--wg-warn-edge);font-weight:650}
+body[data-program=bot] .wg-g-more{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;--o:.34s}
+body[data-program=bot] :is(.wg-g-meta,.wg-g-acts,.wg-g-more):empty{display:none}
+/* 그 밖의 진행 중(OX·럭키 드로우·밸런스·뽑기판·경매·방 대항전): 그 화면의 상황판 칸을 흰 판 하나에 그대로 */
+body[data-program=bot] .wg-stagehost .wg-g-card{display:flex;align-items:center;box-sizing:border-box;width:560px;max-width:100%;min-height:76px;margin-top:20px;padding:16px 22px;border:0;border-radius:20px;background:var(--wg-btn);box-shadow:0 0 0 1px var(--wg-hair),0 1px 2px rgba(27,27,29,.05),0 22px 32px -22px rgba(27,27,29,.3);text-align:left;--o:.08s}
+body[data-program=bot][data-theme=on] .wg-stagehost .wg-g-card{box-shadow:0 0 0 1px var(--wg-hair-2),0 22px 32px -22px #000}
+body[data-program=bot] .wg-stagehost .wg-g-card>.jb-run-in{flex:1 1 auto;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+/* 그 칸 안의 글(이름 · 값 · 덧말)과 작은 단추([다음]·[자동]·[끝내기]·[마감])도 무대의 글·단추 모양으로 — 흰 바탕 + 가는 테, 켠 것은 먹색, "한 번 더"는 호박색 */
+body[data-program=bot] .wg-stagehost .wg-g-card :is(.k,.t,.jb-run-k,small){font-size:var(--wg-t-sm);font-weight:500;color:var(--wg-ink-2)}
+body[data-program=bot] .wg-stagehost .wg-g-card :is(.v,.jb-run-v){min-width:0;overflow:visible;white-space:normal;overflow-wrap:anywhere;font-size:var(--wg-t-md);font-weight:700;letter-spacing:-.02em;color:var(--wg-ink)}
+/* 한 줄에 다 안 들어가면(럭키 드로우: 이름 · 값 · 덧말 · 단추 셋) 값을 … 로 자르지 않고 단추를 다음 줄 오른쪽으로 내린다 — 무대는 세로 자리가 넉넉하다 */
+body[data-program=bot] .wg-stagehost .wg-g-card>.jb-run-in>div{flex-wrap:wrap;row-gap:10px}
+body[data-program=bot] .wg-stagehost .wg-g-card .jb-mini{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--wg-hair-2);border-radius:var(--wg-r-m)!important;background:var(--wg-btn);box-shadow:var(--wg-btn-edge);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:550;line-height:1;white-space:nowrap;filter:none}
+body[data-program=bot] .wg-stagehost .wg-g-card .jb-mini:not(:disabled):hover{background:var(--wg-btn-hover);filter:none}
+body[data-program=bot] .wg-stagehost .wg-g-card .jb-mini:is(.primary,[aria-pressed=true]),body[data-program=bot] .wg-stagehost .wg-g-card .jb-mini:is(.primary,[aria-pressed=true]):not(:disabled):hover{border-color:var(--wg-ink);background:var(--wg-ink);color:var(--wg-on-ink);box-shadow:none;font-weight:650}
+body[data-program=bot] .wg-stagehost .wg-g-card .jb-mini[data-armed],body[data-program=bot] .wg-stagehost .wg-g-card .jb-mini[data-armed]:not(:disabled):hover{border-color:var(--wg-warn-edge);background:var(--wg-warn-soft);color:var(--wg-warn);box-shadow:none;font-weight:650}
+body[data-program=bot] .wg-stagehost .wg-g-card .jb-mini:disabled{opacity:.42;cursor:default}
+
+/* 4 문제: (곤란한 먼치킨) → ⚠ → 무슨 일 → 하는 법 → 단추 하나 */
+body[data-program=bot] .wg-trouble{padding:12px 0}
+body[data-program=bot] .wg-worry{width:316px;height:316px;margin:-26px 0 -8px}
+body[data-program=bot] .wg-mark{width:32px;height:32px;border-radius:50%;background:var(--wg-warn-soft);box-shadow:inset 0 0 0 1px var(--wg-warn-edge);color:var(--wg-warn);display:grid;place-items:center;flex:none;--o:.03s}
+body[data-program=bot] .wg-stagehost .wg-mark .wg-ic{width:18px;height:18px;stroke-width:2px}
+body[data-program=bot] .wg-stagehost .wg-title{margin-top:12px;max-width:14em;font-size:30px;font-weight:700;letter-spacing:-.04em;line-height:1.3;text-wrap:balance;--o:.05s}
+body[data-program=bot] .wg-sub{margin-top:10px;max-width:30em;color:var(--wg-ink-2);text-wrap:balance;--o:.1s}
+body[data-program=bot] .wg-stagehost .wg-steps{list-style:none;padding:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:20px;--o:.1s}
+body[data-program=bot] .wg-steps li{display:inline-flex;align-items:center;gap:8px;font-weight:550}
+body[data-program=bot] .wg-steps li b{width:26px;height:26px;border-radius:50%;background:var(--wg-wall);display:grid;place-items:center;font-weight:650;font-variant-numeric:tabular-nums}
+body[data-program=bot] .wg-steps li+li::before{content:"";width:16px;height:1px;background:var(--wg-hair-2);margin-right:2px}
+body[data-program=bot] .wg-stagehost .wg-trouble .wg-btn.wg-xl{margin-top:30px;padding-left:22px;--o:.16s}
+body[data-program=bot] .wg-stagehost .wg-trouble .wg-text{margin-top:8px;--o:.2s}
+body[data-program=bot] .wg-stagehost .wg-how{max-width:38em;margin-top:6px;padding:14px 18px 14px 38px;border-radius:var(--wg-r-l);background:var(--wg-wall);color:var(--wg-ink);text-align:left;line-height:1.6}
+body[data-program=bot] .wg-how li+li{margin-top:6px}
+
+/* ── 아래 "바로 시작" 줄 — 게임 중에도 대기 때와 똑같이 ── */
+body[data-program=bot] .wg-strip{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 40px 16px;white-space:nowrap}
+body[data-program=bot] .wg-strip .wg-lab{color:var(--wg-ink-2);margin-right:8px}
+body[data-program=bot] .wg-stagehost .wg-strip .wg-btn{height:44px;padding:0 18px 0 14px;border-radius:12px!important;gap:8px}
+body[data-program=bot] .wg-stagehost .wg-strip .wg-start::before{content:"";width:8px;height:10px;flex:none;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+body[data-program=bot] .wg-stagehost .wg-strip .wg-btn.wg-quiet{padding:0 8px 0 14px;gap:2px}
+/* 한 번 눌린 시작 단추("한 번 더 누르면 시작해요" — 상황판 듣개가 jb-confirm 을 붙인다) */
+body[data-program=bot] .wg-stagehost .wg-strip .wg-start.jb-confirm,body[data-program=bot] .wg-stagehost .wg-strip .wg-start.jb-confirm:hover{background:var(--wg-warn-soft)!important;color:var(--wg-warn)!important;box-shadow:inset 0 0 0 1px var(--wg-warn-edge);font-weight:650}
+body[data-program=bot] .wg-stagehost .wg-strip .wg-start.jb-confirm::before{content:none}
+/* 진행 중인 게임: 눌린 모양(먹색 채움) — 누르면 무대에 그 게임. 대기 때 있던 것인데 지금 시작할 수 없는 것은 흐리게 */
+body[data-program=bot] .wg-stagehost .wg-strip .wg-btn[aria-pressed=true]{background:var(--wg-ink);color:var(--wg-on-ink);box-shadow:none;font-weight:650}
+body[data-program=bot] .wg-stagehost .wg-strip .wg-btn[aria-pressed=true]:hover{background:var(--wg-ink);filter:var(--wg-btn-primary-hover)}
+body[data-program=bot] .wg-stagehost .wg-strip .wg-btn.wg-off,body[data-program=bot] .wg-stagehost .wg-strip .wg-btn.wg-off:hover{background:var(--wg-btn);opacity:.42;cursor:default;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  body[data-program=bot] .wg-stagehost *,body[data-program=bot] .wg-stagehost *::before{animation:none!important;transition:none!important}
+  body[data-program=bot] .wg-stagehost .wg-view .wg-tiles.wg-pop b{animation:none!important}
+}
+
+/* ── 창이 좁을 때: 아래 줄을 촘촘히 ── */
+@media (max-width:900px){
+  body[data-program=bot] .wg-strip{padding:6px 12px 12px;gap:4px}
+  body[data-program=bot] .wg-strip .wg-lab{display:none}
+  body[data-program=bot] .wg-stagehost .wg-strip .wg-btn{height:36px;padding:0 10px 0 8px;gap:6px}
+  body[data-program=bot] .wg-stage{padding:4px 16px 0}
+}
+/* ── 창이 낮을 때(683×384 반쪽 창): 후원은 가로로 눕히고, 대기·문제의 먼치킨 그림은 숨긴다 ── */
+@media (max-height:560px){
+  body[data-program=bot] .wg-stage{padding:4px 16px 0}
+  body[data-program=bot] .wg-sign{padding:4px;border-radius:18px}
+  body[data-program=bot] .wg-lit{width:176px;height:64px;font-size:28px;border-radius:14px}
+  body[data-program=bot] .wg-clock{margin-top:22px;font-size:24px}
+  body[data-program=bot] .wg-stagehost img.wg-sit{display:none}
+  body[data-program=bot] .wg-helper{margin-top:8px}
+  body[data-program=bot] .wg-gift{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;align-items:center;justify-items:start;text-align:left;padding:0}
+  body[data-program=bot] .wg-dish{grid-row:1/5;zoom:.32;margin:0}
+  body[data-program=bot] .wg-band{height:32px;margin-top:2px;font-size:var(--wg-t-xs)}
+  body[data-program=bot] .wg-what{justify-content:flex-start;margin:0;font-size:var(--wg-t-lg);line-height:1.3;align-self:end}
+  body[data-program=bot] .wg-quote{font-size:var(--wg-t-sm);line-height:1.45}
+  body[data-program=bot] .wg-act{margin-top:8px}
+  body[data-program=bot] .wg-stagehost .wg-gift .wg-btn.wg-xl{height:40px}
+  body[data-program=bot] .wg-stagehost img.wg-worry,body[data-program=bot] .wg-mark{display:none}
+  body[data-program=bot] .wg-trouble{padding:4px 0}
+  body[data-program=bot] .wg-stagehost .wg-title{margin:0;font-size:var(--wg-t-lg)}
+  body[data-program=bot] .wg-sub{margin-top:4px}
+  body[data-program=bot] .wg-stagehost .wg-steps{margin-top:8px;gap:4px 16px}
+  body[data-program=bot] .wg-steps li+li::before{display:none}
+  body[data-program=bot] .wg-stagehost .wg-trouble .wg-btn.wg-xl{margin-top:10px;height:40px}
+  body[data-program=bot] .wg-stagehost .wg-lists{top:2px}
+  body[data-program=bot] .wg-g-title{font-size:var(--wg-t-sm)}
+  body[data-program=bot] .wg-tiles{margin-top:8px}
+  body[data-program=bot] .wg-row{gap:8px}
+  body[data-program=bot] .wg-stagehost .wg-tiles b{width:56px;height:56px;border-radius:14px;font-size:30px}
+  body[data-program=bot] .wg-stagehost .wg-row[data-fit=s] b,body[data-program=bot] .wg-stagehost .wg-row[data-fit=xs] b{width:40px;height:40px;border-radius:10px;font-size:22px}
+  body[data-program=bot] .wg-stagehost .wg-tiles b.wg-wide{width:auto;min-width:56px;padding:0 20px}
+  body[data-program=bot] .wg-stagehost .wg-tiles b.wg-wait{font-size:var(--wg-t-sm)}
+  body[data-program=bot] .wg-stagehost .wg-tiles b.wg-team{width:auto;min-width:96px;height:64px;gap:2px;padding:0 14px;font-size:26px}
+  body[data-program=bot] .wg-stagehost .wg-tiles b.wg-team em{font-size:var(--wg-t-xs)}
+  body[data-program=bot] .wg-g-time{width:300px;margin-top:10px}
+  body[data-program=bot] .wg-g-meta{margin-top:4px}
+  body[data-program=bot] .wg-g-acts{margin-top:10px}
+  body[data-program=bot] .wg-g-more{margin-top:2px}
+  body[data-program=bot] .wg-stagehost .wg-game .wg-btn.wg-md{height:36px}
+  body[data-program=bot] .wg-stagehost .wg-g-card{min-height:48px;margin-top:8px;padding:8px 14px;border-radius:14px}
+}
+
+/* ── 목록 보기 맨 위 "‹ 상황판"(무대로 돌아가기) — 목록 보기의 겉모양은 작업 6 이 다듬는다 ── */
+body[data-program=bot] .wg-backrow{display:flex;align-items:center;height:44px;margin:-12px 0 4px -10px}
+body[data-program=bot] .wg-backrow[hidden]{display:none}
+body[data-program=bot] .wg-backrow .wg-back{display:inline-flex;align-items:center;gap:2px;height:36px;min-height:0;padding:0 12px 0 6px;border:0;border-radius:var(--wg-r-m)!important;background:none;box-shadow:none;color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:550;white-space:nowrap}
+body[data-program=bot] .wg-backrow .wg-back:not(:disabled):hover{background:var(--wg-wall);filter:none}
+body[data-program=bot] .wg-backrow .wg-back svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}

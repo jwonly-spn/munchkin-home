@@ -1,0 +1,357 @@
+/* 송출 화이트 갤러리 — 왼쪽: 세로 탭 줄과 여덟 판(2026-11-20 과제 4). 송출 프로그램(body[data-program=studio])에서만. 색·크기는 wg-studio.css 의 --wg-* 값만 쓴다.
+   시안: 기획\갈아엎기-20261119\g-studio\src\base.css 77~179행 · more.css 40~56 · 323~326 · 344 · 373행.
+   · 1절 탭 줄: 탭 겹친 열(.wg-stack — studio-layout.js) 왼쪽 벽 색 72px, 그림 + 13px 이름, 고른 탭만 종이 타일. 칸을 옮긴 배치는 방송 설정 칸 안(.wg-has-rail)에 같은 줄.
+     좁은 창(.wg-rail-only — JS 가 붙인다)은 그림만 48px, 판은 숨는다(탭을 누르면 [크게 보기] 창).
+   · 2절 칸 머리 · 3절 판 공통(구획 · 글 · 단추) · 4절 준비 · 5절 배경 · 6절 방제 · 소리 · 편지함 · 매니저 · 미리설정 · 7절 봇 · 8절 크게 보기 창 · 9절 움직임 줄이기 · 10절 창 크기.
+   요소는 예전 그대로(옮기기만) — 통합판·봇에는 이 파일의 규칙이 하나도 걸리지 않는다. bot-window.html(따로 띄운 봇 칸) · cue.html(미리설정 큰 창)도 같은 판 모양을 쓴다. */
+
+/* ── 1. 세로 탭 줄 ─────────────────────────────────────── */
+body[data-program=studio] .dock-col.wg-stack{grid-template-columns:72px minmax(0,1fr);background:var(--wg-paper)}
+body[data-program=studio] .dock-panel.wg-has-rail{display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+body[data-program=studio] .dock-panel.wg-has-rail>.dock-tabs{grid-row:1/-1}
+/* 세로 탭 줄이 늘 보이므로 좁은 칸용 "설정 메뉴" 고르기 칸은 쓰지 않는다 */
+body[data-program=studio].studio-app .dock-panel:is(.wg-has-rail,[data-panel=settings]) .dock-tab-picker{display:none!important}
+body[data-program=studio] :is(.wg-stack,.wg-has-rail)>.dock-tabs{position:static;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px;box-sizing:border-box;width:72px;max-width:none;min-height:0;margin:0;padding:10px 8px;border:0;border-radius:0;background:var(--wg-wall);box-shadow:none;overflow:hidden auto;scrollbar-width:none}
+body[data-program=studio] :is(.wg-stack,.wg-has-rail)>.dock-tabs::-webkit-scrollbar{display:none}
+body[data-program=studio] .dock-tab{position:relative}
+body[data-program=studio] :is(.wg-stack,.wg-has-rail)>.dock-tabs>.dock-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:none;width:auto;height:56px;min-height:0;min-width:0;margin:0;padding:0;border:0;border-radius:12px;background:transparent;color:var(--wg-ink-2);font-size:var(--wg-t-xs);font-weight:500;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;box-shadow:none;outline:0}
+body[data-program=studio] :is(.wg-stack,.wg-has-rail)>.dock-tabs>.dock-tab svg{display:block;flex:none;width:20px;height:20px}
+body[data-program=studio] :is(.wg-stack,.wg-has-rail)>.dock-tabs>.dock-tab:not([aria-pressed=true]):hover{background:var(--wg-wall-2);color:var(--wg-ink)}
+body[data-program=studio] :is(.wg-stack,.wg-has-rail)>.dock-tabs>.dock-tab[aria-pressed=true]{background:var(--wg-paper);color:var(--wg-ink);font-weight:650;box-shadow:var(--wg-tile);outline:0}
+body[data-program=studio][data-theme=on] :is(.wg-stack,.wg-has-rail)>.dock-tabs>.dock-tab[aria-pressed=true]{background:var(--wg-wall-2)}
+/* 어둡게: 고른 탭 바탕(#2A2A2F)과 탭 줄(#202024)이 1.14:1 · 고른 글과 안 고른 글이 2.09:1 이라 무엇을 골랐는지 잘 안 보였다(2026-11-21 접근성 고침 3).
+   글 대비를 4.5 로 벌리면 안 고른 글이 바탕과 4.5 밑이 된다 → 글 아닌 표시를 더한다: 왼쪽 끝 먹색 막대 3px(막대 / 고른 탭 12.7 · 막대 / 탭 줄 14.5). 채팅 탭의 먹색 밑줄과 같은 말. 밝게는 그대로 */
+body[data-program=studio][data-theme=on] :is(.wg-stack,.wg-has-rail)>.dock-tabs>.dock-tab[aria-pressed=true]::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 2px 2px 0;background:var(--wg-ink);pointer-events:none}
+body[data-program=studio][data-theme=on] .wg-rail-only>.dock-tabs>.dock-tab[aria-pressed=true]::before{top:8px;bottom:8px}
+body[data-program=studio] :is(.wg-stack,.wg-has-rail)>.dock-tabs>.dock-tab:focus-visible{outline:3px solid var(--wg-accent);outline-offset:-3px}
+/* 딱지: 새 편지 · 봇 알림 수(코발트) · 소리 일 "!"(빨강 네모) · 봇 켜짐(초록 점)/꺼짐(빈 고리). 뜻은 읽는 이름(aria-label)에도 있다 */
+body[data-program=studio] .dock-tab-badge{top:5px;left:auto;right:7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--wg-accent);color:var(--wg-on-ink);font-size:12px;font-weight:700;line-height:18px;letter-spacing:0;outline:0;box-shadow:0 0 0 2px var(--wg-wall)}
+body[data-program=studio] .dock-tab[aria-pressed=true] .dock-tab-badge{box-shadow:0 0 0 2px var(--wg-paper)}
+body[data-program=studio] .wg-tab-mark{position:absolute;pointer-events:none}
+body[data-program=studio] .wg-tab-mark[hidden]{display:none}
+body[data-program=studio] .wg-tab-mark[data-mark=bang]{top:4px;right:8px;display:grid;place-items:center;width:18px;height:18px;border-radius:5px;background:var(--wg-danger);color:var(--wg-on-ink);font-size:13px;font-weight:800;line-height:1}
+body[data-program=studio] .wg-tab-mark:is([data-mark=on],[data-mark=off]){top:9px;right:13px;width:8px;height:8px;border-radius:50%}
+body[data-program=studio] .wg-tab-mark[data-mark=on]{background:var(--wg-ok);box-shadow:0 0 0 2px var(--wg-wall)}
+body[data-program=studio] .dock-tab[aria-pressed=true] .wg-tab-mark[data-mark=on]{box-shadow:0 0 0 2px var(--wg-paper)}
+body[data-program=studio] .wg-tab-mark[data-mark=off]{background:var(--wg-paper);box-shadow:inset 0 0 0 2px var(--wg-ink-2)}
+/* 알림 수가 보이면 점은 숨긴다(수가 있다는 것이 켜져 있다는 뜻 — 읽는 이름에는 둘 다) */
+body[data-program=studio] .dock-tab-badge:not([hidden])~.wg-tab-mark:is([data-mark=on],[data-mark=off]){display:none}
+/* 좁은 창: 그림만 48px(이름은 풍선말 title · 읽는 이름 aria-label), 판은 숨는다 */
+body[data-program=studio] .dock-col.wg-stack.wg-rail-only{grid-template-columns:48px}
+body[data-program=studio] .wg-rail-only>.dock-panel{display:none}
+body[data-program=studio] .wg-rail-only>.dock-tabs{width:48px;padding:6px 4px;gap:1px}
+body[data-program=studio] .wg-rail-only>.dock-tabs>.dock-tab{height:36px;border-radius:10px}
+body[data-program=studio] .wg-rail-only>.dock-tabs>.dock-tab .dock-tab-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-program=studio] .wg-rail-only .dock-tab-badge{top:1px;right:1px}
+body[data-program=studio] .wg-rail-only .wg-tab-mark[data-mark=bang]{top:1px;right:1px}
+body[data-program=studio] .wg-rail-only .wg-tab-mark:is([data-mark=on],[data-mark=off]){top:5px;right:6px}
+
+/* ── 2. 칸 머리(방송 설정 · 봇): 손잡이 · 17px 제목 · [크게 보기] · ✕ ── */
+body[data-program=studio] .dock-panel:is([data-panel=settings],[data-panel=events])>.dock-head{flex:none;gap:6px;min-height:56px;box-sizing:border-box;padding:0 10px 0 12px;border-bottom:0;background:var(--wg-paper)}
+body[data-program=studio] .dock-panel:is([data-panel=settings],[data-panel=events])>.dock-head .dock-grip{font-size:var(--wg-t-md);font-weight:700;letter-spacing:-.025em;color:var(--wg-ink)}
+body[data-program=studio] .dock-panel:is([data-panel=settings],[data-panel=events])>.dock-head .dock-head-tools{flex-wrap:nowrap;gap:6px}
+body[data-program=studio] .dock-panel:is([data-panel=settings],[data-panel=events])>.dock-head .dock-head-tools>button{height:32px;min-height:0;padding:0 10px;border:0;border-radius:var(--wg-r-s);background:var(--wg-wall);color:var(--wg-ink);font-size:var(--wg-t-xs);font-weight:550;white-space:nowrap;box-shadow:none}
+body[data-program=studio] .dock-panel:is([data-panel=settings],[data-panel=events])>.dock-head .dock-head-tools>button:not(:disabled):hover{background:var(--wg-wall-2)}
+body[data-program=studio] .dock-panel:is([data-panel=settings],[data-panel=events])>.dock-head .dock-close{flex:none;width:32px;min-width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:var(--wg-r-s);background:transparent;color:var(--wg-ink-2);font-size:var(--wg-t-sm)}
+body[data-program=studio] .dock-panel:is([data-panel=settings],[data-panel=events])>.dock-head .dock-close:hover{background:var(--wg-wall);color:var(--wg-ink)}
+
+/* ── 3. 판 공통: 종이 위에 구획은 가는 선 하나 · 제목 15px · 덧글 13px · 단추는 벽 색(주 단추만 먹) ── */
+body[data-program=studio] .dock-panel[data-panel=settings]>.dock-content{padding:0;background:var(--wg-paper)}
+body[data-program=studio] .studio-settings-content>.dock-tab-help{margin:0;padding:0 16px 10px;border:0;background:none;font-size:var(--wg-t-xs);line-height:1.45;color:var(--wg-ink-2)}
+body[data-program=studio] .studio-settings-content>.dock-tab-help:empty{display:none}
+/* 준비 · 배경 판은 맨 위가 곧 내용(준비 n/5 · 숫자 키 안내)이라 탭 설명 줄을 두지 않는다 */
+/* (방송 중에도 보인다 — 시안. 예전 화면은 방송 중에 이 줄을 숨겼다: control-desk.css) */
+body[data-program=studio].studio-app[data-studio-view=live] .studio-settings-content>.dock-tab-help:not(:empty){display:block}
+body[data-program=studio].studio-app[data-studio-view] .studio-settings-content:has(>.dock-page:is([data-page=prep],[data-page=bg]):not([hidden]))>.dock-tab-help{display:none}
+body[data-program=studio].studio-app .dock-panel .studio-settings-content>.dock-page{gap:0;padding:0 16px 14px;background:var(--wg-paper);scrollbar-gutter:auto}
+/* (묶음마다 id 로 건 예전 규칙 — styles.css #accountSection{padding:17px} 등 — 을 한 번에 덮으려고 !important) */
+body[data-program=studio] .studio-settings-content>.dock-page>:is(section,details){margin:0!important;padding:12px 0!important;border:0!important;border-top:1px solid var(--wg-hair)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+body[data-program=studio] .studio-settings-content>.dock-page>:first-child{padding-top:0!important;border-top:0!important}
+body[data-program=studio] .dock-page :is(h2,h3){margin:0;font-size:var(--wg-t-sm);font-weight:650;letter-spacing:-.02em;line-height:1.4;color:var(--wg-ink)}
+body[data-program=studio] .dock-page .eyebrow{display:none}
+body[data-program=studio] .dock-page .hint{font-size:var(--wg-t-xs);line-height:1.45;color:var(--wg-ink-2)}
+body[data-program=studio] .dock-page .section-heading{margin:0 0 8px;gap:8px}
+body[data-program=studio] .dock-page:not([data-page=cue]) label{font-size:var(--wg-t-sm);font-weight:650;letter-spacing:-.02em;color:var(--wg-ink)}
+body[data-program=studio] .dock-page:not([data-page=cue]) label small{font-size:var(--wg-t-xs);font-weight:450;letter-spacing:-.01em;color:var(--wg-ink-2)}
+body[data-program=studio] .dock-page:not([data-page=cue]) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),select){height:36px;min-height:0;padding:0 12px;border-radius:var(--wg-r-m);font-size:var(--wg-t-sm)}
+body[data-program=studio] .dock-page:not([data-page=cue]) textarea{padding:8px 12px;border-radius:var(--wg-r-m);font-size:var(--wg-t-sm);line-height:1.45}
+/* 단추: 보통 = 벽 색(테 없음) · 작게 32px · 주 단추와 [제목 바꾸기]·[공지 바꾸기]·[입력 설정 적용] = 먹 */
+body[data-program=studio] .dock-page:not([data-page=cue]) button.secondary{min-height:36px;padding:0 12px;border:0;border-radius:var(--wg-r-m);background:var(--wg-wall);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:550;box-shadow:none}
+body[data-program=studio] .dock-page:not([data-page=cue]) button.secondary:not(:disabled):hover{background:var(--wg-wall-2)}
+body[data-program=studio] .dock-page:not([data-page=cue]) button.small{min-height:32px;padding:0 10px;border-radius:var(--wg-r-s);font-size:var(--wg-t-xs)}
+body[data-program=studio] .dock-page:not([data-page=cue]) button.secondary:disabled{color:var(--wg-ink-2);cursor:not-allowed;opacity:1}
+body[data-program=studio] .dock-page button:is(#applyLiveEdit,#applyNoticeButton,#saveInputMixer,#savePreset){min-height:36px;padding:0 14px;border:0;border-radius:var(--wg-r-m);background:var(--wg-ink);color:var(--wg-on-ink);font-size:var(--wg-t-sm);font-weight:650;box-shadow:none}
+body[data-program=studio] .dock-page button:is(#applyLiveEdit,#applyNoticeButton,#saveInputMixer,#savePreset):not(:disabled):hover{background:var(--wg-ink);filter:var(--wg-btn-primary-hover)}
+body[data-program=studio] .dock-page button:is(#applyLiveEdit,#applyNoticeButton,#saveInputMixer,#savePreset):disabled{background:var(--wg-wall);color:var(--wg-ink-2);filter:none;cursor:not-allowed;opacity:1}
+/* 접는 칸: 벽 색 한 줄(꺾쇠 + 굵은 이름 + 지금 값) */
+body[data-program=studio] .dock-page:not([data-page=cue]) details{border:0;border-radius:var(--wg-r-m);background:transparent}
+body[data-program=studio] .dock-page:not([data-page=cue]) details>summary{display:flex;align-items:center;gap:8px;min-height:36px;box-sizing:border-box;padding:4px 10px;border:0;border-radius:var(--wg-r-m);background:var(--wg-wall);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:650;letter-spacing:-.02em;cursor:pointer;list-style:none}
+body[data-program=studio] .dock-page:not([data-page=cue]) details>summary::-webkit-details-marker{display:none}
+body[data-program=studio] .dock-page:not([data-page=cue]) details>summary::marker{content:""}
+body[data-program=studio] .dock-page:not([data-page=cue]) details>summary::before{content:"";flex:none;width:7px;height:7px;margin:0 4px 0 2px;border:solid var(--wg-ink-2);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .16s var(--wg-ease)}
+body[data-program=studio] .dock-page:not([data-page=cue]) details[open]>summary::before{transform:rotate(45deg)}
+body[data-program=studio] .dock-page:not([data-page=cue]) details>summary:hover{background:var(--wg-wall-2)}
+body[data-program=studio] .dock-page .notice{margin:0;padding:10px 12px;border:0;border-radius:var(--wg-r-m);background:var(--wg-wall);color:var(--wg-ink-2);font-size:var(--wg-t-xs);line-height:1.45}
+body[data-program=studio] .dock-page .notice strong{color:var(--wg-ink)}
+body[data-program=studio] .dock-page .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;margin:0;padding:2px 0;border:0;font-weight:400}
+body[data-program=studio] .dock-page .toggle-row strong{display:block;font-size:var(--wg-t-sm);font-weight:550;letter-spacing:-.02em}
+body[data-program=studio] .dock-page .toggle-row input:checked{background:var(--wg-switch-on)}
+body[data-program=studio] .dock-page .toggle-row small{display:block;font-size:var(--wg-t-xs);font-weight:400;line-height:1.4;color:var(--wg-ink-2)}
+
+/* ── 4. 준비 판 ── */
+/* 4-1. 준비 n/5 + 가는 막대 + 다섯 줄(끝난 줄 = 초록 ✓ + 지금 값 · 빠진 줄 = 호박 바탕 + ⚠ + "골라 주세요") */
+body[data-program=studio].studio-app #prepProgress{display:flex;flex-direction:column;gap:8px}
+body[data-program=studio].studio-app #prepProgress .wg-prog{display:flex;align-items:center;flex-wrap:nowrap;gap:10px;margin:0}
+body[data-program=studio].studio-app #prepProgress .wg-prog strong{flex:none;font-size:var(--wg-t-md);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--wg-ink)}
+body[data-program=studio] .wg-prog-bar{flex:1;height:4px;border-radius:2px;background:var(--wg-wall-2);overflow:hidden}
+body[data-program=studio] .wg-prog-bar i{display:block;height:100%;border-radius:2px;background:var(--wg-ok)}
+body[data-program=studio].studio-app #prepProgress .wg-checks{display:flex;flex-direction:column;flex-wrap:nowrap;gap:1px;margin:0;padding:0;list-style:none}
+body[data-program=studio].studio-app #prepProgress .wg-checks li[data-done]{display:block;min-height:0;padding:0;border-radius:var(--wg-r-s);background:transparent;font-size:var(--wg-t-sm);font-weight:400;color:var(--wg-ink)}
+body[data-program=studio].studio-app #prepProgress .wg-checks li[data-done="0"]{background:var(--wg-warn-soft)}
+body[data-program=studio].studio-app #prepProgress .wg-checks .wg-check{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;box-sizing:border-box;padding:3px 8px;border:0;border-radius:var(--wg-r-s);background:transparent;color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:400;text-align:left;box-shadow:none}
+body[data-program=studio].studio-app #prepProgress .wg-checks li[data-done="1"] .wg-check:hover{background:var(--wg-wall)}
+body[data-program=studio] .wg-check-mark{display:grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:var(--wg-ok);color:#fff}
+body[data-program=studio][data-theme=on] .wg-check-mark{color:var(--wg-paper)}
+body[data-program=studio] .wg-check-mark svg{width:12px;height:12px}
+body[data-program=studio] .wg-check-nm{flex:none;font-weight:550;white-space:nowrap}
+body[data-program=studio] .wg-check-val{flex:1 1 0;min-width:0;margin-left:auto;font-size:var(--wg-t-xs);color:var(--wg-ink-2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-program=studio] li[data-done="0"] .wg-check-mark{background:transparent;color:var(--wg-warn)}
+body[data-program=studio] li[data-done="0"] .wg-check-mark svg{width:18px;height:18px}
+body[data-program=studio] li[data-done="0"] .wg-check-val{font-size:var(--wg-t-sm);font-weight:650;color:var(--wg-warn)}
+/* 4-2. 프리셋 */
+body[data-program=studio] #presetSection .section-heading{display:flex;align-items:flex-start;justify-content:space-between}
+body[data-program=studio] #presetSection .section-heading .hint{margin:4px 0 0}
+body[data-program=studio] #presetSection .soft-badge{flex:none;padding:2px 9px;border:0;border-radius:var(--wg-r-pill);background:var(--wg-wall);color:var(--wg-ink-2);font-size:var(--wg-t-xs);font-weight:600;white-space:nowrap}
+body[data-program=studio] #presetSection .preset-save-row{display:flex;gap:8px}
+body[data-program=studio] #presetSection .preset-save-row input{flex:1;min-width:0}
+body[data-program=studio] #presetSection .preset-save-row button{flex:none;white-space:nowrap}
+body[data-program=studio] #presetSection #presetMessage{margin:6px 0 0}
+/* 4-3. 방송 정보: 라이브 토픽(알약 — 고른 것만 먹) → 방송 제목 → 누가 들을 수 있나요(셋 중 하나) → 더 정하기 */
+body[data-program=studio] #broadcastSetupSection{display:flex;flex-direction:column;gap:8px}
+body[data-program=studio] #broadcastSetupSection>h2{display:none}
+/* (예전 화면이 이 칸 안 차례를 CSS order 로 바꿔 두었다 — styles.css. 송출은 문서 차례 그대로: wg-studio-left.js arrangePrep) */
+body[data-program=studio] #broadcastSetupSection>*,body[data-program=studio] .wg-more-body>*{order:0!important}
+body[data-program=studio] #broadcastSetupSection>label{margin:6px 0 -2px}
+body[data-program=studio] #broadcastSetupSection fieldset{min-width:0;margin:0;padding:0;border:0}
+body[data-program=studio] #broadcastSetupSection legend{float:left;display:flex;align-items:baseline;gap:6px;width:100%;margin:0 0 8px;padding:0;font-size:var(--wg-t-sm);font-weight:650;letter-spacing:-.02em;color:var(--wg-ink)}
+body[data-program=studio] #broadcastSetupSection legend small{font-size:var(--wg-t-xs);font-weight:450;color:var(--wg-ink-2)}
+body[data-program=studio] #topicOptions .topic-grid{clear:both;display:flex;flex-wrap:wrap;gap:6px}
+body[data-program=studio] #topicOptions .topic-grid label{position:relative;display:inline-flex;margin:0;padding:0;border:0;background:none;font-weight:400;cursor:pointer}
+body[data-program=studio] #topicOptions .topic-grid input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+body[data-program=studio] #topicOptions .topic-grid span{display:inline-flex;align-items:center;height:32px;padding:0 12px;border:0;border-radius:var(--wg-r-pill);background:var(--wg-wall);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:550;white-space:nowrap;transition:background-color .12s var(--wg-ease)}
+body[data-program=studio] #topicOptions .topic-grid label:hover span{background:var(--wg-wall-2)}
+body[data-program=studio] #topicOptions .topic-grid input:checked+span{background:var(--wg-ink);color:var(--wg-on-ink);font-weight:650}
+body[data-program=studio] #topicOptions .topic-grid input:focus-visible+span{outline:3px solid var(--wg-accent);outline-offset:2px}
+body[data-program=studio] #topicOptions #topicMessage{margin:8px 0 0}
+/* 아직 안 골랐으면: 호박 테 + 호박 글(그림 + 글 — 색만으로 말하지 않는다) */
+body[data-program=studio] #topicOptions:not(:has(input:checked)){margin:1px;padding:10px;border-radius:var(--wg-r-l);box-shadow:0 0 0 1px var(--wg-warn-edge)}
+body[data-program=studio] #topicOptions:not(:has(input:checked)) #topicMessage{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--wg-warn)}
+body[data-program=studio] #topicOptions:not(:has(input:checked)) #topicMessage::before{content:"";flex:none;width:15px;height:15px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.2l6.2 11H1.8z'/%3E%3Cpath d='M8 6.6v3.2M8 11.7v.2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.2l6.2 11H1.8z'/%3E%3Cpath d='M8 6.6v3.2M8 11.7v.2'/%3E%3C/svg%3E") center/contain no-repeat}
+body[data-program=studio] #visibilityOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+body[data-program=studio] #visibilityOptions legend{float:none;grid-column:1/-1}
+body[data-program=studio] #visibilityOptions .choice{position:relative;display:grid;place-items:center;height:36px;min-height:0;margin:0;padding:0 2px;border:0;border-radius:0;background:var(--wg-wall);font-weight:400;cursor:pointer}
+body[data-program=studio] #visibilityOptions .choice:nth-of-type(1){border-radius:var(--wg-r-m) 0 0 var(--wg-r-m)}
+body[data-program=studio] #visibilityOptions .choice:nth-of-type(3){border-radius:0 var(--wg-r-m) var(--wg-r-m) 0}
+body[data-program=studio] #visibilityOptions .choice input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+body[data-program=studio] #visibilityOptions .choice span{display:grid;place-items:center;width:100%;height:32px;border-radius:var(--wg-r-s);color:var(--wg-ink-2)}
+body[data-program=studio] #visibilityOptions .choice strong{font-size:var(--wg-t-xs);font-weight:550;white-space:nowrap}
+body[data-program=studio] #visibilityOptions .choice small{display:none}
+body[data-program=studio] #visibilityOptions .choice input:checked+span{background:var(--wg-paper);color:var(--wg-ink);box-shadow:var(--wg-tile)}
+body[data-program=studio] #visibilityOptions .choice input:checked+span strong{font-weight:650}
+body[data-program=studio] #visibilityOptions .choice input:focus-visible+span{outline:3px solid var(--wg-accent);outline-offset:1px}
+body[data-program=studio] #broadcastSetupSection .access-panel{margin:0;padding:12px;border:0;border-radius:var(--wg-r-l);background:var(--wg-wall)}
+/* 더 정하기(접힘 — 지금 값이 한 줄로 보인다) */
+body[data-program=studio] .wg-more-sum b{flex:none;white-space:nowrap}
+body[data-program=studio] .wg-more-now{flex:1;min-width:0;font-size:var(--wg-t-xs);font-weight:400;letter-spacing:-.01em;color:var(--wg-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-program=studio] .wg-more[open] .wg-more-now{visibility:hidden}
+body[data-program=studio] .wg-more-body{display:flex;flex-direction:column;gap:8px;padding:12px 0 2px}
+body[data-program=studio] .wg-more-body>label{margin:0 0 -2px}
+body[data-program=studio] .wg-more-body :is(.goal-config,.broadcast-options){display:flex;flex-direction:column;gap:2px;margin:0;padding:10px 0 0;border:0;border-top:1px solid var(--wg-hair);background:transparent}
+body[data-program=studio] .wg-more-body :is(.goal-config,.broadcast-options)>h2{margin:0 0 2px}
+/* 4-4. 송출 계정 연결 · 방송 뒤 확인할 것 */
+body[data-program=studio] #accountSection{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+body[data-program=studio] #accountSection #accountText{margin:0;font-size:var(--wg-t-sm);color:var(--wg-ink)}
+body[data-program=studio] #accountSection .hint{margin:0}
+body[data-program=studio] #checklistSection{display:flex;flex-direction:column;gap:0}
+body[data-program=studio] #checklistSection label{display:flex;align-items:center;gap:10px;min-height:32px;margin:0;font-weight:400}
+
+/* ── 5. 배경 판: 사진이 주인공. 테두리 없이, 방송 중인 한 장만 빨간 고리 + "방송 중" 딱지 · 숫자 딱지는 사진 위 왼쪽 아래 ── */
+body[data-program=studio] #backgroundSection{display:flex;flex-direction:column;gap:10px}
+body[data-program=studio] #backgroundSection>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body[data-program=studio] #backgroundSection>:is(p,div,details){margin:0}
+body[data-program=studio] #backgroundSection .background-keys-hint{order:1}
+body[data-program=studio] #backgroundSection #backgroundGroups{order:0}
+body[data-program=studio] #backgroundSection #currentBackgroundText{order:2;padding:0;background:none;font-size:var(--wg-t-xs);color:var(--wg-ink-2)}
+body[data-program=studio] #backgroundSection #backgroundMessage{order:3}
+body[data-program=studio] #backgroundSection #backgroundMessage:empty{display:none}
+body[data-program=studio] #backgroundSection #backgroundList{order:4}
+body[data-program=studio] #backgroundSection .background-more{order:5}
+body[data-program=studio].studio-app.dock-ready #backgroundGroups .background-group-pick{gap:8px;font-size:var(--wg-t-sm);font-weight:650;color:var(--wg-ink)}
+body[data-program=studio].studio-app.dock-ready #backgroundGroups .background-group-pick select{height:36px;border:0;border-radius:var(--wg-r-m);background-color:var(--wg-wall);font-size:var(--wg-t-sm);font-weight:550}
+body[data-program=studio].studio-app.dock-ready #backgroundList{gap:12px 10px}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-card{gap:6px;overflow:visible;outline:0}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-thumb{border-radius:var(--wg-r-m);transition:transform .16s var(--wg-ease),box-shadow .16s var(--wg-ease)}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-card img{border-radius:var(--wg-r-m);outline:0;box-shadow:inset 0 0 0 1px rgba(27,27,29,.08);background:var(--wg-wall)}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-card:is(.selected,.on-air) img{outline:0}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-card:not(.selected,.on-air):hover .background-thumb{transform:translateY(-2px);box-shadow:0 10px 18px -10px rgba(27,27,29,.45)}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-card:focus-visible .background-thumb{outline:3px solid var(--wg-accent);outline-offset:2px}
+/* 다음 방송으로 고른 사진 = 먹 고리 · 지금 방송에 나가는 사진 = 빨간 고리(글 "방송 중"도) */
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-card.selected .background-thumb{box-shadow:0 0 0 2px var(--wg-paper),0 0 0 4px var(--wg-ink)}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-card.on-air .background-thumb{box-shadow:0 0 0 2px var(--wg-paper),0 0 0 4px var(--wg-air-fill)}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-onair{top:6px;left:6px;gap:5px;height:22px;padding:0 8px 0 7px;border-radius:var(--wg-r-pill);background:var(--wg-air-fill);color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-onair::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-onair[hidden]{display:none}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-name{position:static;display:block;font-size:var(--wg-t-xs);line-height:18px;color:var(--wg-ink-2)}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-name strong{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-card:is(.selected,.on-air) .background-name strong{font-weight:650;color:var(--wg-ink)}
+/* 숫자 딱지(1~9): 사진 위 왼쪽 아래 — 좁은 칸에서 이름이 잘려도 번호는 늘 보인다(사진 3:4 — 아래 끝은 이름 줄 18px + 틈 6px 위) */
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-key{position:absolute;left:6px;top:calc((100% - 24px) - 28px);z-index:1;display:inline-grid;place-items:center;min-width:22px;height:22px;box-sizing:border-box;padding:0 5px;border:0;border-radius:6px;background:#fff;color:#1B1B1D;font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1px rgba(27,27,29,.12),0 1.5px 0 0 rgba(27,27,29,.18)}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-detail{font-size:var(--wg-t-xs);color:var(--wg-ink-2)}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-more-button{top:4px;right:4px;width:32px;min-width:32px;height:32px;min-height:32px;border-radius:var(--wg-r-s);background:rgba(255,255,255,.92);color:#1B1B1D;box-shadow:0 0 0 1px rgba(27,27,29,.1);opacity:0}
+/* 사진 고치기(⋯)는 그 사진에 마우스를 올리거나 초점이 갈 때만 보인다(오른쪽 클릭으로도 열린다 — bg-board.js) */
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-card:is(:hover,:focus-within) .background-more-button,body[data-program=studio].studio-app.dock-ready #backgroundList .background-more-button[aria-expanded=true]{opacity:1}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-add-tile{border:0;border-radius:var(--wg-r-m);background:var(--wg-wall);color:var(--wg-ink-2);font-size:var(--wg-t-xs);font-weight:550;box-shadow:none}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-add-tile:not(:disabled):hover{background:var(--wg-wall-2);color:var(--wg-ink)}
+body[data-program=studio].studio-app .background-more{border:0;background:transparent}
+body[data-program=studio].studio-app .background-more-body{gap:10px;padding:12px 0 0}
+
+/* ── 6. 방제 · 소리 · 편지함 · 매니저 · 미리설정 ── */
+/* 방제: 숫자는 윗줄(청취자 · 하트 · 스푼)에 있으니 여기서는 제목 · 공지 고치기만 */
+body[data-program=studio] #liveConsole>.section-heading,body[data-program=studio] #liveConsole>.live-stats{display:none}
+body[data-program=studio] #liveConsole>#liveStatsError:empty{display:none}
+body[data-program=studio] #liveConsole>details.wg-open>summary{display:none}
+body[data-program=studio] .dock-page #liveConsole>details.wg-open{display:block;padding:0;border:0;background:none;box-shadow:none}
+body[data-program=studio] #liveConsole>details.wg-open>label{display:block;margin:0 0 6px}
+body[data-program=studio] #liveConsole>details.wg-open>#applyLiveEdit{display:block;margin:8px 0 0 auto}
+body[data-program=studio] #liveConsole>details.wg-open>p{margin:6px 0 0}
+body[data-program=studio] #liveConsole>details.wg-open>p:empty{display:none}
+body[data-program=studio] #noticeSection .live-notice-editor{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+body[data-program=studio] #noticeSection .live-notice-editor>:is(label,textarea,p){align-self:stretch;margin:0}
+body[data-program=studio] #noticeSection .live-notice-editor>label{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+/* 소리: 지금 들어오는 소리(이름 · 막대 · 글) — 크기 말은 없다(코드에 없는 기준) */
+body[data-program=studio].studio-app .sound-meters{gap:8px}
+body[data-program=studio].studio-app .sound-meters h2{font-size:var(--wg-t-sm)}
+body[data-program=studio].studio-app .sound-meter{grid-template-columns:56px minmax(0,1fr) 62px;gap:8px}
+body[data-program=studio].studio-app .sound-meter-name{font-size:var(--wg-t-sm);font-weight:600}
+body[data-program=studio].studio-app .sound-bar{height:6px;border:0;border-radius:3px;background:var(--wg-wall-2)}
+body[data-program=studio].studio-app .sound-bar>span{background:var(--wg-ink-3)}
+body[data-program=studio].studio-app .sound-bar>span[data-state=ok]{background:var(--wg-meter)}
+body[data-program=studio].studio-app .sound-bar>span[data-state=quiet]{background:var(--wg-danger)}
+body[data-program=studio].studio-app .sound-meter b{font-size:var(--wg-t-xs);font-weight:600;text-align:right;color:var(--wg-ink-2)}
+body[data-program=studio].studio-app .sound-meter:has(span[data-state=quiet]) b{color:var(--wg-danger);font-weight:700}
+body[data-program=studio] #audioSection,body[data-program=studio] #mixerSection,body[data-program=studio] #managerSection{display:flex;flex-direction:column;gap:8px}
+body[data-program=studio] :is(#audioSection,#mixerSection,#managerSection)>*{margin-top:0;margin-bottom:0}
+body[data-program=studio] #audioSection>label,body[data-program=studio] #inputMixerControls label{font-size:var(--wg-t-xs);font-weight:450;line-height:1.45;color:var(--wg-ink-2)}
+body[data-program=studio] #audioSection .row{display:flex;gap:8px}
+body[data-program=studio] #audioSection .row select{flex:1;min-width:0}
+body[data-program=studio] #audioSection .row button{flex:none}
+body[data-program=studio] #inputMixerControls{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+body[data-program=studio] #inputMixerControls>*{margin:0}
+body[data-program=studio] #inputMixerControls>:is(label,p,div,details){align-self:stretch}
+body[data-program=studio] #inputMixerControls #saveInputMixer{align-self:flex-end}
+
+/* ── 7. 봇 판(따로 띄운 봇 창도 같은 모양) ── */
+body[data-program=studio] .dock-panel[data-panel=events]>.dock-content{gap:12px;padding:0 16px 14px;background:var(--wg-paper)}
+/* 작은 탭(진행 · 방송판 · 신청곡 · 알림): 글 + 밑줄 */
+body[data-program=studio] .bp .bp-tabs{display:flex;gap:16px;margin:0 0 10px;padding:0;border:0;border-bottom:1px solid var(--wg-hair);border-radius:0;background:none}
+body[data-program=studio] .bp .bp-tabs>.bp-tab{position:relative;height:36px;min-height:0;padding:0;border:0;border-radius:0;background:none;color:var(--wg-ink-2);font-size:var(--wg-t-sm);font-weight:500;box-shadow:none}
+body[data-program=studio] .bp .bp-tabs>.bp-tab:is(.on,[aria-selected=true]),body[data-program=studio] .bp .bp-tabs>.bp-tab:is(.on,[aria-selected=true]):not(:disabled):hover{background:none;color:var(--wg-ink);font-weight:650;box-shadow:none}
+body[data-program=studio] .bp .bp-tabs>.bp-tab:is(.on,[aria-selected=true])::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:1px;background:var(--wg-ink)}
+body[data-program=studio] .bp .bp-badge{background:var(--wg-accent);color:var(--wg-on-ink)}
+/* 꺼져 있을 때: 벽 색 상자에 글 + [봇 프로그램 켜기] */
+body[data-program=studio] .bp .bp-note{flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border:0;border-radius:var(--wg-r-l);background:var(--wg-wall);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:400;line-height:1.5}
+body[data-program=studio] .bp .bp-note span{flex:none}
+/* (.bp button.secondary 보다 무겁게 — 벽 색 상자 위에서 단추로 보이게: 종이 바탕 + 3:1 테두리 --wg-ink-3) */
+body[data-program=studio] .bp .bp-note button.secondary,body[data-program=studio] .bp .bp-note button.secondary:not(:disabled):hover{min-height:36px;padding:0 12px;border:0;border-radius:var(--wg-r-m);background:var(--wg-paper);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:600;box-shadow:inset 0 0 0 1px var(--wg-ink-3)}
+body[data-program=studio] .bp:is([data-state=old],[data-state=mismatch],[data-state=outdated]) .bp-note{border:0;background:var(--wg-warn-soft);color:var(--wg-warn)}
+body[data-program=studio] .bp button.secondary{border:0;background:var(--wg-wall);color:var(--wg-ink);font-weight:550;box-shadow:none}
+body[data-program=studio] .bp button.secondary:not(:disabled):hover{background:var(--wg-wall-2)}
+body[data-program=studio] .bp button.small{min-height:32px;padding:0 10px;border-radius:var(--wg-r-s);font-size:var(--wg-t-xs)}
+body[data-program=studio] .bp button.secondary:disabled{color:var(--wg-ink-2);opacity:1}
+body[data-program=studio] .bp .bp-run{padding:10px 12px;border-radius:var(--wg-r-m);background:var(--wg-wall)}
+body[data-program=studio] .bp .bp-run-m b{font-size:var(--wg-t-sm);font-weight:600}
+body[data-program=studio] .bp .bp-run-m small{font-size:var(--wg-t-xs);color:var(--wg-ink-2)}
+body[data-program=studio] .bp .bp-run button.secondary{background:var(--wg-paper);box-shadow:inset 0 0 0 1px var(--wg-hair-2)}
+body[data-program=studio] .bp .bp-bar{height:6px;border-radius:3px;background:var(--wg-wall-2)}
+body[data-program=studio] .bp .bp-bar>span{background:var(--wg-meter)}
+body[data-program=studio] .bp .bp-k{font-size:var(--wg-t-sm);font-weight:650;color:var(--wg-ink)}
+body[data-program=studio] .bp .hint{font-size:var(--wg-t-xs);color:var(--wg-ink-2)}
+/* 빠른 단추 F1~F8(DJ가 고른 8칸 그대로): 두 줄 격자 · 글쇠 딱지 */
+body[data-program=studio] .bp .bp-quick{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+body[data-program=studio] .bp button.bp-q{justify-content:flex-start;gap:8px;min-width:0;min-height:36px;padding:0 8px;border-radius:var(--wg-r-m);font-size:var(--wg-t-sm);font-weight:550;overflow:hidden;white-space:nowrap}
+body[data-program=studio] :is(.bp,.bp-strip) kbd{display:inline-grid;place-items:center;flex:none;min-width:20px;height:20px;padding:0 5px;border:0;border-radius:6px;background:var(--wg-paper);color:var(--wg-ink);font-family:inherit;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1px var(--wg-hair-2),0 1.5px 0 0 var(--wg-hair-2)}
+body[data-program=studio] .bp .bp-card{padding:10px 12px;border:0;border-radius:var(--wg-r-m);background:var(--wg-wall)}
+body[data-program=studio] .bp .bp-card[data-state=live]{background:var(--wg-accent-soft);box-shadow:inset 0 0 0 1px var(--wg-accent)}
+body[data-program=studio] .bp .bp-card button.secondary{background:var(--wg-paper);box-shadow:inset 0 0 0 1px var(--wg-hair-2)}
+/* 누르는 곳 32px: 칸 열기(↗ · ›) · 글 단추 */
+body[data-program=studio] .bp .bp-go{min-width:32px;min-height:32px}
+body[data-program=studio] .bp .bp-link{min-height:32px}
+body[data-program=studio] .bp .bp-more{border:0;background:transparent}
+body[data-program=studio] .bp .bp-more>summary{min-height:36px;padding:4px 10px;border-radius:var(--wg-r-m);background:var(--wg-wall);font-size:var(--wg-t-xs);font-weight:600}
+body[data-program=studio] .bp select,body[data-program=studio] .bp input:not([type=checkbox]):not([type=radio]){min-height:36px;border-radius:var(--wg-r-m);font-size:var(--wg-t-sm)}
+body[data-program=studio] .bp .bp-quick-slots select{height:36px;font-size:var(--wg-t-xs)}
+body[data-program=studio] .dock-panel[data-panel=events] .studio-games{padding:10px 12px;border:0;border-radius:var(--wg-r-m);background:var(--wg-wall)}
+body[data-program=studio] .dock-panel[data-panel=events] .studio-games button.secondary{background:var(--wg-paper);box-shadow:inset 0 0 0 1px var(--wg-hair-2)}
+
+/* ── 8. 크게 보기 창(방송 설정을 넓게 — 좁은 창에서는 탭을 누르면 이 창이 열린다): 탭은 가로 한 줄 ── */
+body[data-program=studio] .dock-settings-dialog{padding:0;border:0;background:var(--wg-paper);color:var(--wg-ink)}
+body[data-program=studio] .dock-settings-dialog>.dock-head{min-height:56px;box-sizing:border-box;padding:0 12px 0 20px;border-bottom:1px solid var(--wg-hair)}
+body[data-program=studio] .dock-settings-dialog>.dock-head h2{margin:0 auto 0 0;font-size:var(--wg-t-md);font-weight:700;letter-spacing:-.025em}
+body[data-program=studio] .dock-settings-dialog>.dock-head button{height:36px;min-height:0;padding:0 12px;border:0;border-radius:var(--wg-r-m);background:var(--wg-wall);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:550}
+body[data-program=studio] .dock-settings-dialog .studio-settings-content>.dock-tabs{position:static;display:flex;flex-wrap:wrap;gap:2px;margin:12px 16px;padding:2px;border:0;border-radius:var(--wg-r-m);background:var(--wg-wall)}
+body[data-program=studio] .dock-settings-dialog .studio-settings-content>.dock-tabs>.dock-tab{display:inline-flex;align-items:center;gap:6px;height:36px;min-height:0;padding:0 12px;border:0;border-radius:var(--wg-r-s);font-size:var(--wg-t-sm)}
+body[data-program=studio] .dock-settings-dialog .studio-settings-content>.dock-tabs>.dock-tab svg{width:18px;height:18px}
+body[data-program=studio] .dock-settings-dialog .dock-tab-badge{position:static;box-shadow:none}
+body[data-program=studio] .dock-settings-dialog .wg-tab-mark{position:static}
+body[data-program=studio] .dock-settings-dialog .dock-tab-picker{display:none}
+body[data-program=studio].studio-app .dock-settings-dialog .studio-settings-content>.dock-page{gap:0;padding:0 20px 20px;background:var(--wg-paper)}
+body[data-program=studio].studio-app .dock-settings-dialog .studio-settings-content>.dock-tab-help{padding:0 20px 10px}
+
+/* ── 9. 딸린 창들(2026-11-21 과제 9): 같은 부품으로 — 새 기능 · 새 기준 없이 겉모양만. 요소 · 처리기는 그대로.
+   묻는 창(방송 종료 등) · 팝업 알림 고르기 창은 wg-studio-frame.css 3절 · 6절이 이미 차렸다 — 여기는 그 밖의 창을 같은 모양으로 맞춘다:
+   둥근 모서리 22 · 제목 20 · 단추 줄(오른쪽 · 벽 색 / 먹). 어두운 막(흐림 없이)은 wg-studio-frame.css 3절(묻는 창과 같은 줄)에 있다. ── */
+/* 작은 창 셋 — 이름으로 짚는다(화면 구성 .dock-dialog · 청취자 관리 #listenerDialog · 아이템 사용 #itemDialog). 박제 · 캐치마인드 큰 창은 아래에서 따로.
+   "그 밖의 모든 .studio-dialog" 식(:not)으로 넓게 잡지 않는다 — 팝업 알림 고르기 창(과제 8) · 럭키박스·퀴즈 창(live-games.js) · 받는 곳 고르기 창은 여기 규칙이 하나도 걸리지 않는다(자기 모양 그대로). */
+body[data-program=studio] :is(#listenerDialog,#itemDialog,.dock-dialog),body[data-program=studio] .studio-dialog:has(>form[method=dialog]>input){max-width:calc(100% - 32px);padding:26px 26px 22px;border:0;border-radius:22px}
+body[data-program=studio] :is(#listenerDialog,#itemDialog,.dock-dialog)>h2{margin:0 0 12px;font-size:20px;font-weight:700;letter-spacing:-.03em;line-height:1.3;color:var(--wg-ink)}
+body[data-program=studio] :is(#listenerDialog,#itemDialog,.dock-dialog)>.hint,body[data-program=studio] :is(#listenerDialog,#itemDialog,.dock-dialog)>p{font-size:var(--wg-t-sm);line-height:1.55}
+body[data-program=studio] :is(#listenerDialog,#itemDialog,.dock-dialog)>.hint{color:var(--wg-ink-2)}
+/* 단추 줄(.row) · 맨 아래 [닫기]: 높이 40 · 오른쪽으로 */
+body[data-program=studio] :is(#listenerDialog,#itemDialog,.dock-dialog)>.row{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:16px 0 0}
+body[data-program=studio] :is(#listenerDialog,#itemDialog,.dock-dialog)>.row>button,body[data-program=studio] #listenerDialog>#closeListener{height:40px;min-height:0;padding:0 16px;border-radius:var(--wg-r-m);font-size:var(--wg-t-sm);font-weight:650}
+body[data-program=studio] #listenerDialog>.dialog-actions{gap:8px}
+body[data-program=studio] #listenerDialog>.dialog-actions>button{min-height:40px;border-radius:var(--wg-r-m);font-size:var(--wg-t-sm)}
+body[data-program=studio] #listenerDialog>#closeListener{display:block;margin:16px 0 0 auto}
+/* 이름 묻는 창(dialogs.js askName — 프리셋 새 이름 등): 글 · 입력 칸 · 오른쪽 단추 둘(묻는 창과 같은 줄 모양).
+   그 창에만 있는 구조로 짚는다 — 폼 바로 아래에 입력 칸이 있는 폼(form[method=dialog]:has(>input)). 묻는 창(입력 칸 없음) · 알림 고르기 창(스위치는 label 안)에는 걸리지 않는다. */
+body[data-program=studio] .studio-dialog>form[method=dialog]:has(>input){display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:0}
+body[data-program=studio] .studio-dialog>form[method=dialog]:has(>input)>p{flex:1 1 100%;margin:0 0 6px;font-size:var(--wg-t-md);font-weight:650;letter-spacing:-.025em;line-height:1.45;color:var(--wg-ink)}
+body[data-program=studio] .studio-dialog>form[method=dialog]:has(>input)>input{flex:1 1 100%;height:44px;margin:0 0 10px;font-size:var(--wg-t-sm)}
+body[data-program=studio] .studio-dialog>form[method=dialog]:has(>input)>button{height:44px;min-height:0;padding:0 18px;border:0;border-radius:var(--wg-r-m);background:var(--wg-wall);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:650;box-shadow:none}
+body[data-program=studio] .studio-dialog>form[method=dialog]:has(>input)>button:hover{background:var(--wg-wall-2)}
+body[data-program=studio] .studio-dialog>form[method=dialog]:has(>input)>button[value=ok]{background:var(--wg-ink);color:var(--wg-on-ink)}
+body[data-program=studio] .studio-dialog>form[method=dialog]:has(>input)>button[value=ok]:hover{background:var(--wg-ink);filter:var(--wg-btn-primary-hover)}
+body[data-program=studio] .studio-dialog>form[method=dialog]:has(>input)>button:focus-visible{outline:3px solid var(--wg-accent);outline-offset:2px}
+/* 박제 · 캐치마인드 큰 창: 머리는 좁은 창에서도 한 줄(제목 … [닫기]) — 닫기가 한 줄을 다 차지하지 않게 */
+body[data-program=studio] .tools-dialog{border:0;border-radius:22px}
+body[data-program=studio] .tools-dialog :is(.cap-head,.section-heading){flex-direction:row;align-items:center;text-align:left}
+body[data-program=studio] .tools-dialog :is(.cap-head,.section-heading)>h2{font-size:20px;font-weight:700;letter-spacing:-.03em}
+body[data-program=studio] .tools-dialog :is(.cap-head,.section-heading)>button{flex:none;width:auto;height:36px;min-height:0;padding:0 14px;border:0;border-radius:var(--wg-r-m);background:var(--wg-wall);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:600;box-shadow:none}
+body[data-program=studio] .tools-dialog :is(.cap-head,.section-heading)>button:hover{background:var(--wg-wall-2)}
+
+/* ── 10. 움직임 줄이기 ── */
+@media (prefers-reduced-motion:reduce){
+  body[data-program=studio] .dock-page details>summary::before,body[data-program=studio] #topicOptions .topic-grid span,body[data-program=studio].studio-app.dock-ready #backgroundList .background-thumb{transition:none}
+  body[data-program=studio].studio-app.dock-ready #backgroundList .background-card:hover .background-thumb{transform:none}
+}
+
+/* ── 11. 마지막 고침(2026-11-21 — 과제 10 사진에서 본 흠) ── */
+/* 미리설정 "LIVE" 딱지(예전 cue.css — 1.6초마다 계속 흐려졌다 밝아져 흰 글이 2.9:1 까지 내려갔다): 송출에서는 깜빡임 없이 채운 빨강 위 흰 글(4.8:1 — 밝게 · 어둡게 같은 --wg-air-fill). 녹화방송 띠 · 단계 카드의 딱지도 같이. */
+body[data-program=studio] .cue-banner[data-tone=live] .cue-chip,body[data-program=studio] .rec-banner[data-tone=live] .cue-chip,body[data-program=studio] .cue .cue-card.live .cue-card-flag{animation:none;opacity:1;background:var(--wg-air-fill);color:#fff}
+/* 미리설정 빈 화면 그림(카드 석 장 — 예전 보라색): 그림은 그대로 두고 색 · 테두리만 화이트 갤러리 값으로(마지막 장 = 지금 단계라 코발트 테) */
+body[data-program=studio] .cue-empty-art span{opacity:1;background:var(--wg-wall-2);border:1px solid var(--wg-hair-2);box-sizing:border-box}
+body[data-program=studio] .cue-empty-art span:nth-child(2){background:var(--wg-paper)}
+body[data-program=studio] .cue-empty-art span:nth-child(3){background:var(--wg-paper);border:2px solid var(--wg-accent)}
+/* 매니저 · 팬 검색 칸 안내 글("팔로워의 닉네임을 입력하세요")이 칸 끝에서 잘리던 것: 글은 그대로, 안내 글만 덧글 크기 · 칸 안쪽 여백을 조금 줄인다(입력한 글은 15px 그대로) */
+body[data-program=studio] .dock-page :is(#managerSearchInput,#fanSearchInput){padding:0 8px}
+body[data-program=studio] .dock-page :is(#managerSearchInput,#fanSearchInput)::placeholder{font-size:var(--wg-t-xs);letter-spacing:-.03em}

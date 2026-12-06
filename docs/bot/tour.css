@@ -1,0 +1,17 @@
+/* 튜토리얼(tour.js): 화면을 어둡게, 단추 하나를 밝게, 옆에 설명 카드. 움직임은 자리 옮김만(번쩍이지 않는다). */
+/* 프로그램 공통 대화 상자 모양(흰 바탕·테두리·둥근 모서리)이 덮지 않게 강하게 */
+html body dialog.tour-dialog,html body dialog.tour-dialog[open]{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow:hidden!important;transform:none!important;animation:none!important}
+html body dialog.tour-dialog::backdrop{background:transparent!important;backdrop-filter:none!important}
+.tour-spot{position:fixed;border-radius:12px;box-shadow:0 0 0 4px #ffd43b,0 0 0 9999px #000000b8;transition:left .2s ease,top .2s ease,width .2s ease,height .2s ease;pointer-events:none}
+.tour-spot.tour-none{left:50%;top:50%;width:0;height:0;box-shadow:0 0 0 9999px #000000b8}
+.tour-card{position:fixed;box-sizing:border-box;padding:16px 18px 14px;border-radius:16px;background:var(--surface,#fff);color:var(--ink,#1d1d1f);border:1px solid var(--line,#dedee3);box-shadow:0 14px 40px #0006;transition:left .2s ease,top .2s ease}
+.tour-step{font-size:12px;font-weight:700;color:var(--accent,#0066cc)}
+.tour-card h3{margin:4px 0 6px;font-size:18px;line-height:1.35}
+.tour-card p{margin:0;font-size:14px;line-height:1.6;color:var(--ink,#1d1d1f)}
+.tour-btns{display:flex;align-items:center;gap:8px;margin-top:14px}
+.tour-btns .tour-gap{flex:1}
+.tour-btns button{min-height:38px;padding:0 16px;font-size:14px}
+.tour-btns .primary{font-weight:700}
+.tour-skip{background:transparent!important;border-color:transparent!important;color:var(--muted,#636368)!important}
+.tour-open{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.tour-open::before{content:"?";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--accent,#0066cc);color:var(--design-on-accent,#fff);font-size:12px;font-weight:800}

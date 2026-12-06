@@ -13,3 +13,8 @@ p { margin: 0 0 12px; font-size: 17px; }
 .hint { color: var(--sub); font-size: 15px; }
 body[data-state="ok"] h1 { color: var(--ok); }
 body[data-state="fail"] h1 { color: var(--accent-text); }
+/* 휴대폰 먼치킨(먼치킨.com/bot)에서 왔을 때만 — 돌아가는 단추(산호 하나) */
+.back-wrap { margin: 20px 0 16px; }
+.back-wrap[hidden] { display: none; }
+.back { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 20px; border-radius: 16px; background: #FF7B6E; color: #171C3A; font-size: 17px; font-weight: 800; text-decoration: none; }
+.back:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }

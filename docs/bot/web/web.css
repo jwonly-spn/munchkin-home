@@ -1,0 +1,179 @@
+/* 먼치킨 웹(휴대폰) 모양(2026-12-07, 웹 봇 계획 5 Task 4·5) — manager.html 머리 맨 끝에 붙어 같은 무게의 규칙보다 늦게 와서 이긴다.
+   html[data-web] = 얇은 층(web-shim.js)이 붙인다. 색·간격·글자 크기는 tokens.css 기준값만 쓴다(새 색 없음). */
+
+/* ── Task 4: 휴대폰에서 쓸 수 없는 것 숨기기 — 화면이 다시 그려져도 붙게 CSS 로 ── */
+/* ⋯ 메뉴: 새 창 · 방송 보기 · 백업 · 진단 파일 · 화면 크게(휴대폰은 손가락으로 키움) · 단축키 안내 */
+html[data-web] #open-window,
+html[data-web] [data-open-viewer],
+html[data-web] [data-tool="backups"],
+html[data-web] #problem-report,
+html[data-web] #zoom-toggle,
+html[data-web] .more-keys { display: none !important; }
+/* 소리 칸: 휴대폰에선 소리가 안 나요 — 듣기·파일 넣기 단추를 숨기고(이름·음량은 보임) 안내 한 줄(web-mode.js .web-sound-note) */
+html[data-web] [data-preview],
+html[data-web] [data-listen],
+html[data-web] [data-snd-play],
+html[data-web] .st-file,
+html[data-web] .ss-pick { display: none !important; }
+/* 다른 PC 기록 옮기기 파일(.munchkin — 큰 파일은 휴대폰에서 주고받지 않음) */
+html[data-web] #move-fold,
+html[data-web] .move-in { display: none !important; }
+/* 머리줄 "소리 정상" 칩(효과음 창 상태 — 휴대폰엔 효과음 창이 없음) */
+html[data-web] #bot-sound { display: none !important; }
+
+.web-sound-note {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: var(--wg-r-m);
+  background: var(--wg-wall);
+  color: var(--wg-ink);
+  font-size: var(--wg-t-xs);
+  line-height: 1.5;
+}
+
+/* ── Task 5: 휴대폰 모양(폭 900px 이하) — 봇 "화이트 갤러리"(wg-theme.css 의 --wg-* 값만) ──
+   · 왼쪽 아이콘 줄 → 화면 아래 탭 줄(이름이 보이게): 방송 · 콘텐츠 · 인사·소리 · 청취자 · 설정 · 키우기
+   · 로고(→ 홈)는 머리줄 왼쪽 끝, 찾기는 머리줄 ⋯ 바로 왼쪽(둘 다 왼쪽 줄 단추를 그 자리로 옮겨 보이게 — 같은 단추·같은 동작)
+   · 봇 연결·도움은 줄에서 뺀다: 봇 상태는 휴대폰 띠(web-band.js)가, 사용 안내·물어보기는 ⋯ 메뉴(web-mode.js)가 맡는다
+   · 누르는 칸 44px 이상 · 글자 12px 이상. 왼쪽 줄 단추의 원래 규칙(wg-frame.css·control-desk.css — 높이 맞추기 단계 desk-fit-*)보다 앞서게 !important */
+@media (max-width: 900px) {
+  html[data-web] {
+    --web-head: 56px;
+    --web-tab: 60px;
+    --web-safe: env(safe-area-inset-bottom, 0px);
+    --web-tab-h: calc(var(--web-tab) + var(--web-safe));
+  }
+  html[data-web] body.manager-app.desk-manager { padding-left: 0 !important; }
+  html[data-web] body.desk-manager .workspace { height: calc(100dvh - var(--web-tab-h)) !important; }
+
+  /* 아래 탭 줄 */
+  html[data-web] body.desk-manager .desk-nav {
+    top: auto !important; bottom: 0 !important; left: 0 !important; right: 0 !important;
+    width: auto !important; height: var(--web-tab-h) !important;
+    flex-direction: row !important; align-items: stretch !important; gap: 0 !important;
+    padding: 0 4px var(--web-safe) !important;
+    overflow: visible !important; z-index: 31 !important; /* 머리줄(30) 위 — 로고·찾기가 머리줄 바탕에 가리지 않게 */
+    background: var(--wg-paper); border: 0 !important; box-shadow: inset 0 1px 0 var(--wg-hair);
+  }
+  html[data-web] body.desk-manager .desk-nav .desk-nav-extra { display: contents !important; }
+  html[data-web] body.desk-manager .desk-nav .desk-nav-extra::before,
+  html[data-web] body.desk-manager .desk-nav .desk-nav-foot { display: none !important; }
+  html[data-web] body.desk-manager .desk-nav button.desk-nav-item:not(.desk-nav-find) {
+    flex: 1 1 0 !important; min-width: 0 !important; width: auto !important;
+    height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 6px 0 4px !important;
+    flex-direction: column !important; justify-content: center !important; gap: 4px !important;
+    background: none !important; box-shadow: none !important; border-radius: 0 !important;
+    color: var(--wg-ink-2); font-size: var(--wg-t-xs) !important; font-weight: 550; letter-spacing: -.03em; line-height: 1.15;
+  }
+  html[data-web] body.desk-manager .desk-nav button.desk-nav-item:not(.desk-nav-find) > span:not(.desk-new) {
+    position: static !important; width: auto !important; height: auto !important; overflow: hidden !important;
+    clip-path: none !important; max-width: 100%; white-space: nowrap; text-overflow: ellipsis;
+  }
+  html[data-web] body.desk-manager .desk-nav button.desk-nav-item:not(.desk-nav-find) svg {
+    box-sizing: content-box; width: 22px !important; height: 22px !important; padding: 3px 14px; border-radius: var(--wg-r-pill);
+  }
+  html[data-web] body.desk-manager .desk-nav button.desk-nav-item[aria-current=page] { color: var(--wg-ink); font-weight: 700; }
+  html[data-web] body.desk-manager .desk-nav button.desk-nav-item[aria-current=page] svg { background: var(--wg-wall-2); }
+  html[data-web] body[data-wg-live].desk-manager .desk-nav [data-desk-key=board]::after { top: 7px !important; right: calc(50% - 21px) !important; }
+  /* 묶음 펼침(마우스를 올리면 뜨는 작은 메뉴)은 휴대폰에선 안 쓴다 — 누르면 바로 그 묶음 화면 */
+  html[data-web] .desk-fly:not(.desk-help-fly) { display: none !important; }
+
+  /* 로고(→ 홈): 머리줄 왼쪽 끝 */
+  html[data-web] body.desk-manager .desk-nav .desk-brand {
+    position: fixed !important; top: calc((var(--web-head) - 44px) / 2) !important; left: 4px !important; z-index: 21;
+    width: 44px !important; height: 44px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+    font-size: 0 !important; gap: 0 !important; justify-content: center !important; border-radius: var(--wg-r-pill) !important;
+  }
+  html[data-web] body.desk-manager .desk-nav .desk-brand img { width: 32px !important; height: 32px !important; }
+  /* 찾기: 머리줄 ⋯ 바로 왼쪽(⋯ 앞에 44px 자리를 비워 둔다) */
+  html[data-web] body.desk-manager .desk-nav .desk-nav-find {
+    position: fixed !important; top: calc((var(--web-head) - 44px) / 2) !important; right: 48px !important; z-index: 21;
+    width: 44px !important; height: 44px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+    gap: 0 !important; background: none !important; box-shadow: none !important; color: var(--wg-ink-2) !important;
+    border-radius: var(--wg-r-m) !important;
+  }
+  html[data-web] body.desk-manager .desk-nav .desk-nav-find > span {
+    position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap;
+  }
+
+  /* 머리줄: 56px · 누르는 칸 44px · 왼쪽은 로고, 오른쪽은 찾기 자리 */
+  html[data-web] body.desk-manager .workspace > header {
+    height: var(--web-head) !important; min-height: var(--web-head) !important; padding: 0 4px 0 50px !important; gap: 4px !important;
+  }
+  html[data-web] body.desk-manager .workspace > header > .header-actions { margin-left: 44px !important; }
+  html[data-web] body.desk-manager .workspace > header #more-toggle { width: 44px !important; height: 44px !important; min-height: 44px !important; margin-left: 0 !important; }
+  html[data-web] body.desk-manager #bar-slot .bot-bar :is(#bot-chat-toggle, #bot-pause) { height: 44px !important; min-height: 44px !important; }
+  html[data-web] body.desk-manager #bar-slot .bot-bar #bot-chat-toggle { width: 44px !important; }
+  html[data-web] body.desk-manager #bar-slot .bot-bar #bot-pause { margin-left: 0 !important; padding: 0 8px !important; font-size: var(--wg-t-xs) !important; }
+  /* 소리 정지: 휴대폰 방송에선 소리가 안 나서 멈출 것이 없다 */
+  html[data-web] body.desk-manager #bar-slot .bot-bar #bot-sounds { display: none !important; }
+
+  /* 탭 줄이 가리지 않게: 알림(토스트)·도우미 창은 탭 줄 위로 */
+  html[data-web] .manager-app #toast { bottom: calc(var(--web-tab-h) + 12px) !important; max-width: calc(100vw - 24px) !important; }
+  html[data-web] .hb-panel { left: 8px !important; right: 8px !important; bottom: calc(var(--web-tab-h) + 8px) !important; width: auto !important;
+    height: min(560px, calc(100dvh - var(--web-tab-h) - var(--web-head) - 16px)) !important; }
+
+  /* 이용권 안내 띠: 옆 여백을 줄여 두 줄로 */
+  html[data-web] .bot-notices { padding: 8px 12px 0 !important; }
+  html[data-web] .bot-notice-band { padding: 8px 8px 8px 14px; }
+  html[data-web] .bot-notice-band > span { flex-basis: 100%; }
+  html[data-web] .bot-notice-band button { min-height: 44px; }
+
+  /* 화면 머리: 이 화면 설정 찾기(작은 돋보기)는 제목 줄 오른쪽 끝에 — 혼자 한 줄을 쓰지 않게 */
+  html[data-web] body.desk-manager #content .page-head { position: relative; }
+  html[data-web] body.desk-manager #content .page-head > h1,
+  html[data-web] body.desk-manager #content .page-head > div:first-child { padding-right: 52px; }
+  html[data-web] body.desk-manager #content .page-head > .desk-find { position: absolute; top: 0; right: 0; margin: 0; }
+  html[data-web] body.desk-manager .desk-setting-search { width: 44px; height: 44px; padding: 0 13px; }
+  html[data-web] body.desk-manager .desk-setting-search:is(:focus-within, :has(input:not(:placeholder-shown))) { width: min(260px, calc(100vw - 32px)); }
+  html[data-web] body.desk-manager .desk-setting-search input { height: 42px; font-size: 16px; }
+
+  /* 하위 탭 줄(게임 여러 개 등): 화면 끝까지 밀어 넘기고, 오른쪽 끝을 흐리게 해 더 있다는 것을 보인다 */
+  html[data-web] body.desk-manager .family-tabs {
+    width: auto !important; max-width: 100%; margin: 8px 0 0 !important; padding: 2px 12px !important;
+    scroll-padding: 0 12px; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+  html[data-web] body.desk-manager .family-tabs::-webkit-scrollbar { display: none; }
+  html[data-web] body.desk-manager .family-tabs button { flex: none; min-height: 44px; }
+  html[data-web] body.desk-manager #content { padding: 16px 16px 24px !important; }
+}
+
+/* 작은 폰(430px 이하): 머리줄 ON AIR 등은 빨간 점 등만(글씨 없이 — 읽어 주는 이름은 그대로), 옆에 방송 시간 */
+@media (max-width: 430px) {
+  html[data-web] body[data-program=bot] .wg-seat { gap: 8px; }
+  html[data-web] body[data-program=bot] .wg-seat .wg-lamp-s { width: 24px; height: 24px !important; padding: 0 !important; gap: 0; justify-content: center; font-size: 0; letter-spacing: 0; }
+  html[data-web] body[data-program=bot] .wg-seat .wg-lamp-s::before { width: 8px; height: 8px; }
+  /* 봇 멈추기를 한 번 누른 4초("한 번 더 누르면 멈춰요")·멈춘 동안([봇 다시 켜기])은 글이 길어서 채팅 보기·방송 시간을 잠깐 비킨다 */
+  html[data-web] body.desk-manager #bar-slot .bot-bar:has(#bot-pause:is([data-armed=true], .primary)) #bot-chat-toggle { display: none !important; }
+  html[data-web] body.desk-manager #bar-slot .bot-bar:has(#bot-pause[data-armed=true]) .wg-seat-time { display: none; }
+}
+
+/* ⋯ 메뉴 줄도 손가락 크기(44px) */
+@media (max-width: 900px) {
+  html[data-web] body.desk-manager .more-menu :is(button, .wg-mi) { min-height: 44px; }
+  html[data-web] body.desk-manager .more-menu { max-height: calc(100dvh - var(--web-head) - var(--web-tab-h) - 8px); }
+}
+
+/* 상황판 아래 빠른 시작 단추 줄: 가운데 맞춤이라 넘치면 왼쪽 단추가 화면 밖으로 잘렸다 → 넘치면 왼쪽부터, 손가락으로 밀어 넘긴다(들어가면 그대로 가운데) */
+@media (max-width: 900px) {
+  html[data-web] body[data-program=bot] .wg-strip {
+    justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding-left: 16px; padding-right: 16px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  }
+  html[data-web] body[data-program=bot] .wg-strip::-webkit-scrollbar { display: none; }
+  html[data-web] body[data-program=bot] .wg-strip > :first-child { margin-left: auto; }
+  html[data-web] body[data-program=bot] .wg-strip > :last-child { margin-right: auto; }
+  html[data-web] body[data-program=bot] .wg-strip > * { flex: none; }
+}
+
+/* 머리줄 바로 아래 띠(web-band.js — PC 먼치킨이 맡음·봇 자리 가득). 자리 가득은 손볼 것 호박색, PC 가 맡음은 벽 한 단계(알림일 뿐). */
+html[data-web] .web-band { display: flex; flex-direction: column; gap: 2px; margin: 10px 20px 0; padding: 10px 14px; border-radius: var(--wg-r-m); background: var(--wg-warn-soft); color: var(--wg-warn); box-shadow: inset 0 0 0 1px var(--wg-warn-edge); font-size: var(--wg-t-xs); line-height: 1.5; word-break: keep-all; }
+html[data-web] .web-band[hidden] { display: none; }
+html[data-web] .web-band strong { font-size: var(--wg-t-sm); font-weight: 700; }
+html[data-web] .web-band[data-kind=pc] { background: var(--wg-wall); color: var(--wg-ink); box-shadow: inset 0 0 0 1px var(--wg-hair); }
+@media (max-width: 900px) {
+  html[data-web] .web-band { margin: 8px 12px 0; }
+}

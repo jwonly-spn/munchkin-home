@@ -1,0 +1,260 @@
+/* 먼치킨 송출 프로그램 — "화이트 갤러리" 테마 층 (2026-11-20, 송출 과제 2. 봇 0.22.0 의 wg-theme.css 와 같은 마감).
+   종이(따뜻한 흰색) 한 장 위에 먹색 글. 칸은 여백·가는 선·바탕 한 단계(벽)로 나눈다. 강조는 코발트 하나(지금 볼 것·초점), 상태 색(방송 중 빨강·잘됨 초록·손볼 것 호박)은 따로.
+   그림자는 떠 있는 것에만(고른 탭 · 메뉴 · 묻는 창 · 휴대폰).
+   · 송출 프로그램에서만: 모든 선택자가 body[data-program=studio] 로 시작한다. 표시는 theme.js(지난번 program — 첫 그림 전)와 studio-program.js setupStudioSide(상태를 받은 뒤)가 송출일 때만 붙인다.
+     통합판·봇·심사용에는 닿지 않는다(통합판 index.html 도 이 파일을 싣지만 표시가 없어 아무 규칙도 걸리지 않는다).
+   · 송출 창 넷(index · cue · bot-window · popup-overlay)이 tokens.css 바로 뒤에 싣는다 → 같은 무게의 tokens.css 규칙보다 늦게 와서 이긴다. 공유 CSS 의 값은 고치지 않는다.
+   · 색 값은 시안(작업 폴더 기획\갈아엎기-20261119\g-studio\tokens.css) = 봇 wg-theme.css 그대로. tests/split/wg-studio-theme.test.mjs 가 두 파일을 견주고 대비(글 4.5:1, 글 아닌 것 3:1)·범위를 잰다.
+   · 뒤 과제(윗줄·왼쪽 탭·가운데·팝업 …)는 --wg-* 이름과 아래 3절의 .wg-btn · .wg-sw 만 쓴다. 이미 있는 화면은 예전 이름(--surface·--ink·--line …)을 아래에서 다시 매겨 저절로 따라온다.
+   · 송출 범위 파일은 이 뒤에 /wg-studio*.css · /wg-popup-card.css 이름으로만 더한다(tests/split/design-tokens.test.mjs). */
+
+/* ── 1. 기준값: 밝게(송출의 처음 화면 — theme.js) ─────────────── */
+body[data-program=studio]{
+  /* 바탕 — 종이 · 벽(왼쪽 탭 줄·눌리는 것의 바탕) · 벽 위에 올렸을 때 */
+  --wg-paper:#FCFCFA;--wg-wall:#F4F4F1;--wg-wall-2:#EAEAE5;
+  /* 선 — 가는 선 · 조금 진한 선(단추 테·손잡이) */
+  --wg-hair:#E8E8E3;--wg-hair-2:#D6D6D0;
+  /* 글 — 먹(종이 16.7:1) · 덧글(종이 5.6 · 벽 5.2) · 글이 아닌 것(입력칸 테두리·꺼진 스위치 — 종이 3.3 · 벽 3.0) */
+  --wg-ink:#1B1B1D;--wg-ink-2:#66666B;--wg-ink-3:#8C8C91;--wg-on-ink:#FFFFFF;
+  /* 강조 코발트(종이 6.7:1) */
+  --wg-accent:#2347E0;--wg-accent-soft:#EEF1FD;--wg-accent-ink:#1A37B4;
+  /* 방송 중 — 글은 종이 위에서만(4.7:1. 벽 위는 4.4:1 이라 글이 아닌 것에만 — 벽 위 빨간 글은 --wg-danger) · 채움 · ON AIR 등 위→아래 · 옅은 바탕 · 번짐 */
+  --wg-air:#D92D20;--wg-air-fill:#D92D20;--wg-lamp-a:#DC3324;--wg-lamp-b:#C6261A;--wg-air-soft:#FDECEA;--wg-air-glow:rgba(217,45,32,.14);
+  --wg-danger:#B3261E;--wg-danger-edge:#E3A7A1;
+  /* 잘됨 · 소리 막대 · 손볼 것 */
+  --wg-ok:#18794E;--wg-ok-soft:#E6F4EC;--wg-meter:#1F9D64;
+  --wg-warn:#8A5A00;--wg-warn-soft:#FBF3DC;--wg-warn-edge:#EAD8A4;
+  /* 그림자 — 떠 있는 것에만: tile(고른 탭·작은 장) · lift(메뉴·휴대폰) · pop(묻는 창·알림) */
+  --wg-tile:0 0 0 1px rgba(27,27,29,.05),0 1px 2px rgba(27,27,29,.06),0 6px 14px -6px rgba(27,27,29,.12);
+  --wg-lift:0 0 0 1px rgba(27,27,29,.05),0 1px 2px rgba(27,27,29,.05),0 12px 28px -12px rgba(27,27,29,.18);
+  --wg-pop:0 0 0 1px rgba(27,27,29,.06),0 2px 4px rgba(27,27,29,.05),0 24px 48px -16px rgba(27,27,29,.28);
+  /* 가운데 무대(시청 화면 뒤 바탕, 위→아래) · 휴대폰 틀 */
+  --wg-stage-a:#F8F8F5;--wg-stage-b:#EFEFEB;--wg-stage-c:#E6E6E1;
+  --wg-phone-a:#2C2D32;--wg-phone-b:#101114;
+  /* 단추 — 흰 바탕 + 1px --wg-hair-2 테 + 옅은 그림자 · 주 단추는 먹색 채움 */
+  --wg-btn:#FFFFFF;--wg-btn-hover:#F6F6F3;--wg-btn-edge:0 1px 2px rgba(27,27,29,.06);
+  --wg-btn-primary-edge:inset 0 1px 0 rgba(255,255,255,.14),0 8px 16px -8px rgba(27,27,29,.5);--wg-btn-primary-hover:brightness(1.25);
+  /* 스위치 — 켜짐은 초록(흰 손잡이 5.4:1), 꺼짐은 --wg-ink-3 */
+  --wg-switch-on:#18794E;--wg-scroll:#D6D6D0;--wg-scroll-hover:#8C8C91;
+  /* 글꼴 — Pretendard(JunSans, refined-theme.css) 하나 */
+  --wg-font:JunSans,'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;
+  /* 글자 계단: 13 덧글 · 15 본문 · 17 칸 제목 · 20 읽을 숫자 / 둥글기 8 · 10 · 14 */
+  --wg-t-xs:13px;--wg-t-sm:15px;--wg-t-md:17px;--wg-t-lg:20px;
+  --wg-r-s:8px;--wg-r-m:10px;--wg-r-l:14px;--wg-r-pill:999px;
+  --wg-ease:cubic-bezier(.2,0,0,1);--wg-spring:cubic-bezier(.2,.9,.25,1.15);
+
+  /* ── 예전 이름 다시 매기기(tokens.css 1절과 같은 이름 — 봇 wg-theme.css 와 같은 값) ──
+     칸 바깥·칸 = 종이(칸은 가는 선으로만 나뉜다) · 한 단계 다른 칸 = 벽 · 예전 "강조"(주 단추·고른 것)는 먹색 — 코발트는 초점 고리와 "지금 볼 것"에만 */
+  --well:#EAEAE5;--bg:#FCFCFA;--canvas:#FCFCFA;--surface:#FCFCFA;--paper:#FCFCFA;--soft:#F4F4F1;--paper-3:#FFFFFF;--paper-4:#EAEAE5;
+  /* 예전 --ink-3 은 글자색으로 쓰인다 → 덧글 색(4.5:1). 시안의 '글이 아닌 것' 회색은 --wg-ink-3 */
+  --ink:#1B1B1D;--muted:#66666B;--ink-3:#66666B;
+  --line:#E8E8E3;--rule-soft:#E8E8E3;--field-line:#8C8C91;
+  --accent:#1B1B1D;--blue:#1B1B1D;--accent-wash:#1B1B1D0f;--blue-soft:#EAEAE5;--design-on-accent:#FFFFFF;--on-accent:var(--design-on-accent);--design-focus:#2347E0;
+  --jb-q:#EEF1FD;--jb-q-ink:#1A37B4;--desk-shadow:none;
+  --switch-off:#8C8C91;--switch-knob:#FFFFFF;
+  /* 잘됨 글(--good-ink)은 한 단계 진하게: 송출은 이 글이 --well · --paper-4 · --blue-soft(#EAEAE5 — 소리 칸 "잘 나가요") 위에도 놓인다. 봇 값 #18794E 는 거기서 4.48:1 → #17754B 4.72:1(종이 5.5 · 벽 5.2). --wg-ok 는 봇과 같게 그대로 */
+  --good:#18794E;--good-ink:#17754B;--good-soft:#E6F4EC;
+  --warn:#8A5A00;--warn-ink:#8A5A00;--warn-soft:#FBF3DC;
+  --bad:#D92D20;--bad-ink:#B3261E;--bad-soft:#FDECEA;--bad-line:#E3A7A1;
+  --live:#D92D20;--live-ink:#B3261E;--live-text:#B3261E;--live-soft:#FDECEA;--on-live:#FFFFFF;
+  /* 소리 막대의 보통 구간(주의 · 넘침 색 --meter-hot · --meter-clip 은 tokens.css 그대로) */
+  --meter-ok:#1F9D64;
+  /* 모서리 · 글자 크기(본문 15px · 덧글 13px · 칸 제목 17px) */
+  --radius-sm:8px;--radius:10px;--radius-md:12px;--radius-lg:14px;--radius-ctl:8px;
+  --text-xs:13px;--text-sm:15px;--text-md:15px;--text-lg:17px;--text-xl:20px;
+  --text-cap:13px;--text-ui:15px;--text-chat:15px;--text-head:17px;
+  /* 누르는 곳 32px 이상: 작은 단추(tokens.css 2절 min-height:var(--control-h-sm), 예전 24px)도 송출에서는 32px */
+  --control-h:32px;--control-h-sm:32px;
+  font-family:var(--wg-font);font-size:var(--wg-t-sm);color-scheme:light}
+
+/* ── 1-2. 기준값: 어둡게(지금 방식 그대로 body[data-theme=on] — ⋯ 메뉴에서 고른 사람만) ── */
+body[data-program=studio][data-theme=on]{
+  --wg-paper:#17171A;--wg-wall:#202024;--wg-wall-2:#2A2A2F;
+  --wg-hair:#2A2A2F;--wg-hair-2:#3A3A40;
+  --wg-ink:#F2F2EE;--wg-ink-2:#A9A9AE;--wg-ink-3:#7C7C83;--wg-on-ink:#17171A;
+  --wg-accent:#8FA6FF;--wg-accent-soft:#1F2647;--wg-accent-ink:#B9C6FF;
+  --wg-air:#FF7A6E;--wg-air-fill:#D92D20;--wg-lamp-a:#DC3324;--wg-lamp-b:#C6261A;--wg-air-soft:#3A1C19;--wg-air-glow:rgba(240,89,77,.22);
+  --wg-danger:#FF8A80;--wg-danger-edge:#7A3A34;
+  --wg-ok:#5FCB98;--wg-ok-soft:#16302A;--wg-meter:#3FBF86;
+  --wg-warn:#F0C465;--wg-warn-soft:#332912;--wg-warn-edge:#5E4B1C;
+  --wg-tile:0 0 0 1px rgba(255,255,255,.06),0 6px 14px -6px rgba(0,0,0,.6);
+  --wg-lift:0 0 0 1px rgba(255,255,255,.07),0 12px 28px -12px rgba(0,0,0,.7);
+  --wg-pop:0 0 0 1px rgba(255,255,255,.08),0 24px 48px -16px rgba(0,0,0,.8);
+  --wg-stage-a:#121214;--wg-stage-b:#0E0E10;--wg-stage-c:#0A0A0B;
+  --wg-phone-a:#3A3B41;--wg-phone-b:#1C1D21;
+  --wg-btn:#202024;--wg-btn-hover:#2A2A2F;--wg-btn-edge:0 0 0 0 rgba(0,0,0,0);
+  --wg-btn-primary-edge:0 8px 16px -8px rgba(0,0,0,.6);--wg-btn-primary-hover:brightness(.92);
+  --wg-switch-on:#18794E;--wg-scroll:#3A3A40;--wg-scroll-hover:#7C7C83;
+
+  --well:#0E0E10;--bg:#17171A;--canvas:#17171A;--surface:#17171A;--paper:#17171A;--soft:#202024;--paper-3:#202024;--paper-4:#2A2A2F;
+  --ink:#F2F2EE;--muted:#A9A9AE;--ink-3:#A9A9AE;
+  --line:#2A2A2F;--rule-soft:#2A2A2F;--field-line:#7C7C83;
+  --accent:#F2F2EE;--blue:#F2F2EE;--accent-wash:#F2F2EE14;--blue-soft:#2A2A2F;--design-on-accent:#17171A;--design-focus:#8FA6FF;
+  --jb-q:#1F2647;--jb-q-ink:#B9C6FF;--desk-shadow:none;
+  --switch-off:#7C7C83;--switch-knob:#FFFFFF;
+  --good:#5FCB98;--good-ink:#5FCB98;--good-soft:#16302A;
+  --warn:#F0C465;--warn-ink:#F0C465;--warn-soft:#332912;
+  --bad:#FF7A6E;--bad-ink:#FF8A80;--bad-soft:#3A1C19;--bad-line:#7A3A34;
+  --live:#D92D20;--live-ink:#FF8A80;--live-text:#FF8A80;--live-soft:#3A1C19;--on-live:#FFFFFF;
+  --meter-ok:#3FBF86;
+  color-scheme:dark}
+
+/* ── 2. 글 ─────────────────────────────────────────────────
+   본문 15px · 덧글 13px. 무게를 낮춰(:where) 화면이 따로 정한 크기는 그대로 이긴다 — 칸마다의 크기는 뒤 과제가 그 칸을 그릴 때 정한다. */
+body[data-program=studio] :where(button,input,select,textarea){font-family:var(--wg-font)}
+body[data-program=studio] :where(small,.hint,.eyebrow,.pill,kbd,th){font-size:var(--text-xs)}
+body[data-program=studio] ::selection{background:var(--wg-accent-soft);color:var(--wg-ink)}
+
+/* ── 3. 초점 고리: 코발트 3px ───────────────────────────── */
+body[data-program=studio] :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--wg-accent)!important;outline-offset:2px}
+
+/* ── 4. 단추 ──────────────────────────────────────────────
+   4-1. 지금 있는 단추: 테만(--btn-line 은 주·위험 단추가 tokens.css 에서 정한 값 그대로). 주 단추는 tokens.css 가 var(--accent)/var(--on-accent) 로 칠한다
+        → 위에서 --accent 를 먹색으로 매겨 먹색 채움 + 흰 글이 된다. 바탕·그림자는 모든 단추에 걸지 않는다(글처럼 생긴 단추가 상자가 된다). */
+body[data-program=studio] :where(button){border-color:var(--btn-line,var(--wg-hair-2))}
+body[data-program=studio] :where(button):not(:disabled):hover{border-color:var(--btn-line,var(--wg-hair-2))}
+body[data-program=studio] :where(.ui-btn--primary,button.primary,button.live,#savePreset){box-shadow:var(--wg-btn-primary-edge)}
+body[data-program=studio] :where(.ui-btn--primary,button.primary,button.live,#savePreset):not(:disabled):hover{box-shadow:var(--wg-btn-primary-edge);filter:var(--wg-btn-primary-hover)}
+body[data-program=studio] :where(button:disabled){box-shadow:none}
+/* 4-2. 새 화면(뒤 과제)이 쓰는 단추 3단 — 시안 src\base.css · more.css 의 .btn 을 범위와 이름(.wg-btn)만 바꿔 옮김.
+        보통 = 벽 · 먹(--ink, 주) · 테두리(--line, 종이 + 가는 테) · 글(--quiet) / 크기 36 · 작게 32 · 그림만(--icon) */
+body[data-program=studio] .wg-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;min-height:0;padding:0 12px;border:0;border-radius:var(--wg-r-m);background:var(--wg-wall);color:var(--wg-ink);font-weight:550;white-space:nowrap;cursor:pointer;transition:background-color .12s var(--wg-ease),transform .08s}
+body[data-program=studio] .wg-btn:not(:disabled):hover{background:var(--wg-wall-2)}
+body[data-program=studio] .wg-btn:not(:disabled):active{transform:scale(.98)}
+body[data-program=studio] .wg-btn--quiet{background:transparent}
+body[data-program=studio] .wg-btn--quiet:not(:disabled):hover{background:var(--wg-wall)}
+body[data-program=studio] .wg-btn--ink{background:var(--wg-ink);color:var(--wg-on-ink);font-weight:650}
+body[data-program=studio] .wg-btn--ink:not(:disabled):hover{background:var(--wg-ink);filter:var(--wg-btn-primary-hover)}
+body[data-program=studio] .wg-btn--line{background:var(--wg-paper);box-shadow:inset 0 0 0 1px var(--wg-hair-2),var(--wg-btn-edge);font-weight:600}
+body[data-program=studio] .wg-btn--line:not(:disabled):hover{background:var(--wg-wall)}
+body[data-program=studio] .wg-btn--sm{height:32px;padding:0 10px;font-size:var(--wg-t-xs);border-radius:var(--wg-r-s)}
+body[data-program=studio] .wg-btn--icon{width:36px;padding:0}
+body[data-program=studio] .wg-btn--icon.wg-btn--sm{width:32px}
+body[data-program=studio] .wg-btn:is(:disabled,[aria-disabled=true]){background:var(--wg-wall);color:var(--wg-ink-2);box-shadow:none;filter:none;cursor:not-allowed}
+
+/* ── 5. 입력칸: 종이 바탕 + --wg-ink-3 테(3:1), 고르면 코발트 ── */
+body[data-program=studio] :where(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){background:var(--wg-paper);color:var(--wg-ink);border-color:var(--field-line)}
+body[data-program=studio] :where(input:focus:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select:focus,textarea:focus){border-color:var(--wg-accent)}
+body[data-program=studio] :is(input,textarea)::placeholder{color:var(--wg-ink-2);opacity:1}
+
+/* ── 6. 탭: 벽 묶음 안에서 고른 탭만 종이 한 장(떠 있음) ──── */
+body[data-program=studio] :where(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs){background:var(--wg-wall);border-radius:var(--wg-r-m)}
+body[data-program=studio] :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button){border-radius:var(--wg-r-s);color:var(--wg-ink-2);font-weight:500}
+body[data-program=studio] :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])),
+body[data-program=studio] :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])):not(:disabled):hover{background:var(--wg-paper);color:var(--wg-ink);font-weight:650;box-shadow:var(--wg-tile)}
+body[data-program=studio][data-theme=on] :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])),
+body[data-program=studio][data-theme=on] :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])):not(:disabled):hover{background:var(--wg-wall-2);box-shadow:var(--wg-tile)}
+
+/* ── 7. 알약(작은 꼬리표): 상태 색(.pill.warn · .badge.ok …)을 덮지 않게 :where 로 낮춘다 ── */
+body[data-program=studio] :where(.pill,.badge):where(:not(.hot)){background:var(--wg-wall);color:var(--wg-ink-2);border-color:transparent;border-radius:var(--wg-r-pill)}
+body[data-program=studio] :where(.badge.hot,.command-state.live,.ui-badge--live){background:linear-gradient(180deg,var(--wg-lamp-a),var(--wg-lamp-b));color:#fff;border-radius:var(--wg-r-pill)}
+body[data-program=studio] :where(.ui-badge--good,.ui-badge--warn,.ui-badge--bad){border-radius:var(--wg-r-pill)}
+
+/* ── 8. 스위치: 켜짐 초록 · 흰 손잡이 — 켜짐/꺼짐을 색만으로 말하지 않는다 ──
+   8-1. 지금 있는 스위치(.toggle-row input — tokens.css 6절): 켜짐 바탕만 초록으로(자리·크기 그대로). */
+body[data-program=studio] :where(.toggle-row input:checked){background:var(--wg-switch-on)}
+/* 8-2. 새 화면(뒤 과제)이 쓰는 스위치 — 시안 .sw 를 범위와 이름(.wg-sw)만 바꿔 옮김.
+        <button class="wg-sw" role="switch" aria-checked="true|false"><i></i><span>이름</span><em>켜짐|꺼짐</em></button> — <em> 의 글은 화면 코드가 상태에 맞춰 적는다. */
+body[data-program=studio] .wg-sw{display:inline-flex;align-items:center;gap:8px;height:36px;min-height:0;padding:0 10px;border:0;border-radius:var(--wg-r-m);background:transparent;color:var(--wg-ink);font-weight:550;white-space:nowrap;cursor:pointer}
+body[data-program=studio] .wg-sw:not(:disabled):hover{background:var(--wg-wall)}
+body[data-program=studio] .wg-sw i{position:relative;flex:none;width:32px;height:20px;border-radius:10px;background:var(--wg-ink-3);transition:background-color .2s var(--wg-ease)}
+body[data-program=studio] .wg-sw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s var(--wg-ease)}
+body[data-program=studio] .wg-sw[aria-checked=true] i{background:var(--wg-switch-on)}
+body[data-program=studio] .wg-sw[aria-checked=true] i::after{transform:translateX(12px)}
+body[data-program=studio] .wg-sw em{font-style:normal;color:var(--wg-ink-2);font-weight:550}
+body[data-program=studio] .wg-sw[aria-checked=true] em{color:var(--wg-ok);font-weight:650}
+body[data-program=studio] .wg-sw:is(:disabled,[aria-disabled=true]){cursor:not-allowed}
+body[data-program=studio] .wg-sw:is(:disabled,[aria-disabled=true]) span{color:var(--wg-ink-2)}
+
+/* ── 9. 떠 있는 것: 메뉴는 lift, 묻는 창은 pop — 선 대신 그림자의 1px 테 ── */
+body[data-program=studio] :where(.more-menu,.calm-more-menu,.dock-more-menu){background:var(--wg-btn);border-color:transparent;box-shadow:var(--wg-lift)}
+body[data-program=studio] dialog{background:var(--wg-paper);color:var(--wg-ink);border-color:transparent;border-radius:var(--wg-r-l);box-shadow:var(--wg-pop)}
+body[data-program=studio] :where(th){background:var(--wg-wall);color:var(--wg-ink-2)}
+
+/* ── 10. 스크롤 막대: 가늘게, 손잡이만 ───────────────────── */
+body[data-program=studio] ::-webkit-scrollbar{width:10px;height:10px}
+body[data-program=studio] ::-webkit-scrollbar-track{background:transparent}
+body[data-program=studio] ::-webkit-scrollbar-thumb{background:var(--wg-scroll);border:3px solid transparent;border-radius:999px;background-clip:padding-box}
+body[data-program=studio] ::-webkit-scrollbar-thumb:hover{background:var(--wg-scroll-hover);border:3px solid transparent;background-clip:padding-box}
+body[data-program=studio] ::-webkit-scrollbar-corner{background:transparent}
+
+/* ── 11. 움직임: 색이 바뀌는 짧은 한 번뿐(계속 도는 것 없음). 줄이기를 켰으면 바로 ─── */
+body[data-program=studio] :where(button,input,select,textarea){transition:background-color .12s var(--wg-ease),border-color .12s var(--wg-ease),box-shadow .12s var(--wg-ease)}
+@media (prefers-reduced-motion:reduce){
+  body[data-program=studio] :where(button,input,select,textarea),body[data-program=studio] .wg-btn,body[data-program=studio] .wg-sw i,body[data-program=studio] .wg-sw i::after{transition:none}
+}
+
+/* ── 12. 고대비(Windows 고대비 테마 = forced-colors) — 2026-11-21 접근성 고침 1 ──────────
+   보통 화면의 테두리 · 고른 표시 · 소리 막대 · 스위치는 그림자(box-shadow) · 그라데이션 · 바탕색으로 그린다. 고대비에서는 브라우저가 그 셋을 지워
+   단추가 글처럼 보이고 무엇을 골랐는지 · 소리 막대가 안 보였다(지금 공개판은 진짜 선이라 보였다). 이 절은 고대비일 때만 걸린다 — 보통 화면은 한 점도 바뀌지 않는다.
+   · 선은 진짜 border(시스템 색 ButtonText · CanvasText). 고른 것은 바탕 Highlight + 글 HighlightText(Windows 목록 · 탭의 고른 모양). 꺼진 것은 GrayText.
+   · 소리 막대 · 스위치는 forced-color-adjust:none 으로 직접 그린다(시스템 색만 쓴다 — 고대비 색 바꾸기를 끄는 대신 같은 색을 손으로 고른다).
+   · !important: 칸마다 더 무거운 선택자가 border:0 · box-shadow 로 칠해 두어서 고대비 덮개가 그 위에 와야 한다. 초점 고리(3절 outline)는 건드리지 않는다.
+   · 휴대폰 틀은 자리 셈(studio-layout.js BEZEL — padding 10px)이 바뀌지 않게 선을 outline 으로(안쪽). 후원 카드(투명 알림 창)는 wg-popup-card.css 끝. */
+@media (forced-colors:active){
+  /* 12-1. 누르는 것 · 펼침 · 입력 칸: 1px 선 */
+  body[data-program=studio] :is(button,summary,select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=hidden])){border:1px solid ButtonText!important}
+  body[data-program=studio] :is(button,summary,select,textarea,input):is(:disabled,[aria-disabled=true]){border-color:GrayText!important;color:GrayText!important}
+  /* 글처럼 생긴 것(메뉴 줄 · 채팅 이름 · ☆ · 채팅 입력 글 칸)은 상자를 씌우지 않는다 — 입력 칸은 감싼 칸에 선 + 초점이면 Highlight 고리(보통 화면의 초점 표시는 그림자라 사라진다) */
+  body[data-program=studio] :is(.dock-more-menu .wg-mi,.wg-vbar-menu .wg-vbar-item,.chat-message .chat-person,button.fc-star,.chat-composer textarea){border-style:none!important}
+  body[data-program=studio] .dock .chat-foot .chat-composer{border:1px solid ButtonText!important}
+  body[data-program=studio] .dock .chat-foot .chat-composer:focus-within{outline:2px solid Highlight!important;outline-offset:1px}
+  body[data-program=studio] :is(.wg-mi,.wg-vbar-item):is(:hover,:focus-visible):not([aria-disabled=true]){forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
+  body[data-program=studio] :is(.wg-mi,.wg-vbar-item):is(:hover,:focus-visible):not([aria-disabled=true]) *:not(.wg-mi-sw){color:HighlightText!important}
+  body[data-program=studio] :is(.wg-mi,.wg-vbar-item)[aria-disabled=true]{color:GrayText!important}
+  /* 12-2. 고른 것: 눌림 · 고름 · 지금 쪽 · (탭 묶음의) active · on — 바탕 Highlight, 안의 글 · 그림도 HighlightText(숫자 딱지 · 표시 점은 따로 12-3).
+     Highlight 바탕에는 forced-color-adjust:none — 고대비는 글 뒤에 Canvas 색 받침(backplate)을 깔아 HighlightText 글이 흰 상자로 지워졌다(잼). 색은 모두 시스템 색으로 적는다 */
+  body[data-program=studio] :is(button,[role=tab]):is([aria-pressed=true],[aria-selected=true],[aria-current=page]):not(.fc-star,.chat-person),
+  body[data-program=studio] :is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button:is(.active,.on){forced-color-adjust:none;background:Highlight!important;color:HighlightText!important;border-color:Highlight!important}
+  body[data-program=studio] :is(button,[role=tab]):is([aria-pressed=true],[aria-selected=true],[aria-current=page]):not(.fc-star,.chat-person) *:not(.dock-tab-badge,.fc-tab-badge,.wg-badge,.wg-tab-mark),
+  body[data-program=studio] :is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button:is(.active,.on) *:not(.dock-tab-badge,.fc-tab-badge,.wg-badge,.wg-tab-mark){color:HighlightText!important}
+  /* 고르는 알약(라이브 토픽 · 공개 범위 · 구독 플랜 — label 안 숨은 동그라미): 알약마다 선, 고른 알약은 Highlight */
+  body[data-program=studio] label:has(> input[type=radio]){border:1px solid ButtonText!important}
+  body[data-program=studio] label:has(> input[type=radio]:checked){forced-color-adjust:none;background:Highlight!important;color:HighlightText!important;border-color:Highlight!important}
+  body[data-program=studio] label:has(> input[type=radio]:checked) *{color:HighlightText!important}
+  /* 밑줄로 고른 것을 말하던 탭(채팅 탭 · 봇 탭)의 ::after 밑줄은 바탕이 대신한다 */
+  body[data-program=studio] :is(.studio-tabs button,.bp .bp-tabs>.bp-tab)::after{display:none}
+  /* 12-3. 숫자 딱지 · 탭 표시(소리 일 ! · 봇 켜짐 점 · 꺼짐 고리) */
+  body[data-program=studio] :is(.dock-tab-badge,.fc-tab-badge,.wg-badge){border:1px solid CanvasText!important;background:Canvas!important;color:CanvasText!important}
+  body[data-program=studio] .wg-tab-mark[data-mark=bang]{border:1px solid CanvasText!important}
+  body[data-program=studio] .wg-tab-mark[data-mark=on]{forced-color-adjust:none;background:CanvasText!important;box-shadow:0 0 0 2px Canvas}
+  body[data-program=studio] .wg-tab-mark[data-mark=off]{forced-color-adjust:none;background:Canvas!important;border:2px solid CanvasText!important;box-shadow:none}
+  /* 12-4. 스위치 넷(새 스위치 .wg-sw · ⋯ 스위치 줄 · 판 안 .toggle-row · 팝업 알림 고르기): 꺼짐 = 빈 칸 + 선 + 손잡이 CanvasText, 켜짐 = Highlight + 손잡이 HighlightText. 켜짐/꺼짐 글은 그대로 옆에 */
+  body[data-program=studio] :is(.wg-sw i,.wg-mi-sw,.toggle-row input,dialog.popup-picker .popup-picker-row input){forced-color-adjust:none;background:Canvas!important;border:1px solid CanvasText!important}
+  body[data-program=studio] :is(.wg-sw i,.wg-mi-sw)::after,body[data-program=studio] :is(.toggle-row input,dialog.popup-picker .popup-picker-row input)::before{forced-color-adjust:none;background:CanvasText!important;box-shadow:none!important}
+  body[data-program=studio] :is(.wg-sw[aria-checked=true] i,.wg-mi[aria-checked=true] .wg-mi-sw,.toggle-row input:checked,dialog.popup-picker .popup-picker-row input:checked){background:Highlight!important;border-color:Highlight!important}
+  body[data-program=studio] :is(.wg-sw[aria-checked=true] i,.wg-mi[aria-checked=true] .wg-mi-sw)::after,body[data-program=studio] :is(.toggle-row input:checked,dialog.popup-picker .popup-picker-row input:checked)::before{background:HighlightText!important}
+  body[data-program=studio] :is(.toggle-row input,dialog.popup-picker .popup-picker-row input):disabled{border-color:GrayText!important}
+  body[data-program=studio] dialog.popup-picker .popup-picker-row input::after{forced-color-adjust:auto}
+  /* 12-5. 소리 막대: 채운 만큼 Highlight · 빈 칸 Canvas · 테두리 CanvasText. 눈금 · 마디 무늬(벽 색)는 시스템 색으로/숨김 */
+  body[data-program=studio] .vm-bar{forced-color-adjust:none;background:Highlight!important;outline:1px solid CanvasText!important;outline-offset:0!important}
+  body[data-program=studio] .vm-bar>i{background:Canvas!important}
+  body[data-program=studio] .vm-bar::after{display:none}
+  body[data-program=studio] .vm::before{forced-color-adjust:none;background:linear-gradient(CanvasText,CanvasText) 0 25%/100% 1px no-repeat,linear-gradient(CanvasText,CanvasText) 0 50%/100% 1px no-repeat,linear-gradient(CanvasText,CanvasText) 0 75%/100% 1px no-repeat}
+  body[data-program=studio] .vm-bar[data-state=off]{background:repeating-linear-gradient(135deg,GrayText 0 2px,Canvas 2px 6px)!important;outline-color:GrayText!important}
+  body[data-program=studio] .viewer-meters[data-state=cut] .vm[data-kind=mic] .vm-bar{outline:3px solid CanvasText!important;box-shadow:none!important}
+  /* 송출 막대(크기 없이 상태만): 잘 나가요 = Highlight 빗금 · 소리 없음 = 채움 · 소리 끊김 = 성긴 빗금 · 방송 전 = 회색 — 상태 글은 아래 글이 말한다 */
+  body[data-program=studio] .vm[data-kind=out] .vm-bar{background:repeating-linear-gradient(135deg,CanvasText 0 4px,Canvas 4px 8px)!important;outline:1.5px solid CanvasText!important}
+  body[data-program=studio] .vm[data-kind=out] .vm-bar[data-state=ok]{background:repeating-linear-gradient(135deg,Highlight 0 4px,Canvas 4px 8px)!important;outline-color:Highlight!important}
+  body[data-program=studio] .vm[data-kind=out] .vm-bar[data-state=quiet]{background:CanvasText!important}
+  body[data-program=studio] .vm[data-kind=out] .vm-bar[data-state=cut]{background:repeating-linear-gradient(135deg,CanvasText 0 2px,Canvas 2px 9px)!important;outline-width:3px!important}
+  body[data-program=studio] .vm[data-kind=out] .vm-bar[data-state=idle]{background:Canvas!important;outline-color:GrayText!important}
+  /* 12-6. 상태 표시창(ON AIR 등 · 꼬리) · 사고 알림 띠 · 업데이트 띠 */
+  body[data-program=studio] .lcd-live{border:2px solid CanvasText!important}
+  body[data-program=studio] .lcd .rec{forced-color-adjust:none;background:CanvasText!important}
+  body[data-program=studio] .lcd-tail{border:2px solid CanvasText!important}
+  body[data-program=studio] .lcd-tail[data-level=warn]{border-width:1px!important}
+  body[data-program=studio] .live-alerts{border:2px solid CanvasText!important}
+  body[data-program=studio] .live-alerts[data-level=warn]{border-width:1px!important}
+  body[data-program=studio] :is(.live-alert,.cpu-band)::before{border:2px solid CanvasText;box-sizing:border-box}
+  body[data-program=studio] :is(.live-alert,.cpu-band)::after{forced-color-adjust:none;background:CanvasText!important}
+  body[data-program=studio] .update-banner{border:1px solid CanvasText!important}
+  body[data-program=studio] .update-banner.urgent{border-width:2px!important}
+  body[data-program=studio] .update-banner::before{forced-color-adjust:none;background:CanvasText!important}
+  /* 12-7. 떠 있는 것(메뉴 · 묻는 창) · 칸 나눔 선(윗줄 아래 · 도구 줄 위 · 채팅 머리 아래) · 휴대폰 틀 */
+  body[data-program=studio] :is(.dock-more-menu,.wg-vbar-menu,#chatMenu,.quick-popup,dialog,.wg-news-tip){border:1px solid CanvasText!important}
+  body[data-program=studio] .dock-top{border-bottom:1px solid CanvasText!important}
+  body[data-program=studio] .viewer-bar{border-top:1px solid CanvasText!important}
+  body[data-program=studio] .dock-panel[data-panel=chat]>.dock-head{border-bottom:1px solid CanvasText!important}
+  body[data-program=studio] .viewer-slot{outline:2px solid CanvasText!important;outline-offset:-2px}
+}

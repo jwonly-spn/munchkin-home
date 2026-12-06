@@ -1,0 +1,154 @@
+/* 차분한 화면 정리(2026-11-07) · 설정·인사·소리(기본 설정·애청지수·TTS·감사 인사·매니저·스푼 연결·기록 잇기·가져오기·사용 승인·운영) 전용 스타일. 공통 조각은 calm.css. */
+
+/* ── 입장 설정·지정 인사: "입장 알림을 받고 있어요" 한 줄은 회색 큰 띠 대신 작은 알약 ── */
+body.desk-manager #content .st-status{display:flex;width:fit-content;max-width:100%;margin:0 0 10px;padding:4px 12px;border-radius:999px;font-size:12.5px;line-height:1.5;background:var(--soft)}
+body.desk-manager #content .st-status[hidden]{display:none}
+body.desk-manager #content .st-status[data-tone=todo]{border-radius:12px;padding:8px 12px}
+/* "세부 설정"(자주 안 바꾸는 칸)은 ⚙ 표시 */
+/* 세부 설정 접는 칸: 펼침 표시는 공통 꺾쇠(tokens.css 10. 접는 칸) — 예전 ⚙ 그림 문자 + ▶ 세모 대신 */
+
+/* ── 효과음·TTS ── */
+/* 목소리 탭: 무료 고급 목소리·Azure 접는 칸 */
+body.desk-manager #content .st-voice-fold{margin:10px 0 0}
+body.desk-manager #content .st-voice-fold>summary{padding:10px 14px}
+body.desk-manager #content .st-voice-fold>.calm-fold-body{padding:2px 14px 14px}
+body.desk-manager #content .st-voice-fold .panel-inset{margin:0;padding:0;border:0;background:none}
+.st-tts-line{margin:2px 0 8px!important;font-size:12.5px!important;line-height:1.6!important}
+.st-tts-line .calm-tag{margin-right:4px;vertical-align:1px}
+.st-tts-small{margin:8px 0 0!important}
+.st-tts-small small{font-size:12px;line-height:1.5}
+.st-tts-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 8px}
+.st-tts-row>.field{display:flex!important;flex-direction:row;align-items:center;gap:8px;margin:0;min-width:0}
+.st-tts-row>.field>span{white-space:nowrap}
+.st-tts-row>.field>select{min-width:0;max-width:280px}
+.st-tts-row>span.muted{font-size:12.5px;min-width:0}
+.st-azure-key{flex-wrap:wrap}
+.st-azure-key input{flex:1 1 220px;max-width:320px!important;min-width:0}
+.st-azure-key select{flex:0 1 auto;max-width:260px}
+#tts-azure>label.field{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0 0 4px}
+#tts-azure>label.field>select{max-width:300px}
+#tts-azure details.azure-guide{margin-top:6px}
+/* 후원 읽어 주기(TTS) 탭: 시험 재생 줄 + 지금 상태 */
+body.desk-manager #content .st-tts-tools{gap:2px}
+body.desk-manager #content .st-tts-tools .st-tts-row{margin:0 0 6px}
+.st-tts-state{display:grid;gap:2px;padding:8px 12px;border-radius:10px;background:var(--soft)}
+.st-tts-state p{margin:0;font-size:12.5px;line-height:1.55}
+.st-tts-state p:empty{display:none}
+.st-tts-state:not(:has(p:not(:empty))){display:none}
+
+/* ── 사용 승인 ── */
+body.desk-manager #content .acc-key{flex-wrap:nowrap;max-width:460px}
+body.desk-manager #content .acc-key input{flex:1 1 auto;min-width:0;width:auto}
+body.desk-manager #content .acc-key button{flex:none}
+.acc-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 10px}
+body.desk-manager #content .acc-bar .tabs{margin:0}
+.acc-bar .toolbar{margin:0;flex:0 1 420px;min-width:0}
+.acc-bar .toolbar input{flex:1 1 auto;min-width:0}
+body.desk-manager #content #follow-admin .panel-head{flex-wrap:wrap;align-items:center}
+body.desk-manager #content #follow-admin .panel-head>.toolbar,body.desk-manager #content .acc-bar .toolbar{flex-wrap:nowrap;margin:0;flex:0 1 400px;min-width:0}
+body.desk-manager #content #follow-admin .panel-head>.toolbar input,body.desk-manager #content .acc-bar .toolbar input{flex:1 1 auto;width:auto;min-width:0;max-width:none}
+body.desk-manager #content #follow-admin .panel-head>.toolbar button,body.desk-manager #content .acc-bar .toolbar button{flex:none}
+#follow-admin h2{display:flex;align-items:center;gap:6px}
+/* 숫자 칸은 작은 한 줄로(큰 카드 네 개 대신) */
+body.desk-manager #content #access-settings .stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+body.desk-manager #content #access-settings .stats .stat{display:flex;align-items:baseline;gap:8px;min-height:0;padding:6px 14px;border-radius:999px}
+body.desk-manager #content #access-settings .stats .stat span{font-size:12.5px}
+body.desk-manager #content #access-settings .stats .stat strong{font-size:16px;line-height:1.3}
+/* 목록 줄: 메모 칸·단추를 작게 */
+body.desk-manager #content :is(#access-list,#follow-list) td :is(input:not([type=checkbox]),button){min-height:32px;padding:4px 10px;font-size:13px}
+body.desk-manager #content :is(#access-list,#follow-list) td{padding-top:6px;padding-bottom:6px}
+body.desk-manager #content #access-list td:last-child{white-space:nowrap}
+body.desk-manager #content :is(#access-list,#follow-list) :is(th,td){white-space:nowrap}
+body.desk-manager #content :is(#access-list,#follow-list) td input:not([type=checkbox]){min-width:110px}
+/* 좁은 창: 덜 중요한 칸(신청 날짜·기기 수·처음 등록)은 숨긴다 */
+@media (max-width:1100px){
+ body.desk-manager #content #access-list :is(th,td):nth-child(5){display:none}
+ body.desk-manager #content #follow-list :is(th,td):is(:nth-child(4),:nth-child(5)){display:none}
+}
+
+/* ── 애청지수: 한 줄을 낮게(번호표는 이름 옆), "모두 지우기"는 오른쪽 끝에 떨어뜨려 붉은 글자로 ── */
+body.desk-manager #content .act-remove{justify-content:flex-start;gap:8px}
+body.desk-manager #content .act-remove #activity-picked{margin-right:0}
+body.desk-manager #content .act-remove #activity-remove-all{margin-left:auto}
+body.desk-manager #content .act-remove button{min-height:32px;padding:4px 12px;font-size:13px}
+body.desk-manager #content .act-table td{padding-top:6px;padding-bottom:6px}
+body.desk-manager #content .act-table .act-tag{display:inline-block;margin-left:6px;vertical-align:middle}
+body.desk-manager #content .act-table .act-tag .lid{margin:0}
+body.desk-manager #content .act-table td button[data-edit-person]{min-height:30px;padding:3px 12px;font-size:13px}
+/* 애청지수 설정 "채팅에 나가는 글 고치기"처럼 접힌 칸 하나뿐인 카드: 한 줄 높이로 */
+body.desk-manager #content section.panel.st-fold-panel{padding:0}
+body.desk-manager #content section.panel.st-fold-panel>details>summary{margin:0;padding:12px 20px;cursor:pointer}
+body.desk-manager #content section.panel.st-fold-panel>details>:not(summary){margin-left:20px;margin-right:20px}
+body.desk-manager #content section.panel.st-fold-panel>details[open]{padding-bottom:16px!important}
+/* 다른 봇 기록 가져오기(대시보드 맨 아래 접힌 칸): 한 줄 높이로 */
+body.desk-manager #content details.panel.migration-compact{padding:0}
+body.desk-manager #content details.panel.migration-compact>summary{padding:12px 20px;min-height:44px;cursor:pointer}
+body.desk-manager #content details.panel.migration-compact>:not(summary){margin-left:20px;margin-right:20px}
+body.desk-manager #content details.panel.migration-compact>:last-child{margin-bottom:16px}
+/* 명령어 찾기 창: 줄마다 있는 [설정 열기]는 조용한 글자 단추(줄에 마우스를 올리면 또렷하게) */
+dialog.operations-dialog .ops-commands .ops-command button[data-open-page]{min-height:28px;padding:2px 10px;border:1px solid transparent;background:none;color:var(--muted);font-size:12.5px;font-weight:600}
+dialog.operations-dialog .ops-commands .ops-command:is(:hover,:focus-within) button[data-open-page]{border-color:var(--line);background:var(--surface);color:var(--accent)}
+/* 기록 잇기: 빠르게 잇기 목록은 카드 여러 장 대신 한 덩어리 목록(한 줄 한 사람), 비슷한 기록이 없는 줄은 짧은 회색 글 */
+.rl-choices>.rl-none{margin:0;font-size:12.5px}
+body.desk-manager #content .rl-people:has(>.rl-person){gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+body.desk-manager #content .rl-people>.rl-person{border:0;border-top:1px solid var(--line);border-radius:0;min-height:48px}
+body.desk-manager #content .rl-people>.rl-person:first-child{border-top:0}
+body.desk-manager #content .rl-people>.rl-person.rl-picked{background:var(--blue-soft);box-shadow:inset 3px 0 0 var(--accent)}
+/* 백업·봇이 한 일 창의 접는 칸: ▶ 가 테두리에 붙지 않게 */
+dialog.operations-dialog details.ops-fold>summary{padding-left:14px;padding-right:14px}
+
+/* ── 스푼 연결: 접힌 칸(쓰는 방법·봇 계정 닉네임·연결 정보·알아 둘 것·약관…)·지정 인사 "미리 보기"·화면 맨 아래 "이 화면의 채팅 명령어"를 큰 카드 대신 얇은 한 줄씩 ── */
+body.desk-manager #content details.panel:is(.sl-fold,.command-help,.gp-fold){padding:0;margin:0 0 6px;border-radius:12px}
+body.desk-manager #content details.panel:is(.sl-fold,.command-help,.gp-fold)>summary{display:flex;align-items:center;gap:8px;min-height:42px;margin:0;padding:9px 16px;font-size:13.5px;font-weight:650;border-radius:12px;cursor:pointer}
+body.desk-manager #content details.panel:is(.sl-fold,.command-help,.gp-fold)>summary::-webkit-details-marker{display:none}
+body.desk-manager #content details.panel:is(.sl-fold,.command-help,.gp-fold)>summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:2px}
+body.desk-manager #content details.panel:is(.sl-fold,.command-help,.gp-fold)[open]>summary::before{transform:rotate(45deg)}
+body.desk-manager #content details.panel:is(.sl-fold,.command-help,.gp-fold)>summary:hover{background:var(--soft)}
+body.desk-manager #content details.panel:is(.sl-fold,.command-help,.gp-fold)[open]>summary{margin:0 0 4px}
+body.desk-manager #content details.panel:is(.sl-fold,.command-help,.gp-fold)>:not(summary){margin-left:16px;margin-right:16px}
+body.desk-manager #content details.panel:is(.sl-fold,.command-help,.gp-fold)>:last-child:not(summary){margin-bottom:14px}
+body.desk-manager #content details.panel:is(.sl-fold,.command-help,.gp-fold) :is(ol,ul){font-size:12.5px;line-height:1.75}
+body.desk-manager #content section.panel.sl-card{padding:16px 20px;gap:8px}
+body.desk-manager #content .sl-title{font-size:16px}
+body.desk-manager #content .sl-next{font-size:13.5px}
+
+/* ── 통장 · 청취자가 통장으로 바로 쓰기(2026-11-11, bank-direct-ui.js): 휴대폰처럼 동그라미가 좌우로 미끄러지는 큰 스위치 ── */
+body.desk-manager #content .bank-direct .bd-head h2{margin:0 0 4px}
+body.desk-manager #content .bank-direct .bd-head p{margin:0;font-size:12.5px;line-height:1.6}
+body.desk-manager #content .bank-direct .bd-list{display:grid;margin:10px 0 4px}
+body.desk-manager #content .bank-direct .bd-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;grid-template-areas:"icon text state switch";align-items:center;gap:2px 12px;min-height:64px;margin:0;padding:10px 2px;border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.desk-manager #content .bank-direct .bd-row:first-child{border-top:0}
+body.desk-manager #content .bank-direct .bd-row.bd-sub{padding-left:28px}
+body.desk-manager #content .bank-direct .bd-row.bd-locked{cursor:default;opacity:.55}
+/* 룰렛 1회 값(2026-11-14): 룰렛 바로 쓰기 바로 아래 한 줄 */
+body.desk-manager #content .bank-direct .bd-price{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:0 2px 10px 40px;font-size:13px}
+body.desk-manager #content .bank-direct .bd-price label{font-weight:600}
+body.desk-manager #content .bank-direct .bd-price input{width:110px;min-height:34px;padding:5px 10px}
+body.desk-manager #content .bank-direct .bd-icon{grid-area:icon;font-size:18px;line-height:1;text-align:center}
+body.desk-manager #content .bank-direct .bd-text{grid-area:text;display:grid;gap:2px;min-width:0}
+body.desk-manager #content .bank-direct .bd-title{font-size:14px;font-weight:650;color:var(--ink)}
+body.desk-manager #content .bank-direct .bd-desc{font-size:12.5px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+body.desk-manager #content .bank-direct .bd-note{font-size:12px;line-height:1.5;color:var(--muted)}
+body.desk-manager #content .bank-direct .bd-note.warn{color:var(--warn,#b26a00)}
+body.desk-manager #content .bank-direct .bd-state{grid-area:state;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;transition:color .2s}
+body.desk-manager #content .bank-direct .bd-row:has(.bd-switch:checked) .bd-state{color:var(--accent)}
+/* 스위치: 바탕(꺼짐 회색 · 켜짐 강조색)과 흰 동그라미(그림자 한 겹) — 동그라미 자리(background-position)가 움직여 좌우로 미끄러진다 */
+body.desk-manager #content .bank-direct input.bd-switch{grid-area:switch;appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:52px;height:32px;min-height:0;margin:0;padding:0;border:0;border-radius:999px;cursor:pointer;
+ background:radial-gradient(circle closest-side,#fff 0 calc(100% - 1.5px),transparent 100%) 3px 50%/26px 26px no-repeat,radial-gradient(circle closest-side,#00000026 0 70%,transparent 100%) 2px 60%/28px 28px no-repeat,var(--switch-off);
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent);transition:background-position .24s cubic-bezier(.3,.7,.25,1.15),background-color .24s ease}
+body.desk-manager #content .bank-direct input.bd-switch:checked{background-position:23px 50%,22px 60%,0 0;background-color:var(--accent)}
+body.desk-manager #content .bank-direct input.bd-switch:focus-visible{outline:2px solid var(--design-focus,var(--accent));outline-offset:2px}
+body.desk-manager #content .bank-direct input.bd-switch:disabled{cursor:default;opacity:.6}
+body.desk-manager #content .bank-direct .bd-row:active input.bd-switch:not(:disabled){background-size:30px 26px,32px 28px,auto}
+body.desk-manager #content .bank-direct .bd-row:active input.bd-switch:checked:not(:disabled){background-position:19px 50%,18px 60%,0 0}
+body.desk-manager #content .bank-direct .bd-preview{display:grid;gap:4px;margin:8px 0 2px;padding:10px 14px;border-radius:12px;background:var(--soft)}
+body.desk-manager #content .bank-direct .bd-preview-label{font-size:12px;color:var(--muted)}
+body.desk-manager #content .bank-direct .bd-line{font-size:13px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
+body.desk-manager #content .bd-pointer{margin:2px 0 10px;font-size:12.5px;line-height:1.7}
+body.desk-manager #content .bd-pointer button{margin-left:6px;vertical-align:middle}
+@media (max-width:560px){
+ body.desk-manager #content .bank-direct .bd-row{grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"icon text switch" ". state switch";gap:4px 10px}
+ body.desk-manager #content .bank-direct .bd-row.bd-sub{padding-left:16px}
+ body.desk-manager #content .bank-direct .bd-state{justify-self:start}
+}
+@media (prefers-reduced-motion:reduce){body.desk-manager #content .bank-direct input.bd-switch,body.desk-manager #content .bank-direct .bd-state{transition:none}}

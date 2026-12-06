@@ -1,0 +1,63 @@
+/* 먼치킨 웹(휴대폰) 처음 흐름 화면 모양(2026-12-07, 웹 봇 계획 5 Task 6) — 봇 "화이트 갤러리"(wg-theme.css 의 --wg-* 값만).
+   새 색은 카카오 단추 하나(카카오 로그인 디자인 안내: 노란 #FEE500 · 검은 말풍선 · 글자 85% 검정 — 먼치킨.com 과 같은 값).
+   누르는 칸 48px 이상 · 글자 13px 이상 · 한 줄 폭 440px. */
+@font-face { font-family: JunSans; src: url('/bot/fonts/PretendardVariable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+html, body { margin: 0; min-height: 100%; }
+body.web-gate { min-height: 100dvh; background: var(--wg-paper); color: var(--wg-ink); font-family: var(--wg-font); font-size: var(--wg-t-sm); line-height: 1.55; -webkit-text-size-adjust: 100%; }
+.g-wrap { box-sizing: border-box; width: 100%; max-width: 440px; margin: 0 auto; padding: 12px 20px calc(32px + env(safe-area-inset-bottom, 0px)); }
+
+/* 맨 위: 로고 · 로그인한 계정 */
+.g-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+.g-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--wg-ink); font-weight: 700; font-size: var(--wg-t-md); text-decoration: none; }
+.g-brand img { width: 32px; height: 32px; border-radius: 50%; box-shadow: 0 0 0 1px var(--wg-hair); }
+.g-who { display: flex; align-items: center; gap: 4px; min-width: 0; color: var(--wg-ink-2); font-size: var(--wg-t-xs); }
+.g-who > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 준비 순서 네 칸 */
+.g-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 16px 0 20px; padding: 0; list-style: none; }
+.g-steps li { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--wg-ink-2); font-size: var(--wg-t-xs); text-align: center; }
+.g-steps li::before { content: ""; align-self: stretch; height: 3px; border-radius: var(--wg-r-pill); background: var(--wg-wall-2); }
+.g-steps li.done::before, .g-steps li.now::before { background: var(--wg-ink); }
+.g-dot { display: none; }
+.g-steps li.now { color: var(--wg-ink); font-weight: 700; }
+
+/* 한 단계 */
+.g-card { display: flex; flex-direction: column; gap: 14px; }
+.g-h1 { margin: 4px 0 0; font-size: 24px; line-height: 1.35; letter-spacing: -.02em; font-weight: 750; outline: none; word-break: keep-all; }
+/* 단계가 바뀔 때 화면 읽기용으로 제목에 초점을 옮긴다 — 누르는 것이 아니라 테는 안 그린다(wg-theme 의 [tabindex] 초점 테보다 앞서게) */
+body[data-program=bot] .g-h1[tabindex="-1"]:focus-visible { outline: none !important; }
+.g-lead { margin: 0; color: var(--wg-ink); word-break: keep-all; }
+.g-small { margin: 0; color: var(--wg-ink-2); font-size: var(--wg-t-xs); word-break: keep-all; }
+.g-tip { margin: 6px 0 0; color: var(--wg-ink-2); font-size: var(--wg-t-xs); word-break: keep-all; }
+.g-warn { margin: 0; padding: 12px 14px; border-radius: var(--wg-r-m); background: var(--wg-warn-soft); color: var(--wg-warn); box-shadow: inset 0 0 0 1px var(--wg-warn-edge); font-size: var(--wg-t-xs); font-weight: 600; word-break: keep-all; }
+.g-band { margin: 0; padding: 12px 14px; border-radius: var(--wg-r-m); background: var(--wg-wall); color: var(--wg-ink); font-size: var(--wg-t-xs); word-break: keep-all; }
+.g-note { margin: 0; min-height: 0; font-size: var(--wg-t-xs); color: var(--wg-ink-2); }
+.g-note:empty { display: none; }
+.g-note.bad { color: var(--wg-danger); font-weight: 600; }
+.g-wait { margin: 40px 0; color: var(--wg-ink-2); text-align: center; }
+.g-ok { display: grid; place-items: center; width: 56px; height: 56px; margin-top: 8px; border-radius: 50%; background: var(--wg-ok-soft); color: var(--wg-ok); font-size: 28px; font-weight: 800; }
+
+/* 단추 */
+.g-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; margin: 0; padding: 0 18px; border: 0; border-radius: var(--wg-r-l); background: var(--wg-ink); color: var(--wg-on-ink); font: inherit; font-size: var(--wg-t-md); font-weight: 700; cursor: pointer; box-shadow: var(--wg-btn-primary-edge); }
+.g-btn.line { background: var(--wg-btn); color: var(--wg-ink); box-shadow: inset 0 0 0 1px var(--wg-hair-2), var(--wg-btn-edge); }
+.g-btn.kakao { background: #FEE500; color: rgba(0, 0, 0, .85); box-shadow: none; }
+.g-btn:disabled { opacity: .5; cursor: default; }
+.g-btn:not(:disabled):active { transform: scale(.99); }
+.g-kakao-mark { width: 20px; height: 20px; flex: none; }
+.g-link { align-self: center; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--wg-ink-2); font: inherit; font-size: var(--wg-t-sm); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; display: inline-flex; align-items: center; }
+.g-link.small { min-height: 44px; padding: 0 6px; font-size: var(--wg-t-xs); }
+:is(.g-btn, .g-link, .g-brand, .g-check input, .g-field input):focus-visible { outline: 3px solid var(--wg-accent); outline-offset: 2px; }
+
+/* 만 14세 체크 · 아이디 로그인 */
+.g-check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 12px; border-radius: var(--wg-r-m); background: var(--wg-wall); cursor: pointer; }
+.g-check input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--wg-ink); }
+.g-check span { display: flex; flex-direction: column; font-weight: 600; }
+.g-check small { color: var(--wg-ink-2); font-size: var(--wg-t-xs); font-weight: 450; }
+.g-check:has(input[aria-invalid=true]:not(:checked)) { box-shadow: inset 0 0 0 2px var(--wg-danger); }
+.g-form { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+.g-field { display: flex; flex-direction: column; gap: 6px; font-size: var(--wg-t-xs); color: var(--wg-ink-2); font-weight: 600; }
+.g-field input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--wg-hair-2); border-radius: var(--wg-r-m); background: var(--wg-btn); color: var(--wg-ink); font: inherit; font-size: 16px; }
+
+/* 매니저 하는 법 세 줄 */
+.g-how { margin: 0; padding: 14px 16px 14px 34px; border-radius: var(--wg-r-m); background: var(--wg-wall); display: flex; flex-direction: column; gap: 10px; font-size: var(--wg-t-xs); word-break: keep-all; }
+.g-how b { font-weight: 700; }

@@ -1,0 +1,219 @@
+/* 봇 프로그램의 방송 채팅 칸(bot-chat-ui.js)의 모양. bot.css 다음에 붙어 같은 이름(.bc-…)의 규칙을 덮는다.
+   칸의 자리·너비(.bot-chat, .bot-chat-full, 세 칸 나누기)는 bot.css 가 정한다 — 여기서는 칸 안쪽만.
+   방송하면서 곁눈으로 읽는 칸이라 이름(작게) 아래에 글(크게), 시간은 오른쪽에 작게, 봇 글은 옅은 상자에 줄바꿈까지 보인다(촘촘하게면 한 줄).
+   색은 프로그램 색(refined-theme.css 의 var(--…))만 쓰고, 후원 줄의 옅은 색만 여기서 정한다(어두운 화면 값 따로). */
+.bot-chat-box{--bc-gift:#fde7f1;--bc-gift-ink:#99234f;--bc-warn:#fff3d6;--bc-warn-ink:#7a4b00;--bc-live:var(--live-ink,#c62828);display:flex;flex-direction:column;min-height:0;height:100%;font-size:14px;color:var(--ink)}
+body[data-theme=on] .bot-chat-box{--bc-gift:#3d1a2a;--bc-gift-ink:#ffa6c9;--bc-warn:#3d3216;--bc-warn-ink:#ffd98a;--bc-live:#ff7a7f}
+.bot-chat-box [hidden]{display:none!important}
+
+/* 머리: 한 줄 */
+.bot-chat-box .bc-head{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;padding:10px 8px 6px 14px;min-height:0}
+.bot-chat-box .bc-title{font-size:15px;font-weight:800;margin:0;white-space:nowrap}
+.bot-chat-box .bc-state,.bot-chat-box .bc-frozen{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bot-chat-box .bc-state[data-state=live]{background:transparent;color:var(--bc-live);padding-left:0}
+.bot-chat-box .bc-state[data-state=live]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bc-live);margin-right:6px;vertical-align:1px}
+.bot-chat-box .bc-frozen{background:var(--bc-warn);color:var(--bc-warn-ink)}
+.bot-chat-box .bc-tools{margin-left:auto;display:flex;gap:2px;flex:none}
+.bot-chat-box .bc-icon{min-height:32px;min-width:32px;padding:2px 6px;font-size:14px;background:transparent;border-color:transparent;color:var(--muted)}
+.bot-chat-box .bc-icon:hover{background:var(--soft);color:var(--ink)}
+
+/* 탭 줄: 채팅 · 지정 채팅 · (오른쪽) 봇 글 접기 */
+.bot-chat-box .bc-tabs{display:flex;align-items:center;gap:4px;padding:0 10px 6px 12px}
+.bot-chat-box .bc-tab{min-height:32px;font-size:13px;padding:4px 12px;border:0;background:transparent;color:var(--muted);font-weight:700}
+.bot-chat-box .bc-tab:hover{background:var(--soft)}
+.bot-chat-box .bc-tab[aria-pressed=true]{background:var(--blue-soft);color:var(--accent)}
+.bot-chat-box .bc-badge{display:inline-block;min-width:18px;margin-left:5px;padding:0 5px;border-radius:999px;background:var(--live,#c62828);color:var(--on-live,#fff);font-size:12px;line-height:18px;text-align:center}
+/* 봇 글 접기·글자 크기(2026-11-07 차분한 화면): 테두리 없는 조용한 글자 단추 — 켜면 글자만 강조색 */
+.bot-chat-box .bc-fold{margin-left:auto;min-height:30px;padding:3px 8px 3px 6px;font-size:12px;font-weight:700;border:1px solid transparent;border-radius:8px!important;background:transparent;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.bot-chat-box .bc-fold::before{content:"";width:11px;height:11px;border-radius:3px;border:1.5px solid var(--muted);box-sizing:border-box;flex:none;opacity:.7}
+.bot-chat-box .bc-fold:hover{background:var(--soft)}
+.bot-chat-box .bc-fold[aria-pressed=true]{background:transparent;border-color:transparent;color:var(--accent)}
+.bot-chat-box .bc-fold[aria-pressed=true]::before{border-color:var(--accent);background:var(--accent);opacity:1}
+/* 프로그램 공통 단추 테두리(control-desk.css 의 button 테두리 색)보다 앞서게 */
+body:is(.manager-app,.studio-app) .bot-chat-box button:is(.bc-fold,.bc-size){border-color:transparent}
+.bot-chat-box .bc-chips{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 6px}
+.bot-chat-box .bc-chips .bc-empty{padding:4px 2px;text-align:left;font-size:13px}
+.bot-chat-box .bc-chip{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:1px 2px 1px 9px;font-size:13px;font-weight:700}
+.bot-chat-box .bc-chip-x{min-height:24px;min-width:24px;padding:0 5px;border:0;background:transparent;color:var(--muted);font-size:12px}
+.bot-chat-box .bc-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--fc-dot,var(--muted));flex:none;margin-right:5px;vertical-align:1px}
+.bot-chat-box .bc-chip .bc-dot{margin-right:0}
+
+/* 줄(2026-10-04 다시 짬, 사용자: "채팅창이 너무 보기 불편"): 이름(작게·굵게) 아래에 글(크게), 시간은 오른쪽 위에 작게.
+   줄마다 옅은 선으로 나눠 누가 무슨 말을 했는지 한눈에 읽힌다. 봇 글은 줄바꿈까지 다 보이는 옅은 상자. */
+.bot-chat-box .bc-log{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 6px 8px 8px;display:block;border-top:1px solid var(--line);scrollbar-gutter:stable}
+.bot-chat-box .bc-line{display:flex;align-items:flex-start;gap:8px;padding:7px 8px 8px;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);border-radius:0;line-height:1.5;background:transparent;opacity:1}
+.bot-chat-box .bc-line:hover{background:var(--soft)}
+.bot-chat-box .bc-body{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.bot-chat-box .bc-who{display:flex;align-items:center;flex-wrap:wrap;gap:0 2px;margin:0 0 1px}
+.bot-chat-box .bc-name{display:inline;font-size:calc(13px * var(--bc-scale,1));font-weight:800;color:var(--muted);background:none;border:0;padding:0;min-height:0;text-align:left;line-height:1.35;overflow-wrap:anywhere}
+.bot-chat-box button.bc-name{cursor:pointer}
+.bot-chat-box button.bc-name:hover{color:var(--accent);background:none;text-decoration:underline;filter:none}
+.bot-chat-box button.bc-name:disabled{opacity:1;cursor:default;text-decoration:none;color:var(--ink)}
+.bot-chat-box .bc-kind{display:inline-block;margin-left:5px;font-size:12px;font-weight:800;border-radius:999px;padding:0 7px;line-height:17px;background:var(--accent);color:var(--surface);vertical-align:1px}
+/* ☆: focused-chat.css 의 40px 단추를 줄 안 글자 크기로 줄인다(누르는 자리는 좌우 여백으로 넓힌다) */
+.bot-chat-box .bc-who button.fc-star.fc-star{display:inline;width:auto;min-width:0;height:auto;min-height:0;margin:0;padding:0 3px 0 5px;font-size:13px;line-height:inherit;border:0;border-radius:6px;background:transparent;color:var(--muted);opacity:0;vertical-align:baseline}
+/* ☆ 는 지정했거나 줄에 마우스·키보드가 갔을 때만 보인다(자리는 그대로 — 줄이 흔들리지 않게) */
+.bot-chat-box .bc-line:hover button.fc-star.fc-star,.bot-chat-box .bc-line:focus-within button.fc-star.fc-star,.bot-chat-box .bc-who button.fc-star.fc-star:focus-visible{opacity:1;background:transparent}
+.bot-chat-box .bc-who button.fc-star.fc-star[aria-pressed=true]{opacity:1;color:var(--fc-star,#d99a00)}
+.bot-chat-box .bc-who button.fc-star.fc-star:disabled{opacity:.2}
+.bot-chat-box .bc-text{display:block;margin:0;font-size:calc(15px * var(--bc-scale,1));line-height:1.5;color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
+.bot-chat-box .bc-time{flex:none;font-size:calc(12px * var(--bc-scale,1));color:var(--muted);font-variant-numeric:tabular-nums;padding:1px 0 0}
+/* DJ 글: 옅은 강조색 바탕, 이름은 강조색 */
+.bot-chat-box .bc-line[data-kind=dj]{background:var(--blue-soft);border-radius:10px;margin:2px 0;border-bottom-color:transparent}
+.bot-chat-box .bc-line[data-kind=dj] .bc-name,.bot-chat-box .bc-line[data-kind=dj] button.bc-name:disabled{color:var(--accent)}
+/* 봇 글: 옅은 상자에 줄바꿈까지 다 보인다(작은 글씨). "봇 글 접기"를 켜면 이어진 봇 글은 마지막 것만 보이고 앞의 것은 "+n"으로 접힌다(누르면 펼침) */
+.bot-chat-box .bc-line[data-kind=bot]{cursor:pointer;margin:3px 0 3px 10px;padding:6px 10px;border-radius:10px;border-bottom-color:transparent;background:color-mix(in srgb,var(--soft) 80%,transparent)}
+.bot-chat-box .bc-line[data-kind=bot] .bc-name{display:none}
+.bot-chat-box .bc-line[data-kind=bot] .bc-who{display:none}
+.bot-chat-box .bc-line[data-kind=bot]{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}
+.bot-chat-box .bc-line[data-kind=bot] .bc-kind{margin-left:0;background:var(--surface);color:var(--muted)}
+.bot-chat-box .bc-line[data-kind=bot] .bc-text{font-size:calc(13.5px * var(--bc-scale,1));line-height:1.5;color:var(--ink);opacity:.86}
+.bot-chat-box .bc-line[data-kind=bot][data-open]{background:var(--soft)}
+.bot-chat-box .bc-line[data-kind=bot][data-open] .bc-text{opacity:1}
+.bot-chat-box .bc-run{display:none;margin-left:4px;font-size:12px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.bot-chat-box .bc-log[data-fold=on] .bc-line[data-kind=bot]:not([data-shown]):has(+ .bc-line[data-kind=bot]){display:none}
+.bot-chat-box .bc-log[data-fold=on] .bc-line[data-kind=bot][data-run]:not([data-shown]):not(:has(+ .bc-line[data-kind=bot])) .bc-run{display:inline}
+.bot-chat-box .bc-log[data-fold=on] .bc-line[data-kind=bot][data-run]:not([data-shown]):not(:has(+ .bc-line[data-kind=bot])) .bc-who{display:flex}
+/* 후원 줄: 눈에 띄게 */
+.bot-chat-box .bc-line[data-kind=gift]{background:var(--bc-gift);color:var(--bc-gift-ink);margin:3px 0;padding:8px 10px;border-radius:10px;border-bottom-color:transparent;font-weight:700}
+.bot-chat-box .bc-line[data-kind=gift] .bc-text{color:var(--bc-gift-ink)}
+.bot-chat-box .bc-line[data-kind=gift] .bc-who::before{content:"🎁";margin-right:5px}
+.bot-chat-box .bc-line[data-kind=gift] .bc-name,.bot-chat-box .bc-line[data-kind=gift] button.bc-name:disabled{color:var(--bc-gift-ink)}
+.bot-chat-box .bc-line[data-kind=gift] .bc-time{color:var(--bc-gift-ink)}
+.bot-chat-box .bc-amount{margin-left:6px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bot-chat-box .bc-amount::before{content:"· "}
+.bot-chat-box .bc-empty{color:var(--muted);font-size:14px;text-align:center;padding:22px 10px;margin:0;line-height:1.6}
+.bot-chat-box .bc-more{margin:0 12px 6px;min-height:32px;font-size:13px;padding:4px 12px}
+.bot-chat-box .bc-status{min-height:0;margin:0;padding:0 14px 4px;font-size:13px;color:var(--muted);line-height:1.5}
+.bot-chat-box .bc-status:empty{display:none}
+
+/* 보내기: 평소에는 한 줄. 칸에 들어가거나 적은 글이 있으면([data-open]) 커지고 글자 수가 보인다 */
+.bot-chat-box .bc-compose{border-top:1px solid var(--line);padding:8px 10px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:end}
+.bot-chat-box .bc-label,.bot-chat-box .bc-why{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.bot-chat-box .bc-input{grid-column:1;width:100%;min-height:38px;height:38px;max-height:38px;padding:8px 10px;font-size:14px;line-height:1.45;resize:none;overflow:hidden;transition:height .12s ease}
+.bot-chat-box .bc-compose[data-open] .bc-input{height:84px;max-height:160px;overflow:auto}
+.bot-chat-box .bc-input:disabled{background:var(--soft);color:var(--muted)}
+/* 안내 글(보낼 수 없는 까닭)이 길어도 한 줄로: 넘치면 … 으로 줄이고, 전체 글은 마우스를 올리면 보인다 */
+.bot-chat-box .bc-input::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bot-chat-box .bc-row{grid-column:2;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:4px}
+.bot-chat-box .bc-count{display:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bot-chat-box .bc-compose[data-open] .bc-count{display:block;order:-1}
+.bot-chat-box .bc-count[data-over=true]{color:var(--bc-live);font-weight:700}
+.bot-chat-box .bc-send{min-height:38px;font-size:14px;padding:6px 14px;white-space:nowrap}
+
+/* 촘촘하게(body[data-density=on]) */
+body[data-density=on] .bot-chat-box{font-size:13px}
+body[data-density=on] .bot-chat-box .bc-head{padding:6px 6px 4px 12px}
+body[data-density=on] .bot-chat-box .bc-tabs{padding-bottom:4px}
+body[data-density=on] .bot-chat-box .bc-tab{min-height:28px;padding:2px 10px}
+/* 촘촘하게: 이름과 글을 한 줄로 이어 쓴다(예전 모양) */
+body[data-density=on] .bot-chat-box .bc-line{padding:3px 6px;line-height:1.4}
+body[data-density=on] .bot-chat-box .bc-who{display:inline-flex;margin-right:6px}
+body[data-density=on] .bot-chat-box .bc-text{display:inline}
+body[data-density=on] .bot-chat-box .bc-line[data-kind=bot]{padding-top:2px;padding-bottom:2px}
+body[data-density=on] .bot-chat-box .bc-name{font-size:calc(13px * var(--bc-scale,1));color:var(--ink)}
+body[data-density=on] .bot-chat-box .bc-text{font-size:calc(13.5px * var(--bc-scale,1))}
+body[data-density=on] .bot-chat-box .bc-line[data-kind=bot] .bc-text,body[data-density=on] .bot-chat-box .bc-line[data-kind=bot] .bc-body{font-size:calc(12.5px * var(--bc-scale,1))}
+body[data-density=on] .bot-chat-box .bc-line[data-kind=gift]{padding:4px 8px}
+body[data-density=on] .bot-chat-box .bc-compose{padding:6px 8px 8px}
+
+/* 어두운 화면: 공용 단추 바탕(workspace.css)이 이름·☆·작은 단추에 깔리지 않게 */
+body[data-theme=on] .bot-chat .bot-chat-box .bc-name,body[data-theme=on] .bot-chat .bot-chat-box .fc-star,body[data-theme=on] .bot-chat .bot-chat-box .bc-icon,body[data-theme=on] .bot-chat .bot-chat-box .bc-chip-x{background:transparent;border-color:transparent}
+body[data-theme=on] .bot-chat .bot-chat-box .bc-tab:not([aria-pressed=true]){background:transparent;color:var(--muted)}
+body[data-theme=on] .bot-chat .bot-chat-box .bc-tab[aria-pressed=true]{background:var(--blue-soft);color:var(--accent)}
+body[data-theme=on] .bot-chat .bot-chat-box .bc-fold:not([aria-pressed=true]){background:transparent;border-color:transparent;color:var(--muted)}
+body[data-theme=on] .bot-chat .bot-chat-box .bc-fold[aria-pressed=true]{background:transparent;border-color:transparent;color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.bot-chat-box .bc-input{transition:none}}
+
+/* 글자 크기(보통·크게·아주 크게): 채팅 줄의 이름·글·시간만 키운다(bot-chat-ui.js 의 '글자' 단추, 이 PC 에 기억) */
+.bot-chat-box[data-size=big]{--bc-scale:1.2}
+.bot-chat-box[data-size=huge]{--bc-scale:1.45}
+.bot-chat-box .bc-size{margin-left:2px;min-height:30px;padding:3px 8px;font-size:12px;font-weight:700;border:1px solid transparent;border-radius:8px!important;background:transparent;color:var(--muted);white-space:nowrap}
+.bot-chat-box .bc-size:hover{background:var(--soft)}
+.bot-chat-box .bc-fold[hidden]+.bc-size{margin-left:auto}
+.bot-chat-box .bc-size:not([data-size=normal]){background:transparent;border-color:transparent;color:var(--accent)}
+body[data-theme=on] .bot-chat .bot-chat-box .bc-size:not([data-size=big]):not([data-size=huge]){background:transparent;border-color:transparent;color:var(--muted)}
+body[data-theme=on] .bot-chat .bot-chat-box .bc-size:is([data-size=big],[data-size=huge]){background:transparent;border-color:transparent;color:var(--accent)}
+
+/* ── 화이트 갤러리(2026-11-19, 작업 7) — 봇 프로그램의 채팅 칸 겉모양. 위의 예전 규칙은 그대로 두고 여기서 봇 범위로 덮는다(이름 bc-* · 동작 · 저장 열쇠 그대로).
+   시안 f2\bot-chat.png: 머리(방송 채팅 · 새 창 · 접기) → [채팅 | 지정 채팅] 묶음 → 봇 글 접기 스위치 · 글자 보통 가 가 → 채팅 → 입력 + [보내기].
+   색은 --wg-* 만(어두운 화면은 저절로). 예전의 어두운 화면 규칙(.bot-chat .bot-chat-box …)보다 앞서야 하는 것은 같은 무게로 한 번 더 적는다. */
+body[data-program=bot] .bot-chat-box{--bc-live:var(--wg-air);font-size:var(--wg-t-sm);color:var(--wg-ink)}
+/* 머리 60px(윗줄과 같은 높이 — 아래 선이 한 줄로 이어진다) */
+body[data-program=bot] .bot-chat-box .bc-head,body[data-program=bot].manager-app .bot-chat .bot-chat-box .bc-head{flex:none;border-bottom:0;height:60px;min-height:60px;padding:0 12px 0 20px;gap:8px;box-shadow:inset 0 -1px 0 var(--wg-hair)}
+body[data-program=bot] .bot-chat-box .bc-title{font-size:var(--wg-t-md);font-weight:700;letter-spacing:-.025em}
+body[data-program=bot] .bot-chat-box .bc-state{padding:0;background:none;color:var(--wg-ink-2);font-size:var(--wg-t-xs);font-weight:500}
+/* 방송 중이라는 말은 윗줄의 등과 왼쪽 줄의 빨간 점이 한다 — 여기서는 방송 중이 아닐 때의 까닭만 */
+body[data-program=bot] .bot-chat-box .bc-state[data-state=live]{display:none}
+body[data-program=bot] .bot-chat-box .bc-frozen{background:var(--wg-warn-soft);color:var(--wg-warn);font-size:var(--wg-t-xs);font-weight:600}
+body[data-program=bot] .bot-chat-box .bc-tools{gap:2px}
+body[data-program=bot] .bot-chat-box .bc-icon{display:grid;place-items:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:var(--wg-r-s);background:none;box-shadow:none;color:var(--wg-ink-2);font-size:0}
+body[data-program=bot] .bot-chat-box .bc-icon:hover{background:var(--wg-wall);color:var(--wg-ink)}
+body[data-program=bot] .bot-chat-box .bc-icon::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--bc-i) center/16px no-repeat;mask:var(--bc-i) center/16px no-repeat}
+body[data-program=bot] .bot-chat-box .bc-icon:first-child{--bc-i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E")}
+body[data-program=bot] .bot-chat-box .bc-icon:last-child{--bc-i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M15 4v16'/%3E%3C/svg%3E")}
+/* 탭 묶음 + 아래 줄 */
+body[data-program=bot] .bot-chat-box .bc-tabs,body[data-program=bot].manager-app .bot-chat .bot-chat-box .bc-tabs{display:block;padding:0}
+body[data-program=bot] .bot-chat-box .bc-seg{display:inline-flex;gap:2px;margin:12px 20px 8px;padding:2px;border-radius:var(--wg-r-m);background:var(--wg-wall)}
+body[data-program=bot] .bot-chat-box .bc-tab{min-height:32px;height:32px;padding:0 12px;border:0;border-radius:var(--wg-r-s);background:none;box-shadow:none;color:var(--wg-ink-2);font-size:var(--wg-t-sm);font-weight:500}
+body[data-program=bot] .bot-chat-box .bc-tab:hover{background:none;color:var(--wg-ink)}
+body[data-program=bot] .bot-chat-box .bc-tab[aria-pressed=true],body[data-program=bot][data-theme=on] .bot-chat .bot-chat-box .bc-tab[aria-pressed=true]{background:var(--wg-paper);color:var(--wg-ink);font-weight:650;box-shadow:var(--wg-tile)}
+body[data-program=bot][data-theme=on] .bot-chat-box .bc-tab[aria-pressed=true],body[data-program=bot][data-theme=on] .bot-chat .bot-chat-box .bc-tab.bc-tab[aria-pressed=true]{background:var(--wg-wall-2)}
+body[data-program=bot][data-theme=on] .bot-chat .bot-chat-box .bc-tab:not([aria-pressed=true]){background:none;color:var(--wg-ink-2)}
+body[data-program=bot] .bot-chat-box .bc-badge{background:var(--wg-air-fill);color:#fff;font-size:var(--wg-t-xs)}
+body[data-program=bot] .bot-chat-box .bc-opts{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px 8px 20px;color:var(--wg-ink-2);box-shadow:inset 0 -1px 0 var(--wg-hair)}
+/* 봇 글 접기: 스위치(켜짐 초록 · 흰 손잡이) */
+body[data-program=bot] .bot-chat-box .bc-fold,body[data-program=bot][data-theme=on] .bot-chat .bot-chat-box .bc-fold.bc-fold{display:inline-flex;align-items:center;gap:8px;min-height:32px;height:32px;margin:0;padding:0;border:0;border-radius:var(--wg-r-s)!important;background:none;box-shadow:none;color:var(--wg-ink-2);font-size:var(--wg-t-xs);font-weight:500}
+body[data-program=bot] .bot-chat-box .bc-fold:hover{background:none;color:var(--wg-ink)}
+body[data-program=bot] .bot-chat-box .bc-fold::before{content:"";flex:none;width:32px;height:20px;border:0;border-radius:10px;opacity:1;background:radial-gradient(circle at 10px 50%,#fff 0 7.5px,transparent 8.2px),var(--wg-ink-3)}
+body[data-program=bot] .bot-chat-box .bc-fold[aria-checked=true]::before{background:radial-gradient(circle at 22px 50%,#fff 0 7.5px,transparent 8.2px),var(--wg-switch-on)}
+/* 글자 보통 · 가 · 가 */
+body[data-program=bot] .bot-chat-box .bc-sizes{display:inline-flex;align-items:center;gap:2px;margin-left:auto}
+body[data-program=bot] .bot-chat-box .bc-size,body[data-program=bot][data-theme=on] .bot-chat .bot-chat-box .bc-size.bc-size.bc-size{min-height:32px;height:32px;margin:0;padding:0 4px;border:0;border-radius:var(--wg-r-s)!important;background:none;box-shadow:none;color:var(--wg-ink-2);font-size:var(--wg-t-xs);font-weight:500}
+body[data-program=bot] .bot-chat-box .bc-size:hover{background:none;color:var(--wg-ink)}
+body[data-program=bot] .bot-chat-box .bc-step{width:32px;min-width:32px;min-height:32px;height:32px;padding:0;border:0;border-radius:var(--wg-r-s);background:none;box-shadow:none;color:var(--wg-ink);font-size:var(--wg-t-xs);font-weight:600}
+body[data-program=bot] .bot-chat-box .bc-step.bc-step-big{font-size:var(--wg-t-md)}
+body[data-program=bot] .bot-chat-box .bc-step:not(:disabled):hover{background:var(--wg-wall)}
+body[data-program=bot] .bot-chat-box .bc-step:disabled{color:var(--wg-ink-3);opacity:1;cursor:default}
+body[data-program=bot] .bot-chat-box .bc-chips{padding:8px 20px 6px}
+body[data-program=bot] .bot-chat-box .bc-chip{background:var(--wg-wall);font-size:var(--wg-t-xs);font-weight:600}
+/* 줄: 상자·선 없이 이름(굵게) 아래 글, 시간은 오른쪽 */
+body[data-program=bot] .bot-chat-box .bc-log{padding:8px 10px 14px 20px;border-top:0}
+body[data-program=bot] .bot-chat-box .bc-line{padding:6px 0;gap:8px;border-bottom:0}
+body[data-program=bot] .bot-chat-box .bc-line:hover{background:none}
+body[data-program=bot] .bot-chat-box .bc-name,body[data-program=bot] .bot-chat-box .bc-line[data-cn] .bc-name{font-size:calc(15px * var(--bc-scale,1));font-weight:650;letter-spacing:-.02em;color:var(--wg-ink)}
+body[data-program=bot] .bot-chat-box button.bc-name:hover{color:var(--wg-ink);text-decoration:underline}
+body[data-program=bot] .bot-chat-box .bc-text{font-size:calc(15px * var(--bc-scale,1));color:var(--wg-ink)}
+body[data-program=bot] .bot-chat-box .bc-time{font-size:calc(13px * var(--bc-scale,1));color:var(--wg-ink-2)}
+body[data-program=bot] .bot-chat-box .bc-kind{background:var(--wg-wall-2);color:var(--wg-ink-2);font-size:var(--wg-t-xs);font-weight:600}
+/* 봇 글 줄은 옅은 바탕(벽) 한 장 */
+body[data-program=bot] .bot-chat-box .bc-line[data-kind=bot]{margin:4px 0 4px -12px;padding:9px 12px;border-radius:12px;background:var(--wg-wall);box-shadow:none}
+body[data-program=bot] .bot-chat-box .bc-line[data-kind=bot][data-open]{background:var(--wg-wall-2)}
+body[data-program=bot] .bot-chat-box .bc-line[data-kind=bot] .bc-text{font-size:calc(14px * var(--bc-scale,1));color:var(--wg-ink);opacity:1}
+body[data-program=bot] .bot-chat-box .bc-line[data-kind=bot] .bc-kind{background:var(--wg-paper)}
+body[data-program=bot] .bot-chat-box .bc-run{color:var(--wg-ink-2);font-weight:600}
+/* DJ 글: 옅은 코발트 바탕 */
+body[data-program=bot] .bot-chat-box .bc-line[data-kind=dj]{margin:4px 0 4px -12px;padding:9px 12px;border-radius:12px;background:var(--wg-accent-soft)}
+body[data-program=bot] .bot-chat-box .bc-line[data-kind=dj] .bc-name,body[data-program=bot] .bot-chat-box .bc-line[data-kind=dj] button.bc-name:disabled{color:var(--wg-accent-ink)}
+body[data-program=bot] .bot-chat-box .bc-line[data-kind=dj] .bc-kind{background:var(--wg-paper);color:var(--wg-accent-ink)}
+/* 후원 줄: 색 상자 없이 금액만 굵게(큰 알림은 상황판 무대가 한다) */
+body[data-program=bot] .bot-chat-box .bc-line[data-kind=gift]{margin:0;padding:6px 0;border-radius:0;background:none;color:var(--wg-ink);font-weight:500}
+body[data-program=bot] .bot-chat-box .bc-line[data-kind=gift] .bc-who::before{content:none}
+body[data-program=bot] .bot-chat-box .bc-line[data-kind=gift] .bc-text,body[data-program=bot] .bot-chat-box .bc-line[data-kind=gift] .bc-name,body[data-program=bot] .bot-chat-box .bc-line[data-kind=gift] button.bc-name:disabled{color:var(--wg-ink)}
+body[data-program=bot] .bot-chat-box .bc-line[data-kind=gift] .bc-time{color:var(--wg-ink-2)}
+body[data-program=bot] .bot-chat-box .bc-amount{font-weight:700}
+body[data-program=bot] .bot-chat-box .bc-empty{color:var(--wg-ink-2);font-size:var(--wg-t-sm)}
+body[data-program=bot] .bot-chat-box .bc-more{margin:0 20px 8px;border-radius:var(--wg-r-pill)}
+body[data-program=bot] .bot-chat-box .bc-status{padding:0 20px 4px;font-size:var(--wg-t-xs);color:var(--wg-ink-2)}
+/* 입력 + [보내기] */
+body[data-program=bot] .bot-chat-box .bc-compose,body[data-program=bot].manager-app .bot-chat .bot-chat-box .bc-compose{margin:0;padding:8px 14px 14px;gap:6px 8px;border:0;border-radius:0;background:none}
+body[data-program=bot] .bot-chat-box .bc-input{min-height:40px;height:40px;max-height:40px;padding:8px 12px;border-radius:12px;font-size:var(--wg-t-sm);line-height:1.5}
+body[data-program=bot] .bot-chat-box .bc-compose[data-open] .bc-input{height:84px;max-height:160px}
+body[data-program=bot] .bot-chat-box .bc-input:disabled{background:var(--wg-wall);color:var(--wg-ink-2)}
+body[data-program=bot] .bot-chat-box .bc-count{font-size:var(--wg-t-xs);color:var(--wg-ink-2)}
+body[data-program=bot] .bot-chat-box .bc-count[data-over=true]{color:var(--wg-danger)}
+body[data-program=bot] .bot-chat-box .bc-send,body[data-program=bot] .bot-chat-box .bc-send:not(:disabled):hover{min-height:40px;height:40px;padding:0 14px;border-color:transparent;border-radius:12px;background:var(--wg-ink);color:var(--wg-on-ink);font-size:var(--wg-t-sm);font-weight:650;box-shadow:var(--wg-btn-primary-edge)}
+body[data-program=bot] .bot-chat-box .bc-send:disabled{background:var(--wg-wall-2);color:var(--wg-ink-2);box-shadow:none;opacity:1}
+/* 촘촘하게: 예전처럼 이름과 글을 한 줄로(크기만 맞춘다) */
+body[data-program=bot][data-density=on] .bot-chat-box .bc-line{padding:3px 0}
+body[data-program=bot][data-density=on] .bot-chat-box .bc-line:is([data-kind=bot],[data-kind=dj]){padding:5px 12px}
