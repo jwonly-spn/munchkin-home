@@ -30,7 +30,7 @@ const ls = {
 };
 // 이 탭에만 적은 것을 한 번 읽고 지운다
 function takeTab(k) { try { const v = sessionStorage.getItem(k) || ''; sessionStorage.removeItem(k); return v; } catch { return ''; } }
-const S = {step: '', member: null, me: null, error: null, reason: '', note: '', noteBad: false, ageNeed: false, idOpen: false, members: {password: true, kakao: true}, busy: false};
+const S = {step: '', member: null, me: null, error: null, reason: '', note: '', noteBad: false, ageNeed: false, idOpen: false, members: {password: true, kakao: true}, busy: false, waiting: false};
 // 다시 그려도 적은 것이 남게(메모리에만 — 저장하지 않음): 만 14세 체크 · 아이디 · 비밀번호
 const draft = {age: false, id: '', pw: ''};
 
@@ -136,21 +136,27 @@ function decide() {
   paint(true);
   // 스푼 동의에서 막 돌아왔으면 "연결됨"을 기다린다(아니면 표시를 지운다)
   if (S.step !== 'spoon') ls.del(SPOON_AT);
-  else if (!S.busy && F.recent(ls.get(SPOON_AT), Date.now(), F.SPOON_FRESH_MS)) setTimeout(() => void busy(waitSpoon), 0);
+  else if (!S.busy && !S.waiting && F.recent(ls.get(SPOON_AT), Date.now(), F.SPOON_FRESH_MS)) setTimeout(() => void waitSpoon(), 0);
 }
 // check 로 3초마다 최대 1분(API.md 2절). 연결되면 다음 단계로, 아니면 다시 연결하라는 글.
+//  기다리는 동안에도 [스푼 연결하기]는 누를 수 있다(스푼 화면을 닫고 돌아온 DJ — VM 은 시작 15초 뒤면 새 주소를 준다, API.md v0.4f).
+let waitId = 0;
 async function waitSpoon() {
   ls.del(SPOON_AT);
-  S.note = F.SPOON_WAIT_TEXT; S.noteBad = false; paint();
-  const until = Date.now() + F.SPOON_WAIT_MS;
-  for (;;) {
-    let v = null;
-    try { v = await bridge.spoonLink('check'); } catch { /* 인터넷·VM 잠깐 — 다음에 다시 */ }
-    if ((v && v.linked === true) || Date.now() + F.SPOON_EVERY_MS >= until) break;
-    await new Promise((r) => setTimeout(r, F.SPOON_EVERY_MS));
-  }
+  const id = ++waitId;
+  S.waiting = true; say(F.SPOON_WAIT_TEXT);
+  const end = await F.waitLinked({check: () => bridge.spoonLink('check'), sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+    now: Date.now, alive: () => id === waitId && S.step === 'spoon'});
+  if (id !== waitId) return;   // 다시 연결을 눌러 새로 시작함
+  S.waiting = false;
+  if (end === 'stopped') { if (S.note === F.SPOON_WAIT_TEXT) S.note = ''; paint(); return; }   // 다른 단계로 감(로그아웃 등)
   await refresh();
-  if (S.step === 'spoon') { S.note = F.SPOON_LATE_TEXT; S.noteBad = true; } else S.note = '';
+  if (id !== waitId) return;
+  if (S.step === 'spoon') say(F.SPOON_LATE_TEXT, true); else say('');
+}
+// [스푼 연결하기] — 동의 주소로 옮겨지면 하던 기다리기는 멈춘다(409 busy 면 VM 글을 보이고 기다리기는 그대로)
+function connectSpoon() {
+  void busy(async () => { await bridge.spoonLink('connect'); waitId++; S.waiting = false; });
 }
 // 봇 계정 이름(방송 중에 VM 이 알면 그 이름 — 아니면 기본 "먼치킨")
 const botName = () => (S.me && S.me.manager && typeof S.me.manager.botNick === 'string' && S.me.manager.botNick.trim()) || BOT_NAME_DEFAULT;
@@ -215,7 +221,7 @@ function spoonView() {
     para('g-lead', F.LINK_HERO_TEXT),
     para('g-warn', F.LINK_HERO_WARN),
     note(),
-    button(again ? '스푼 다시 연결하기' : F.LINK_HERO_LABEL, () => void busy(async () => { await bridge.spoonLink('connect'); }))
+    button(again ? '스푼 다시 연결하기' : F.LINK_HERO_LABEL, connectSpoon)
   ];
 }
 
@@ -339,7 +345,7 @@ window.addEventListener('storage', (e) => { if (e.key === 'mk_session' || e.key 
 // 스푼 앱·다른 탭에서 돌아오면 다시 묻는다(스푼 허용을 마쳤을 수 있다)
 let lastLook = 0;
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden || !S.step || S.step === 'login' || S.busy || Date.now() - lastLook < 3000) return;
+  if (document.hidden || !S.step || S.step === 'login' || S.busy || S.waiting || Date.now() - lastLook < 3000) return;
   lastLook = Date.now();
   void refresh();
 });

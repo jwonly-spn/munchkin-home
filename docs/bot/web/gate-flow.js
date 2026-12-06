@@ -54,6 +54,20 @@ export const SPOON_WAIT_MS = 60000;
 export const SPOON_EVERY_MS = 3000;
 export const SPOON_WAIT_TEXT = '스푼 연결을 확인하는 중이에요…';
 export const SPOON_LATE_TEXT = '아직 스푼 연결이 확인되지 않았어요. 스푼에서 "허용"을 눌렀는지 보고 다시 연결해 주세요.';
+// 기다리기: check 가 linked 면 'linked' · 1분(20번) 지나면 'late' · alive() 가 false 가 되면(기다리는 중 [스푼 연결하기]를
+//  다시 눌렀거나 다른 단계로 갔으면 — VM 은 시작 15초 뒤 다시 누르면 새 주소를 준다, API.md v0.4f) 더 묻지 않고 'stopped'.
+export async function waitLinked({check, sleep, now, alive = () => true}) {
+  const until = now() + SPOON_WAIT_MS;
+  for (;;) {
+    let v = null;
+    try { v = await check(); } catch { /* 인터넷·VM 잠깐 — 다음에 다시 */ }
+    if (!alive()) return 'stopped';
+    if (v && v.linked === true) return 'linked';
+    if (now() + SPOON_EVERY_MS >= until) return 'late';
+    await sleep(SPOON_EVERY_MS);
+    if (!alive()) return 'stopped';
+  }
+}
 
 // 주소 # 뒤: 카카오에서 돌아온 표(#bjlogin=<43자>) · 카카오 오류(#bjlogin-error=…) · 관리 화면이 보낸 까닭(#login·#spoon·#logout …)
 export function parseReturn(hash) {
