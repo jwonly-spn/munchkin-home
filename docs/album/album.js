@@ -58,6 +58,8 @@ const SUB_ENDED_ALL = '자동 갱신이 멈췄어요. 이용 기간은 원래 �
 const SUB_FAILS = '자동 결제가 3번 안 돼 자동 갱신이 멈췄어요. 이용 기간은 원래 끝나는 날까지 써요.';
 // 엠베서더가 된 뒤 남은 구독(2026-12-07 main 합침 — 서버 renew-run 이 결제하지 않고 끔)
 const SUB_AMB_NOTE = '엠베서더라서 결제하지 않아요. 다음 결제 차례에 자동 갱신이 저절로 꺼져요. 지금 꺼도 돼요.';
+// 엠베서더라 서버가 끈 자동 갱신(까닭 'amb' — 합침 고침 라운드 1): 꺼짐 아래 한 줄
+const SUB_AMB_OFF = '엠베서더라서 자동 갱신을 껐어요.';
 // 멈춘 까닭(서버 lastError) → 글. account·모르는 까닭은 SUB_ENDED_ALL(사전 점검 S3)
 const SUB_STOPPED = { card: SUB_FAILS, customer: SUB_FAILS, price: '이용권 가격이 바뀌어 자동 갱신이 멈췄어요.', album: '추억앨범을 찾을 수 없어 자동 갱신이 멈췄어요.', key: '등록한 카드가 지워져 자동 갱신이 멈췄어요.' };
 // 이용권·결제 화면 맨 위 띠(2026-11-23 사용자 글 그대로) — 유료가 시작되는 때(2027-01-01 0시 한국, 서버 munchkinPaidFrom 이 있으면 그 값) 뒤엔 안 보인다
@@ -1717,8 +1719,9 @@ function subBox(info) {
   const live = subNow(info), last = live ? null : subLast(info);
   const head = info.subs?.[0];
   const ready = !live && head?.state === 'ready' && head.cardLabel ? head : null;   // 카드를 받고 첫 결제를 확인하는 중(카드 이름이 있음 — 등록 창을 닫은 것은 꺼짐으로 봄)
+  const ambOff = !live && !last && !ready && head?.state === 'canceled' && head.lastError === 'amb';
   const choices = subCanPay() ? renewChoices(info) : [];
-  if (!live && !last && !ready && !choices.length) return null;
+  if (!live && !last && !ready && !ambOff && !choices.length) return null;
   const st = statusEl();
   if (S.subNote) say(st, S.subNote.text, S.subNote.bad);
   const onBtn = () => h('div', { class: 'row-btns' }, h('button', { class: 'btn line', type: 'button', text: '자동 갱신 켜기', onclick: () => openSheet('renew-on', {}) }));
@@ -1739,7 +1742,8 @@ function subBox(info) {
       st,
       h('div', { class: 'row-btns even' }, h('button', { class: 'btn line', type: 'button', text: '카드 바꾸기', onclick: () => openSheet('renew-card', { id: live.id }) }), off)];
   } else if (ready) body = [h('p', { class: 'notice', text: '자동 갱신을 켜는 중이에요. 결제를 확인하고 있어요.' }), st];
-  else body = [last ? h('p', { class: 'notice warn', role: 'note', text: SUB_STOPPED[last.lastError] || SUB_ENDED_ALL }) : h('p', { class: 'muted', text: '꺼짐' }), st, choices.length ? onBtn() : null];
+  else body = [last ? h('p', { class: 'notice warn', role: 'note', text: SUB_STOPPED[last.lastError] || SUB_ENDED_ALL }) : h('p', { class: 'muted', text: '꺼짐' }),
+    ambOff ? h('p', { class: 'notice', role: 'note', text: SUB_AMB_OFF }) : null, st, choices.length ? onBtn() : null];
   return h('article', { class: 'card', id: 'sub-box', 'aria-labelledby': 'sub-box-title' }, h('h3', { id: 'sub-box-title', tabindex: '-1', text: '자동 갱신' }), body);
 }
 // 카드 결제 결과(결제를 마친 뒤 신청 화면 맨 위)
