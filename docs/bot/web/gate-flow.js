@@ -147,7 +147,9 @@ export function passLine(pass, now = Date.now()) {
 export const sentences = (text) => String(text || '').split(/(?<=[.?!])\s+/).filter(Boolean);
 
 // ---------- PC 기록 옮기기(API.md v0.6-초안 1절 POST /web/import-pc · /web/me records) ----------
-//  PC 먼치킨의 옮기기 파일(.munchkin · 예전 .json)을 올리면 VM 이 휴대폰 봇 기록으로 넣는다. 한 방향(PC → 휴대폰)만.
+//  PC 먼치킨의 옮기기 파일(.munchkin · 예전 .json)을 올리면 VM 이 휴대폰 봇 기록으로 넣는다. 한 방향(PC → 휴대폰)만. 비밀(스푼 로그인·AI 키)은 안 옮긴다.
+//  v0.6: 100MB(104,857,600바이트) 넘는 파일은 VM 이 몸통을 안 읽고 연결을 닫아 "네트워크 오류"로 보인다 → 올리기 전에 크기를 본다.
+//   오류 글은 VM 글(쉬운 한국어)을 먼저 — busy·wrong-account 는 같은 코드에 까닭이 여럿(글로 구분).
 //  처음 흐름(gate.js)·관리 화면 ⋯ 메뉴(web-mode.js)가 같은 칸(web-import.js)을 쓴다.
 export const IMPORT_PATH = '/' + 'web/import-pc';   // '/' + … = 만들기 도구가 /bot/ 아래로 바꾸지 않게(web-shim.js ME_PATH 와 같음)
 export const IMPORT_MAX = 100 * 1024 * 1024;
@@ -186,7 +188,8 @@ const IMPORT_TEXT = Object.freeze({
   'no-bot': '먼저 스푼을 연결해 주세요.',
   live: RECORDS_LIVE,
   'wrong-account': '다른 스푼 계정의 파일이에요. 휴대폰 봇에 연결한 스푼 계정으로 쓰던 PC 먼치킨의 파일을 올려 주세요.',
-  busy: '다른 옮기기가 진행 중이에요. 잠시 뒤 다시 해 주세요.',
+  'erase-left': 'PC 먼치킨에 못 끝낸 청취자 지우기가 남아 있어요. PC 먼치킨을 켜서 지우기를 끝낸 뒤 옮기기 파일을 새로 만들어 올려 주세요.',
+  busy: '지금은 옮길 수 없어요. 잠시 뒤 다시 해 주세요.',
   'too-big': IMPORT_TOO_BIG,
   login: '먼치킨.com 에 다시 로그인해 주세요.'
 });
