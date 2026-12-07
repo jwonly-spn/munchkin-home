@@ -217,8 +217,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
  $('#ss-save').onclick=async()=>{
   const b=$('#ss-save'),all=[...model.effects.map(x=>['효과음',x]),...model.entries.map(x=>['입장 효과음',x])];
   const blank=all.find(([,x])=>!String(x.name||'').trim());if(blank){toast(`${blank[0]} 이름을 적어 주세요.`);return;}
-  // 휴대폰 웹(먼치킨.com/bot — 웹 봇 API.md v0.6d 3절): 휴대폰 봇 기록엔 소리 파일이 없다(PC 기록을 옮겨도 이름만) → 서버가 소리 파일 없는 줄도 받으니 화면도 막지 않는다
-  const silent=globalThis.MUNCHKIN_WEB?null:all.find(([,x])=>!x.audioData);if(silent){toast(`'${silent[1].name}'에 소리 파일을 넣어 주세요.`);return;}
+  const silent=all.find(([,x])=>!x.audioData);if(silent){toast(`'${silent[1].name}'에 소리 파일을 넣어 주세요.`);return;}
   const nocmd=model.effects.find(x=>!String(x.cmd||'').replace(/^!/,'').trim());if(nocmd){toast(`'${nocmd.name}' 효과음의 명령어를 적어 주세요.`);return;}
   b.disabled=true;try{await save(structuredClone(model),'저장했어요.');if(hooks)afterSave();await loadLive();if(alive())paintAll();}catch(err){toast(err.message);}finally{b.disabled=false;}
  };

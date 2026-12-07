@@ -9,12 +9,23 @@ html[data-web] [data-tool="backups"],
 html[data-web] #problem-report,
 html[data-web] #zoom-toggle,
 html[data-web] .more-keys { display: none !important; }
-/* 소리 칸: 휴대폰에선 소리가 안 나요 — 듣기·파일 넣기 단추를 숨기고(이름·음량은 보임) 안내 한 줄(web-mode.js .web-sound-note) */
+/* 휴대폰에서 못 쓰는 것은 아예 숨김(12/7 밤 사용자 "모바일에선 못 쓰는것들 굳이 만들지마"):
+   소리 칸(효과음·입장음·분위기 소리 — 휴대폰 방송엔 소리가 없음) · 듣기·파일 넣기 · 홈의 [방송 상황판 보기] ·
+   다른 봇 기록 가져오기(에디봇·ZIZI·에디냥 — PC 폴더라 휴대폰에선 안 됨, 서버도 pc-only) */
+html[data-web] .st-audio,
+html[data-web] .field:has(> .st-audio),
+html[data-web] .core-table td[data-label="소리"],
+html[data-web] .md-snd,
 html[data-web] [data-preview],
 html[data-web] [data-listen],
 html[data-web] [data-snd-play],
 html[data-web] .st-file,
-html[data-web] .ss-pick { display: none !important; }
+html[data-web] .ss-pick,
+html[data-web] [data-dash-go="board"],
+html[data-web] [data-dash-page="sound"],
+html[data-web] #migration-panel,
+html[data-web] #import-full,
+html[data-web] details:has(> #migration-panel) { display: none !important; }
 /* 다른 PC 기록 옮기기 파일(.munchkin — 큰 파일은 휴대폰에서 주고받지 않음) */
 html[data-web] #move-fold,
 html[data-web] .move-in { display: none !important; }
@@ -30,16 +41,6 @@ html[data-web] [data-regrade],
 html[data-web] .bot-alert-strip[data-key="paused"] > button.primary,
 html[data-web] .bot-alert-strip[data-key="blocked"] > button.primary,
 html[data-web] .bot-alert-strip[data-key="join"] > button:not(.primary) { display: none !important; }
-
-.web-sound-note {
-  margin: 0 0 16px;
-  padding: 12px 14px;
-  border-radius: var(--wg-r-m);
-  background: var(--wg-wall);
-  color: var(--wg-ink);
-  font-size: var(--wg-t-xs);
-  line-height: 1.5;
-}
 
 /* ── Task 5: 휴대폰 모양(폭 900px 이하) — 봇 "화이트 갤러리"(wg-theme.css 의 --wg-* 값만) ──
    · 왼쪽 아이콘 줄 → 화면 아래 탭 줄(이름이 보이게): 방송 · 콘텐츠 · 인사·소리 · 청취자 · 설정 · 키우기
