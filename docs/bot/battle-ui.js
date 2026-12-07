@@ -302,7 +302,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   try{const v=await api('f/battle/auto');if(!stopped&&isCurrent()){auto=v;paintAuto();}}catch{}finally{autoBusy=false;autoAt=Date.now();}
  }
  // 몬스터 그림(키우기 public/kiugi/s2/ — 엔진이 있는 그림만 알려 준다) · 없으면 속성 그림
- const monArt=(m,big)=>m.art?`<img class="mi" src="/${escape(m.art)}" alt="" loading="lazy" decoding="async">`:`<span class="em" aria-hidden="true">${escape(m.emoji)}</span>`;
+ const monArt=(m,big)=>m.art?`<img class="mi" src="/bot/${escape(m.art)}" alt="" loading="lazy" decoding="async">`:`<span class="em" aria-hidden="true">${escape(m.emoji)}</span>`;
  function autoSlots(){
   const mons=auto?.monsters||[],by=new Map(mons.map(m=>[m.key,m])),size=auto?.size||5;
   const out=(draft??savedPicks()).map(k=>by.get(k)).filter(Boolean).map(m=>({...m,auto:false})),used=new Set(out.map(m=>m.key));

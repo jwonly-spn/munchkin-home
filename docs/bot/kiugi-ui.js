@@ -89,7 +89,7 @@ export const durationText=sec=>{const s=Math.max(0,Math.ceil(Number(sec)||0)),h=
 // 몬스터 동그라미(그림이 있으면 그림, 없으면 속성 색 + 이모지)
 export function monsterBadge(m,{catalog=null,label=''}={}){
  const def=catalog?.monsters?.find(x=>x.id===(m?.sp||m?.id)),art=def?.art?.[Math.max(1,Math.min(3,Number(m?.stage)||1))-1]||null,type=m?.type||def?.type,emoji=m?.emoji||catalog?.types?.find(t=>t.id===type)?.emoji||'🐾';
- return `<span class="kg-mon" style="--mon:${TYPE_COLORS[type]||'#999'}" title="${esc(label||m?.name||def?.name||'')}${art?.soon?' (새 모습 그림은 준비 중이에요)':''}">${art?.file?`<img src="/${esc(art.file)}" alt="">`:esc(emoji)}</span>`;
+ return `<span class="kg-mon" style="--mon:${TYPE_COLORS[type]||'#999'}" title="${esc(label||m?.name||def?.name||'')}${art?.soon?' (새 모습 그림은 준비 중이에요)':''}">${art?.file?`<img src="/bot/${esc(art.file)}" alt="">`:esc(emoji)}</span>`;
 }
 // 보스 칸 한 줄(다음 보스까지 · 지금 보스 · 끝남) — state.boss · state.running · now
 export function bossStatusText(boss,{running=false,now=Date.now()}={}){
