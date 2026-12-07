@@ -144,7 +144,8 @@ export function passLine(pass, now = Date.now()) {
 }
 
 // 문장 끝(. ? !)마다 줄을 나눈다(먼치킨.com 글 규칙 — 문장마다 다음 줄)
-export const sentences = (text) => String(text || '').split(/(?<=[.?!])\s+/).filter(Boolean);
+// 뒤돌아보기 정규식은 iOS 16.4 전 사파리에서 문법 오류(파일 전체가 안 읽힘) — 문장 끝 뒤에 표시를 넣고 나눈다
+export const sentences = (text) => String(text || '').replace(/([.?!])\s+/g, '$1\u0000').split('\u0000').filter(Boolean);
 
 // ---------- PC 기록 옮기기(API.md v0.6-초안 1절 POST /web/import-pc · /web/me records) ----------
 //  PC 먼치킨의 옮기기 파일(.munchkin · 예전 .json)을 올리면 VM 이 휴대폰 봇 기록으로 넣는다. 한 방향(PC → 휴대폰)만. 비밀(스푼 로그인·AI 키)은 안 옮긴다.

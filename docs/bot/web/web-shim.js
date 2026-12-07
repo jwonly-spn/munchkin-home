@@ -29,6 +29,7 @@
   var PACE_LIMIT = 8, PACE_MS = 1000, PACE_KEY = 'mk_bot_pace';
   var READ_ONLY_TEXT = 'PC 먼치킨이 이 방송을 맡고 있어요. 설정은 PC 에서 바꿔 주세요.';
   var LOGIN_TEXT = '먼치킨 로그인이 끝났어요. 다시 로그인해 주세요.';
+  var NET_TEXT = '먼치킨 서버가 잠깐 쉬는 중이거나 인터넷이 끊겼어요. 잠시 뒤 다시 해 주세요.';
   // 화면 안에서 답하는 길(방법 + 물음표 앞 경로)
   var LOCAL = {
     'GET /api/startup-owner': {owner: 'studio', ran: true},
@@ -284,6 +285,10 @@
     return paced(pace, function () { return nativeFetch(apiBase() + path, decorate(next, web.token())); }).then(function (res) {
       if (res.status === 401) web.gate('login');
       return res;
+    }, function (e) {
+      // VM 에 못 닿음(인터넷 끊김·서버 다시 켜는 중) — 브라우저 글(사파리 "Load failed" · 크롬 "Failed to fetch") 대신 쉬운 글 · 상태 0. 일부러 끊은 것은 그대로
+      if (e && e.name === 'AbortError') throw e;
+      var n = Error(NET_TEXT); n.status = 0; n.code = 'network'; throw n;
     });
   }
   var getMe = makeMe(function () { return call(ME_PATH); }, now);

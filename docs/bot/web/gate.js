@@ -300,7 +300,7 @@ function troubleView() {
   return [
     title(relogin ? '로그인을 다시 확인할게요' : '먼치킨 서버에 닿지 못했어요'),
     para('g-lead', relogin ? '먼치킨.com 에는 로그인돼 있는데, 봇 서버가 이 로그인을 알아보지 못했어요. 로그아웃한 뒤 다시 로그인해 주세요.'
-      : S.error && S.error.status === 0 ? '인터넷 연결을 확인해 주세요.' : '잠시 뒤 다시 해 주세요. 계속 안 되면 문의하기로 알려 주세요.'),
+      : S.error && S.error.status === 0 ? '서버가 잠깐 쉬는 중이거나 인터넷이 끊겼어요. 잠시 뒤 [다시 해 보기]를 눌러 주세요.' :'잠시 뒤 다시 해 주세요. 계속 안 되면 문의하기로 알려 주세요.'),
     note(),
     relogin ? button('다시 로그인하기', () => void busy(async () => { await logout(); decide(); })) : null,
     button('다시 해 보기', () => void busy(refresh), relogin ? 'g-btn line' : 'g-btn'),

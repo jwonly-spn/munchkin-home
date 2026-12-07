@@ -45,8 +45,8 @@ export function renderBand(host, band, doc = document) {
   const title = doc.createElement('strong');
   title.textContent = band.title;
   const text = doc.createElement('span');
-  // 문장마다 줄(먼치킨.com 글 규칙)
-  String(band.text).split(/(?<=[.?!])\s+/).filter(Boolean).forEach((s, i) => { if (i) text.append(doc.createElement('br')); text.append(s); });
+  // 문장마다 줄(먼치킨.com 글 규칙) — 뒤돌아보기 정규식은 iOS 16.4 전 사파리에서 문법 오류라 표시를 넣고 나눈다
+  String(band.text).replace(/([.?!])\s+/g, '$1\u0000').split('\u0000').filter(Boolean).forEach((s, i) => { if (i) text.append(doc.createElement('br')); text.append(s); });
   host.append(title, text);
   return true;
 }

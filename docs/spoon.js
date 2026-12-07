@@ -11,7 +11,8 @@ const show = (state, title, message) => {
   // 문장마다 줄(먼치킨.com 글 규칙)
   const box = $('message');
   box.replaceChildren();
-  String(message).split(/(?<=[.?!])\s+/).filter(Boolean).forEach((line, i) => { if (i) box.append(document.createElement('br')); box.append(line); });
+  //  (뒤돌아보기 정규식은 iOS 16.4 전 사파리에서 문법 오류 — 이 페이지 전체가 멈추니 표시를 넣고 나눈다)
+  String(message).replace(/([.?!])\s+/g, '$1\u0000').split('\u0000').filter(Boolean).forEach((line, i) => { if (i) box.append(document.createElement('br')); box.append(line); });
   if (PHONE && state !== 'busy') $('back-wrap').hidden = false;
 };
 
