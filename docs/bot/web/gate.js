@@ -1,11 +1,12 @@
 // 먼치킨 웹(휴대폰) 처음 흐름 화면(먼치킨.com/bot/ — index.html, 2026-12-07 웹 봇 계획 5 Task 6).
-//  먼치킨.com 로그인 → 스푼 연결 → 봇 계정 고정 매니저 안내 → 이용권 → "이제 방송을 켜면 먼치킨이 들어가요" → 관리 화면(manager.html).
+//  먼치킨.com 로그인 → 스푼 연결 → (기록이 빈 휴대폰 봇이면) PC 기록 옮기기(web-import.js — 건너뛸 수 있음) → 봇 계정 고정 매니저 안내 → 이용권 → "이제 방송을 켜면 먼치킨이 들어가요" → 관리 화면(manager.html).
 //  · 단계 고르기·글은 gate-flow.js(문서 없이 — 시험), 여기는 그리기와 서버 부르기만.
 //  · 로그인 = 먼치킨.com 추억앨범과 같은 서버(bakje member · kakao-start)·같은 열쇠(localStorage mk_session·mk_me) — /bot/ 은 먼치킨.com 과 같은 출처라 앨범에서 로그인했으면 그대로 이어진다.
 //  · VM(/web/me · 스푼 연결 · 켜기 — API.md v0.4)은 얇은 층(web-shim.js MUNCHKIN_WEB)과 다리 흉내(web-bridge.js studioWindow.spoonLink)를 그대로 쓴다.
 //  · 주소의 표(#bjlogin=…)는 읽자마자 주소에서 지운다.
 import * as F from './gate-flow.js';
 import {managerHow, BOT_NAME_DEFAULT} from '../manager-note.js';
+import {makeImport} from './web-import.js';
 
 // 먼치킨.com 로그인 서버(만들기 도구가 자리표를 바꿈 — 미리 보기는 가짜) · 공개 키(album.js 와 같은 값)
 const BAKJE = 'https://aksegkhhugqvvaidgvro.supabase.co/functions/v1/bakje/';
@@ -13,6 +14,7 @@ const KEY = 'sb_publishable_45cIqG4dGLSlev-rmNiVDg_uG8szVzD';
 const NO_SESSION = new Set(['login', 'ticket']);
 const MANAGER_KEY = 'mk_bot_manager_ok';   // 이 기기에서 매니저 안내 [확인했어요]를 누른 봇(gate-flow botKey)
 const READY_KEY = 'mk_bot_ready_seen';     // 이 기기에서 준비됨을 본 봇(다음부터는 관리 화면으로 바로)
+const RECORDS_KEY = 'mk_bot_records_skip'; // 이 기기에서 PC 기록 옮기기 [건너뛰기]를 누른 봇(gate-flow botKey)
 const KAKAO_AT = 'mk_bot_kakao_at';        // [카카오로 로그인]을 누른 때 — 이 표시 없이 온 #bjlogin=… (남이 보낸 링크)은 받지 않는다
 const SPOON_AT = 'mk_bot_spoon_at';        // [스푼 연결하기]로 스푼 동의에 간 때(web-bridge.js 가 적음) — 돌아오면 "연결됨"을 기다린다
 const LOGOUT_AT = 'mk_bot_logout';         // 관리 화면 [로그아웃]을 누른 때(이 탭 — web-bridge.js 가 적음)
@@ -95,7 +97,7 @@ function setSession(token, m) {
   if (!F.TICKET_RE.test(token || '')) throw Error('로그인을 처음부터 다시 해 주세요.');
   ls.set('mk_session', token); saveMe(m); S.member = m || null; meFresh = true;
 }
-function dropSession() { ls.del('mk_session'); ls.del('mk_me'); S.member = null; S.me = null; draft.pw = ''; meFresh = true; }
+function dropSession() { ls.del('mk_session'); ls.del('mk_me'); S.member = null; S.me = null; draft.pw = ''; meFresh = true; importBox = null; }
 async function loadMembersConfig() {
   try { const m = (await bakje('members-config')).members; S.members = {password: m?.password !== false, kakao: m?.kakao === true}; }
   catch { S.members = {password: true, kakao: true}; }
@@ -128,7 +130,9 @@ const keyNow = () => F.botKey(S.me, S.member && S.member.id);
 let opening = true;   // 페이지를 막 연 때만 관리 화면으로 바로 넘긴다(켜기·다시 확인 뒤엔 이 화면에 머문다)
 function decide() {
   const key = keyNow();
-  S.step = F.pickStep({session: web.token(), member: S.member, me: S.me, managerOk: Boolean(key) && ls.get(MANAGER_KEY) === key, error: S.error});
+  S.step = F.pickStep({session: web.token(), member: S.member, me: S.me, managerOk: Boolean(key) && ls.get(MANAGER_KEY) === key, error: S.error,
+    recordsSkipped: Boolean(key) && ls.get(RECORDS_KEY) === key});
+  if (S.step !== 'records' && !(importBox && importBox.busy())) importBox = null;   // 다음에 오면 새 칸으로
   const enter = opening && F.autoEnter({step: S.step, reason: S.reason, seen: ls.get(READY_KEY), key});
   opening = false;
   if (enter) { location.replace(web.base + 'manager.html'); return; }
@@ -225,6 +229,20 @@ function spoonView() {
   ];
 }
 
+// PC 기록 옮기기 — 칸(web-import.js)은 한 번 만들어 다시 그려도 그대로 둔다(올리는 중인 것이 사라지지 않게)
+let importBox = null;
+function recordsView() {
+  if (!importBox) {
+    importBox = makeImport({web, me: S.me || {},
+      cls: {btn: 'g-btn', line: 'g-btn line', danger: 'g-btn danger', note: 'g-note', small: 'g-small', lead: 'g-lead', title: 'g-h2', how: 'g-how', box: 'g-import'},
+      skip: {label: F.RECORDS_SKIP, hint: F.RECORDS_LATER, onClick: () => { const key = keyNow(); if (key) ls.set(RECORDS_KEY, key); decide(); }},
+      next: {label: '다음', onClick: () => void busy(refresh)},
+      onLogin: () => { dropSession(); decide(); },
+      onSpoon: () => void refresh()});
+  } else importBox.setMe(S.me || {});
+  return [title(F.RECORDS_TITLE), importBox.el];
+}
+
 function managerView() {
   const name = botName();
   const how = managerHow(name).map((line) => {
@@ -290,7 +308,7 @@ function troubleView() {
   ];
 }
 
-const VIEWS = {login: loginView, spoon: spoonView, manager: managerView, pass: passView, ready: readyView, trouble: troubleView};
+const VIEWS = {login: loginView, spoon: spoonView, records: recordsView, manager: managerView, pass: passView, ready: readyView, trouble: troubleView};
 let painted = '';
 function paint(moved = false) {
   const who = S.member && web.token() ? h('div', {class: 'g-who'}, h('span', null, (S.member.nickname || '먼치킨 회원') + ' 님'),
@@ -348,7 +366,7 @@ window.addEventListener('storage', (e) => { if (e.key === 'mk_session' || e.key 
 // 스푼 앱·다른 탭에서 돌아오면 다시 묻는다(스푼 허용을 마쳤을 수 있다)
 let lastLook = 0;
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden || !S.step || S.step === 'login' || S.busy || S.waiting || Date.now() - lastLook < 3000) return;
+  if (document.hidden || !S.step || S.step === 'login' || S.busy || S.waiting || (importBox && importBox.busy()) || Date.now() - lastLook < 3000) return;
   lastLook = Date.now();
   void refresh();
 });

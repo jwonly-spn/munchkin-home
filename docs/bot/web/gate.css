@@ -13,9 +13,9 @@ body.web-gate { min-height: 100dvh; background: var(--wg-paper); color: var(--wg
 .g-who { display: flex; align-items: center; gap: 4px; min-width: 0; color: var(--wg-ink-2); font-size: var(--wg-t-xs); }
 .g-who > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* 준비 순서 네 칸 */
-.g-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 16px 0 20px; padding: 0; list-style: none; }
-.g-steps li { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--wg-ink-2); font-size: var(--wg-t-xs); text-align: center; }
+/* 준비 순서 다섯 칸(PC 기록은 기록이 빈 휴대폰 봇일 때만 멈추는 칸) */
+.g-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 16px 0 20px; padding: 0; list-style: none; }
+.g-steps li { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--wg-ink-2); font-size: var(--wg-t-xs); text-align: center; word-break: keep-all; }
 .g-steps li::before { content: ""; align-self: stretch; height: 3px; border-radius: var(--wg-r-pill); background: var(--wg-wall-2); }
 .g-steps li.done::before, .g-steps li.now::before { background: var(--wg-ink); }
 .g-dot { display: none; }
@@ -34,12 +34,15 @@ body[data-program=bot] .g-h1[tabindex="-1"]:focus-visible { outline: none !impor
 .g-note { margin: 0; min-height: 0; font-size: var(--wg-t-xs); color: var(--wg-ink-2); }
 .g-note:empty { display: none; }
 .g-note.bad { color: var(--wg-danger); font-weight: 600; }
+.g-note.ok { color: var(--wg-ok); font-weight: 700; font-size: var(--wg-t-sm); }
+.g-note.busy { color: var(--wg-ink); font-weight: 600; font-size: var(--wg-t-sm); }
 .g-wait { margin: 40px 0; color: var(--wg-ink-2); text-align: center; }
 .g-ok { display: grid; place-items: center; width: 56px; height: 56px; margin-top: 8px; border-radius: 50%; background: var(--wg-ok-soft); color: var(--wg-ok); font-size: 28px; font-weight: 800; }
 
 /* 단추 */
 .g-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; margin: 0; padding: 0 18px; border: 0; border-radius: var(--wg-r-l); background: var(--wg-ink); color: var(--wg-on-ink); font: inherit; font-size: var(--wg-t-md); font-weight: 700; cursor: pointer; box-shadow: var(--wg-btn-primary-edge); }
 .g-btn.line { background: var(--wg-btn); color: var(--wg-ink); box-shadow: inset 0 0 0 1px var(--wg-hair-2), var(--wg-btn-edge); }
+.g-btn.danger { background: var(--wg-danger); color: var(--wg-on-ink); box-shadow: none; }
 .g-btn.kakao { background: #FEE500; color: rgba(0, 0, 0, .85); box-shadow: none; }
 .g-btn:disabled { opacity: .5; cursor: default; }
 .g-btn:not(:disabled):active { transform: scale(.99); }
@@ -61,3 +64,7 @@ body[data-program=bot] .g-h1[tabindex="-1"]:focus-visible { outline: none !impor
 /* 매니저 하는 법 세 줄 */
 .g-how { margin: 0; padding: 14px 16px 14px 34px; border-radius: var(--wg-r-m); background: var(--wg-wall); display: flex; flex-direction: column; gap: 10px; font-size: var(--wg-t-xs); word-break: keep-all; }
 .g-how b { font-weight: 700; }
+
+/* PC 기록 옮기기(web-import.js 칸 — 처음 흐름 모양) */
+.g-import { display: flex; flex-direction: column; gap: 14px; }
+.g-h2 { margin: 0; font-size: var(--wg-t-md); font-weight: 750; word-break: keep-all; }

@@ -196,3 +196,21 @@ html[data-web] .jf-switch:has([data-opt="album"]),
 html[data-web] [data-album-line],
 html[data-web] [data-album-now] { display: none !important; }
 html[data-web] .fb-acts::after { content: '배사로 올리기·추억앨범 올리기는 PC 먼치킨에서만 돼요.'; flex-basis: 100%; color: var(--wg-ink-2); font-size: var(--wg-t-xs); line-height: 1.5; }
+
+/* ── PC 기록 옮겨 오기 창(web-import.js — ⋯ 메뉴 [PC 기록 옮겨 오기] · API.md v0.6-초안). 처음 흐름 "PC 기록" 칸과 같은 글·같은 차례 ── */
+html[data-web] dialog.web-import-dialog { box-sizing: border-box; width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 48px); margin: auto; padding: 0; border: 0; border-radius: var(--wg-r-l); background: var(--wg-paper); color: var(--wg-ink); box-shadow: 0 16px 48px rgba(0, 0, 0, .22); overflow: auto; overscroll-behavior: contain; }
+html[data-web] dialog.web-import-dialog::backdrop { background: rgba(0, 0, 0, .36); }
+html[data-web] .web-import-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 8px 6px 18px; background: var(--wg-paper); }
+html[data-web] .web-import-head h2 { margin: 0; font-size: var(--wg-t-md); font-weight: 750; }
+html[data-web] .web-import-close { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--wg-ink-2); font: inherit; font-size: var(--wg-t-sm); cursor: pointer; }
+html[data-web] .web-import-body { padding: 6px 18px 20px; }
+html[data-web] .web-import { display: flex; flex-direction: column; gap: 12px; }
+html[data-web] :is(.web-import-lead, .web-import-small, .web-import-note, .web-import-title) { margin: 0; word-break: keep-all; }
+html[data-web] :is(.web-import-small, .web-import-note) { color: var(--wg-ink-2); font-size: var(--wg-t-xs); }
+html[data-web] .web-import-title { font-size: var(--wg-t-md); font-weight: 750; }
+html[data-web] .web-import-note.bad { color: var(--wg-danger); font-weight: 600; }
+html[data-web] .web-import-note.ok { color: var(--wg-ok); font-size: var(--wg-t-sm); font-weight: 700; }
+html[data-web] .web-import-note.busy { color: var(--wg-ink); font-size: var(--wg-t-sm); font-weight: 600; }
+html[data-web] .web-import-how { margin: 0; padding: 12px 14px 12px 32px; border-radius: var(--wg-r-m); background: var(--wg-wall); display: flex; flex-direction: column; gap: 8px; font-size: var(--wg-t-xs); word-break: keep-all; }
+html[data-web] .web-import-btn { width: 100%; min-height: 48px; }
+html[data-web] .web-import-btn.danger { background: var(--wg-danger); color: var(--wg-on-ink); border-color: transparent; }

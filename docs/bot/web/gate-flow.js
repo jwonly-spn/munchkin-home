@@ -1,9 +1,9 @@
 // 먼치킨 웹(휴대폰) 처음 흐름 — 어느 단계를 보일지 고르는 것과 단계 글(2026-12-07, 웹 봇 계획 5 Task 6). 문서 없이 돈다(시험이 노드에서 부른다).
-//  차례: 먼치킨.com 로그인 → 스푼 연결 → 봇 계정 고정 매니저 안내 → 이용권 → 준비됨("이제 방송을 켜면 먼치킨이 들어가요").
+//  차례: 먼치킨.com 로그인 → 스푼 연결 → (기록이 빈 휴대폰 봇이면) PC 기록 옮기기 → 봇 계정 고정 매니저 안내 → 이용권 → 준비됨("이제 방송을 켜면 먼치킨이 들어가요").
 //  화면 그리기는 gate.js. 서버 약속은 기획\웹봇-20261207\웹먼저\API.md v0.4(VM /web/me) · 로그인은 먼치킨.com 추억앨범과 같은 bakje(member·kakao-start).
 
-export const STEPS = Object.freeze(['login', 'spoon', 'manager', 'pass']);
-export const STEP_NAMES = Object.freeze({login: '로그인', spoon: '스푼 연결', manager: '매니저', pass: '이용권'});
+export const STEPS = Object.freeze(['login', 'spoon', 'records', 'manager', 'pass']);
+export const STEP_NAMES = Object.freeze({login: '로그인', spoon: '스푼 연결', records: 'PC 기록', manager: '매니저', pass: '이용권'});
 export const TICKET_RE = /^[-_A-Za-z0-9]{43}$/;
 const REASONS = new Set(['login', 'spoon', 'logout', 'manager', 'pass']);
 
@@ -91,7 +91,8 @@ export function parseReturn(hash) {
 
 // 지금 보일 단계. session = 먼치킨.com 표 · member = bakje member me(모르면 null) · me = VM /web/me(API.md 1절)
 //  managerOk = 이 기기에서 이 봇으로 매니저 안내 [확인했어요]를 눌렀다 · error = VM /web/me 실패({status}) — 0 = 인터넷
-export function pickStep({session = '', member = null, me = null, managerOk = false, error = null} = {}) {
+//  recordsSkipped = 이 기기에서 이 봇으로 PC 기록 옮기기 [건너뛰기]를 눌렀다
+export function pickStep({session = '', member = null, me = null, managerOk = false, error = null, recordsSkipped = false} = {}) {
   if (!TICKET_RE.test(String(session || ''))) return 'login';
   if (error) {
     // VM 이 표를 못 알아봄: 먼치킨.com 은 로그인돼 있으면 되돌이(관리 화면 ↔ 처음 흐름) 없이 멈춰 알린다, 아니면 다시 로그인
@@ -102,6 +103,8 @@ export function pickStep({session = '', member = null, me = null, managerOk = fa
   const spoon = me.spoon && typeof me.spoon === 'object' ? me.spoon : {};
   // 휴대폰 봇이 아직 없음 · 스푼 연결 안 됨 · 다른 회원이 이미 연결한 스푼 계정(다른 계정으로 다시 연결)
   if (me.bot !== true || spoon.linked !== true || me.state === 'unlinked' || spoon.wrongAccount === true) return 'spoon';
+  // 기록이 빈 휴대폰 봇이면 PC 기록 옮기기를 한 번 묻는다(건너뛸 수 있음 — API.md v0.6-초안 records)
+  if (needRecords(me) && !recordsSkipped) return 'records';
   // 방송 중 봇 엔진이 "매니저 맞음"을 알면 안내를 건너뛴다
   if (!managerOk && !(me.manager && me.manager.state === 'ok')) return 'manager';
   if ((me.pass && me.pass.ok === false) || me.state === 'no-pass') return 'pass';
@@ -142,3 +145,65 @@ export function passLine(pass, now = Date.now()) {
 
 // 문장 끝(. ? !)마다 줄을 나눈다(먼치킨.com 글 규칙 — 문장마다 다음 줄)
 export const sentences = (text) => String(text || '').split(/(?<=[.?!])\s+/).filter(Boolean);
+
+// ---------- PC 기록 옮기기(API.md v0.6-초안 1절 POST /web/import-pc · /web/me records) ----------
+//  PC 먼치킨의 옮기기 파일(.munchkin · 예전 .json)을 올리면 VM 이 휴대폰 봇 기록으로 넣는다. 한 방향(PC → 휴대폰)만.
+//  처음 흐름(gate.js)·관리 화면 ⋯ 메뉴(web-mode.js)가 같은 칸(web-import.js)을 쓴다.
+export const IMPORT_PATH = '/' + 'web/import-pc';   // '/' + … = 만들기 도구가 /bot/ 아래로 바꾸지 않게(web-shim.js ME_PATH 와 같음)
+export const IMPORT_MAX = 100 * 1024 * 1024;
+export const IMPORT_ACCEPT = '.munchkin,.json';
+export const IMPORT_TIMEOUT_MS = 15 * 60000;
+export const RECORDS_TITLE = 'PC 먼치킨 기록이 있나요?';
+export const RECORDS_MENU = 'PC 기록 옮겨 오기';
+export const RECORDS_TEXT = 'PC 먼치킨을 쓰고 있었다면 옮기기 파일을 올려 주세요. 통장·애청지수·키우기·설정 같은 기록을 휴대폰 봇으로 옮겨요.';
+export const RECORDS_ONE_WAY = 'PC 기록은 그대로 남아요. 옮긴 뒤 휴대폰 봇에 쌓이는 기록은 PC 로 가지 않아요.';
+// 옮기기 파일 만드는 곳 = PC 백업 창(app/public/operations-ui.js "PC를 바꾸나요? (옮기기 파일 만들기)" · [옮기기 파일 만들기] · 파일 이름 "먼치킨 기록 옮기기 …")
+export const RECORDS_HOW = Object.freeze([
+  'PC 먼치킨을 켜요.',
+  '오른쪽 위 ⋯ 메뉴에서 [백업]을 눌러요.',
+  '"PC를 바꾸나요?"를 펼치고 [옮기기 파일 만들기]를 눌러요.',
+  '저장된 파일(먼치킨 기록 옮기기 날짜.munchkin)을 휴대폰으로 옮겨요. 카카오톡 나와의 채팅으로 보낸 뒤 휴대폰에 저장하면 돼요.'
+]);
+export const RECORDS_PICK = '옮기기 파일 고르기';
+export const RECORDS_SKIP = '건너뛰기';
+export const RECORDS_LATER = '나중에 관리 화면 ⋯ 메뉴의 [PC 기록 옮겨 오기]에서도 할 수 있어요.';
+export const RECORDS_LIVE = '방송 중에는 옮길 수 없어요. 방송이 끝난 뒤 올려 주세요.';
+export const IMPORT_SENDING = (pct) => `파일을 올리는 중이에요… ${Math.max(0, Math.min(99, Math.floor(Number(pct) || 0)))}%`;
+export const IMPORT_WORKING = '기록을 옮기는 중이에요. 큰 파일이면 1~2분 걸려요.';
+export const IMPORT_KEEP = '다 될 때까지 이 화면을 닫거나 끄지 마세요.';
+export const REPLACE_TITLE = '휴대폰 봇 기록을 바꿀까요?';
+export const REPLACE_TEXT = '휴대폰 봇에 이미 기록이 있어요. 바꾸면 지금 휴대폰 봇 기록은 사라지고 이 파일의 기록으로 바뀌어요. 둘이 합쳐지지 않아요.';
+export const REPLACE_YES = '파일 기록으로 바꾸기';
+export const REPLACE_NO = '그대로 두기';
+// 기록이 빈 휴대폰 봇인지(서버가 records 칸을 줄 때만 — 없으면 묻지 않는다)
+export function needRecords(me) {
+  const r = me && typeof me === 'object' ? me.records : null;
+  return Boolean(r && typeof r === 'object' && r.has === false && r.importedAt == null);
+}
+export const IMPORT_TOO_BIG = '파일이 너무 커요. 100MB 까지 올릴 수 있어요.';
+const IMPORT_TEXT = Object.freeze({
+  'bad-file': '먼치킨 옮기기 파일이 아니거나 망가진 파일이에요. PC 먼치킨에서 옮기기 파일을 다시 만들어 주세요.',
+  'no-bot': '먼저 스푼을 연결해 주세요.',
+  live: RECORDS_LIVE,
+  'wrong-account': '다른 스푼 계정의 파일이에요. 휴대폰 봇에 연결한 스푼 계정으로 쓰던 PC 먼치킨의 파일을 올려 주세요.',
+  busy: '다른 옮기기가 진행 중이에요. 잠시 뒤 다시 해 주세요.',
+  'too-big': IMPORT_TOO_BIG,
+  login: '먼치킨.com 에 다시 로그인해 주세요.'
+});
+const HANGUL = /[가-힣]/;
+// 올리기 답 → 할 일. status 0 = 인터넷 · -1 = 너무 오래 걸림. 서버 글(한국어)이 있으면 그 글, 없으면 코드별 글.
+//  {ok, people} · {replace} = 이미 기록 있음(바꿀지 묻기) · {login} · {spoon} · {text}
+export function importResult({status, body}) {
+  const b = body && typeof body === 'object' ? body : {};
+  if (status === 200 && b.ok === true) return {ok: true, people: Number.isFinite(b.people) ? b.people : null};
+  if (status === 0) return {text: '인터넷 연결을 확인하고 파일을 다시 골라 주세요.'};
+  if (status === -1) return {text: '시간이 너무 오래 걸렸어요. 잠시 뒤 다시 들어와 기록이 옮겨졌는지 보고, 안 됐으면 다시 올려 주세요.'};
+  const code = typeof b.code === 'string' ? b.code : status === 413 ? 'too-big' : status === 401 ? 'login' : '';
+  if (code === 'has-records') return {replace: true};
+  const said = typeof b.error === 'string' && HANGUL.test(b.error) ? endSentence(b.error) : '';
+  const text = said || IMPORT_TEXT[code] || '옮기지 못했어요. 잠시 뒤 다시 해 주세요.';
+  if (status === 401 || code === 'login') return {login: true, text};
+  if (code === 'no-bot') return {spoon: true, text};
+  return {text};
+}
+export const importDoneText = (people) => (Number.isFinite(people) && people >= 0 ? `청취자 ${people.toLocaleString('ko-KR')}명의 기록을 옮겼어요.` : '기록을 옮겼어요.');

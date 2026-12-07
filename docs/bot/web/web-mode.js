@@ -4,8 +4,11 @@
 //   ⋯ 메뉴에 [사용 안내]·[물어보기] — 휴대폰에선 왼쪽 줄 [도움]이 없어서(아래 탭 줄 — web.css) 같은 일을 ⋯ 안에서
 //  ⋯ 메뉴의 "내 계정"(album-ui.js — PC 와 같은 창)이 먼치킨.com 내 정보·로그아웃을 맡는다(다리 web-bridge.js account).
 //   머리줄 바로 아래 띠 — PC 먼치킨이 맡음·봇 자리 가득(web-band.js)
+//   ⋯ 메뉴에 [PC 기록 옮겨 오기] — PC 옮기기 파일을 휴대폰 봇 기록으로(web-import.js 창 · API.md v0.6-초안). PC [백업]은 휴대폰에서 숨김(web.css)
 //  얇은 층(web-shim.js)이 없으면(PC) 아무것도 하지 않는다.
 import {startBand} from './web-band.js';
+import {openImportDialog} from './web-import.js';
+import {RECORDS_MENU} from './gate-flow.js';
 export const SOUND_NOTE = '소리는 PC 방송에서만 나와요. 휴대폰 방송에선 쉬어요.';
 export const SOUND_SELECTOR = '.st-audio, .ss-item, .md-snd';
 // 소리 칸이 있는 화면이면 제목 바로 아래(없으면 맨 위)에 안내 한 줄. 이미 있으면 그대로.
@@ -38,6 +41,19 @@ export function addHelpItems(menu, doc = document, win = globalThis) {
   return true;
 }
 
+// ⋯ 메뉴 [PC 기록 옮겨 오기](숨긴 PC [백업] 자리 — 메뉴 단추라 누르면 메뉴는 닫힌다)
+export function addImportItem(menu, doc = document, open = () => openImportDialog()) {
+  if (!menu || menu.querySelector('[data-web-import]')) return false;
+  const b = doc.createElement('button');
+  b.type = 'button';
+  b.dataset.webImport = '1';
+  b.textContent = RECORDS_MENU;
+  b.addEventListener('click', () => open());
+  const backup = menu.querySelector('[data-tool="backups"]');
+  if (backup) backup.after(b); else menu.append(b);
+  return true;
+}
+
 function start() {
   if (!globalThis.MUNCHKIN_WEB) return;
   document.body.dataset.web = '1';
@@ -47,6 +63,7 @@ function start() {
   const check = () => { queued = false; addSoundNote(content); };
   new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(check); } }).observe(content, {childList: true, subtree: true});
   check();
+  addImportItem(document.getElementById('more-menu'));
   addHelpItems(document.getElementById('more-menu'));
   startBand();
 }
