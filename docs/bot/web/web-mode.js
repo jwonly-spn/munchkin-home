@@ -10,7 +10,8 @@ import {startBand} from './web-band.js';
 import {openImportDialog} from './web-import.js';
 import {RECORDS_MENU} from './gate-flow.js';
 export const SOUND_NOTE = '소리는 PC 방송에서만 나와요. 휴대폰 방송에선 쉬어요.';
-export const SOUND_SELECTOR = '.st-audio, .ss-item, .md-snd';
+// #ss-fx = 효과음 상점 목록(효과음이 하나도 없을 때도 안내 — 2026-12-07 API.md v0.6d 소리 상점 확인 때 찾음)
+export const SOUND_SELECTOR = '.st-audio, .ss-item, #ss-fx, .md-snd';
 // 소리 칸이 있는 화면이면 제목 바로 아래(없으면 맨 위)에 안내 한 줄. 이미 있으면 그대로.
 export function addSoundNote(content, doc = document) {
   if (!content || content.querySelector('.web-sound-note') || !content.querySelector(SOUND_SELECTOR)) return false;
