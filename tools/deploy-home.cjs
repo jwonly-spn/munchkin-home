@@ -28,7 +28,9 @@ const withDomain = process.argv.includes('--domain');
 
 (async () => {
   for (const f of ['docs/index.html', 'docs/404.html', 'docs/.nojekyll', 'docs/favicon.ico']) if (!fs.existsSync(path.join(ROOT, f))) throw Error(f + ' 이 없어요. 먼저 node tools/build-home.mjs');
-  const risky = spawnSync('cmd', ['/c', 'dir', '/s', '/b', ROOT], {encoding: 'utf8'}).stdout.split(/\r?\n/).filter(p => /(\.pem|\.env|관리자키|secret|private)/i.test(p));
+  const risky = spawnSync('cmd', ['/c', 'dir', '/s', '/b', ROOT], {encoding: 'utf8'}).stdout.split(/\r?\n/).filter(p => /(\.pem|\.env|관리자키|secret|private)/i.test(p))
+    // 휴대폰 먼치킨(docs/bot)의 입력 칸 [보기] 단추 코드 — 이름만 비슷하고 비밀 값은 없음(이 한 파일만)
+    .filter(p => !/[\\/]docs[\\/]bot[\\/]private-fields\.js$/i.test(p));
   if (risky.length) throw Error('비밀 파일로 보이는 파일이 있어요: ' + risky.join(', '));
   if (withDomain) fs.writeFileSync(path.join(ROOT, 'docs', 'CNAME'), DOMAIN + '\n');
   if (!fs.existsSync(path.join(ROOT, '.git'))) git('init', '-b', 'main');
