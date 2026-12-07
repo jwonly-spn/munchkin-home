@@ -565,9 +565,11 @@ const REVIEW_HIDDEN_PAGES=['phonebot','sync','access'],BOT_HIDDEN_PAGES=['phoneb
 // 휴대폰 웹(먼치킨.com/bot — 웹 봇 계획 5, 2026-12-07): PC 본체가 있어야 하는 화면도 숨긴다(휴대폰 방송 봇·리모컨·유용한 도구·추억앨범 관리·사용 승인 — 얇은 층 web-shim.js 가 MUNCHKIN_WEB 을 둔다)
 //  12/7 밤 사용자 "모바일에선 못 쓰는것들 굳이 만들지마" · "방송상황판 만들필요도 없어 안 볼거아냐": 방송 상황판(휴대폰으로 방송하는 동안 안 봄)·효과음·TTS·효과음 상점(휴대폰 방송엔 소리가 없음)
 const WEB_HIDDEN_PAGES=['phonebot','phoneremote','toolbox','album','access','sync','walk','board','sound','soundshop'];
-function hiddenPages(info){const base=info?.features?.program==='bot'?(info?.flavor==='review'?[...BOT_HIDDEN_PAGES,'access',...BOT_ONLY_PAGES]:BOT_HIDDEN_PAGES):(info?.flavor==='review'?[...REVIEW_HIDDEN_PAGES,...BOT_ONLY_PAGES]:BOT_ONLY_PAGES);return globalThis.MUNCHKIN_WEB?[...new Set([...base,...WEB_HIDDEN_PAGES])]:base;}
+function hiddenPages(info){if(info?.features?.program==='bot')return info?.flavor==='review'?[...BOT_HIDDEN_PAGES,'access',...BOT_ONLY_PAGES]:BOT_HIDDEN_PAGES;return info?.flavor==='review'?[...REVIEW_HIDDEN_PAGES,...BOT_ONLY_PAGES]:BOT_ONLY_PAGES;}
+// PC 숨김(hiddenPages — 그대로) + 휴대폰 웹이면 WEB_HIDDEN_PAGES 도
+function hiddenPagesNow(info){const base=hiddenPages(info);return globalThis.MUNCHKIN_WEB?[...new Set([...base,...WEB_HIDDEN_PAGES])]:base;}
 // 추억앨범만 지운 판(통합판 개인용·배포용)은 보던 화면을 다시 그리지 않는다(그 화면을 보고 있었을 때만 대시보드로)
-function applyBuildInfo(info){BUILD_INFO=info||{};if(info?.flavor==='review')REVIEW_BUILD=true;const hidden=hiddenPages(info);if(!hidden.length||PAGES_TRIMMED)return;PAGES_TRIMMED=true;for(const k of hidden){delete names[k];document.querySelectorAll(`[data-page="${k}"]`).forEach(b=>b.remove());}paintPinned();const onlyBotPages=hidden.every(k=>BOT_ONLY_PAGES.includes(k));if(status&&(!Object.hasOwn(names,page)||(!dirty&&!onlyBotPages)))void navigate(Object.hasOwn(names,page)?page:'home');}
+function applyBuildInfo(info){BUILD_INFO=info||{};if(info?.flavor==='review')REVIEW_BUILD=true;const hidden=hiddenPagesNow(info);if(!hidden.length||PAGES_TRIMMED)return;PAGES_TRIMMED=true;for(const k of hidden){delete names[k];document.querySelectorAll(`[data-page="${k}"]`).forEach(b=>b.remove());}paintPinned();const onlyBotPages=hidden.every(k=>BOT_ONLY_PAGES.includes(k));if(status&&(!Object.hasOwn(names,page)||(!dirty&&!onlyBotPages)))void navigate(Object.hasOwn(names,page)?page:'home');}
 // 봇 프로그램: 송출 쪽으로 가는 길(← 방송 송출 · 채팅, 방송 보기)을 지우고 머리줄·채팅 칸·업데이트 칸을 붙인다(bot-shell.js).
 // 지정 채팅 ☆는 봇 프로그램 자리(기록 주인 번호, jl-번호만)를 쓴다. 통합판은 예전 그대로(송출 창이 알려 준 계정).
 // spoonState: 스푼 API 봇 상태(본체). landed: 처음 화면을 정했다(기록이 있고 스푼 API 봇이 켜져 있으면 방송 상황판으로 연다).
