@@ -148,11 +148,11 @@ export const sentences = (text) => String(text || '').split(/(?<=[.?!])\s+/).fil
 
 // ---------- PC 기록 옮기기(API.md v0.6-초안 1절 POST /web/import-pc · /web/me records) ----------
 //  PC 먼치킨의 옮기기 파일(.munchkin · 예전 .json)을 올리면 VM 이 휴대폰 봇 기록으로 넣는다. 한 방향(PC → 휴대폰)만. 비밀(스푼 로그인·AI 키)은 안 옮긴다.
-//  v0.6: 100MB(104,857,600바이트) 넘는 파일은 VM 이 몸통을 안 읽고 연결을 닫아 "네트워크 오류"로 보인다 → 올리기 전에 크기를 본다.
+//  v0.6b: 90MB(94,371,840바이트 — 서버 메모리로 정한 한도) 넘는 파일은 VM 이 몸통을 안 읽고 연결을 닫아 "네트워크 오류"로 보인다 → 올리기 전에 크기를 본다.
 //   오류 글은 VM 글(쉬운 한국어)을 먼저 — busy·wrong-account 는 같은 코드에 까닭이 여럿(글로 구분).
 //  처음 흐름(gate.js)·관리 화면 ⋯ 메뉴(web-mode.js)가 같은 칸(web-import.js)을 쓴다.
 export const IMPORT_PATH = '/' + 'web/import-pc';   // '/' + … = 만들기 도구가 /bot/ 아래로 바꾸지 않게(web-shim.js ME_PATH 와 같음)
-export const IMPORT_MAX = 100 * 1024 * 1024;
+export const IMPORT_MAX = 90 * 1024 * 1024;
 export const IMPORT_ACCEPT = '.munchkin,.json';
 export const IMPORT_TIMEOUT_MS = 15 * 60000;
 export const RECORDS_TITLE = 'PC 먼치킨 기록이 있나요?';
@@ -182,7 +182,7 @@ export function needRecords(me) {
   const r = me && typeof me === 'object' ? me.records : null;
   return Boolean(r && typeof r === 'object' && r.has === false && r.importedAt == null);
 }
-export const IMPORT_TOO_BIG = '파일이 너무 커요. 100MB 까지 올릴 수 있어요.';
+export const IMPORT_TOO_BIG = '파일이 너무 커요. 90MB 까지 올릴 수 있어요.';
 const IMPORT_TEXT = Object.freeze({
   'bad-file': '먼치킨 옮기기 파일이 아니거나 망가진 파일이에요. PC 먼치킨에서 옮기기 파일을 다시 만들어 주세요.',
   'no-bot': '먼저 스푼을 연결해 주세요.',
