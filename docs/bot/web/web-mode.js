@@ -41,8 +41,20 @@ export function addImportItem(menu, doc = document, open = () => openImportDialo
 }
 
 // 아래 탭 [인사·소리] → [인사](12/7 밤 사용자 "모바일에선 못 쓰는것들 굳이 만들지마" — 휴대폰엔 효과음·TTS 화면이 없어요).
-//  누르면 인사 화면(manager.js PAGE_STAND_IN). control-desk.js 가 탭 줄을 다시 그려도(판 확인 뒤) 다시 붙인다.
+//  누르면 인사 묶음 첫 화면(입장 인사) — PC 탭은 숨긴 효과음·TTS 화면을 열어서 휴대폰에선 홈으로 가던 것.
+//  PC 코드(control-desk.js·manager.js navigate)는 그대로 두고, 탭 줄에서 먼저 받아(capture) 다른 화면을 연다.
+//  control-desk.js 가 탭 줄을 다시 그려도(판 확인 뒤) 이름을 다시 붙인다.
 export const RAIL_RENAME = Object.freeze({sound: '인사'});
+export const RAIL_TARGET = Object.freeze({sound: 'entry'});
+export function railClick(e, win = globalThis) {
+  const b = e.target?.closest?.('[data-desk-key]');
+  const to = b && RAIL_TARGET[b.dataset.deskKey];
+  if (!to) return false;
+  e.preventDefault();
+  e.stopPropagation();
+  win.junApp?.navigate?.(to);
+  return true;
+}
 export function renameRail(nav) {
   if (!nav) return 0;
   let n = 0;
@@ -53,7 +65,11 @@ export function renameRail(nav) {
   return n;
 }
 function watchRail(doc = document) {
-  const hook = (nav) => { renameRail(nav); new MutationObserver(() => renameRail(nav)).observe(nav, {childList: true}); };
+  const hook = (nav) => {
+    renameRail(nav);
+    new MutationObserver(() => renameRail(nav)).observe(nav, {childList: true});
+    nav.addEventListener('click', (e) => railClick(e), true);
+  };
   const nav = doc.querySelector('.desk-nav');
   if (nav) return hook(nav);
   const mo = new MutationObserver(() => { const n = doc.querySelector('.desk-nav'); if (n) { mo.disconnect(); hook(n); } });
