@@ -4,9 +4,10 @@
 //  - 한 회원 = 휴대폰 봇 하나라 주소에 DJ 번호가 없다. 회원·봇 상태는 GET /web/me(10초 기억 — API.md 4절).
 //  - 로그인 표가 없거나 VM 이 401 이면 처음 흐름(/bot/#login)으로. 표를 지우는 것은 처음 흐름이 bakje 에 물어본 뒤에만(여기서는 안 지운다).
 //    휴대폰 봇이 아직 없으면(404 no-bot) /bot/#spoon.
-//  - 봇을 띄우는 중(503 starting)이면 retryMs(최대 5초) 뒤 다시(4번까지) · 너무 자주(429)면 1초 뒤 한 번 더.
+//  - 봇을 띄우는 중(503 starting)이면 retryMs(최대 5초) 뒤 다시(4번까지) · 너무 자주(429 — 로그인 직후 한꺼번에 부를 때)면 retryMs(없으면 1초) 뒤 다시(3번까지).
 //  - 오류 답은 VM 이 이미 화면이 읽는 모양({ok:false, error:<한국어>, code})으로 준다 — 그대로 넘긴다.
 //  - 휴대폰은 PC "본 창"이 아니다: 큰 창 차례(startup-owner)·박제판 일꾼(firstboard/job)·소리 창(effect-monitor)은 VM 에 묻지 않고 여기서 답한다.
+//    VM 이 막는 길(API.md v0.5a 3절 23개 — 봇 켜기·끄기·방 다시 연결·송출 길 등)도 묻지 않고 같은 404 pc-only 답을 만든다.
 //  - PC 먼치킨이 맡아 읽기 전용일 때(/web/me readOnly — 1월 PC 1.1 뒤 기록 잇기 때)는 저장(POST /api/bot/…)을 보내지 않고 409 답을 만든다.
 //  - 방송이 끝난 뒤 30분(/web/me 의 after)은 홈·감사 목록·방송 요약을 GET /web/after 의 parts 답으로(API.md v0.4e — 봇이 멈춘 뒤 "설정만 하는 봇"은 마지막 방송을 모른다).
 //  - 네트워크 오류는 그대로 던진다(화면의 "잠깐 응답하지 않아요" 갈래 — 처음 흐름으로 보내지 않는다). 나머지 주소(화면 파일 등)는 그대로.
@@ -22,7 +23,7 @@
   var AFTER_RETRY_MS = 10000;
   var TOKEN_RE = /^[-_A-Za-z0-9]{43}$/;
   var ME_MS = 10000, ME_FORCE_MS = 3000;
-  var START_TRIES = 4, START_WAIT_MAX = 5000, SLOW_WAIT = 1000;
+  var START_TRIES = 4, START_WAIT_MAX = 5000, SLOW_WAIT = 1000, SLOW_TRIES = 3;
   var READ_ONLY_TEXT = 'PC 먼치킨이 이 방송을 맡고 있어요. 설정은 PC 에서 바꿔 주세요.';
   var LOGIN_TEXT = '먼치킨 로그인이 끝났어요. 다시 로그인해 주세요.';
   // 화면 안에서 답하는 길(방법 + 물음표 앞 경로)
@@ -32,6 +33,22 @@
     'GET /api/bot/f/firstboard/job': {ok: true, job: null},
     'GET /api/effect-monitor': {connected: true, active: 0, queued: 0, recent: [], web: true}
   };
+  // VM 이 막는 길(404 pc-only) — API.md v0.5a 3절 목록 그대로(서버 server/webbot/api.mjs PC_ONLY). 알고 있으니 묻지 않고 같은 답을 만든다
+  //  (휴대폰 첫 화면이 한꺼번에 부르는 수를 줄이고 · 브라우저 콘솔의 404 를 없앤다). 'P/*' = P 와 그 아래 · 'P*' = P 로 시작 · 그 밖 = 그 길 하나.
+  var PC_ONLY = ['/api/bot/studio/*', '/api/bot/studio-together', '/api/bot/link', '/api/link/*', '/api/bot/import*', '/api/bot/migrate*',
+    '/api/bot/backups/*', '/api/bot/diagnostics', '/api/bot/modules/sync', '/api/bot/access-admin*', '/api/bot/tts/*', '/api/bot/f/songs/player',
+    '/api/bot/f/firstboard/job', '/api/effect-monitor/*', '/api/open-room/take-over', '/api/open-room/reconnect', '/api/bot/start', '/api/bot/stop',
+    '/api/start', '/api/independent/*', '/api/studio-connector/*', '/api/stop', '/api/startup-owner'];
+  var PC_ONLY_TEXT = 'PC 먼치킨에서만 할 수 있어요.';
+  function pcOnly(p) {
+    for (var i = 0; i < PC_ONLY.length; i++) {
+      var r = PC_ONLY[i];
+      if (r.slice(-2) === '/*') { var b = r.slice(0, -2); if (p === b || p.indexOf(b + '/') === 0) return true; }
+      else if (r.slice(-1) === '*') { if (p.indexOf(r.slice(0, -1)) === 0) return true; }
+      else if (p === r) return true;
+    }
+    return false;
+  }
 
   // "/api/…" (같은 출처의 루트 경로)면 그 경로(물음 포함), 아니면 null.
   function apiPath(url, origin) {
@@ -111,7 +128,7 @@
   // 같은 출처 fetch 를 VM 으로. env: api() · origin() · token() · readOnly() · toGate(reason) · wait(ms) → Promise
   function makeFetch(nativeFetch, env) {
     function send(target, init, token) {
-      var tries = 0, slowed = false;
+      var tries = 0, slowed = 0;
       function attempt() {
         // 동기로 던지는 fetch(이상한 주소 등)도 거부된 약속으로 — 화면 쪽 .catch 갈래로 가게
         return Promise.resolve().then(function () { return nativeFetch(target, decorate(init, token)); }).then(function (res) {
@@ -124,7 +141,10 @@
               var ms = Math.min(Math.max(Number(body.retryMs) || 1500, 0), START_WAIT_MAX);
               return env.wait(ms).then(attempt);
             }
-            if (res.status === 429 && !slowed) { slowed = true; return env.wait(SLOW_WAIT).then(attempt); }
+            if (res.status === 429 && slowed < SLOW_TRIES) {
+              slowed++;
+              return env.wait(Math.min(Math.max(Number(body.retryMs) || SLOW_WAIT, 0), START_WAIT_MAX)).then(attempt);
+            }
             if (res.status === 404 && code === 'no-bot') env.toGate('spoon');
             return res;
           });
@@ -139,6 +159,7 @@
       var method = methodOf(input, init);
       var local = LOCAL[method + ' ' + path.split('?')[0]];
       if (local) return Promise.resolve(jsonResponse(200, local));
+      if (pcOnly(path.split('?')[0])) return Promise.resolve(jsonResponse(404, {ok: false, error: PC_ONLY_TEXT, code: 'pc-only'}));
       var token = env.token();
       if (!token) { env.toGate('login'); return Promise.resolve(jsonResponse(401, {ok: false, error: LOGIN_TEXT, code: 'login'})); }
       if (method !== 'GET' && method !== 'HEAD' && env.readOnly() && path.indexOf('/api/bot/') === 0) {
@@ -182,7 +203,7 @@
     return me;
   }
 
-  var exportsForTest = {apiPath: apiPath, session: session, decorate: decorate, makeFetch: makeFetch, makeMe: makeMe, makeAfter: makeAfter, dashboardFrom: dashboardFrom, LOCAL: LOCAL, READ_ONLY_TEXT: READ_ONLY_TEXT, LOGIN_TEXT: LOGIN_TEXT, ME_PATH: ME_PATH, AFTER_PATH: AFTER_PATH, AFTER_KEYS: AFTER_KEYS};
+  var exportsForTest = {apiPath: apiPath, session: session, decorate: decorate, makeFetch: makeFetch, makeMe: makeMe, makeAfter: makeAfter, dashboardFrom: dashboardFrom, LOCAL: LOCAL, PC_ONLY: PC_ONLY, PC_ONLY_TEXT: PC_ONLY_TEXT, pcOnly: pcOnly, READ_ONLY_TEXT: READ_ONLY_TEXT, LOGIN_TEXT: LOGIN_TEXT, ME_PATH: ME_PATH, AFTER_PATH: AFTER_PATH, AFTER_KEYS: AFTER_KEYS};
   if (root.__WEB_SHIM_TEST__) { root.__WEB_SHIM_TEST__.exports = exportsForTest; return; }
 
   var store = null;

@@ -1,9 +1,12 @@
 // 먼치킨 웹(휴대폰) 띠(2026-12-07, 웹 봇 계획 5 Task 7) — 관리 화면 머리줄 바로 아래 한 줄. web-mode.js 가 부른다.
-//  휴대폰에만 있는 두 가지만 알린다(VM GET /web/me — API.md v0.4 1절):
+//  휴대폰에만 있는 세 가지만 알린다(VM GET /web/me — API.md 1절):
 //   · PC 먼치킨이 맡음(owner "pc" — 1/1 전 임시 규칙: PC 봇이 켜진 방송엔 휴대폰 봇이 안 들어감 · readOnly 면 설정도 PC 에서)
+//   · 휴대폰 봇 확인(state "error" — 다른 회원이 먼저 연결한 스푼 계정 · 방송에 못 들어가 잠깐 쉬는 중. ready 가 true 여도 — API.md v0.5)
 //   · 봇 자리 가득(seat.full — 방송을 켰는데 자리가 없어 못 들어감, 자리가 나면 저절로 들어감)
 //  봇 꺼짐·스푼 다시 연결·이용권은 PC 관리 화면이 이미 보여 준다(spoon-link-ui.js · pass-ui.js — 다리 web-bridge.js 가 VM 답을 그대로 줌) → 여기서 또 띄우지 않는다.
 //  /web/me 는 10초마다, 화면이 보일 때만(API.md 4절 — 10초보다 자주 부르지 않기).
+import {ERROR_TITLE, WRONG_ACCOUNT_TEXT, WRONG_ACCOUNT_NEXT, ERROR_FALLBACK_TEXT, endSentence} from './gate-flow.js';
+
 export const BAND_TEXT = Object.freeze({
   pcTitle: 'PC 먼치킨이 이 방송을 맡고 있어요',
   pc: 'PC 먼치킨이 켜져 있는 동안 휴대폰 봇은 이 방송에 들어가지 않아요.',
@@ -13,10 +16,18 @@ export const BAND_TEXT = Object.freeze({
 });
 export const BAND_MS = 10000;
 
-// /web/me → 띠 하나(없으면 null). PC 가 맡으면 자리 가득은 상관없어서 PC 가 먼저.
+// state error 글: 서버 글(stateText) · 다른 회원이 먼저 연결한 스푼 계정이면 "내 계정으로 다시 연결" 한 문장 더(처음 흐름 스푼 단계와 같은 말)
+export function errorText(me) {
+  const said = typeof me.stateText === 'string' ? endSentence(me.stateText) : '';
+  if (me.spoon && me.spoon.wrongAccount === true) return `${said || WRONG_ACCOUNT_TEXT} ${WRONG_ACCOUNT_NEXT}`;
+  return said || ERROR_FALLBACK_TEXT;
+}
+
+// /web/me → 띠 하나(없으면 null). PC 가 맡으면 다른 것은 상관없어서 PC 가 먼저 · 확인 띠는 자리 가득보다 먼저.
 export function bandFor(me) {
   if (!me || typeof me !== 'object') return null;
   if (me.owner === 'pc' || me.state === 'pc') return {kind: 'pc', title: BAND_TEXT.pcTitle, text: me.readOnly === true ? BAND_TEXT.pcReadOnly : BAND_TEXT.pc};
+  if (me.state === 'error') return {kind: 'error', title: ERROR_TITLE, text: errorText(me)};
   if ((me.seat && me.seat.full === true) || me.state === 'full') return {kind: 'full', title: BAND_TEXT.fullTitle, text: BAND_TEXT.full};
   return null;
 }

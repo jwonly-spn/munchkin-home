@@ -217,7 +217,7 @@ function spoonView() {
   return [
     title(again ? F.LINK_HERO_AGAIN : F.LINK_HERO_TITLE),
     // 다른 회원이 이미 연결한 스푼 계정이면 그 까닭부터(VM stateText)
-    wrong ? para('g-note bad', ((typeof me.stateText === 'string' && me.stateText) || '이미 다른 회원이 연결한 스푼 계정이에요.') + ' 방송하는 내 스푼 계정으로 다시 연결해 주세요.') : null,
+    wrong ? para('g-note bad', `${F.endSentence(typeof me.stateText === 'string' ? me.stateText : '') || F.WRONG_ACCOUNT_TEXT} ${F.WRONG_ACCOUNT_NEXT}`) : null,
     para('g-lead', F.LINK_HERO_TEXT),
     para('g-warn', F.LINK_HERO_WARN),
     note(),
@@ -257,13 +257,16 @@ function passView() {
 function readyView() {
   const me = S.me || {};
   const off = me.on === false || me.state === 'off';
+  // 방송에 못 들어가 잠깐 쉬는 중 등(state error) — ready 가 true 여도 ✓·"들어가요" 대신 서버 글부터(API.md v0.5)
+  const bad = !off && me.state === 'error';
   const line = F.passLine(me.pass);
   const open = () => { location.href = web.base + 'manager.html'; };
   return [
-    h('div', {class: 'g-ok', 'aria-hidden': 'true'}, '✓'),
-    // 꺼져 있으면 "방송을 켜면 들어가요"와 어긋나서 제목을 바꾼다
-    title(off ? F.READY_OFF_TITLE : F.READY_TITLE),
-    off ? para('g-lead', '휴대폰 봇이 꺼져 있어요. 켜면 다음 방송부터 들어가요.')
+    bad ? null : h('div', {class: 'g-ok', 'aria-hidden': 'true'}, '✓'),
+    // 꺼져 있거나 기다림이 아니면(PC 가 맡음·자리 가득·방송 중 — 아래 서버 글) "방송을 켜면 들어가요"와 어긋나서 제목을 바꾼다
+    title(bad ? F.ERROR_TITLE : off || (me.state && me.state !== 'waiting') ? F.READY_OFF_TITLE : F.READY_TITLE),
+    bad ? para('g-lead', F.endSentence(typeof me.stateText === 'string' ? me.stateText : '') || F.ERROR_FALLBACK_TEXT)
+    : off ? para('g-lead', '휴대폰 봇이 꺼져 있어요. 켜면 다음 방송부터 들어가요.')
       : me.state && me.state !== 'waiting' && typeof me.stateText === 'string' && me.stateText ? para('g-lead', me.stateText) : para('g-lead', '방송 중에 쓰는 설정은 관리 화면에서 바꿀 수 있어요.'),
     line ? para('g-small', line) : null,
     paidBanner(),

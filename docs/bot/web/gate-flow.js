@@ -21,6 +21,13 @@ export const LINK_HERO_WARN = '꼭 방송하는 스푼 계정으로 "허용"을 
 export const MANAGER_STEP_TEXT = '먼치킨이 제대로 일하려면 꼭 해야 해요. 고정 매니저로 두면 방송마다 따로 지정하지 않아도 들어온 사람에게 바로 인사하고, 팔로우 감사도 나가요.';
 export const READY_TITLE = '이제 방송을 켜면 먼치킨이 들어가요';
 export const READY_OFF_TITLE = '준비가 끝났어요';
+// /web/me state "error"(다른 회원이 먼저 연결한 스푼 계정 · 방송에 못 들어가 잠깐 쉬는 중) — ready 가 true 여도 이것부터(API.md v0.5)
+export const ERROR_TITLE = '휴대폰 봇을 확인해 주세요';
+export const WRONG_ACCOUNT_TEXT = '이미 다른 회원이 연결한 스푼 계정이에요.';
+export const WRONG_ACCOUNT_NEXT = '방송하는 내 스푼 계정으로 다시 연결해 주세요.';
+export const ERROR_FALLBACK_TEXT = '잠시 뒤 다시 확인해 주세요.';
+// 서버 글(마침표가 없을 수 있음)을 문장으로 — 뒤에 다른 문장을 이어 붙일 때
+export function endSentence(t) { const s = String(t ?? '').trim(); return !s || /[.?!…]$/.test(s) ? s : s + '.'; }
 
 // 카카오 로그인에서 돌아온 오류(먼치킨.com album.js KAKAO_ERRORS 와 같은 글)
 export const KAKAO_ERRORS = Object.freeze({

@@ -20,6 +20,16 @@ html[data-web] #move-fold,
 html[data-web] .move-in { display: none !important; }
 /* 머리줄 "소리 정상" 칩(효과음 창 상태 — 휴대폰엔 효과음 창이 없음) */
 html[data-web] #bot-sound { display: none !important; }
+/* 봇 멈추기·다시 켜기·다시 연결·다시 들어가기 — 웹에선 VM 이 방송에 붙이고 떼요(API.md v0.5a: /api/bot/start·stop·/api/open-room/reconnect 는 pc-only).
+   휴대폰 봇 켜기·끄기는 스푼 연결 화면·처음 흐름의 켜기·끄기(spoon-link on·off)로. 알림 띠는 단추만 숨기고 글은 그대로 */
+html[data-web] #bot-pause,
+html[data-web] #toggle-run,
+html[data-web] [data-resume],
+html[data-web] [data-jf-resume],
+html[data-web] [data-regrade],
+html[data-web] .bot-alert-strip[data-key="paused"] > button.primary,
+html[data-web] .bot-alert-strip[data-key="blocked"] > button.primary,
+html[data-web] .bot-alert-strip[data-key="join"] > button:not(.primary) { display: none !important; }
 
 .web-sound-note {
   margin: 0 0 16px;
@@ -102,9 +112,7 @@ html[data-web] #bot-sound { display: none !important; }
   }
   html[data-web] body.desk-manager .workspace > header > .header-actions { margin-left: 44px !important; }
   html[data-web] body.desk-manager .workspace > header #more-toggle { width: 44px !important; height: 44px !important; min-height: 44px !important; margin-left: 0 !important; }
-  html[data-web] body.desk-manager #bar-slot .bot-bar :is(#bot-chat-toggle, #bot-pause) { height: 44px !important; min-height: 44px !important; }
-  html[data-web] body.desk-manager #bar-slot .bot-bar #bot-chat-toggle { width: 44px !important; }
-  html[data-web] body.desk-manager #bar-slot .bot-bar #bot-pause { margin-left: 0 !important; padding: 0 8px !important; font-size: var(--wg-t-xs) !important; }
+  html[data-web] body.desk-manager #bar-slot .bot-bar #bot-chat-toggle { width: 44px !important; height: 44px !important; min-height: 44px !important; }
   /* 소리 정지: 휴대폰 방송에선 소리가 안 나서 멈출 것이 없다 */
   html[data-web] body.desk-manager #bar-slot .bot-bar #bot-sounds { display: none !important; }
 
@@ -145,9 +153,6 @@ html[data-web] #bot-sound { display: none !important; }
   html[data-web] body[data-program=bot] .wg-seat { gap: 8px; }
   html[data-web] body[data-program=bot] .wg-seat .wg-lamp-s { width: 24px; height: 24px !important; padding: 0 !important; gap: 0; justify-content: center; font-size: 0; letter-spacing: 0; }
   html[data-web] body[data-program=bot] .wg-seat .wg-lamp-s::before { width: 8px; height: 8px; }
-  /* 봇 멈추기를 한 번 누른 4초("한 번 더 누르면 멈춰요")·멈춘 동안([봇 다시 켜기])은 글이 길어서 채팅 보기·방송 시간을 잠깐 비킨다 */
-  html[data-web] body.desk-manager #bar-slot .bot-bar:has(#bot-pause:is([data-armed=true], .primary)) #bot-chat-toggle { display: none !important; }
-  html[data-web] body.desk-manager #bar-slot .bot-bar:has(#bot-pause[data-armed=true]) .wg-seat-time { display: none; }
 }
 
 /* ⋯ 메뉴 줄도 손가락 크기(44px) */
