@@ -61,7 +61,15 @@ export const SPOON_WAIT_MS = 60000;
 export const SPOON_EVERY_MS = 3000;
 export const SPOON_WAIT_TEXT = '스푼 연결을 확인하는 중이에요…';
 export const SPOON_LATE_TEXT = '아직 스푼 연결이 확인되지 않았어요. 스푼에서 "허용"을 눌렀는지 보고 다시 연결해 주세요.';
-// 기다리기: check 가 linked 면 'linked' · 1분(20번) 지나면 'late' · alive() 가 false 가 되면(기다리는 중 [스푼 연결하기]를
+// 웹 봇이 잇기를 실패·시간 지남으로 끝냈으면 그 까닭(VM 글 — 한국어만). 아니면 ''.
+//  12/8 아이폰: 스푼 "허용"은 됐는데 VM 이 이음 끝에서 실패 → 화면은 까닭 없이 1분 기다린 뒤 이 단계만 되풀이했다
+export const LINK_FAIL_TEXT = '스푼 연결을 끝내지 못했어요. 잠시 뒤 다시 연결해 주세요.';
+export function linkFailText(v) {
+  if (!v || typeof v !== 'object' || v.linked === true || v.connecting !== false) return '';
+  if (v.lastResult !== 'failed' && v.lastResult !== 'timeout') return '';
+  return (typeof v.error === 'string' && /[가-힣]/.test(v.error) ? endSentence(v.error) : '') || LINK_FAIL_TEXT;
+}
+// 기다리기: check 가 linked 면 'linked' · VM 이 실패로 끝냈으면 바로 'failed'(linkFailText) · 1분(20번) 지나면 'late' · alive() 가 false 가 되면(기다리는 중 [스푼 연결하기]를
 //  다시 눌렀거나 다른 단계로 갔으면 — VM 은 시작 15초 뒤 다시 누르면 새 주소를 준다, API.md v0.4f) 더 묻지 않고 'stopped'.
 export async function waitLinked({check, sleep, now, alive = () => true}) {
   const until = now() + SPOON_WAIT_MS;
@@ -70,6 +78,7 @@ export async function waitLinked({check, sleep, now, alive = () => true}) {
     try { v = await check(); } catch { /* 인터넷·VM 잠깐 — 다음에 다시 */ }
     if (!alive()) return 'stopped';
     if (v && v.linked === true) return 'linked';
+    if (linkFailText(v)) return 'failed';
     if (now() + SPOON_EVERY_MS >= until) return 'late';
     await sleep(SPOON_EVERY_MS);
     if (!alive()) return 'stopped';

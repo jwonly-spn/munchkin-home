@@ -141,6 +141,15 @@ function decide() {
   // 스푼 동의에서 막 돌아왔으면 "연결됨"을 기다린다(아니면 표시를 지운다)
   if (S.step !== 'spoon') ls.del(SPOON_AT);
   else if (!S.busy && !S.waiting && F.recent(ls.get(SPOON_AT), Date.now(), F.SPOON_FRESH_MS)) setTimeout(() => void waitSpoon(), 0);
+  else if (!S.busy && !S.waiting && !failAsked && !S.note) { failAsked = true; void lastFail(); }
+}
+// 돌아온 표시 없이 스푼 단계를 보면(10분 넘게 지났거나 다른 탭) 페이지마다 한 번: 지난 잇기가 실패로 끝났으면 그 까닭을 보인다
+let failAsked = false;
+async function lastFail() {
+  let v = null;
+  try { v = await bridge.spoonLink('status'); } catch { return; }
+  const text = F.linkFailText(v);
+  if (text && S.step === 'spoon' && !S.busy && !S.waiting && !S.note) say(text, true);
 }
 // check 로 3초마다 최대 1분(API.md 2절). 연결되면 다음 단계로, 아니면 다시 연결하라는 글.
 //  기다리는 동안에도 [스푼 연결하기]는 누를 수 있다(스푼 화면을 닫고 돌아온 DJ — VM 은 시작 15초 뒤면 새 주소를 준다, API.md v0.4f).
@@ -149,14 +158,15 @@ async function waitSpoon() {
   ls.del(SPOON_AT);
   const id = ++waitId;
   S.waiting = true; say(F.SPOON_WAIT_TEXT);
-  const end = await F.waitLinked({check: () => bridge.spoonLink('check'), sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+  let last = null;   // 마지막 답 — VM 이 실패로 끝냈으면 그 까닭 글을 보인다
+  const end = await F.waitLinked({check: async () => (last = await bridge.spoonLink('check')), sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
     now: Date.now, alive: () => id === waitId && S.step === 'spoon'});
   if (id !== waitId) return;   // 다시 연결을 눌러 새로 시작함
   S.waiting = false;
   if (end === 'stopped') { if (S.note === F.SPOON_WAIT_TEXT) S.note = ''; paint(); return; }   // 다른 단계로 감(로그아웃 등)
   await refresh();
   if (id !== waitId) return;
-  if (S.step === 'spoon') say(F.SPOON_LATE_TEXT, true); else say('');
+  if (S.step === 'spoon') say(end === 'failed' ? F.linkFailText(last) : F.SPOON_LATE_TEXT, true); else say('');
 }
 // [스푼 연결하기] — 동의 주소로 옮겨지면 하던 기다리기는 멈춘다(409 busy 면 VM 글을 보이고 기다리기는 그대로)
 function connectSpoon() {
