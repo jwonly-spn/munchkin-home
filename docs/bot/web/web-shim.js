@@ -4,6 +4,7 @@
 //  - 한 회원 = 휴대폰 봇 하나라 주소에 DJ 번호가 없다. 회원·봇 상태는 GET /web/me(10초 기억 — API.md 4절).
 //  - 로그인 표가 없거나 VM 이 401 이면 처음 흐름(/bot/#login)으로. 표를 지우는 것은 처음 흐름이 bakje 에 물어본 뒤에만(여기서는 안 지운다).
 //    휴대폰 봇이 아직 없으면(404 no-bot) /bot/#spoon.
+//  - VM 에 보내는 부름은 1초에 8번까지(넘으면 줄 세움 — 세션마다 1초 10번) · 같은 때 같은 GET 은 한 번만 보내고 답을 나눠 준다.
 //  - 봇을 띄우는 중(503 starting)이면 retryMs(최대 5초) 뒤 다시(4번까지) · 너무 자주(429 — 로그인 직후 한꺼번에 부를 때)면 retryMs(없으면 1초) 뒤 다시(3번까지).
 //  - 오류 답은 VM 이 이미 화면이 읽는 모양({ok:false, error:<한국어>, code})으로 준다 — 그대로 넘긴다.
 //  - 휴대폰은 PC "본 창"이 아니다: 큰 창 차례(startup-owner)·박제판 일꾼(firstboard/job)·소리 창(effect-monitor)은 VM 에 묻지 않고 여기서 답한다.
@@ -24,6 +25,8 @@
   var TOKEN_RE = /^[-_A-Za-z0-9]{43}$/;
   var ME_MS = 10000, ME_FORCE_MS = 3000;
   var START_TRIES = 4, START_WAIT_MAX = 5000, SLOW_WAIT = 1000, SLOW_TRIES = 3;
+  // 세션마다 1초 10번(API.md 0절 429) — PC 관리 화면은 처음 열 때 한꺼번에 17번쯤 부른다 → 이 탭은 1초에 8번까지만 보내고 나머지는 다음 1초로 줄 세운다
+  var PACE_LIMIT = 8, PACE_MS = 1000, PACE_KEY = 'mk_bot_pace';
   var READ_ONLY_TEXT = 'PC 먼치킨이 이 방송을 맡고 있어요. 설정은 PC 에서 바꿔 주세요.';
   var LOGIN_TEXT = '먼치킨 로그인이 끝났어요. 다시 로그인해 주세요.';
   // 화면 안에서 답하는 길(방법 + 물음표 앞 경로)
@@ -125,13 +128,50 @@
     });
   }
 
-  // 같은 출처 fetch 를 VM 으로. env: api() · origin() · token() · readOnly() · toGate(reason) · wait(ms) → Promise
+  // VM 에 보내는 차례. slot() → Promise<끝()>(답이 오면 끝()을 부른다).
+  //  VM 은 세션마다 "도착한 때"로 1초 10번을 센다 — 브라우저 연결 줄에 밀려 늦게 도착한 것과 새로 보낸 것이 한 창에 몰리지 않게,
+  //  보내는 중인 것 + 1초 안에 답이 온 것이 8개보다 적을 때만 보낸다(답이 온 때는 도착한 때보다 늦으니 VM 창에는 늘 8개 이하).
+  //  memo(load·save): 처음 흐름 → 관리 화면처럼 페이지를 넘겨도 이어 센다 — 보내는 중이던 것(0)은 새 페이지를 연 때 끝난 것으로 본다.
+  function makePacer(now, wait, memo) {
+    var busy = 0, done = [], queue = [], timer = false;
+    var seed = null; try { seed = memo ? memo.load() : null; } catch (e) { seed = null; }
+    if (Array.isArray(seed)) {
+      var t0 = now();
+      for (var i = 0; i < seed.length; i++) { var v = seed[i] === 0 ? t0 : Number(seed[i]); if (isFinite(v) && v <= t0 && t0 - v < PACE_MS) done.push(v); }
+      done.sort(function (x, y) { return x - y; });
+    }
+    function fresh(t) { while (done.length && t - done[0] >= PACE_MS) done.shift(); return done.length; }
+    function keep() {
+      if (!memo) return;
+      var list = done.slice(); for (var j = 0; j < busy; j++) list.push(0);
+      try { memo.save(list); } catch (e) { /* 그대로 */ }
+    }
+    function finish() { var over = false; return function () { if (over) return; over = true; busy--; done.push(now()); pump(); }; }
+    function pump() {
+      var t = now();
+      while (queue.length && busy + fresh(t) < PACE_LIMIT) { busy++; queue.shift()(finish()); }
+      keep();
+      if (queue.length && !timer && done.length) {
+        timer = true;
+        wait(Math.max(done[0] + PACE_MS - t, 1)).then(function () { timer = false; pump(); });
+      }
+    }
+    return function slot() { return new Promise(function (resolve) { queue.push(resolve); pump(); }); };
+  }
+  // 차례를 받아 보내고, 답이 오거나 실패하면 차례를 돌려준다
+  function paced(slot, go) {
+    return Promise.resolve(slot ? slot() : null).then(function (end) {
+      return Promise.resolve().then(go).then(function (res) { if (end) end(); return res; }, function (e) { if (end) end(); throw e; });
+    });
+  }
+
+  // 같은 출처 fetch 를 VM 으로. env: api() · origin() · token() · readOnly() · toGate(reason) · wait(ms) → Promise · slot()(없으면 바로)
   function makeFetch(nativeFetch, env) {
     function send(target, init, token) {
       var tries = 0, slowed = 0;
       function attempt() {
         // 동기로 던지는 fetch(이상한 주소 등)도 거부된 약속으로 — 화면 쪽 .catch 갈래로 가게
-        return Promise.resolve().then(function () { return nativeFetch(target, decorate(init, token)); }).then(function (res) {
+        return paced(env.slot, function () { return nativeFetch(target, decorate(init, token)); }).then(function (res) {
           if (res.ok) return res;
           if (res.status === 401) { env.toGate('login'); return res; }
           return peek(res).then(function (body) {
@@ -151,6 +191,17 @@
         });
       }
       return attempt();
+    }
+    // 같은 때 같은 GET(같은 주소·같은 표)은 VM 에 한 번만 — 답은 부른 곳마다 복사본(저마다 읽을 수 있게). 끝나면 지운다.
+    var inflight = {};
+    function shared(key, run) {
+      var p = inflight[key];
+      if (!p) {
+        p = inflight[key] = run();
+        var done = function () { if (inflight[key] === p) delete inflight[key]; };
+        p.then(done, done);
+      }
+      return p.then(function (res) { return res.clone(); });
     }
     return function webFetch(input, init) {
       var raw = typeof input === 'string' || input instanceof URL ? String(input) : (input && input.url) || '';
@@ -172,7 +223,11 @@
       }
       var target = String(env.api()).replace(/\/+$/, '') + path;
       var bare = path.split('?')[0];
-      if (method !== 'GET' || AFTER_KEYS.indexOf(bare) < 0 || !env.after) return send(target, base, token);
+      if (method !== 'GET' || AFTER_KEYS.indexOf(bare) < 0 || !env.after) {
+        // 끊을 수 있는 부름(signal)은 묶지 않는다(한 곳이 끊으면 다른 곳 답까지 끊기지 않게)
+        if (method !== 'GET' || base.signal || base.body != null) return send(target, base, token);
+        return shared(token + ' ' + target, function () { return send(target, base, token); });
+      }
       // 방송 끝 30분: 봇이 멈춘 뒤 물어 둔 답 · 없으면 그대로 VM 으로
       return env.after().then(function (parts) {
         var part = isObj(parts) ? parts[bare] : null;
@@ -203,7 +258,7 @@
     return me;
   }
 
-  var exportsForTest = {apiPath: apiPath, session: session, decorate: decorate, makeFetch: makeFetch, makeMe: makeMe, makeAfter: makeAfter, dashboardFrom: dashboardFrom, LOCAL: LOCAL, PC_ONLY: PC_ONLY, PC_ONLY_TEXT: PC_ONLY_TEXT, pcOnly: pcOnly, READ_ONLY_TEXT: READ_ONLY_TEXT, LOGIN_TEXT: LOGIN_TEXT, ME_PATH: ME_PATH, AFTER_PATH: AFTER_PATH, AFTER_KEYS: AFTER_KEYS};
+  var exportsForTest = {apiPath: apiPath, session: session, decorate: decorate, makeFetch: makeFetch, makePacer: makePacer, PACE_LIMIT: PACE_LIMIT, makeMe: makeMe, makeAfter: makeAfter, dashboardFrom: dashboardFrom, LOCAL: LOCAL, PC_ONLY: PC_ONLY, PC_ONLY_TEXT: PC_ONLY_TEXT, pcOnly: pcOnly, READ_ONLY_TEXT: READ_ONLY_TEXT, LOGIN_TEXT: LOGIN_TEXT, ME_PATH: ME_PATH, AFTER_PATH: AFTER_PATH, AFTER_KEYS: AFTER_KEYS};
   if (root.__WEB_SHIM_TEST__) { root.__WEB_SHIM_TEST__.exports = exportsForTest; return; }
 
   var store = null;
@@ -213,6 +268,12 @@
   var onGate = (function () { try { var p = root.location.pathname; return p === BASE || p === BASE + 'index.html'; } catch (e) { return false; } })();
   var nativeFetch = root.fetch.bind(root);
   var now = function () { return root.Date.now(); };
+  var wait = function (ms) { return new Promise(function (r) { root.setTimeout(r, ms); }); };
+  // 이 탭이 VM 에 보내는 모든 부름(/api/… · /web/… · /api/bridge/…)이 같은 줄을 선다
+  var pace = makePacer(now, wait, {
+    load: function () { return JSON.parse(root.sessionStorage.getItem(PACE_KEY) || 'null'); },
+    save: function (list) { root.sessionStorage.setItem(PACE_KEY, JSON.stringify(list)); }
+  });
   function apiBase() { return String(web.api).replace(/\/+$/, ''); }
   // VM 의 길(/web/… · /api/bridge/…)을 표와 함께 부른다(몸통이 있으면 JSON). 401 이면 처음 흐름으로.
   function call(path, init) {
@@ -220,7 +281,7 @@
     if (next.body != null && !(next.headers && new Headers(next.headers).has('content-type'))) {
       var h = new Headers(next.headers || {}); h.set('content-type', 'application/json'); next.headers = h;
     }
-    return nativeFetch(apiBase() + path, decorate(next, web.token())).then(function (res) {
+    return paced(pace, function () { return nativeFetch(apiBase() + path, decorate(next, web.token())); }).then(function (res) {
       if (res.status === 401) web.gate('login');
       return res;
     });
@@ -254,7 +315,8 @@
     readOnly: function () { return web.readOnly === true; },
     after: function () { return getAfter(); },
     toGate: function (reason) { web.gate(reason); },
-    wait: function (ms) { return new Promise(function (r) { root.setTimeout(r, ms); }); }
+    wait: wait,
+    slot: pace
   });
   try { root.document.documentElement.setAttribute('data-web', '1'); } catch (e) { /* 그대로 */ }
   if (!web.token() && !onGate) web.gate('login');
