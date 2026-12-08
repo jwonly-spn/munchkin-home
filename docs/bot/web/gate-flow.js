@@ -21,6 +21,8 @@ export const LINK_HERO_WARN = '꼭 방송하는 스푼 계정으로 "허용"을 
 export const MANAGER_STEP_TEXT = '먼치킨이 제대로 일하려면 꼭 해야 해요. 고정 매니저로 두면 방송마다 따로 지정하지 않아도 들어온 사람에게 바로 인사하고, 팔로우 감사도 나가요.';
 export const READY_TITLE = '이제 방송을 켜면 먼치킨이 들어가요';
 export const READY_OFF_TITLE = '준비가 끝났어요';
+// PC 먼치킨이 기록을 맡는 동안(/web/me readOnly — API.md v0.9) · 서버 409 pc-owner · stateText 와 같은 한 문장
+export const PC_READ_ONLY_TEXT = 'PC 먼치킨이 켜져 있어서 휴대폰에서는 볼 수만 있어요. 설정은 PC 에서 바꿔 주세요.';
 // /web/me state "error"(다른 회원이 먼저 연결한 스푼 계정 · 방송에 못 들어가 잠깐 쉬는 중) — ready 가 true 여도 이것부터(API.md v0.5)
 export const ERROR_TITLE = '휴대폰 봇을 확인해 주세요';
 export const WRONG_ACCOUNT_TEXT = '이미 다른 회원이 연결한 스푼 계정이에요.';
@@ -146,7 +148,8 @@ export function pickStep({session = '', member = null, me = null, managerOk = fa
   // 휴대폰 봇이 아직 없음 · 스푼 연결 안 됨 · 다른 회원이 이미 연결한 스푼 계정(다른 계정으로 다시 연결)
   if (me.bot !== true || spoon.linked !== true || me.state === 'unlinked' || spoon.wrongAccount === true) return 'spoon';
   // 기록이 빈 휴대폰 봇이면 PC 기록 옮기기를 한 번 묻는다(건너뛸 수 있음 — API.md v0.6-초안 records)
-  if (needRecords(me) && !recordsSkipped) return 'records';
+  //  PC 먼치킨이 기록을 맡는 동안(readOnly — API.md v0.9)은 묻지 않는다(기록은 PC 와 저절로 이어지고, 옮기기는 서버가 409 pc-owner)
+  if (needRecords(me) && !recordsSkipped && me.readOnly !== true) return 'records';
   // 방송 중 봇 엔진이 "매니저 맞음"을 알면 안내를 건너뛴다
   if (!managerOk && !(me.manager && me.manager.state === 'ok')) return 'manager';
   return 'ready';
@@ -263,6 +266,7 @@ const IMPORT_TEXT = Object.freeze({
   'wrong-account': '다른 스푼 계정의 파일이에요. 휴대폰 봇에 연결한 스푼 계정으로 쓰던 PC 먼치킨의 파일을 올려 주세요.',
   'erase-left': 'PC 먼치킨에 못 끝낸 청취자 지우기가 남아 있어요. PC 먼치킨을 켜서 지우기를 끝낸 뒤 옮기기 파일을 새로 만들어 올려 주세요.',
   busy: '지금은 옮길 수 없어요. 잠시 뒤 다시 해 주세요.',
+  'pc-owner': PC_READ_ONLY_TEXT,
   'too-big': IMPORT_TOO_BIG,
   login: '먼치킨.com 에 다시 로그인해 주세요.'
 });

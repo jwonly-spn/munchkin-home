@@ -9,7 +9,8 @@
 //  - 오류 답은 VM 이 이미 화면이 읽는 모양({ok:false, error:<한국어>, code})으로 준다 — 그대로 넘긴다.
 //  - 휴대폰은 PC "본 창"이 아니다: 큰 창 차례(startup-owner)·박제판 일꾼(firstboard/job)·소리 창(effect-monitor)은 VM 에 묻지 않고 여기서 답한다.
 //    VM 이 막는 길(API.md v0.5a 3절 23개 — 봇 켜기·끄기·방 다시 연결·송출 길 등)도 묻지 않고 같은 404 pc-only 답을 만든다.
-//  - PC 먼치킨이 맡아 읽기 전용일 때(/web/me readOnly — 1월 PC 1.1 뒤 기록 잇기 때)는 저장(POST /api/bot/…)을 보내지 않고 409 답을 만든다.
+//  - PC 먼치킨이 기록을 맡아 읽기 전용일 때(/web/me readOnly — API.md v0.9 PC 먼치킨과 기록 잇기)는 저장(POST /api/bot/…)을 보내지 않고 409 답을 만든다.
+//    그 밖 /api/… POST 는 서버가 가린다(스푼 연결 spoon-link · account pass 는 되고 나머지는 409 pc-owner — 같은 글).
 //  - 방송이 끝난 뒤 30분(/web/me 의 after)은 홈·감사 목록·방송 요약을 GET /web/after 의 parts 답으로(API.md v0.4e — 봇이 멈춘 뒤 "설정만 하는 봇"은 마지막 방송을 모른다).
 //  - 네트워크 오류는 그대로 던진다(화면의 "잠깐 응답하지 않아요" 갈래 — 처음 흐름으로 보내지 않는다). 나머지 주소(화면 파일 등)는 그대로.
 (function (root) {
@@ -27,7 +28,7 @@
   var START_TRIES = 4, START_WAIT_MAX = 5000, SLOW_WAIT = 1000, SLOW_TRIES = 3;
   // 세션마다 1초 10번(API.md 0절 429) — PC 관리 화면은 처음 열 때 한꺼번에 17번쯤 부른다 → 이 탭은 1초에 8번까지만 보내고 나머지는 다음 1초로 줄 세운다
   var PACE_LIMIT = 8, PACE_MS = 1000, PACE_KEY = 'mk_bot_pace';
-  var READ_ONLY_TEXT = 'PC 먼치킨이 이 방송을 맡고 있어요. 설정은 PC 에서 바꿔 주세요.';
+  var READ_ONLY_TEXT = 'PC 먼치킨이 켜져 있어서 휴대폰에서는 볼 수만 있어요. 설정은 PC 에서 바꿔 주세요.';   // 서버 409 pc-owner · /web/me stateText 와 같은 한 문장(API.md v0.9)
   var LOGIN_TEXT = '먼치킨 로그인이 끝났어요. 다시 로그인해 주세요.';
   var NET_TEXT = '먼치킨 서버가 잠깐 쉬는 중이거나 인터넷이 끊겼어요. 잠시 뒤 다시 해 주세요.';
   // 화면 안에서 답하는 길(방법 + 물음표 앞 경로)

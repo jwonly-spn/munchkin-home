@@ -12,7 +12,8 @@ import {ERROR_TITLE, WRONG_ACCOUNT_TEXT, WRONG_ACCOUNT_NEXT, ERROR_FALLBACK_TEXT
 export const BAND_TEXT = Object.freeze({
   pcTitle: 'PC 먼치킨이 이 방송을 맡고 있어요',
   pc: 'PC 먼치킨이 켜져 있는 동안 휴대폰 봇은 이 방송에 들어가지 않아요.',
-  pcReadOnly: '설정은 PC 에서 바꿔 주세요.',
+  pcReadOnlyTitle: 'PC 먼치킨이 켜져 있어요',
+  pcReadOnly: '휴대폰에서는 볼 수만 있어요. 설정은 PC 에서 바꿔 주세요.',
   fullTitle: '봇 자리가 가득해요',
   full: '지금 먼치킨 서버에 방송이 많아 아직 들어가지 못했어요. 자리가 나면 저절로 들어가요. 운영자에게도 알렸어요.'
 });
@@ -28,7 +29,9 @@ export function errorText(me) {
 // /web/me → 띠 하나(없으면 null). PC 가 맡으면 다른 것은 상관없어서 PC 가 먼저 · 확인 띠는 자리 가득보다 먼저.
 export function bandFor(me) {
   if (!me || typeof me !== 'object') return null;
-  if (me.owner === 'pc' || me.state === 'pc') return {kind: 'pc', title: BAND_TEXT.pcTitle, text: me.readOnly === true ? BAND_TEXT.pcReadOnly : BAND_TEXT.pc};
+  // PC 먼치킨이 기록을 맡는 동안(readOnly — API.md v0.9)은 방송과 상관없이 볼 수만(서버 글과 같은 말을 제목 + 두 문장으로)
+  if (me.readOnly === true) return {kind: 'pc', title: BAND_TEXT.pcReadOnlyTitle, text: BAND_TEXT.pcReadOnly};
+  if (me.owner === 'pc' || me.state === 'pc') return {kind: 'pc', title: BAND_TEXT.pcTitle, text: BAND_TEXT.pc};
   if (me.state === 'error') return {kind: 'error', title: ERROR_TITLE, text: errorText(me)};
   if ((me.seat && me.seat.full === true) || me.state === 'full') return {kind: 'full', title: BAND_TEXT.fullTitle, text: BAND_TEXT.full};
   return null;
