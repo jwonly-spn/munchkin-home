@@ -76,12 +76,38 @@ function watchRail(doc = document) {
   mo.observe(doc.body, {childList: true});
 }
 
+// 같은 글 두 번 막기(12/9 총괄 — "설정을 바꿔 보면" 사진): 저장 줄(#save-status "저장하지 못했어요: …")과 검은 알림(#toast)이 같은 글을 두 번 띄우고,
+//  휴대폰은 좁아서 알림이 [저장] 단추를 가린다 → 같은 글이 이미 보이는 저장 줄에 있으면 알림은 숨긴다(web.css #toast[data-web-dup]).
+//  PC 코드(core-editor.js bar·toast)는 그대로 · 저장 줄에 없는 글(까닭이 알림에만 있는 화면)과 단추 달린 알림은 그대로 띄운다.
+export function dupOfSaveLine(text, doc = document) {
+  const t = String(text || '').trim();
+  if (!t) return false;
+  for (const s of doc.querySelectorAll('#save-status')) {
+    if (s.isConnected === false || (typeof s.getClientRects === 'function' && !s.getClientRects().length)) continue;   // 안 보이는 저장 줄은 빼고
+    if (String(s.textContent || '').includes(t)) return true;
+  }
+  return false;
+}
+export function markDupToast(el, doc = document) {
+  if (!el) return false;
+  const dup = !el.querySelector('button') && dupOfSaveLine(el.textContent, doc);
+  if (dup) el.dataset.webDup = '1'; else delete el.dataset.webDup;
+  return dup;
+}
+// 알림 글이 바뀔 때마다 본다(속성은 안 봄 — 표시를 달아도 다시 돌지 않게). 저장 줄을 먼저 쓰고 알림을 띄우므로(core-editor) 그때 이미 같은 글이 있다.
+function watchToast(doc = document) {
+  const el = doc.getElementById('toast');
+  if (!el) return;
+  new MutationObserver(() => markDupToast(el, doc)).observe(el, {childList: true, characterData: true, subtree: true});
+}
+
 function start() {
   if (!globalThis.MUNCHKIN_WEB) return;
   document.body.dataset.web = '1';
   addImportItem(document.getElementById('more-menu'));
   addHelpItems(document.getElementById('more-menu'));
   watchRail();
+  watchToast();
   startBand();
 }
 

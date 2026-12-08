@@ -215,3 +215,6 @@ html[data-web] .web-import-note.busy { color: var(--wg-ink); font-size: var(--wg
 html[data-web] .web-import-how { margin: 0; padding: 12px 14px 12px 32px; border-radius: var(--wg-r-m); background: var(--wg-wall); display: flex; flex-direction: column; gap: 8px; font-size: var(--wg-t-xs); word-break: keep-all; }
 html[data-web] .web-import-btn { width: 100%; min-height: 48px; }
 html[data-web] .web-import-btn.danger { background: var(--wg-danger); color: var(--wg-on-ink); border-color: transparent; }
+
+/* 같은 글이 저장 줄에 이미 보이면 검은 알림은 숨긴다(web-mode.js markDupToast — 두 번 뜨고 [저장] 단추를 가리던 것) */
+html[data-web] .manager-app #toast[data-web-dup] { display: none !important; }
