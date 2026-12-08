@@ -44,11 +44,14 @@
 
   // /web/me 의 pass → PC munchkin-pass view() 모양(VM 의 /api/bridge/account 가 안 될 때만 — 휴대폰은 늘 로그인된 채로 온다)
   function passView(pass, t) {
-    // API.md v0.7(12/8): 휴대폰 먼치킨은 PRO·엠베서더·운영자만, 1/1 전에도 — phase 늘 paid · soon false · block = !ok · kind 는 PC 서버 종류(PRO = bundle)
+    // API.md v0.7(12/8): 휴대폰 먼치킨은 PRO·엠베서더·운영자만 — phase paid · soon false · block = !ok · kind 는 PC 서버 종류(PRO = bundle)
+    //  12/8 밤: 12/31 까지 누구나 무료(pass.free · 옛 kind free — PRO·엠베서더·운영자 빼고)면 PC 처럼 알림 단계(막지 않음) · 1/1 0시부터 막힘
     var p = pass && typeof pass === 'object' ? pass : {}, wk = typeof p.kind === 'string' ? p.kind : '';
-    var ok = p.ok === true, until = ok ? time(p.until) : null;
-    var phase = 'paid', kind = ok ? 'bundle' : null;
-    return {applies: true, phase: phase, block: !ok, reason: ok ? 'ok' : 'none', ok: ok, soon: false, loggedIn: true,
+    var free = p.ok === true && (p.free === true || wk === 'free') && !(p.plan === 'pro' || wk === 'ambassador' || wk === 'operator');
+    var soon = free && t < PAID_FROM;
+    var ok = p.ok === true && !free, until = ok ? time(p.until) : null;
+    var phase = soon ? 'notice' : 'paid', kind = ok ? 'bundle' : null;
+    return {applies: true, phase: phase, block: !ok && !soon, reason: ok ? 'ok' : 'none', ok: ok, soon: soon, loggedIn: true,
       until: until, kind: kind, waiting: 0, sent: false, carry: null, ambassador: wk === 'ambassador', temp: wk === 'temp', tempUntil: wk === 'temp' ? until : null,
       carrying: false, paidFrom: PAID_FROM, checkedAt: t, checking: false, fresh: true, member: null};
   }

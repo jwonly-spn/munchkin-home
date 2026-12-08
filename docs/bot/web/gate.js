@@ -243,7 +243,8 @@ function spoonView() {
     para('g-lead', F.LINK_HERO_TEXT),
     para('g-warn', F.LINK_HERO_WARN),
     note(),
-    button(again ? '스푼 다시 연결하기' : F.LINK_HERO_LABEL, connectSpoon)
+    button(again ? '스푼 다시 연결하기' : F.LINK_HERO_LABEL, connectSpoon),
+    freeBox(me.pass)
   ];
 }
 
@@ -276,6 +277,8 @@ function managerView() {
 }
 
 const paidBanner = () => (Date.now() < F.PAID_FROM ? para('g-band', F.PAID_BANNER) : null);
+// 12/31 까지 누구나 무료(PRO 없는 분) — 한 줄 + 작은 [PRO 보기](스푼 연결·준비됨 화면)
+const freeBox = (pass) => (F.freeNow(pass) ? [para('g-band', F.FREE_LINE), button(F.PASS_PRO_LABEL, () => { location.href = F.PRO_APPLY_URL; }, 'g-link small')] : null);
 function passView() {
   const me = S.me || {};
   const line = F.passLine(me.pass);
@@ -305,7 +308,8 @@ function readyView() {
   const off = me.on === false || me.state === 'off';
   // 방송에 못 들어가 잠깐 쉬는 중 등(state error) — ready 가 true 여도 ✓·"들어가요" 대신 서버 글부터(API.md v0.5)
   const bad = !off && me.state === 'error';
-  const line = F.passLine(me.pass);
+  const free = F.freeNow(me.pass);
+  const line = free ? '' : F.passLine(me.pass);
   const open = () => { location.href = web.base + 'manager.html'; };
   return [
     bad ? null : h('div', {class: 'g-ok', 'aria-hidden': 'true'}, '✓'),
@@ -315,11 +319,12 @@ function readyView() {
     : off ? para('g-lead', '휴대폰 봇이 꺼져 있어요. 켜면 다음 방송부터 들어가요.')
       : me.state && me.state !== 'waiting' && typeof me.stateText === 'string' && me.stateText ? para('g-lead', me.stateText) : para('g-lead', '방송 중에 쓰는 설정은 관리 화면에서 바꿀 수 있어요.'),
     line ? para('g-small', line) : null,
-    paidBanner(),
+    free ? null : paidBanner(),
     note(),
     off ? button('휴대폰 봇 켜기', () => void busy(async () => { await bridge.spoonLink('on'); await refresh(); })) : null,
     button('먼치킨 관리 화면 열기', open, off ? 'g-btn line' : 'g-btn'),
-    para('g-tip', HOME_TIP)
+    para('g-tip', HOME_TIP),
+    freeBox(me.pass)
   ];
 }
 

@@ -101,7 +101,8 @@ export function parseReturn(hash) {
 // 지금 보일 단계. session = 먼치킨.com 표 · member = bakje member me(모르면 null) · me = VM /web/me(API.md 1절)
 //  managerOk = 이 기기에서 이 봇으로 매니저 안내 [확인했어요]를 눌렀다 · error = VM /web/me 실패({status}) — 0 = 인터넷
 //  recordsSkipped = 이 기기에서 이 봇으로 PC 기록 옮기기 [건너뛰기]를 눌렀다
-export function pickStep({session = '', member = null, me = null, managerOk = false, error = null, recordsSkipped = false} = {}) {
+//  now = 지금 시각(1/1 0시가 지나면 누구나 무료 답도 막는다 — 시험용)
+export function pickStep({session = '', member = null, me = null, managerOk = false, error = null, recordsSkipped = false, now = Date.now()} = {}) {
   if (!TICKET_RE.test(String(session || ''))) return 'login';
   if (error) {
     // VM 이 표를 못 알아봄: 먼치킨.com 은 로그인돼 있으면 되돌이(관리 화면 ↔ 처음 흐름) 없이 멈춰 알린다, 아니면 다시 로그인
@@ -112,7 +113,8 @@ export function pickStep({session = '', member = null, me = null, managerOk = fa
   // 휴대폰 먼치킨은 PRO·엠베서더·운영자만(API.md v0.7) — 공개 전엔 운영자 말고 모두 "아직 준비 중" · PRO 가 없으면 스푼 연결 전에 막는다
   //  (서버도 PRO 없는 새 휴대폰 봇의 [스푼 연결]을 403 no-pass·closed 로 막는다 — 스푼 화면까지 갔다 돌아오지 않게)
   if (me.pass && me.pass.closed === true) return 'closed';
-  if ((me.pass && me.pass.ok === false) || me.state === 'no-pass') return 'pass';
+  //  12/31 까지는 누구나 무료(pass.free — 12/8 밤 사용자)라 이 단계 없이 지나간다(스푼·준비됨 화면에 한 줄)
+  if (passBlocked(me, now)) return 'pass';
   const spoon = me.spoon && typeof me.spoon === 'object' ? me.spoon : {};
   // 휴대폰 봇이 아직 없음 · 스푼 연결 안 됨 · 다른 회원이 이미 연결한 스푼 계정(다른 계정으로 다시 연결)
   if (me.bot !== true || spoon.linked !== true || me.state === 'unlinked' || spoon.wrongAccount === true) return 'spoon';
@@ -150,13 +152,33 @@ export const PASS_PRO_LABEL = 'PRO 보기';
 export const CLOSED_TITLE = '휴대폰 먼치킨은 아직 준비 중이에요';
 export const CLOSED_TEXT = '열리면 알려 드릴게요.';
 export const PRO_APPLY_URL = '/' + 'album/#go=apply&plan=bundle';   // 만들기 도구가 /bot/ 아래로 바꾸지 않게 '/' 와 따로
+// 1/1 전 누구나 무료(12/8 밤 사용자 "1월 1일 전까진 PRO결제 안한 사람들도 모바일버젼 쓸 수 있게"):
+//  서버 pass.free(옛 kind 'free' 도 같은 뜻) + ok true 면 12/31 까지 이용권 단계에서 막지 않고 이 한 줄 + 작은 [PRO 보기].
+//  PRO·엠베서더·운영자는 free 가 같이 와도 원래 글. 1/1 0시가 지나면 서버가 ok false 로 주고, 서버가 아직 무료 답이어도 화면이 막는다.
+//  서버에 그 칸이 없으면(v0.7 — PRO 가 아니면 ok false) 지금처럼 막힌다.
+export const FREE_LINE = '12월 31일까지는 누구나 무료로 쓸 수 있어요. 1월 1일부터는 먼치킨 PRO 이용권이 있어야 해요.';
+function freeAnswer(p) {
+  if (!p || typeof p !== 'object' || p.ok !== true || !(p.free === true || p.kind === 'free')) return false;
+  return !(p.plan === 'pro' || p.kind === 'ambassador' || p.kind === 'operator');
+}
+export const freeNow = (pass, now = Date.now()) => freeAnswer(pass) && now < PAID_FROM;
+// 이용권 때문에 막힘?(처음 흐름 이용권 단계 · 관리 화면 띠 web-band 가 같이 씀) — 공개 전(closed)은 따로 본다
+export function passBlocked(me, now = Date.now()) {
+  if (!me || typeof me !== 'object') return false;
+  const p = me.pass && typeof me.pass === 'object' ? me.pass : null;
+  if (p && p.ok === false) return true;
+  if (freeNow(p, now)) return false;
+  if (freeAnswer(p)) return true;   // 1/1 0시가 지났는데 아직 누구나 무료 답(서버 기억 1분)
+  return me.state === 'no-pass';
+}
 // 이용권 한 줄(VM /web/me pass — API.md 1절 · plan 'pro'|'plus'|'none'). 모르는 값은 빈 글
 export function passLine(pass, now = Date.now()) {
   const p = pass && typeof pass === 'object' ? pass : null;
   if (!p) return '';
   const until = typeof p.until === 'string' || typeof p.until === 'number' ? Date.parse(String(p.until)) || Number(p.until) : NaN;
-  // 끝난 이용권이면 VM 이 ok=false 와 함께 끝난 때를 준다(API.md 1절)
-  if (p.ok !== true) {
+  if (freeNow(p, now)) return FREE_LINE;
+  // 끝난 이용권이면 VM 이 ok=false 와 함께 끝난 때를 준다(API.md 1절) · 1/1 0시가 지난 누구나 무료 답도 막힌 글
+  if (p.ok !== true || freeAnswer(p)) {
     if (p.plan === 'plus') return '지금 이용권은 먼치킨 PLUS예요.';
     return Number.isFinite(until) && until > 0 && until <= now ? `PRO 이용권이 ${dayText(until, now)}에 끝났어요.` : '아직 PRO 이용권이 없어요.';
   }

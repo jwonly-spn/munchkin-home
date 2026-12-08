@@ -7,7 +7,7 @@
 //  이용권: 휴대폰 먼치킨은 PRO 만(API.md v0.7 · 12/8) — PRO 가 없거나 아직 준비 중이면 띠 대신 처음 흐름의 이용권 단계로 보낸다
 //   (PC 띠 pass-ui.js 의 "이용권이 없어 봇이 방송에 들어가지 않아요"는 PLUS 인 분께 맞지 않고, 처음 흐름도 그 단계에서 막는다).
 //  /web/me 는 10초마다, 화면이 보일 때만(API.md 4절 — 10초보다 자주 부르지 않기).
-import {ERROR_TITLE, WRONG_ACCOUNT_TEXT, WRONG_ACCOUNT_NEXT, ERROR_FALLBACK_TEXT, endSentence} from './gate-flow.js';
+import {ERROR_TITLE, WRONG_ACCOUNT_TEXT, WRONG_ACCOUNT_NEXT, ERROR_FALLBACK_TEXT, endSentence, passBlocked} from './gate-flow.js';
 
 export const BAND_TEXT = Object.freeze({
   pcTitle: 'PC 먼치킨이 이 방송을 맡고 있어요',
@@ -55,9 +55,10 @@ export function renderBand(host, band, doc = document) {
 
 // 관리 화면 머리줄 바로 아래에 띠 자리를 만들고 10초마다(보일 때만) 다시 본다.
 // PRO 가 없음(pass.ok false) · 아직 준비 중(pass.closed) — 이용권을 모르면(옛 답·없음) false
-export function proBlocked(me) {
+//  12/31 까지 누구나 무료(pass.free)면 그대로 · 1/1 0시가 지나면 다음 확인 때 이용권 단계로(새로고침 없이)
+export function proBlocked(me, now = Date.now()) {
   const p = me && typeof me === 'object' && me.pass && typeof me.pass === 'object' ? me.pass : null;
-  return Boolean(p && (p.closed === true || p.ok === false));
+  return Boolean(p && (p.closed === true || passBlocked({pass: p}, now)));
 }
 export function startBand({web = globalThis.MUNCHKIN_WEB, doc = document, win = globalThis} = {}) {
   if (!web || typeof web.me !== 'function') return null;
