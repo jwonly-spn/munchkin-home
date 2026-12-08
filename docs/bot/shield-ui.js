@@ -15,7 +15,7 @@ export async function renderShield({root,api,escape:e,num,head,toast,isCurrent})
   </section>
   <section id="shield-pending-box" class="notice warning" hidden><p id="shield-pending-text" role="status"></p><button id="shield-retry" type="button">이 요청이 됐는지 다시 확인</button></section>
   <section class="panel shield-edit"><div class="shield-columns">
-   <div><h2>더하기 · 빼기</h2><div class="shield-fields"><label class="field"><span>수량 (1~1000)</span><input id="shield-amount" type="number" min="1" max="1000" step="1" value="1" inputmode="numeric"></label><label class="field"><span>메모 (선택)</span><input id="shield-note" maxlength="200" placeholder="예: 이벤트 보상"></label></div><div class="toolbar"><button id="shield-add" type="button" class="primary" disabled>더하기</button><button id="shield-subtract" type="button" disabled>빼기</button></div></div>
+   <div><h2>더하기 · 빼기</h2><div class="shield-fields"><label class="field"><span>수량</span><input id="shield-amount" type="number" min="1" max="1000000000" step="1" value="1" inputmode="numeric"></label><label class="field"><span>메모 (선택)</span><input id="shield-note" maxlength="200" placeholder="예: 이벤트 보상"></label></div><div class="toolbar"><button id="shield-add" type="button" class="primary" disabled>더하기</button><button id="shield-subtract" type="button" disabled>빼기</button></div></div>
    <div><h2>수량을 바로 정하기 <span class="calm-tip" data-calm-tip="적은 수량으로 바꿔요. 단추를 두 번 눌러야 바뀌어요." data-calm-label="바로 정하기 설명"></span></h2><label class="field"><span>바꿀 수량</span><input id="shield-set-value" type="number" min="-1000000000" max="1000000000" step="1" placeholder="실드 수량" inputmode="numeric"></label><div class="toolbar"><button id="shield-set" type="button" disabled>이 수량으로 바꾸기</button></div></div>
   </div></section>
   <details class="calm-fold" data-calm-key="shield-history"><summary><span>실드가 바뀐 기록</span><span class="calm-sub">최근 200건</span></summary><div class="calm-fold-body"><div id="shield-history" class="table-wrap"><p class="empty">기록을 확인하고 있어요</p></div></div></details>
@@ -55,7 +55,7 @@ export async function renderShield({root,api,escape:e,num,head,toast,isCurrent})
  async function submit(kind,value){
   if(!live()||busy||pending||!snapshot||pendingProfile!==snapshot.profileId||snapshot.canManage===false)return;
   const limit=kind==='set'?snapshot.setLimit:snapshot.deltaLimit;
-  if(!Number.isSafeInteger(value)||Math.abs(value)>limit||(kind==='adjust'&&value===0)){toast(kind==='set'?'바꿀 수량을 숫자로 적어 주세요.':'수량은 1에서 1000 사이의 숫자로 적어 주세요.');return;}
+  if(!Number.isSafeInteger(value)||Math.abs(value)>limit||(kind==='adjust'&&value===0)){toast(kind==='set'?'바꿀 수량을 숫자로 적어 주세요.':'수량은 1 이상의 숫자로 적어 주세요.');return;}
   // 수량을 바로 정하는 것은 두 번 눌러 확인한다(5초 안에 한 번 더).
   if(kind==='set'){const button=$('shield-set');if(Date.now()-setArmed>5000||button.dataset.value!==String(value)){setArmed=Date.now();button.dataset.value=String(value);button.textContent=`한 번 더 누르면 ${num(snapshot.count)}개 → ${num(value)}개`;if(typeof setTimeout==='function')setTimeout(()=>{if(live()&&Date.now()-setArmed>=5000)button.textContent='이 수량으로 바꾸기';},5100);return;}setArmed=0;button.textContent='이 수량으로 바꾸기';}
   pending={kind,value,requestId:crypto.randomUUID(),expectedRevision:snapshot.revision,profileId:snapshot.profileId,note:$('shield-note').value.trim()};
@@ -78,7 +78,7 @@ export async function renderShield({root,api,escape:e,num,head,toast,isCurrent})
   }finally{busy=false;if(live()){controls();await refresh();}}
  }
  root.querySelectorAll('[data-shield-delta]').forEach(b=>b.addEventListener('click',()=>void submit('adjust',Number(b.dataset.shieldDelta))));
- const amount=()=>{const input=$('shield-amount'),v=input.valueAsNumber;if(!input.checkValidity()||!Number.isSafeInteger(v)||v<1){input.reportValidity();toast('수량은 1에서 1000 사이의 숫자로 적어 주세요.');return null;}return v;};
+ const amount=()=>{const input=$('shield-amount'),v=input.valueAsNumber;if(!input.checkValidity()||!Number.isSafeInteger(v)||v<1){input.reportValidity();toast('수량은 1 이상의 숫자로 적어 주세요.');return null;}return v;};
  $('shield-add').onclick=()=>{const v=amount();if(v!==null)void submit('adjust',v);};
  $('shield-subtract').onclick=()=>{const v=amount();if(v!==null)void submit('adjust',-v);};
  $('shield-set').onclick=()=>void submit('set',$('shield-set-value').valueAsNumber);

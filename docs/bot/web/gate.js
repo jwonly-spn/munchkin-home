@@ -169,8 +169,16 @@ async function waitSpoon() {
   if (S.step === 'spoon') say(end === 'failed' ? F.linkFailText(last) : F.SPOON_LATE_TEXT, true); else say('');
 }
 // [스푼 연결하기] — 동의 주소로 옮겨지면 하던 기다리기는 멈춘다(409 busy 면 VM 글을 보이고 기다리기는 그대로)
+//  403 no-pass·closed(PRO 없음·공개 전 — API.md v0.7)면 상태를 다시 물어 이용권·준비 중 단계로(그 단계가 까닭을 보인다)
 function connectSpoon() {
-  void busy(async () => { await bridge.spoonLink('connect'); waitId++; S.waiting = false; });
+  void busy(async () => {
+    try { await bridge.spoonLink('connect'); }
+    catch (e) {
+      if (e && e.status === 403 && (e.code === 'no-pass' || e.code === 'closed')) { await refresh(); if (S.step !== 'spoon') return; }
+      throw e;
+    }
+    waitId++; S.waiting = false;
+  });
 }
 // 봇 계정 이름(방송 중에 VM 이 알면 그 이름 — 아니면 기본 "먼치킨")
 const botName = () => (S.me && S.me.manager && typeof S.me.manager.botNick === 'string' && S.me.manager.botNick.trim()) || BOT_NAME_DEFAULT;
@@ -272,12 +280,22 @@ function passView() {
   const me = S.me || {};
   const line = F.passLine(me.pass);
   return [
-    title('이용권이 필요해요'),
-    para('g-lead', (typeof me.stateText === 'string' && me.stateText) || '먼치킨 이용권이 있어야 봇이 방송에 들어가요.'),
+    title(F.PASS_TITLE),
+    para('g-lead', F.PASS_NEED_TEXT),
     line ? para('g-small', line) : null,
     paidBanner(),
     note(),
-    button('이용권 보기', () => { location.href = '/' + 'album/#go=apply&plan=munchkin'; }),
+    button(F.PASS_PRO_LABEL, () => { location.href = F.PRO_APPLY_URL; }),
+    button('다시 확인하기', () => void busy(refresh), 'g-btn line')
+  ];
+}
+
+// 공개 전(운영자만 열림 — API.md v0.7 pass.closed): 이용권과 상관없이 기다림
+function closedView() {
+  return [
+    title(F.CLOSED_TITLE),
+    para('g-lead', F.CLOSED_TEXT),
+    note(),
     button('다시 확인하기', () => void busy(refresh), 'g-btn line')
   ];
 }
@@ -318,7 +336,7 @@ function troubleView() {
   ];
 }
 
-const VIEWS = {login: loginView, spoon: spoonView, records: recordsView, manager: managerView, pass: passView, ready: readyView, trouble: troubleView};
+const VIEWS = {login: loginView, spoon: spoonView, records: recordsView, manager: managerView, pass: passView, closed: closedView, ready: readyView, trouble: troubleView};
 let painted = '';
 function paint(moved = false) {
   const who = S.member && web.token() ? h('div', {class: 'g-who'}, h('span', null, (S.member.nickname || '먼치킨 회원') + ' 님'),

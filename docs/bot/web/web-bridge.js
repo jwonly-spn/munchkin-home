@@ -44,11 +44,11 @@
 
   // /web/me 의 pass → PC munchkin-pass view() 모양(VM 의 /api/bridge/account 가 안 될 때만 — 휴대폰은 늘 로그인된 채로 온다)
   function passView(pass, t) {
-    // /web/me 의 kind(free·paid·temp·ambassador·operator·none) → PC 모양: 1/1 전 무료는 PC 처럼 ok=false(막지는 않음) · kind 는 서버 종류(munchkin·bundle·null — 여기선 묶음인지 몰라 munchkin)
+    // API.md v0.7(12/8): 휴대폰 먼치킨은 PRO·엠베서더·운영자만, 1/1 전에도 — phase 늘 paid · soon false · block = !ok · kind 는 PC 서버 종류(PRO = bundle)
     var p = pass && typeof pass === 'object' ? pass : {}, wk = typeof p.kind === 'string' ? p.kind : '';
-    var ok = p.ok === true && wk !== 'free' && wk !== 'none', until = ok ? time(p.until) : null;
-    var phase = t < PAID_FROM ? 'notice' : 'paid', kind = ok ? 'munchkin' : null;
-    return {applies: true, phase: phase, block: phase === 'paid' && !ok, reason: ok ? 'ok' : 'none', ok: ok, soon: phase === 'notice' && !(until > PAID_FROM), loggedIn: true,
+    var ok = p.ok === true, until = ok ? time(p.until) : null;
+    var phase = 'paid', kind = ok ? 'bundle' : null;
+    return {applies: true, phase: phase, block: !ok, reason: ok ? 'ok' : 'none', ok: ok, soon: false, loggedIn: true,
       until: until, kind: kind, waiting: 0, sent: false, carry: null, ambassador: wk === 'ambassador', temp: wk === 'temp', tempUntil: wk === 'temp' ? until : null,
       carrying: false, paidFrom: PAID_FROM, checkedAt: t, checking: false, fresh: true, member: null};
   }
@@ -131,7 +131,9 @@
     if (action === 'beta') return Promise.resolve({ok: false, applies: false});
     if (action === 'web') {
       if (WEB_GO.indexOf(p.go) < 0) return Promise.reject(Error('INVALID_ACCOUNT_WEB'));
-      var plan = typeof p.plan === 'string' && /^[a-z]+$/.test(p.plan) ? '&plan=' + p.plan : '';
+      // 관리 화면 [이용권 신청](PC 는 "먼치킨" 이용권)도 휴대폰에선 PRO(먼치킨 + 추억앨범 = bundle) — 휴대폰 먼치킨은 PRO 로만 쓴다(12/8)
+      var want = p.plan === 'munchkin' ? 'bundle' : p.plan;
+      var plan = typeof want === 'string' && /^[a-z]+$/.test(want) ? '&plan=' + want : '';
       return Promise.resolve(album('go=' + p.go + plan));
     }
     if (action === 'open') return openTab(p.url);

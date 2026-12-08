@@ -3,7 +3,9 @@
 //   · PC 먼치킨이 맡음(owner "pc" — 1/1 전 임시 규칙: PC 봇이 켜진 방송엔 휴대폰 봇이 안 들어감 · readOnly 면 설정도 PC 에서)
 //   · 휴대폰 봇 확인(state "error" — 다른 회원이 먼저 연결한 스푼 계정 · 방송에 못 들어가 잠깐 쉬는 중. ready 가 true 여도 — API.md v0.5)
 //   · 봇 자리 가득(seat.full — 방송을 켰는데 자리가 없어 못 들어감, 자리가 나면 저절로 들어감)
-//  봇 꺼짐·스푼 다시 연결·이용권은 PC 관리 화면이 이미 보여 준다(spoon-link-ui.js · pass-ui.js — 다리 web-bridge.js 가 VM 답을 그대로 줌) → 여기서 또 띄우지 않는다.
+//  봇 꺼짐·스푼 다시 연결은 PC 관리 화면이 이미 보여 준다(spoon-link-ui.js — 다리 web-bridge.js 가 VM 답을 그대로 줌) → 여기서 또 띄우지 않는다.
+//  이용권: 휴대폰 먼치킨은 PRO 만(API.md v0.7 · 12/8) — PRO 가 없거나 아직 준비 중이면 띠 대신 처음 흐름의 이용권 단계로 보낸다
+//   (PC 띠 pass-ui.js 의 "이용권이 없어 봇이 방송에 들어가지 않아요"는 PLUS 인 분께 맞지 않고, 처음 흐름도 그 단계에서 막는다).
 //  /web/me 는 10초마다, 화면이 보일 때만(API.md 4절 — 10초보다 자주 부르지 않기).
 import {ERROR_TITLE, WRONG_ACCOUNT_TEXT, WRONG_ACCOUNT_NEXT, ERROR_FALLBACK_TEXT, endSentence} from './gate-flow.js';
 
@@ -52,6 +54,11 @@ export function renderBand(host, band, doc = document) {
 }
 
 // 관리 화면 머리줄 바로 아래에 띠 자리를 만들고 10초마다(보일 때만) 다시 본다.
+// PRO 가 없음(pass.ok false) · 아직 준비 중(pass.closed) — 이용권을 모르면(옛 답·없음) false
+export function proBlocked(me) {
+  const p = me && typeof me === 'object' && me.pass && typeof me.pass === 'object' ? me.pass : null;
+  return Boolean(p && (p.closed === true || p.ok === false));
+}
 export function startBand({web = globalThis.MUNCHKIN_WEB, doc = document, win = globalThis} = {}) {
   if (!web || typeof web.me !== 'function') return null;
   const header = doc.querySelector('.workspace > header');
@@ -64,7 +71,10 @@ export function startBand({web = globalThis.MUNCHKIN_WEB, doc = document, win = 
   header.after(host);
   const look = () => {
     if (doc.visibilityState === 'hidden') return;
-    web.me().then((me) => renderBand(host, bandFor(me), doc), () => { /* 인터넷 문제 — 띠는 그대로 두고 다음에 다시 */ });
+    web.me().then((me) => {
+      if (proBlocked(me) && typeof web.gate === 'function') { web.gate('pass'); return; }
+      renderBand(host, bandFor(me), doc);
+    }, () => { /* 인터넷 문제 — 띠는 그대로 두고 다음에 다시 */ });
   };
   look();
   const timer = win.setInterval(look, BAND_MS);

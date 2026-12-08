@@ -22,7 +22,8 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const DAY=86400000;
 export const BRIDGE_MISSING='추억앨범 칸은 먼치킨(봇 프로그램)에서만 쓸 수 있어요.';
 export const WAIT_NOTE='운영자가 입금을 확인하면 앨범과 주소가 바로 만들어져요(최대 24시간).';
-export const PLAN_NAME=Object.freeze({munchkin:'먼치킨',album:'추억앨범',bundle:'먼치킨 + 추억앨범','add-album':'추억앨범 추가','add-munchkin':'먼치킨 추가'});
+// 2026-12-08 요금제 이름(사용자 "그대로"): 요금 코드는 그대로, 보이는 이름만 — PLUS = 봇만·추억앨범만 · PRO = 봇 + 추억앨범 + 휴대폰 먼치킨(서버 bakje-billing PLANS·먼치킨.com album.js 와 같은 글)
+export const PLAN_NAME=Object.freeze({munchkin:'먼치킨 PLUS (봇)',album:'먼치킨 PLUS (추억앨범)',bundle:'먼치킨 PRO','add-album':'PRO로 올리기 (추억앨범 더하기)','add-munchkin':'PRO로 올리기 (먼치킨 봇 더하기)'});
 const ALBUM_PLANS=new Set(['album','bundle','add-album']);
 // 앨범이 생겼는데 이 먼치킨이 아직 이어지지 않았을 때 저절로 잇기(본체 device-link → 엔진 album-recheck)는 이만큼에 한 번만(창을 오가도 서버를 아끼게)
 export const LINK_AUTO_MS=10*60000;
@@ -408,6 +409,9 @@ export async function renderAlbum({root,api,head,toast=()=>{},isCurrent=()=>true
 const graceDay=g=>{const v=g?.until,ms=typeof v==='number'?v:Date.parse(String(v||''));if(!Number.isFinite(ms)||!ms)return'';const d=new Date(ms);return `${d.getMonth()+1}월 ${d.getDate()}일`;};
 const loginWay=m=>{const ways=[];if(m?.loginId)ways.push(`아이디 <span class="mono">${esc(m.loginId)}</span>`);if(m?.kakao)ways.push('카카오');return ways.join(' · ')||'—';};
 const untilText=(ms,now)=>Number(ms)>now?`<b>${esc(dayText(ms))}까지</b>`:'<span class="alb-sub">없음</span>';
+// 지금 가진 이용권 이름(2026-12-08 요금제 이름 — 요금 코드는 그대로): 먼치킨·추억앨범이 둘 다 살아 있으면 PRO(따로 산 PLUS 둘도 PRO — 휴대폰 먼치킨 서버 판단과 같음), 하나면 PLUS, 없으면 ''
+export const passPlanName=(ents,now=Date.now())=>{const m=Number(ents?.munchkin)>now,a=Number(ents?.album)>now;return m&&a?'먼치킨 PRO':m?PLAN_NAME.munchkin:a?PLAN_NAME.album:'';};
+const planRow=(ents,now)=>{const n=passPlanName(ents,now);return n?`<b>${esc(n)}</b>${n==='먼치킨 PRO'?' <span class="alb-sub">봇 + 추억앨범 + 휴대폰 먼치킨</span>':''}`:'<span class="alb-sub">없음</span>';};
 // 내 계정 창의 엠베서더 줄(2026-11-28 — 이용권 칸 자리에)
 export const AMB_ROW='🎖️ 먼치킨 엠베서더 · 모두 무료';
 // 맨 위 유료화 안내(pass = 본체 munchkin-pass view — 1월 1일 전 배포용 봇만). 로그인 전에는 [로그인]이 먼저라 이 단추는 덜 눈에 띄게
@@ -422,7 +426,7 @@ export function accountHtml({status,statusError='',billing=null,billingError='',
  // 먼치킨 엠베서더(2026-11-28): 본체 이용권 상태(pass.ambassador — 지금 로그인한 회원의 마지막 이용권 답)가 엠베서더면 이용권 두 줄 자리에 한 줄
  const amb=pass?.ambassador===true;
  const rows=[['닉네임',esc(m.nickname||'(아직 없음)')],['로그인 방식',loginWay(m)],['본인인증',m.verified?'했어요':'<span class="alb-sub">아직 안 했어요 · 신청할 때 해요</span>'],
-  ...(amb?[['이용권',`<b class="alb-amb">${esc(AMB_ROW)}</b>`]]:billing?[['먼치킨 이용권',untilText(ents.munchkin,now)],['추억앨범 이용권',untilText(ents.album,now)]]:[])];
+  ...(amb?[['이용권',`<b class="alb-amb">${esc(AMB_ROW)}</b>`]]:billing?[['이용권',planRow(ents,now)],...(passPlanName(ents,now)?[['먼치킨 봇',untilText(ents.munchkin,now)],['추억앨범',untilText(ents.album,now)]]:[])]:[])];
  // 입금 확인 전 먼저 쓰는 중(2026-12-06 — 본체 pass.temp): 이용권 줄 아래 한 줄(pass-ui.js passTempLine 과 같은 글)
  const temp=amb?'':passTempLine(pass);
  return `${passTopHtml(pass,true)}<dl class="alb-kv">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>

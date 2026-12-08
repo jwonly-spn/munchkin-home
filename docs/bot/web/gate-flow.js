@@ -1,8 +1,8 @@
 // 먼치킨 웹(휴대폰) 처음 흐름 — 어느 단계를 보일지 고르는 것과 단계 글(2026-12-07, 웹 봇 계획 5 Task 6). 문서 없이 돈다(시험이 노드에서 부른다).
-//  차례: 먼치킨.com 로그인 → 스푼 연결 → (기록이 빈 휴대폰 봇이면) PC 기록 옮기기 → 봇 계정 고정 매니저 안내 → 이용권 → 준비됨("이제 방송을 켜면 먼치킨이 들어가요").
+//  차례: 먼치킨.com 로그인 → 이용권(먼치킨 PRO — 12/8 부터 스푼 연결 전에) → 스푼 연결 → (기록이 빈 휴대폰 봇이면) PC 기록 옮기기 → 봇 계정 고정 매니저 안내 → 준비됨("이제 방송을 켜면 먼치킨이 들어가요").
 //  화면 그리기는 gate.js. 서버 약속은 기획\웹봇-20261207\웹먼저\API.md v0.4(VM /web/me) · 로그인은 먼치킨.com 추억앨범과 같은 bakje(member·kakao-start).
 
-export const STEPS = Object.freeze(['login', 'spoon', 'records', 'manager', 'pass']);
+export const STEPS = Object.freeze(['login', 'pass', 'spoon', 'records', 'manager']);
 export const STEP_NAMES = Object.freeze({login: '로그인', spoon: '스푼 연결', records: 'PC 기록', manager: '매니저', pass: '이용권'});
 export const TICKET_RE = /^[-_A-Za-z0-9]{43}$/;
 const REASONS = new Set(['login', 'spoon', 'logout', 'manager', 'pass']);
@@ -109,6 +109,10 @@ export function pickStep({session = '', member = null, me = null, managerOk = fa
     return 'trouble';
   }
   if (!me || typeof me !== 'object' || Array.isArray(me)) return 'trouble';
+  // 휴대폰 먼치킨은 PRO·엠베서더·운영자만(API.md v0.7) — 공개 전엔 운영자 말고 모두 "아직 준비 중" · PRO 가 없으면 스푼 연결 전에 막는다
+  //  (서버도 PRO 없는 새 휴대폰 봇의 [스푼 연결]을 403 no-pass·closed 로 막는다 — 스푼 화면까지 갔다 돌아오지 않게)
+  if (me.pass && me.pass.closed === true) return 'closed';
+  if ((me.pass && me.pass.ok === false) || me.state === 'no-pass') return 'pass';
   const spoon = me.spoon && typeof me.spoon === 'object' ? me.spoon : {};
   // 휴대폰 봇이 아직 없음 · 스푼 연결 안 됨 · 다른 회원이 이미 연결한 스푼 계정(다른 계정으로 다시 연결)
   if (me.bot !== true || spoon.linked !== true || me.state === 'unlinked' || spoon.wrongAccount === true) return 'spoon';
@@ -116,7 +120,6 @@ export function pickStep({session = '', member = null, me = null, managerOk = fa
   if (needRecords(me) && !recordsSkipped) return 'records';
   // 방송 중 봇 엔진이 "매니저 맞음"을 알면 안내를 건너뛴다
   if (!managerOk && !(me.manager && me.manager.state === 'ok')) return 'manager';
-  if ((me.pass && me.pass.ok === false) || me.state === 'no-pass') return 'pass';
   return 'ready';
 }
 
@@ -138,17 +141,28 @@ function dayText(until, now) {
   const u = part(until - 1), n = part(now);
   return `${u.year !== n.year ? u.year + '년 ' : ''}${u.month}월 ${u.day}일`;
 }
-// 이용권 한 줄(VM /web/me pass — API.md 1절). 모르는 값은 빈 글
+// 휴대폰 먼치킨 = 먼치킨 PRO(월 5,000원 — 먼치킨 + 추억앨범 + 휴대폰 먼치킨) · 엠베서더 · 운영자만(12/8 사용자 결정 · 12월도 같음).
+//  PLUS = 먼치킨만 또는 추억앨범만(월 3,000원). 먼치킨.com 결제의 요금 코드는 그대로 — PRO = bundle(먼치킨 + 추억앨범)
+export const PASS_TITLE = '먼치킨 PRO 이용권이 필요해요';
+export const PASS_NEED_TEXT = '휴대폰 먼치킨은 먼치킨 PRO 이용권으로 쓸 수 있어요. PRO 는 먼치킨·추억앨범·휴대폰 먼치킨을 함께 쓰는 월 5,000원 이용권이에요.';
+export const PASS_PRO_LABEL = 'PRO 보기';
+// 공개 전(API.md v0.7 pass.closed — 운영자만 열림): 서버 403 closed 글과 같은 말
+export const CLOSED_TITLE = '휴대폰 먼치킨은 아직 준비 중이에요';
+export const CLOSED_TEXT = '열리면 알려 드릴게요.';
+export const PRO_APPLY_URL = '/' + 'album/#go=apply&plan=bundle';   // 만들기 도구가 /bot/ 아래로 바꾸지 않게 '/' 와 따로
+// 이용권 한 줄(VM /web/me pass — API.md 1절 · plan 'pro'|'plus'|'none'). 모르는 값은 빈 글
 export function passLine(pass, now = Date.now()) {
   const p = pass && typeof pass === 'object' ? pass : null;
   if (!p) return '';
   const until = typeof p.until === 'string' || typeof p.until === 'number' ? Date.parse(String(p.until)) || Number(p.until) : NaN;
   // 끝난 이용권이면 VM 이 ok=false 와 함께 끝난 때를 준다(API.md 1절)
-  if (p.ok !== true) return Number.isFinite(until) && until > 0 && until <= now ? `이용권이 ${dayText(until, now)}에 끝났어요.` : '이용권이 없어요.';
+  if (p.ok !== true) {
+    if (p.plan === 'plus') return '지금 이용권은 먼치킨 PLUS예요.';
+    return Number.isFinite(until) && until > 0 && until <= now ? `PRO 이용권이 ${dayText(until, now)}에 끝났어요.` : '아직 PRO 이용권이 없어요.';
+  }
   if (p.kind === 'ambassador') return '엠베서더라 무료예요.';
   if (p.kind === 'operator') return '운영자 계정이라 무료예요.';
-  if (p.kind === 'free') return now < PAID_FROM ? '1월 1일까지는 누구나 무료예요.' : '';
-  if ((p.kind === 'paid' || p.kind === 'temp') && Number.isFinite(until) && until > 0) return `${dayText(until, now)}까지 ${p.kind === 'temp' ? '임시 ' : ''}이용권이 있어요.`;
+  if ((p.kind === 'paid' || p.kind === 'temp') && Number.isFinite(until) && until > 0) return `${dayText(until, now)}까지 ${p.kind === 'temp' ? '임시 ' : ''}PRO 이용권이 있어요.`;
   return '';
 }
 

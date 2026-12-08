@@ -18,7 +18,7 @@ const esc0=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 export const PASS_TEXT=Object.freeze({
  // 안내 띠(사용자 글 그대로 — 띄어쓰기·쉼표만 다듬음, 2026-11-23)
  soon:'유료화는 1월 1일부터이며, 이전에 결제한 내역은 자동으로 1월 1일부터 사용됩니다.',
- applyOpened:'브라우저에서 이용권 신청 화면을 열었어요. "먼치킨 이용권"을 골라 두었어요.',
+ applyOpened:'브라우저에서 이용권 신청 화면을 열었어요. "PLUS 먼치킨 봇"을 골라 두었어요.',
  title:'이용권이 필요해요',
  // 같은 창을 막히지 않았을 때 열면(입금 확인 전 먼저 쓰는 중의 [자세히] 등 — 2026-12-06) 제목
  titleOk:'먼치킨 이용권',
@@ -37,6 +37,8 @@ export const PASS_TEXT=Object.freeze({
  waiting:'입금 확인을 기다리고 있어요. 운영자가 확인하면(최대 24시간) 몇 분 안에 봇이 저절로 다시 일해요.',
  notSent:'신청은 했지만 아직 "입금했어요"를 누르지 않았어요. 이체한 뒤 신청 화면에서 눌러 주세요.',
  how:'신청은 브라우저의 먼치킨.com에서 해요. 먼치킨 계정으로 로그인된 채로 열려요.',
+ // 어떤 이용권이면 되는지(2026-12-08 요금제 이름): 봇은 먼치킨 봇이 든 이용권 — PLUS (봇)·PRO. PLUS (추억앨범)만으로는 안 됨
+ plans:'먼치킨 PLUS (봇)이나 먼치킨 PRO가 있으면 봇이 방송에 들어가요.',
  keep:'봇이 쉬는 동안에도 통장·키우기 같은 기록은 그대로예요.',
  // 입금 확인 전 먼저 쓰기(2026-12-06): {until} = 한국 시각 "12월 8일 15시"(passTime) — 봇·송출 같은 글
  temp:'입금 확인 중이에요 · 확인 전에도 {until}까지 먼저 쓸 수 있어요.',
@@ -51,7 +53,8 @@ export const STUDIO_PASS_TEXT=Object.freeze({...PASS_TEXT,
  okToast:'이용권을 확인했어요. 이제 방송을 시작할 수 있어요.',
  free:'먼치킨 송출은 2026년 12월 31일까지 무료였어요. 2027년 1월 1일부터는 먼치킨 이용권이 있어야 방송에 쓸 수 있어요.',
  waiting:'입금 확인을 기다리고 있어요. 운영자가 확인하면(최대 24시간) 몇 분 안에 다시 쓸 수 있어요.',
- keep:'방송 설정·프리셋·배경은 그대로예요.'
+ keep:'방송 설정·프리셋·배경은 그대로예요.',
+ plans:'송출은 먼치킨 PLUS (봇)·먼치킨 PRO에 무료로 함께 들어 있어요.'
 });
 // [이용권 신청]이 여는 신청 화면(2026-11-23): "먼치킨" 이용권이 골라진 채로(추억앨범 [신청하기]는 album-ui.js 가 고르지 않고 연다)
 export const PASS_APPLY=Object.freeze({go:'apply',plan:'munchkin'});
@@ -118,7 +121,7 @@ export function passDialogHtml(view,{room=null,escape=esc0,status='',text:T=PASS
  const acts=[blocked&&v.reason==='login'?'<button type="button" class="primary" data-pass="login">로그인</button>':blocked?'<button type="button" class="primary" data-pass="apply">이용권 신청 ↗</button>':'',
   '<button type="button" data-pass="check">다시 확인</button>','<button type="button" data-pass="close">닫기</button>'].filter(Boolean).join('');
  return `<p class="pass-lead">${escape(lead)}</p>${lines.map(t=>`<p>${escape(t)}</p>`).join('')}`
-  +(blocked?`<p class="pass-small">${escape(T.free)}<br>${escape(T.how)}</p>`:'')
+  +(blocked?`<p class="pass-small">${escape(T.free)}<br>${escape(T.plans)}<br>${escape(T.how)}</p>`:'')
   +`<p class="pass-status" role="status">${escape(status)}</p><div class="ask-actions">${acts}</div>`;
 }
 
