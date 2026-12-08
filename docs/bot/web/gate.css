@@ -59,6 +59,21 @@ body[data-program=bot] .g-h1[tabindex="-1"]:focus-visible { outline: none !impor
 .g-check:has(input[aria-invalid=true]:not(:checked)) { box-shadow: inset 0 0 0 2px var(--wg-danger); }
 .g-form { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
 .g-field { display: flex; flex-direction: column; gap: 6px; font-size: var(--wg-t-xs); color: var(--wg-ink-2); font-weight: 600; }
+.g-field small { color: var(--wg-ink-2); font-size: var(--wg-t-xs); font-weight: 450; }
+.g-check .g-need { display: block; }
+.g-check:has(.g-need) { align-items: center; }
+.g-err, .g-field .g-err { color: var(--wg-danger); font-size: var(--wg-t-xs); font-weight: 600; word-break: keep-all; }
+.g-field input[aria-invalid=true] { border-color: var(--wg-danger); box-shadow: inset 0 0 0 1px var(--wg-danger); }
+.g-agree:has(input[aria-invalid=true]:not(:checked)), .g-check:has(#g-sage[aria-invalid=true]:not(:checked)) { box-shadow: inset 0 0 0 2px var(--wg-danger); }
+.g-check em, .g-agree em { color: var(--wg-danger); font-style: normal; font-weight: 600; }
+.g-agree { display: flex; flex-direction: column; padding: 4px 12px; border-radius: var(--wg-r-m); background: var(--wg-wall); }
+.g-agree label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: var(--wg-t-sm); }
+.g-agree input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--wg-ink); }
+.g-agree-all { font-weight: 700; border-bottom: 1px solid var(--wg-hair-2); }
+.g-agree-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.g-agree-row a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; color: var(--wg-ink-2); font-size: var(--wg-t-xs); text-decoration: underline; text-underline-offset: 3px; }
+.g-join { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--wg-hair-2); text-align: center; }
+.g-agree input:focus-visible, .g-agree a:focus-visible { outline: 3px solid var(--wg-accent); outline-offset: 2px; }
 .g-field input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--wg-hair-2); border-radius: var(--wg-r-m); background: var(--wg-btn); color: var(--wg-ink); font: inherit; font-size: 16px; }
 
 /* 매니저 하는 법 세 줄 */

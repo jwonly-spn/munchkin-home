@@ -39,6 +39,33 @@ export const KAKAO_ERRORS = Object.freeze({
 });
 export const AGE14_NEED = '"만 14세 이상이에요"에 체크해 주세요.';
 
+// 아이디 회원가입(12/8 밤 사용자 "그냥 먼치킨 회원가입도 되잖아") — 먼치킨.com 가입 창(album.js signup)과 같은 검사·같은 글.
+//  가입 = bakje member signup {loginId, password, agree, age14, role:'dj'} → 닉네임은 가입 뒤 member nickname 으로 따로(겹치면 다음에)
+export const LOGIN_ID_RE = /^[a-z0-9_]{4,20}$/;
+export const SIGNUP_TITLE = '회원가입';
+export const SIGNUP_LEAD = '먼치킨 계정을 만들어요. 휴대폰 먼치킨·먼치킨 프로그램·추억앨범에서 같이 써요.';
+export const SIGNUP_LABEL = '아이디로 회원가입';
+export const SIGNUP_AGREE_NEED = '이용약관과 개인정보 수집·이용에 동의해 주세요.';
+// 로그인 화면 아래 한 줄 — 카카오만 말하지 않는다(카카오 로그인이 꺼져 있으면 아이디만)
+export const joinText = (kakao) => (kakao ? '처음이면 카카오로 바로 가입하거나, 아이디로 가입할 수 있어요.' : '처음이면 아이디로 가입할 수 있어요.');
+export const nickOf = (v) => String(v ?? '').normalize('NFC').trim().replace(/\s+/g, ' ');
+// 아이디 칸: 치는 대로 소문자·숫자·_ 만 남긴다(album.js 와 같음)
+export const idOf = (v) => String(v ?? '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+// 가입 칸 검사(album.js 와 같은 순서) — 문제가 없으면 null, 있으면 {text, field: 초점 줄 칸 id}
+export function signupProblem({loginId = '', pw = '', pw2 = '', nick = '', age = false, terms = false, privacy = false} = {}) {
+  if (!LOGIN_ID_RE.test(String(loginId))) return {text: '아이디는 영어 소문자·숫자·_ 로 4~20자예요.', field: 'g-sid'};
+  const n = [...String(pw)].length;
+  if (n < 8 || n > 64) return {text: '비밀번호는 8~64자로 정해 주세요.', field: 'g-spw'};
+  if (pw !== pw2) return {text: '비밀번호 두 칸이 서로 달라요.', field: 'g-spw2'};
+  const k = [...nickOf(nick)].length;
+  if (k < 2 || k > 12) return {text: '닉네임은 2~12자로 정해 주세요.', field: 'g-snick'};
+  if (age !== true) return {text: AGE14_NEED, field: 'g-sage'};
+  if (terms !== true || privacy !== true) return {text: SIGNUP_AGREE_NEED, field: 'g-sall'};
+  return null;
+}
+// 가입은 됐는데 닉네임을 못 정함(겹침 등) — 로그인된 채로 다음 단계에서 한 번 알린다
+export const nickLaterText = (reason) => ['가입했어요.', endSentence(reason), '닉네임은 먼치킨.com 내 정보에서 다시 정할 수 있어요.'].filter(Boolean).join(' ');
+
 // 받침이 있으면 a, 없으면 b(이름 끝 글자 — 한글이 아니면 b) — manager-note.js 와 같은 셈
 const josa = (word, a, b) => { const c = String(word ?? '').normalize('NFC').trim().slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b; };
 // bot-shell.js 시작하기 칸의 매니저 줄 제목과 같은 글

@@ -11,7 +11,7 @@ import {makeImport} from './web-import.js';
 // 먼치킨.com 로그인 서버(만들기 도구가 자리표를 바꿈 — 미리 보기는 가짜) · 공개 키(album.js 와 같은 값)
 const BAKJE = 'https://aksegkhhugqvvaidgvro.supabase.co/functions/v1/bakje/';
 const KEY = 'sb_publishable_45cIqG4dGLSlev-rmNiVDg_uG8szVzD';
-const NO_SESSION = new Set(['login', 'ticket']);
+const NO_SESSION = new Set(['signup', 'login', 'ticket']);
 const MANAGER_KEY = 'mk_bot_manager_ok';   // 이 기기에서 매니저 안내 [확인했어요]를 누른 봇(gate-flow botKey)
 const READY_KEY = 'mk_bot_ready_seen';     // 이 기기에서 준비됨을 본 봇(다음부터는 관리 화면으로 바로)
 const RECORDS_KEY = 'mk_bot_records_skip'; // 이 기기에서 PC 기록 옮기기 [건너뛰기]를 누른 봇(gate-flow botKey)
@@ -34,7 +34,7 @@ const ls = {
 function takeTab(k) { try { const v = sessionStorage.getItem(k) || ''; sessionStorage.removeItem(k); return v; } catch { return ''; } }
 const S = {step: '', member: null, me: null, error: null, reason: '', note: '', noteBad: false, ageNeed: false, idOpen: false, members: {password: true, kakao: true}, busy: false, waiting: false};
 // 다시 그려도 적은 것이 남게(메모리에만 — 저장하지 않음): 만 14세 체크 · 아이디 · 비밀번호
-const draft = {age: false, id: '', pw: ''};
+const draft = {age: false, id: '', pw: '', su: {id: '', pw: '', pw2: '', nick: '', all: false, terms: false, privacy: false}};
 
 // ---------- 작은 그리기 도구 ----------
 function h(tag, props, ...kids) {
@@ -110,7 +110,7 @@ function kakao(age14) {
 async function logout() {
   if (web.token()) await member('logout').catch(() => {});
   dropSession();
-  S.error = null; S.reason = ''; S.idOpen = false;
+  S.error = null; S.reason = ''; S.idOpen = false; S.signup = false;
 }
 
 // ---------- 지금 상태 묻기 → 단계 ----------
@@ -193,7 +193,92 @@ function stepsBar() {
 const title = (text) => h('h1', {class: 'g-h1', tabindex: '-1'}, text);
 const note = () => { const p = para('g-note' + (S.noteBad ? ' bad' : ''), S.note); p.setAttribute('role', S.noteBad ? 'alert' : 'status'); return p; };
 
+// 아이디 회원가입(12/8 밤 — 먼치킨.com 가입 창 album.js signup 과 같은 칸·같은 검사). 다시 그려도 친 것은 draft.su 에 남는다
+const TERMS = 'https://xn--hu5bi2af5y.com/terms.html';
+const PRIVACY = 'https://xn--hu5bi2af5y.com/privacy.html';
+function openSignup(on) { S.signup = on; S.note = ''; S.suBad = ''; paint(); setTimeout(() => document.getElementById(on ? 'g-sid' : 'g-age14')?.focus(), 0); }
+function signupView() {
+  const d = draft.su;
+  // 틀린 칸 바로 아래 빨간 글(휴대폰은 맨 아래 글이 안 보임) · 다시 치면 다시 그리지 않고 글만 지운다(초점·자판 그대로)
+  const err = (id) => (S.suBad === id && S.note ? h('small', {class: 'g-err', id: id + '-err', role: 'alert'}, S.note) : null);
+  const calm = () => {
+    if (!S.note) return;
+    S.note = ''; S.suBad = '';
+    for (const n of root.querySelectorAll('.g-err')) n.remove();
+    for (const n of root.querySelectorAll('[aria-invalid="true"]')) { n.removeAttribute('aria-invalid'); n.removeAttribute('aria-describedby'); }
+    root.querySelector('.g-note')?.replaceChildren();
+  };
+  const mark = (el, id) => { if (S.suBad === id && S.note) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', id + '-err'); } return el; };
+  const input = (id, type, auto, max, key, extra = {}) => {
+    const el = h('input', {type, id, autocomplete: auto, maxlength: max, ...extra});
+    el.value = d[key];
+    el.addEventListener('input', (e) => {
+      if (key === 'id' && !e.isComposing) { const v = F.idOf(el.value); if (v !== el.value) el.value = v; }
+      d[key] = el.value;
+      calm();
+    });
+    return mark(el, id);
+  };
+  const field = (id, label, el, hint) => h('label', {class: 'g-field', for: id}, h('span', null, label), el, hint ? h('small', null, hint) : null, err(id));
+  const box = (id, key) => {
+    const el = h('input', {type: 'checkbox', id});
+    el.checked = key === 'age' ? draft.age : d[key];
+    el.addEventListener('change', () => {
+      if (key === 'age') draft.age = el.checked; else d[key] = el.checked;
+      if (key === 'all') { d.terms = d.privacy = el.checked; for (const x of ['g-sterms', 'g-sprivacy']) { const c = document.getElementById(x); if (c) c.checked = el.checked; } }
+      else if (key === 'terms' || key === 'privacy') { d.all = d.terms && d.privacy; const a = document.getElementById('g-sall'); if (a) a.checked = d.all; }
+      calm();
+    });
+    return mark(el, id);
+  };
+  const need = (text) => h('span', {class: 'g-need'}, h('em', null, '(필수)'), ' ' + text);
+  const agreeRow = (id, key, text, href) => h('div', {class: 'g-agree-row'},
+    h('label', {for: id}, box(id, key), need(text)),
+    h('a', {href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': text.replace(/에 동의해요$/, '') + ' 보기'}, '보기'));
+  const form = h('form', {class: 'g-form', onsubmit: (e) => {
+    e.preventDefault();
+    const v = {loginId: d.id.trim().toLowerCase(), pw: d.pw, pw2: d.pw2, nick: F.nickOf(d.nick), age: draft.age, terms: d.terms, privacy: d.privacy};
+    const bad = F.signupProblem(v);
+    if (bad) { S.suBad = bad.field; say(bad.text, true); setTimeout(() => document.getElementById(bad.field)?.focus(), 0); return; }
+    S.suBad = '';
+    void busy(async () => {
+      let r;
+      try { r = await member('signup', {loginId: v.loginId, password: v.pw, agree: true, age14: true, role: 'dj'}); }
+      catch (e) { if (e && e.status === 409) S.suBad = 'g-sid'; throw e; }   // 이미 쓰는 아이디 → 아이디 칸 아래
+      d.pw = d.pw2 = '';
+      setSession(r.session, r.member);
+      S.signup = false;
+      // 닉네임은 가입 뒤 따로(album.js 와 같음) — 겹치거나 못 쓰는 닉네임이면 로그인된 채로 다음 단계에서 알린다
+      let later = null;
+      try { const n = await member('nickname', {nickname: v.nick}); if (n && n.member) { saveMe(n.member); S.member = n.member; } }
+      catch (err) { later = F.nickLaterText(err && err.message); }
+      await refresh();
+      if (later) { S.note = later; S.noteBad = false; }
+    }).then(() => { if (S.signup && S.suBad) document.getElementById(S.suBad)?.focus(); });
+  }},
+  field('g-sid', '아이디', input('g-sid', 'text', 'username', '20', 'id', {autocapitalize: 'none', spellcheck: 'false', inputmode: 'text'}), '영어 소문자·숫자·_ 로 4~20자'),
+  field('g-spw', '비밀번호', input('g-spw', 'password', 'new-password', '64', 'pw'), '8자 이상'),
+  field('g-spw2', '비밀번호 확인', input('g-spw2', 'password', 'new-password', '64', 'pw2')),
+  field('g-snick', '닉네임', input('g-snick', 'text', 'nickname', '12', 'nick', {spellcheck: 'false'}), '한글·영문·숫자·_ 로 2~12자, 추억앨범 댓글에 보여요'),
+  h('label', {class: 'g-check', for: 'g-sage'}, box('g-sage', 'age'), need('만 14세 이상이에요')),
+  err('g-sage'),
+  h('div', {class: 'g-agree'},
+    h('label', {class: 'g-agree-all', for: 'g-sall'}, box('g-sall', 'all'), h('span', null, '모두 동의해요')),
+    agreeRow('g-sterms', 'terms', '이용약관에 동의해요', TERMS),
+    agreeRow('g-sprivacy', 'privacy', '개인정보 수집·이용에 동의해요', PRIVACY)),
+  err('g-sall'),
+  S.suBad ? null : note(),
+  h('button', {type: 'submit', class: 'g-btn', disabled: S.busy || null}, '가입하기'));
+  return [
+    title(F.SIGNUP_TITLE),
+    para('g-lead', F.SIGNUP_LEAD),
+    form,
+    button('로그인 화면으로', () => openSignup(false), 'g-link')
+  ];
+}
+
 function loginView() {
+  if (S.signup && S.members.password) return signupView();
   const age = h('input', {type: 'checkbox', id: 'g-age14'});
   age.checked = draft.age;
   if (S.ageNeed) age.setAttribute('aria-invalid', 'true');
@@ -224,11 +309,13 @@ function loginView() {
     para('g-lead', '먼치킨.com 계정으로 로그인해 주세요. 추억앨범과 같은 계정이에요.'),
     S.members.kakao ? [
       h('label', {class: 'g-check', for: 'g-age14'}, age, h('span', null, '만 14세 이상이에요', h('small', null, '처음 가입할 때 꼭 체크해 주세요'))),
-      h('button', {type: 'button', class: 'g-btn kakao', onclick: go, disabled: S.busy || null}, kakaoMark(), h('span', null, '카카오로 로그인')),
-      para('g-small', '처음이면 카카오로 바로 가입돼요.')
+      h('button', {type: 'button', class: 'g-btn kakao', onclick: go, disabled: S.busy || null}, kakaoMark(), h('span', null, '카카오로 로그인'))
     ] : null,
     note(),
-    showId ? form : button('아이디로 로그인', () => { S.idOpen = true; S.note = ''; paint(); setTimeout(() => document.getElementById('g-id')?.focus(), 0); }, 'g-link')
+    showId ? form : button('아이디로 로그인', () => { S.idOpen = true; S.note = ''; paint(); setTimeout(() => document.getElementById('g-id')?.focus(), 0); }, 'g-link'),
+    // 처음인 분: 카카오만 말하지 않는다(12/8 밤 사용자) — 아이디 가입은 이 화면 안에서
+    S.members.password ? h('div', {class: 'g-join'}, para('g-small', F.joinText(S.members.kakao)), button(F.SIGNUP_LABEL, () => openSignup(true), 'g-link'))
+    : S.members.kakao ? para('g-small', '처음이면 카카오로 바로 가입돼요.') : null
   ];
 }
 
