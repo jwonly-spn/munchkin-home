@@ -172,6 +172,28 @@ body.home .h-tail .beta-cta{margin-top:0}
 body.home #mk-pay .card{box-shadow:none;border-radius:16px}
 body.home #mk-pay .notice{border-radius:16px}
 
+/* 이용권 상품 안내(#goods — 2026-12-09 KG이니시스 검수 "판매 상품 상세 설명" 요청 · 값·기간·환불은 약관 3·4번 그대로) */
+body.home .h-goods{text-align:left}
+body.home .h-goods>h3{font:700 20px/1.3 var(--display);margin:0 0 8px}
+body.home .h-goods .g-lead{margin:0 0 16px;font-size:var(--f-ui);line-height:1.5;color:var(--ink-2)}
+body.home .g-plans{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+body.home .g-plans li{padding:16px 0;border-bottom:1px solid var(--line)}
+body.home .g-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}
+body.home .g-top b{font-weight:700;color:var(--ink)}
+body.home .g-top span{font-size:var(--f-sm);color:var(--ink-2);font-variant-numeric:tabular-nums}
+body.home .g-plans p{margin:8px 0 0;font-size:var(--f-ui);line-height:1.5;color:var(--ink-2)}
+body.home .g-info{display:grid;gap:16px;margin:24px 0 0}
+body.home .g-info>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px}
+body.home .g-info dt{font-size:var(--f-ui);font-weight:600;line-height:1.5;color:var(--ink)}
+body.home .g-info dd{margin:0;font-size:var(--f-ui);line-height:1.5;color:var(--ink-2)}
+body.home .g-info a{color:var(--ink);text-underline-offset:4px}
+@media (max-width:520px){body.home .g-info>div{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media (min-width:1000px){
+  body.home .h-goods{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8.333%;align-items:start}
+  body.home .h-goods>h3,body.home .h-goods>.g-lead{grid-column:1/-1}
+  body.home .g-info{margin:0;padding-top:16px;border-top:1px solid var(--line)}
+}
+
 /* 접는 목록(결제 전에 확인 · 자주 묻는 질문) */
 body.home .h-folds{border-top:1px solid var(--line);width:100%}
 body.home .h-folds details{border-bottom:1px solid var(--line)}
