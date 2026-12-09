@@ -48,10 +48,12 @@ const CARD_CHECK = '결제를 확인하고 있어요. 잠시 뒤 [결제 다시 
 //  카드 번호는 KG 카드 등록 창만 받는다. 화면이 서버로 보내는 것은 빌링키 글자 하나와 결제하는 분 셋뿐(저장하지 않음).
 //  휴대폰 돌아옴의 billingKey 는 주소에서 떼어 메모리에서 한 번 쓰고 버린다(localStorage·sessionStorage·console 에 두지 않음).
 //  끄는 곳은 켜는 곳과 같은 화면(내 정보 › 이용권 바로 아래 자동 갱신 칸)·확인 한 번.
-const SUB_PLANS = ['munchkin', 'album', 'bundle'];   // 자동 갱신 이용권(더하기 add-* 는 빼기) × 1개월·1년
+const SUB_PLANS = ['munchkin', 'album', 'bundle'];   // 자동 갱신 이용권(더하기 add-* 는 빼기) × 1개월(12/9 KG 검수 — 1년은 한 번만 결제)
 // 동의 글 판(전체 검토 고침 8): 이 화면이 보여 주는 동의 글(subConsent) 판 — 서버 bakje-billing SUB_AGREE_VER 와 같은 글자. 동의 글을 고치면 같이 올린다
 //  (서버 판과 다르면 sub-start 가 409 — 이 화면이 본 글을 기록하게, info 값을 되돌려 보내지 않음)
 const SUB_AGREE_VER = 'sub-1';
+// 1년 이용권을 고르면 자동 갱신 체크 상자 대신(2026-12-09 KG이니시스 검수 "정기결제는 월 단위만" — 서버 SUB_YEAR_NO 와 같은 뜻)
+const SUB_YEAR_NOTE = '자동 갱신은 1개월 이용권에서만 켤 수 있어요. 1년 이용권은 한 번만 결제해요.';
 const DAY = 86400000;
 const SUB_SOON = 7 * DAY;                            // 결제 7일 전 알림(설계안 — 그 안이면 "곧"·띠)
 const SUB_STOP = '카드 등록을 마치지 못했어요. 다시 해 주세요.';
@@ -731,7 +733,7 @@ const STEPS = {
     const plans = info ? renewChoices(info) : [];
     if (!info || !subCanPay() || !plans.length) return { title: '자동 갱신 켜기', body: [h('p', { class: 'lead-s', text: !subCanPay() ? CARD_CLOSED : '지금 쓰는 이용권이 없어요. 결제하면서 켜 주세요.' }), h('div', { class: 'links' }, linkBtn('닫기', () => closeSheet()))] };
     const plan = plans.includes(x.plan) ? x.plan : plans[0];
-    const months = [1, 12].includes(x.months) ? x.months : 1;
+    const months = 1;   // 자동 갱신은 1개월만(12/9 KG 검수 — 서버 SUB_MONTHS)
     const albums = info.albums || [];
     const album = plan !== 'munchkin' && albums.length ? (albums.find((a) => a.id === x.album) || albums[0]).id : null;
     const qBody = { plan, months, ...(album ? { album } : {}), start: 'key' };
@@ -744,7 +746,6 @@ const STEPS = {
     const again = (patch, seg) => openSheet('renew-on', { plan, months, album, ...patch, seg });
     const segs = [
       segOf(plans.map((k) => [k, PLAN_NAME[k]]), plan, (v) => again({ plan: v }, '이용권 종류'), '이용권 종류'),
-      segOf([[1, '1개월'], [12, '1년']], months, (v) => again({ months: v }, '기간'), '기간'),
       album && albums.length > 1 ? segOf(albums.map((a) => [a.id, a.name || hostText(a.host)]), album, (v) => again({ album: v }, '자동 갱신할 앨범'), '자동 갱신할 앨범') : null];
     const form = h('form', { class: 'stack', noValidate: true, onsubmit: (e) => {
       e.preventDefault();
@@ -762,7 +763,7 @@ const STEPS = {
     return {
       title: '자동 갱신 켜기',
       focus: x.seg ? null : segs[0].querySelector('[aria-pressed="true"]'),
-      body: [h('p', { class: 'lead-s', text: '지금 쓰는 이용권이 끝나기 전에 카드로 저절로 이어서 결제해요.' }), segs, form],
+      body: [h('p', { class: 'lead-s', text: '지금 쓰는 이용권이 끝나기 전에 카드로 1개월씩 저절로 이어서 결제해요.' }), segs, form],
       after: () => {
         subDraw = draw;
         if (!S.subQ[qKey] && !subQuoting.has(qKey)) loadQuote(qKey, qBody);
@@ -1558,7 +1559,7 @@ async function payReturn(p) {
 function subConsent(q, months) {
   const soon = q.soon === true || q.nextAt - serverNow() < SUB_SOON;
   return h('ul', { class: 'hint stack sub-consent' },
-    h('li', null, '자동 갱신을 켜면 이용 기간이 끝나기 3일 전에 이 카드로 ', h('b', { text: won(q.amount) }), `을 ${months === 12 ? '1년(360일)' : '1개월(30일)'}마다 저절로 결제해요.`),
+    h('li', null, '자동 갱신을 켜면 이용 기간이 끝나기 3일 전에 이 카드로 ', h('b', { text: won(q.amount) }), '을 1개월(30일)마다 저절로 결제해요.'),
     h('li', null, '다음 결제: ', soon ? h('b', { text: `곧(${monthDay(q.nextAt)})` }) : [h('b', { text: monthDay(q.nextAt, true) }), ' · 결제 7일 전에 알려 드려요.']),
     h('li', { text: '내 정보 › 이용권에서 언제든 끌 수 있고, 끄면 남은 기간은 그대로 써요.' }),
     h('li', { text: '가격이 오르면 30일 전에 알려 드리고, 동의하지 않으면 자동 갱신이 멈춰요.' }));
@@ -1575,7 +1576,8 @@ function loadQuote(k, body) {
     .finally(() => { subQuoting.delete(k); subDraw?.(); });
 }
 const subQuoteView = (q, months) => (q?.amount ? subConsent(q, months) : q?.error ? h('p', { class: 'status bad', text: q.error }) : h('p', { class: 'status', text: '불러오는 중이에요…' }));
-// 결제 칸의 자동 갱신(설계안 8-1 — 결제하는 분 칸 아래): 자동 갱신 이용권(SUB_PLANS × 1·12개월)이고 단추가 열렸고(subCanPay) 켜진 것이 없을 때만 체크 상자.
+// 결제 칸의 자동 갱신(설계안 8-1 — 결제하는 분 칸 아래): 자동 갱신 이용권(SUB_PLANS × 1개월)이고 단추가 열렸고(subCanPay) 켜진 것이 없을 때만 체크 상자.
+//  1년은 자동 갱신 없이 한 번만 결제(2026-12-09 KG이니시스 검수 "정기결제는 월 단위만" — 서버 SUB_MONTHS [1]) → 체크 상자 대신 안내 한 줄(SUB_YEAR_NOTE).
 //  기본 꺼짐 · 켜면 sub-quote 를 불러 바로 아래에 동의 글을 펼치고 aria-describedby 로 잇는다 · 단추 글 "○○원 결제하고 자동 갱신 켜기"(동의 글을 받기 전엔 단추를 끔).
 //  이미 켜져 있으면 체크 상자 대신 안내 한 줄. 켜기 전에는 동의 글도 sub-start 도 없다.
 function subChoice(body, amount, payBtn, key, payer) {
@@ -1583,6 +1585,7 @@ function subChoice(body, amount, payBtn, key, payer) {
   if (!SUB_PLANS.includes(b0.plan) || ![1, 12].includes(b0.months)) { S.subOn = false; return null; }
   if (subNow(S.info)) { S.subOn = false; return { el: h('p', { class: 'hint', text: '자동 갱신이 켜져 있어요. 내 정보 › 이용권에서 바꿀 수 있어요.' }), on: () => false }; }
   if (!subCanPay()) { S.subOn = false; return null; }
+  if (b0.months !== 1) { S.subOn = false; return { el: h('p', { class: 'hint' }, brLines(SUB_YEAR_NOTE)), on: () => false }; }
   const id = 'sub-' + key, tid = id + '-terms';
   const qBody = { plan: b0.plan, months: b0.months, ...(b0.album ? { album: b0.album } : {}), start: 'pay' };
   const qKey = JSON.stringify(qBody);

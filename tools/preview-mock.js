@@ -71,7 +71,7 @@ const legacy = kind === 'legacy';
 const card = legacy ? undefined : kind === 'cardoff' ? { show: false, canPay: false, mode: 'test', storeId: '', channelKey: '' }
   : { show: true, canPay: tester, mode: 'test', storeId: 'store-mock', channelKey: 'channel-key-mock' };
 // 자동 갱신 단추(서버 subFor): sub-off·그 밖의 종류는 subOn off 처럼 show 거짓
-const subCard = subKind ? { show: true, canPay: true, channelKey: 'channel-key-bill-mock', agreeVer: 'sub-1' } : { show: false, canPay: false, channelKey: '', agreeVer: 'sub-1' };
+const subCard = subKind ? { show: true, canPay: true, channelKey: 'channel-key-bill-mock', agreeVer: 'sub-1', months: [1] } : { show: false, canPay: false, channelKey: '', agreeVer: 'sub-1', months: [1] };
 const PRICE = { munchkin: 3000, album: 3000, bundle: 5000 }, YEAR = { munchkin: 30000, album: 30000, bundle: 50000 };
 const PRODUCTS = { munchkin: ['munchkin'], album: ['album'], bundle: ['munchkin', 'album'] };
 const SUB_ON = '자동 갱신이 이미 켜져 있어요. 내 정보 › 이용권에서 바꿀 수 있어요.';
@@ -91,6 +91,7 @@ const entsNow = () => ({ ...st.ents, ...(st.albums[0] ? { album: st.albums[0].pa
 function subPick(b) {
   if (!PRODUCTS[b.plan]) return { error: '자동 갱신할 이용권을 골라 주세요.' };
   if (![1, 12].includes(Number(b.months))) return { error: '기간을 골라 주세요.' };
+  if (Number(b.months) !== 1) return { error: '자동 갱신은 1개월 이용권에서만 켤 수 있어요. 1년 이용권은 한 번만 결제해요.' };   // 2026-12-09 KG 검수 — 서버 SUB_MONTHS [1]
   if (b.start !== 'pay' && b.start !== 'key') return { error: '요청 모양이 올바르지 않아요.' };
   const months = Number(b.months), ents = entsNow(), products = PRODUCTS[b.plan];
   const amount = months === 12 ? YEAR[b.plan] : PRICE[b.plan] * months, t = Date.now();
@@ -145,7 +146,7 @@ window.fetch = async (url, init = {}) => {
       bank: { bank: '토스뱅크', number: '1000-0000-0000', holder: '뉴비랩' }, prices: { munchkin: 3000, album: 3000, bundle: 5000 }, year: { munchkin: 30000, album: 30000, bundle: 50000 }, months: [1, 12],
       addons: {}, ents: { munchkin: FAR, album: FAR }, owns: st.albums.map((a) => a.id), albums: st.albums, orders: st.orders, admin: false, ambassador: true,
       // 엠베서더는 자동 갱신을 켜는 단추가 없다(서버 info 와 같은 모양 — 2026-12-07 main 합침)
-      card: card && { ...card, sub: { show: false, canPay: false, channelKey: '', agreeVer: 'sub-1' } }, subs: st.subs.map(subOut) });
+      card: card && { ...card, sub: { show: false, canPay: false, channelKey: '', agreeVer: 'sub-1', months: [1] } }, subs: st.subs.map(subOut) });
     if (b.action === 'amb-album') {
       if (!amb) return reply({ ok: false, error: '먼치킨 엠베서더만 할 수 있어요.' }, 403);
       if (st.albums.length) return reply({ ok: false, error: '이미 추억앨범이 있어요. 내 정보에서 볼 수 있어요.' }, 400);
