@@ -1,7 +1,7 @@
 // 첫 페이지(docs/index.html) 구조 검사 — 이 PC 에서만 쓰는 도구예요(올리는 사이트가 부르는 파일이 아니에요).
 //   node tools/check-home.mjs   →  통과면 "검사 통과 N개"(종료 코드 0), 실패면 빠진 것을 한 줄씩(종료 코드 1).
 // 지키는 것(2026-11-28 새 흐름 「시안 D」): 공개 도구(release.cjs bumpPage)가 바꾸는 받기 링크·판 글 모양,
-//   album.js 가 채우는 자리(#mk-auth · #mk-beta · #album .album-copy/.album-note · #pay 안 #mk-pay 가격표),
+//   album.js 가 채우는 자리(#mk-auth · #mk-free · #album .album-copy/.album-note · #pay 안 #mk-pay 가격표),
 //   끝 인라인 스크립트(휴대폰이면 "PC에서 받기" · 받기 누르면 설치 그림 펼치기 · 주소 복사·보내기), 장면 id, 글.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -50,7 +50,7 @@ const dlCount = count(html, /<a [^>]*\bdata-dl\b/g);
 ok(dlCount === links.length, `받기 링크마다 data-dl 이 붙어야 해요 — 링크 ${links.length}개, data-dl ${dlCount}개`);
 
 // 2. 있어야 하는 id
-for (const id of ['mk-auth', 'mk-beta', 'pay', 'pay-title', 'mk-pay', 'album', 'install-help', 'ih-title', 'get', 's2-date', 'show', 'bank', 'game', 'grow', 'pick']) {
+for (const id of ['mk-auth', 'mk-free', 'pay', 'pay-title', 'mk-pay', 'album', 'install-help', 'ih-title', 'get', 's2-date', 'show', 'bank', 'game', 'grow', 'pick']) {
   ok(count(html, new RegExp(`\\bid="${id}"`, 'g')) === 1, `id="${id}" 가 한 번 있어야 해요`);
 }
 // 같은 id 가 두 번 나오면 안 돼요
@@ -88,8 +88,8 @@ ok(count(markup, /\bdata-dl-label\b/g) === links.length - 1, `받기 단추(머�
 
 // 4. css · js 판
 const head = html.slice(0, html.indexOf('</head>'));
-const siteAt = head.indexOf('<link rel="stylesheet" href="site.css?v=10">');
-ok(siteAt >= 0, '<link rel="stylesheet" href="site.css?v=10"> 가 있어야 해요');
+const siteAt = head.indexOf('<link rel="stylesheet" href="site.css?v=11">');
+ok(siteAt >= 0, '<link rel="stylesheet" href="site.css?v=11"> 가 있어야 해요');
 const homeCss = /<link rel="stylesheet" href="home\.css\?v=\d+">/.exec(head);
 ok(homeCss && homeCss.index > siteAt, 'site.css 뒤에 home.css?v= 가 있어야 해요');
 ok(/<script src="home\.js\?v=2" defer><\/script>/.test(head), 'home.js?v=2 가 있어야 해요');

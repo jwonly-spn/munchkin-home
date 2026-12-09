@@ -148,7 +148,7 @@ body.home .a-hero .demo .phone{justify-self:center}
 body.home .a-hero .demo-hint{padding:0;background:none;color:var(--star);font-size:var(--f-ui);font-weight:600}
 body.home .a-hero .demo figcaption{font-size:var(--f-sm);min-height:0;text-align:left;max-width:none}
 body.home .a-hero .demo-pal{display:none!important}
-body.home .a-hero .h-copy .beta-cta{width:100%;margin-top:16px}
+body.home .a-hero .h-copy .free-cta{width:100%;margin-top:16px}
 body.home .a-hero .h-get-box{justify-items:start}
 /* 스푼 포스트 vs 추억앨범: 사진 두 장 나란히 */
 body.home .a-vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end;max-width:560px}

@@ -467,26 +467,26 @@ p,li,dd,summary,figcaption{text-wrap:pretty}
 @media (max-width:860px){.why-move{border-radius:26px;padding:24px 20px 26px;grid-template-columns:1fr;gap:12px;margin-top:14px}.why-move .awin{width:112px;grid-row:1}}
 @media (max-width:520px){.why-move-list{grid-template-columns:1fr}}
 
-/* 추억앨범 베타테스터 모집 띠(2026-11-26 쉬운 신청) — 모집 중일 때만 album.js 가 그린다: 첫 페이지 #mk-beta · album/ 처음 화면 맨 위 → 짧은 주소 먼치킨.com/beta.
-   산호색 띠 + 남색 글(단추 색과 같은 짝). 휴대폰은 "추억앨범 베타테스터 신청하기"만 한 줄로. */
-.beta-strip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;min-height:48px;padding:8px 16px;background:var(--coral);color:#1A2040;font-size:16px;font-weight:700;line-height:1.4;text-decoration:none}
+/* 추억앨범 12월 무료 띠·큰 단추(2026-12-09 — 옛 베타테스터 모집 띠 자리·모양 그대로) — 무료 기간에만 album.js 가 그린다: 첫 페이지 #mk-free · album/ 처음 화면 맨 위 → 짧은 주소 먼치킨.com/beta.
+   산호색 띠 + 남색 글(단추 색과 같은 짝). 휴대폰은 앞 글("추억앨범 12월 31일까지 누구나 무료")만 한 줄로. */
+.free-strip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;min-height:48px;padding:8px 16px;background:var(--coral);color:#1A2040;font-size:16px;font-weight:700;line-height:1.4;text-decoration:none}
 .bs-tag{flex:none;padding:3px 10px;border-radius:999px;background:#1A2040;color:#FFFFFF;font-size:14px;font-weight:800}
 .bs-go{flex:none;display:inline-flex;align-items:center;gap:2px;text-decoration:underline;text-underline-offset:4px}
 .bs-go .ico{width:18px;height:18px;stroke-width:2.6}
-.beta-strip:focus-visible{outline:3px solid #1A2040;outline-offset:-6px;border-radius:0}
-.beta-cta{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;max-width:600px;margin-top:22px;padding:16px 16px 16px 20px;border-radius:18px;background:var(--coral);color:#1A2040;text-decoration:none;box-shadow:0 10px 30px rgba(10,14,40,.18)}
-.beta-cta .bc-text{flex:1 1 240px;display:grid;gap:3px;min-width:0}
+.free-strip:focus-visible{outline:3px solid #1A2040;outline-offset:-6px;border-radius:0}
+.free-cta{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;max-width:600px;margin-top:22px;padding:16px 16px 16px 20px;border-radius:18px;background:var(--coral);color:#1A2040;text-decoration:none;box-shadow:0 10px 30px rgba(10,14,40,.18)}
+.free-cta .bc-text{flex:1 1 240px;display:grid;gap:3px;min-width:0}
 .bc-tag{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;font-weight:700}
 .bc-tag i{font-style:normal;padding:2px 9px;border-radius:999px;background:#1A2040;color:#FFFFFF;font-size:13px;font-weight:800}
-.beta-cta b{font-size:20px;font-weight:800;line-height:1.35}
-.beta-cta small{font-size:14px;font-weight:600;line-height:1.45}
+.free-cta b{font-size:20px;font-weight:800;line-height:1.35}
+.free-cta small{font-size:14px;font-weight:600;line-height:1.45}
 .bc-go{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:0 18px;border-radius:14px;background:#1A2040;color:#FFFFFF;font-size:17px;font-weight:800}
 .bc-go .ico{width:18px;height:18px;stroke-width:2.6}
-.beta-cta:hover .bc-go{background:#2a3160}
-.beta-cta:focus-visible{outline:3px solid var(--link);outline-offset:3px}
-#mk-beta-album:empty{display:none}
-@media (max-width:600px){.beta-cta{padding:14px}.beta-cta b{font-size:18px}.bc-go{width:100%;justify-content:center}}
-@media (max-width:600px){.beta-strip{justify-content:flex-start;font-size:15px;gap:4px 8px}.bs-more{display:none}}
+.free-cta:hover .bc-go{background:#2a3160}
+.free-cta:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+#mk-free-album:empty{display:none}
+@media (max-width:600px){.free-cta{padding:14px}.free-cta b{font-size:18px}.bc-go{width:100%;justify-content:center}}
+@media (max-width:600px){.free-strip{justify-content:flex-start;font-size:15px;gap:4px 8px}.bs-more{display:none}}
 
 /* ═══ 개편(2026-11-27 시안 2 「눌러 보는 방송」) — 여기부터 새 칸. 첫 화면(index.html)과 추억앨범 신청(album/)이 함께 쓰는 공용 칸 먼저, 그 아래 첫 화면만의 모양(body.home). ═══ */
 :root{--chat-bg:#0E1227;--chat-bub:rgba(255,255,255,.1);--chat-ink:#F6F1E7;--chat-ink-2:#B7BCD9;--s2-a:#2A2340;--s2-b:#2C3A34;--s2-gold:#F2C46A;--s2-ink:#FFF1D6;--s2-mint:#7FE3C4}

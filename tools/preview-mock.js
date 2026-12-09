@@ -39,7 +39,9 @@ const legacy = kind === 'legacy';
 const card = legacy ? undefined : kind === 'cardoff' ? { show: false, canPay: false, mode: 'test', storeId: '', channelKey: '' }
   : { show: true, canPay: tester, mode: 'test', storeId: 'store-mock', channelKey: 'channel-key-mock' };
 const PAID_FROM = Date.parse('2027-01-01T00:00:00+09:00');
-const pub = () => ({ ok: true, open: true, prices: { munchkin: 3000, album: 3000, bundle: 5000 }, year: { munchkin: 30000, album: 30000, bundle: 50000 }, months: [1, 3, 6, 12], albumOpen: kind !== 'beta', munchkinPaidFrom: PAID_FROM, now: Date.now(),
+// 12월 무료 추억앨범(2026-12-09 서버 v22 freeAlbum): 1/1 전이면 누구나 amb-album 으로 돈 없이 하나 · ?mock=nofree 는 1/1 뒤처럼(무료 칸 없음)
+const freeAlbum = !legacy && kind !== 'nofree' && kind !== 'beta' && Date.now() < PAID_FROM;
+const pub = () => ({ ok: true, open: true, prices: { munchkin: 3000, album: 3000, bundle: 5000 }, year: { munchkin: 30000, album: 30000, bundle: 50000 }, months: [1, 3, 6, 12], albumOpen: kind !== 'beta', freeAlbum, munchkinPaidFrom: PAID_FROM, now: Date.now(),
   card: { show: kind !== 'cardoff', canPay: false, mode: 'test', storeId: '', channelKey: '' } });
 const amountOf = (b) => (b.months === 12 ? (b.plan === 'bundle' ? 50000 : 30000) : b.plan === 'bundle' ? 5000 * (b.months || 1) : 3000 * (b.months || 1));
 const periodOf = (o) => (o.months === 12 ? '1년' : o.months + '개월');
@@ -57,8 +59,6 @@ window.fetch = async (url, init = {}) => {
   const sess = Boolean(init.headers?.['x-bj-session']);
   if (path.endsWith('/members-config')) return reply({ ok: true, members: { password: true, kakao: true, verify: { storeId: 'store-test', channelKey: 'channel-test' } } });
   if (path.endsWith('/sso-check')) return reply({ ok: true, none: true });
-  // 베타테스터 모집 띠·큰 단추 보기(2026-11-28): 주소에 &betaopen 을 붙이면 모집 중(10명 · 남은 자리 7)으로 답해요
-  if (path.endsWith('/bakje-beta') && b.action === 'status' && (q.has('betaopen') || sessionStorage.getItem('mock_betaopen'))) { sessionStorage.setItem('mock_betaopen', '1'); return reply({ ok: true, open: true, seats: 10, left: 7 }); }
   if (path.endsWith('/bakje/member')) {
     switch (b.action) {
       case 'login': case 'signup': case 'ticket': return reply({ ok: true, session: TOKEN, member: st.me });
@@ -73,11 +73,11 @@ window.fetch = async (url, init = {}) => {
     return reply({ ok: false, error: '미리 보기에서 안 되는 요청' }, 400);
   }
   if (path.endsWith('/bakje-billing')) {
-    if (amb && sess && b.action === 'info') return reply({ ok: true, open: true, albumOpen: true, munchkinFrom: Date.parse('2026-11-23T00:00:00+09:00'), munchkinPaidFrom: PAID_FROM, now: Date.now(),
+    if (amb && sess && b.action === 'info') return reply({ ok: true, open: true, albumOpen: true, freeAlbum, munchkinFrom: Date.parse('2026-11-23T00:00:00+09:00'), munchkinPaidFrom: PAID_FROM, now: Date.now(),
       bank: { bank: '토스뱅크', number: '1000-0000-0000', holder: '뉴비랩' }, prices: { munchkin: 3000, album: 3000, bundle: 5000 }, year: { munchkin: 30000, album: 30000, bundle: 50000 }, months: [1, 12],
       addons: {}, ents: { munchkin: FAR, album: FAR }, owns: st.albums.map((a) => a.id), albums: st.albums, orders: st.orders, admin: false, ambassador: true, card });
     if (b.action === 'amb-album') {
-      if (!amb) return reply({ ok: false, error: '먼치킨 엠베서더만 할 수 있어요.' }, 403);
+      if (!amb && !freeAlbum) return reply({ ok: false, error: '추억앨범 무료 만들기는 12월 31일까지였어요. 이용권을 신청하면 앨범을 만들 수 있어요.' }, 403);
       if (st.albums.length) return reply({ ok: false, error: '이미 추억앨범이 있어요. 내 정보에서 볼 수 있어요.' }, 400);
       const label = String(b.label || '').normalize('NFC').trim().toLowerCase();
       if (label === '하늘') return reply({ ok: false, error: '이미 쓰이고 있는 주소예요. 다른 이름을 골라 주세요.' }, 409);
@@ -88,7 +88,7 @@ window.fetch = async (url, init = {}) => {
     }
     switch (b.action) {
       case 'info': return !sess ? reply({ ok: false, error: '다시 로그인해 주세요.' }, 401) : legacy ? reply({ ok: true, open: true, albumOpen: false, munchkinFrom: Date.parse('2026-12-01T00:00:00+09:00'), munchkinPaidFrom: PAID_FROM, bank: { bank: '토스뱅크', number: '1000-0000-0000', holder: '뉴비랩' }, prices: { munchkin: 3000, album: 3000, bundle: 5000 }, year: { munchkin: 30000, album: 30000, bundle: 50000 }, months: [1, 3, 6, 12], addons: {}, ents: { munchkin: now + 12 * DAY }, owns: [], albums: st.albums, orders: st.orders, admin: false })
-        : reply({ ok: true, open: true, albumOpen: kind !== 'beta', munchkinFrom: Date.parse('2026-11-23T00:00:00+09:00'), munchkinPaidFrom: PAID_FROM, now: Date.now(), bank: { bank: '토스뱅크', number: '1000-0000-0000', holder: '뉴비랩' }, prices: { munchkin: 3000, album: 3000, bundle: 5000 }, year: { munchkin: 30000, album: 30000, bundle: 50000 }, months: [1, 3, 6, 12], addons: {}, ents: { munchkin: now + 12 * DAY, ...(st.albums[0] ? { album: st.albums[0].paidUntil } : {}) }, owns: st.albums.map((a) => a.id), albums: st.albums, orders: st.orders, admin: false, card });
+        : reply({ ok: true, open: true, albumOpen: kind !== 'beta', freeAlbum, munchkinFrom: Date.parse('2026-11-23T00:00:00+09:00'), munchkinPaidFrom: PAID_FROM, now: Date.now(), bank: { bank: '토스뱅크', number: '1000-0000-0000', holder: '뉴비랩' }, prices: { munchkin: 3000, album: 3000, bundle: 5000 }, year: { munchkin: 30000, album: 30000, bundle: 50000 }, months: [1, 3, 6, 12], addons: {}, ents: { munchkin: now + 12 * DAY, ...(st.albums[0] ? { album: st.albums[0].paidUntil } : {}) }, owns: st.albums.map((a) => a.id), albums: st.albums, orders: st.orders, admin: false, card });
       // 로그인 전 방문자(머리말 x-bj-session 없음): 이용권·가격·위 띠 시각만
       case 'prices': return sessionStorage.getItem('mock_pub') === '0' ? reply({ ok: false, error: '다시 로그인해 주세요.' }, 401) : reply(pub());
       case 'album-name': {

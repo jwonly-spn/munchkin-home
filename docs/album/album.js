@@ -4,10 +4,9 @@
 // 주소로 들어오는 것:
 //  #bjlogin=<표>      카카오 로그인·먼치킨 프로그램(web-ticket)이 로그인된 채 열 때 → 표를 세션으로 바꾼다
 //  #go=apply|me|find  그 화면으로(프로그램의 [신청하기]·[내 정보 관리]·[아이디·비밀번호 찾기])
-//  #go=beta           추억앨범 베타테스터 신청(2026-11-25 — 봇·송출 큰 창 [신청하기]가 #bjlogin=<표>&go=beta 로 연다 · 화면은 beta.js)
-//                     2026-11-26 쉬운 신청: 짧은 주소 먼치킨.com/beta(docs/beta/index.html)가 여기로 넘긴다 · 로그인 창을 먼저 띄우지 않고 설명·3단계부터
-//  #go=beta&preview=1 운영자(또는 이미 앨범이 있는 분)가 신청 화면 세 단계를 미리 본다(보내기는 안 됨 — 이 탭 sessionStorage mk_beta_preview)
-//  #go=life           인생게임(먼치킨 채팅 게임) 연결 번호(2026-11-28 — 짧은 주소 먼치킨.com/life · 화면은 life.js). 베타와 같게 로그인 전에도 열고(설명·3단계),
+//  #go=beta           옛 주소(추억앨범 베타테스터 신청 — 2026-12-09 사용자 "베타테스터 신청도 전부 없애고"로 없앰) → 신청 화면(#go=apply)으로.
+//                     옛 봇·송출 [신청하기]·옛 짧은 주소 먼치킨.com/beta(docs/beta/index.html)·카카오에서 돌아온 ?go=beta 도 같은 곳으로
+//  #go=life           인생게임(먼치킨 채팅 게임) 연결 번호(2026-11-28 — 짧은 주소 먼치킨.com/life · 화면은 life.js). 로그인 전에도 열고(설명·3단계),
 //                     카카오에서 돌아올 주소에 ?go=life 를 싣고, 로그인한 뒤 닉네임 창 없이 이 화면으로.
 //  ?app=<자리>        먼치킨 프로그램 카카오 로그인 — 여기서 로그인한 뒤 "먼치킨 프로그램에서 로그인할까요?" [로그인] → app-approve
 //  ?app=<자리>&kakao=1  (2026-11-06 쉬운 로그인) 먼치킨이 띄운 카카오 로그인 창: 로그인이 안 돼 있으면 바로 카카오로 넘기고,
@@ -20,7 +19,6 @@ const SB = 'https://aksegkhhugqvvaidgvro.supabase.co';
 const KEY = 'sb_publishable_45cIqG4dGLSlev-rmNiVDg_uG8szVzD';
 const API = SB + '/functions/v1/bakje/';
 const BILL = SB + '/functions/v1/bakje-billing';
-const BETA_FN = SB + '/functions/v1/bakje-beta';
 const TERMS = 'https://xn--hu5bi2af5y.com/terms.html';
 const PRIVACY = 'https://xn--hu5bi2af5y.com/privacy.html';
 const SUFFIX = '먼치킨.com';
@@ -62,9 +60,8 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 //  같은 주소(먼치킨.com)라 로그인 표(localStorage mk_session)를 그대로 같이 쓴다. 신청 화면·내 정보는 album/ 로 넘어간다.
 const HOME = !document.getElementById('app') && Boolean(document.getElementById('mk-pay'));
 const ALBUM_URL = HOME ? 'album/' : './';
-// 베타 신청 화면: 첫 페이지에서는 짧은 주소(beta/ → 다시 album/#go=beta)를 거치지 않고 곧장(2026-11-28 흐름 점검 — 한 번 덜 넘어가게)
-//  추억앨범 페이지 안에서는 같은 문서의 해시만 바뀌면 다시 읽지 않으니 짧은 주소 그대로(단추는 onclick 으로 go('beta'))
-const BETA_PAGE = HOME ? 'album/#go=beta' : '../beta/';
+// 12월 무료 추억앨범 띠·단추가 여는 곳(2026-12-09): 첫 페이지에서는 album/ 신청 화면으로 · 추억앨범 페이지 안에서는 onclick 으로 go('apply')
+const FREE_PAGE = HOME ? 'album/#go=apply' : '#go=apply';
 // 처음 HTML 의 가격 글(첫 페이지 #mk-pay · 추억앨범 #app) — 서버 가격을 아직 못 받았거나 못 받으면 이것을 그대로 보인다(첫 그리기 전에 떠 둔다)
 const STATIC_PRICES = (() => { const ul = document.querySelector('#mk-pay ul, #app .boot-prices ul'); return ul ? ul.cloneNode(true) : null; })();
 
@@ -85,18 +82,18 @@ if (LOCAL && (new URLSearchParams(location.search).has('mock') || ss.get('mk_moc
 
 // ---------- 주소로 들어온 값 — 맨 먼저 떼어 두고 주소를 깨끗하게 ----------
 const RETURN = (() => {
-  const out = { ticket: '', loginError: '', sso: '', go: '', app: '', kakao: false, pay: null, plan: '', months: 0, preview: false };
+  const out = { ticket: '', loginError: '', sso: '', go: '', app: '', kakao: false, pay: null, plan: '', months: 0 };
   try {
     const hp = new URLSearchParams(location.hash.slice(1));
     if (TICKET_RE.test(hp.get('bjlogin') || '')) out.ticket = hp.get('bjlogin');
     if (/^[-a-z0-9]{1,20}$/.test(hp.get('bjlogin-error') || '')) out.loginError = hp.get('bjlogin-error');   // age14 처럼 숫자도
     if (/^[a-z]{1,10}$/.test(hp.get('bjsso') || '')) out.sso = hp.get('bjsso');
-    if (['apply', 'me', 'find', 'beta', 'life'].includes(hp.get('go'))) out.go = hp.get('go');
+    if (['apply', 'me', 'find', 'life'].includes(hp.get('go'))) out.go = hp.get('go');
+    if (hp.get('go') === 'beta') out.go = 'apply';   // 옛 베타 신청 주소(2026-12-09 없앰) → 신청 화면(12월엔 무료로 만들기가 맨 위)
     if (['munchkin', 'album', 'bundle'].includes(hp.get('plan'))) out.plan = hp.get('plan');   // #go=apply&plan=munchkin — 3번 칸에서 미리 고를 이용권
     if (['1', '12'].includes(hp.get('months'))) out.months = Number(hp.get('months'));          // &months=1|12 — 첫 화면에서 고른 기간
-    out.preview = out.go === 'beta' && hp.get('preview') === '1';                             // #go=beta&preview=1 — 베타 신청 화면 미리 보기
     const q = new URLSearchParams(location.search);
-    if (!out.go && q.get('go') === 'beta') { out.go = 'beta'; out.goBack = true; }          // 카카오에서 돌아옴(?go=beta — kakaoLogin 이 돌아올 주소에 실음, 2026-11-27) · 미리 보기는 그대로
+    if (!out.go && q.get('go') === 'beta') out.go = 'apply';                                 // 옛 베타 신청 길에서 카카오로 돌아옴(?go=beta) → 신청 화면
     if (!out.go && q.get('go') === 'life') { out.go = 'life'; out.goBack = true; }          // 카카오에서 돌아옴(?go=life — 인생게임 연결 번호, 2026-11-28)
     if (APP_RE.test(q.get('app') || '')) out.app = q.get('app');
     out.kakao = Boolean(out.app) && q.get('kakao') === '1';
@@ -106,7 +103,7 @@ const RETURN = (() => {
   } catch { /* 이상한 주소 — 그냥 첫 화면 */ }
   if (HOME) {
     if (out.ticket || out.loginError || out.sso) { try { history.replaceState(null, '', location.pathname + location.search); } catch { /* 그대로 */ } }
-    return { ...out, go: '', app: '', kakao: false, pay: null, plan: '', months: 0, preview: false };
+    return { ...out, go: '', app: '', kakao: false, pay: null, plan: '', months: 0 };
   }
   try { history.replaceState(null, '', location.pathname + (out.app ? '?app=' + out.app : '')); } catch { /* 그대로 */ }
   return out;
@@ -118,7 +115,7 @@ const S = {
   me: parse(ls.get('mk_me')),
   members: null,                 // members-config: {password, kakao}
   info: null, infoAt: 0, infoError: '',
-  view: (RETURN.go === 'beta' || RETURN.go === 'life') && !RETURN.app ? RETURN.go : 'home',   // 베타 신청·인생게임 주소면 첫 그림부터 그 화면(2026-11-27 — 상품 화면이 먼저 보였다가 바뀌던 것)
+  view: RETURN.go === 'life' && !RETURN.app ? RETURN.go : 'home',   // 인생게임 주소면 첫 그림부터 그 화면(2026-11-27 — 상품 화면이 먼저 보였다가 바뀌던 것)
   app: RETURN.app,               // 먼치킨 프로그램 카카오 로그인 자리
   appDone: '',                   // 'ok' · 오류 글
   appAge: false,                 // 먼치킨 안의 카카오 창: 처음 가입이라 "만 14세 이상이에요" 체크가 필요함(서버 #bjlogin-error=age14)
@@ -127,12 +124,9 @@ const S = {
   labelOk: null,                 // {label, host} — album-name 이 쓸 수 있다고 한 것
   pub: null,                     // 로그인 전 이용권·가격(세션 없이 묻는 prices — 서버가 주면) · 못 받으면 {failed: true}
   payDone: null,                 // 카드 결제 결과 {state: checking·paid·test, order}
-  payNote: null,                 // 결제 안 끝난 카드 신청에 보일 글 {id, text, bad}
-  betaPub: null,                 // 베타테스터 모집 띠: 공개 status {open, seats, left} · 못 받으면 {open: false}
-  // 베타 신청 미리 보기: 주소에 preview=1 → 이 탭 동안 기억(카카오에서 돌아와도) · 미리 보기 없이 #go=beta 로 오면 끔
-  betaPreview: RETURN.preview || ((RETURN.go !== 'beta' || RETURN.goBack === true) && ss.get('mk_beta_preview') === '1')
+  payNote: null                  // 결제 안 끝난 카드 신청에 보일 글 {id, text, bad}
 };
-if (RETURN.preview) ss.set('mk_beta_preview', '1'); else if (RETURN.go === 'beta' && RETURN.goBack !== true) ss.del('mk_beta_preview');
+ss.del('mk_beta_preview');       // 옛 베타 신청 미리 보기 기억(2026-12-09 베타를 없애며)
 // 결제하는 분(카드 결제창에 넘김) — 저장하지 않는다(localStorage·sessionStorage 에도 안 씀). 화면을 다시 그려도 쓴 글이 남게 메모리에만.
 const PAYER = { name: '', phone: '', email: '' };
 if (RETURN.plan) S.draft.plan = RETURN.plan;
@@ -371,7 +365,7 @@ async function trySso() {
 // 로그인한 뒤 한 번: 서버에 쿠키를 맡겨 둔다(없으면 서버 주소에 잠깐 들렀다 돌아온다 — 50일에 한 번쯤).
 //  신청 중이거나 프로그램 로그인 중에는 하지 않는다(화면이 바뀌면 안 되니까). 첫 페이지 이용권 칸에서 결제 중일 때도(ptPick).
 async function ssoRemember() {
-  if (!S.session || S.app || S.view === 'apply' || S.view === 'beta' || S.view === 'life' || (HOME && S.ptPick) || $('dialog[open]')) return;
+  if (!S.session || S.app || S.view === 'apply' || S.view === 'life' || (HOME && S.ptPick) || $('dialog[open]')) return;
   if (Date.now() - Number(ls.get('mk_sso_at') || 0) < SSO_FRESH_MS) return;
   try {
     const r = await fetch(API + 'sso-check?' + new URLSearchParams({ h: location.host, peek: '1' }), { credentials: 'include', cache: 'no-store' }).then((x) => x.json());
@@ -387,11 +381,10 @@ function ssoContinue() {
   location.href = API + 'sso?' + new URLSearchParams({ h: location.host, r: location.pathname + location.search });
 }
 // age14: 가입 화면에서 "만 14세 이상이에요"에 체크함(a=1) — 서버는 처음 카카오로 가입할 때만 본다(없으면 #bjlogin-error=age14)
-//  베타 신청으로 가던 중이면 돌아올 주소에 ?go=beta 를 싣는다 — 이 탭 기억(mk_next)은 카카오에서 다른 탭·브라우저로 돌아오면 잃는다(2026-11-27)
-//  인생게임 연결 번호(life)도 같게 ?go=life (2026-11-28)
+//  인생게임 연결 번호(life)로 가던 중이면 돌아올 주소에 ?go=life 를 싣는다 — 이 탭 기억(mk_next)은 카카오에서 다른 탭·브라우저로 돌아오면 잃는다(2026-11-28)
 function kakaoLogin(age14 = false) {
   if (S.next) ss.set('mk_next', S.next);
-  const back = inApp() ? '' : ['beta', 'life'].find((v) => S.next === v || (!S.next && S.view === v)) || '';
+  const back = inApp() ? '' : ['life'].find((v) => S.next === v || (!S.next && S.view === v)) || '';
   location.href = API + 'kakao-start?' + new URLSearchParams({ apikey: KEY, h: location.host, r: location.pathname + (back ? '?go=' + back : location.search), ...(age14 ? { a: '1' } : {}) });
 }
 
@@ -419,10 +412,9 @@ function afterLogin(message) {
   closeSheet();
   if (inApp()) { autoApprove(); return; }
   if (S.app) { go('app'); return; }
-  // 베타 신청 길에서는 닉네임 창을 건너뛴다(스푼 닉네임은 신청 3단계에서 받음 — 2026-11-27, 처음 온 분이 창 두 개에 멈추던 것)
-  //  인생게임 연결 번호 길도 건너뛴다(번호에는 닉네임이 필요 없음 — 2026-11-28)
+  // 인생게임 연결 번호 길에서는 닉네임 창을 건너뛴다(번호에는 닉네임이 필요 없음 — 2026-11-28)
   const nextOf = S.next || ss.get('mk_next');
-  if (S.me && !S.me.nickname && nextOf !== 'beta' && nextOf !== 'life') { openSheet('nickname', { join: true }); return; }
+  if (S.me && !S.me.nickname && nextOf !== 'life') { openSheet('nickname', { join: true }); return; }
   continueNext();
 }
 function continueNext() {
@@ -432,14 +424,14 @@ function continueNext() {
   //  카카오에서 돌아와도 이 탭 기억(mk_next = pt:<종류>)으로 이어진다 · 추억앨범이 들어가면 album/ 로 넘어가니 쿠키 맡기기(ssoRemember)는 거기서
   const pt = HOME ? /^pt:(album|munchkin|bundle)$/.exec(n || '') : null;
   if (pt) { ptApply(pt[1]); if (pt[1] !== 'munchkin') return; }
-  else if (n === 'apply' || n === 'me' || n === 'beta' || n === 'life') go(n);
+  else if (n === 'apply' || n === 'me' || n === 'life') go(n);
   else paint();
   ssoRemember();
 }
 // 로그인이 필요한 화면은 로그인부터
 function go(view) {
   if (HOME) {
-    if (view === 'apply' || view === 'me' || view === 'beta' || view === 'life') location.href = ALBUM_URL + '#go=' + view + (view === 'apply' ? `&plan=${S.draft.plan}&months=${S.draft.months}` : '');
+    if (view === 'apply' || view === 'me' || view === 'life') location.href = ALBUM_URL + '#go=' + view + (view === 'apply' ? `&plan=${S.draft.plan}&months=${S.draft.months}` : '');
     else paint();
     return;
   }
@@ -453,8 +445,8 @@ function go(view) {
     window.scrollTo({ top: 0 });
     return;
   }
-  // 베타테스터 신청도 로그인 전에 연다(설명·3단계부터 — 로그인은 그 화면의 [카카오로 시작하기], 2026-11-26) · 인생게임 연결 번호도 같게(2026-11-28)
-  if ((view === 'beta' || view === 'life') && !S.session) {
+  // 인생게임 연결 번호는 로그인 전에도 연다(설명·3단계부터 — 로그인은 그 화면의 [카카오로 시작하기], 2026-11-28)
+  if (view === 'life' && !S.session) {
     S.view = view;
     paint();
     window.scrollTo({ top: 0 });
@@ -718,9 +710,9 @@ function breakSentences(root) {
 const app = $('#app');
 function paint() {
   if (HOME) { paintHome(); return; }
-  // 모양만: 어느 화면인지 CSS 가 알게 이름을 적어 둔다(view-home · view-apply · view-me · view-app · view-beta · view-life)
-  const name = S.view === 'app' ? 'app' : S.view === 'apply' || S.view === 'beta' || S.view === 'life' || (S.view === 'me' && S.session) ? S.view : 'home';
-  // 처음 화면만 먼치킨.com 첫 페이지와 같은 옷(../home.css 는 body.home 아래에만 걸려요 — 신청·내 정보·베타 화면은 그대로)
+  // 모양만: 어느 화면인지 CSS 가 알게 이름을 적어 둔다(view-home · view-apply · view-me · view-app · view-life)
+  const name = S.view === 'app' ? 'app' : S.view === 'apply' || S.view === 'life' || (S.view === 'me' && S.session) ? S.view : 'home';
+  // 처음 화면만 먼치킨.com 첫 페이지와 같은 옷(../home.css 는 body.home 아래에만 걸려요 — 신청·내 정보·인생게임 화면은 그대로)
   document.body.classList.toggle('home', name === 'home');
   const main = h('main', { class: 'page view-' + name, id: 'main' }, viewBody());
   app.replaceChildren(topbar(), main, footer());
@@ -731,11 +723,10 @@ function viewBody() {
   if (S.view === 'apply' && S.session) return applyView();
   if (S.view === 'apply') return applyGuest();
   if (S.view === 'me' && S.session) return meView();
-  if (S.view === 'beta') return betaBody();
   if (S.view === 'life') return lifeBody();
   return homeView();
 }
-// 인생게임 연결 번호 화면(#go=life)은 life.js — 베타 화면처럼 열 때만 불러온다(lifeView 가 album.js 의 도구를 받아 그림)
+// 인생게임 연결 번호 화면(#go=life)은 life.js — 열 때만 불러온다(lifeView 가 album.js 의 도구를 받아 그림)
 let lifeMod = null, lifeJob = null, lifeFail = false;
 function lifeBody() {
   if (lifeMod) return lifeMod.lifeView({ h, icon, call, S, go, toast, paint, openSheet, dropSession, busy, say, statusEl,
@@ -743,51 +734,31 @@ function lifeBody() {
   if (!lifeJob && !lifeFail) lifeJob = import('./life.js?v=2').then((m) => { lifeMod = m; }, () => { lifeFail = true; }).finally(() => { lifeJob = null; paint(); });
   return h('section', { class: 'sect narrow' }, h('p', { class: lifeFail ? 'status bad' : 'muted', text: lifeFail ? '화면을 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고침해 주세요.' : '불러오는 중이에요…' }));
 }
-// 베타테스터 신청 화면(#go=beta)은 beta.js — 그 화면을 열 때만 불러온다(betaView 가 album.js 의 도구를 받아 그림)
-let betaMod = null, betaJob = null, betaFail = false;
-// 베타 화면의 [아이디로 로그인] — 로그인하면 베타 화면으로 돌아온다
-function betaLogin() { S.next = 'beta'; openSheet('login'); }
-function setBetaPreview(on) {
-  S.betaPreview = Boolean(on);
-  if (on) ss.set('mk_beta_preview', '1'); else ss.del('mk_beta_preview');
-  paint(); window.scrollTo({ top: 0 });
+// 12월 무료 추억앨범(2026-12-09 사용자 "12월 31일까지 모두가 무료로 사용할 수 있게 · 베타테스터 신청도 전부 없애고"):
+//  서버(bakje-billing v22 info·prices freeAlbum)가 무료 기간이라고 할 때만 그린다 — 12/31 23:59:59 까지 누구나 앨범 하나를 돈 없이 바로(amb-album).
+//  자리는 옛 베타 모집 띠·큰 단추 자리 그대로(첫 페이지 #mk-free 띠 · 첫 페이지 추억앨범 칸 · /album 첫 칸). 이미 앨범이 있는 분에게는 그리지 않는다.
+//  로그인 전에는 공개 prices 답(S.pub)으로, 로그인했으면 info(S.info)로 본다. 서버 답을 아직 못 받았으면 그리지 않는다(깜빡임·옛 서버 대비).
+function freeOn() {
+  const src = S.session ? S.info : S.pub;
+  if (S.session && !S.info) ensureInfo(); else if (!S.session) ensurePub();
+  return src?.freeAlbum === true && !ownsAlbum();
 }
-// 베타테스터 모집 띠(먼치킨.com 첫 화면 · album/ 처음 화면, 2026-11-26): 세션 없이 공개 status 를 한 번 물어
-//  모집 중(open)이고 남은 자리가 있을 때만 그린다 → 짧은 주소 먼치킨.com/beta. 못 물으면 안 보인다.
-let betaPubJob = null;
-function ensureBetaPub() {
-  if (S.betaPub || betaPubJob) return;
-  betaPubJob = call('', { method: 'POST', body: { action: 'status' }, base: BETA_FN })
-    .then((r) => { S.betaPub = { open: r.open === true && Number(r.left) > 0, seats: Number(r.seats) || 10, left: Math.max(0, Number(r.left) || 0) }; })
-    .catch(() => { S.betaPub = { open: false }; })
-    .finally(() => { betaPubJob = null; if (S.betaPub.open) paint(); });
+const freeGo = (e) => { if (HOME) return; e.preventDefault(); go('apply'); };
+function freeStrip() {
+  if (!freeOn()) return null;
+  return h('a', { class: 'free-strip', href: FREE_PAGE, onclick: freeGo },
+    h('span', { class: 'bs-tag', text: '12월 무료' }),
+    h('span', { class: 'bs-text' }, '추억앨범 12월 31일까지 누구나 무료', h('span', { class: 'bs-more', text: ' · 돈 없이 바로 만들어요' })),
+    h('span', { class: 'bs-go' }, '만들기', icon('right')));
 }
-function betaStrip() {
-  ensureBetaPub();
-  if (!S.betaPub?.open) return null;
-  return h('a', { class: 'beta-strip', href: BETA_PAGE, onclick: HOME ? null : (e) => { e.preventDefault(); go('beta'); } },
-    h('span', { class: 'bs-tag', text: '모집 중' }),
-    h('span', { class: 'bs-text' }, '추억앨범 베타테스터', h('span', { class: 'bs-more', text: ` ${S.betaPub.seats}명 추가 모집 · 뽑히면 12월 31일까지 무료` })),
-    h('span', { class: 'bs-go' }, '신청하기', icon('right')));
-}
-// 본문 베타 단추(2026-11-27 사용자 "사이트에도 봇에도 그 어디에도 신청하는 방법이 없잖아 베타테스터를"):
-//  맨 위 띠만으로는 잘 안 보여서, /album 첫 칸(유료 신청 단추 위)과 먼치킨.com 첫 화면 추억앨범 칸에 큰 단추를 하나 더 둔다.
-//  모집 중이고 남은 자리가 있을 때만(띠와 같은 공개 status). 이미 앨범이 있는 분(내 앨범 줄이 보이는 분)에게는 /album 에서 그리지 않는다.
-function betaCta() {
-  ensureBetaPub();
-  if (!S.betaPub?.open) return null;
-  return h('a', { class: 'beta-cta', href: BETA_PAGE, onclick: HOME ? null : (e) => { e.preventDefault(); go('beta'); } },
+function freeCta() {
+  if (!freeOn()) return null;
+  return h('a', { class: 'free-cta', href: FREE_PAGE, onclick: freeGo },
     h('span', { class: 'bc-text' },
-      h('span', { class: 'bc-tag' }, h('i', { text: '모집 중' }), `베타테스터 ${S.betaPub.seats}명 · 남은 자리 ${S.betaPub.left}`),
-      h('b', { text: '뽑히면 12월 31일까지 무료예요' }),
-      h('small', { text: '카카오로 시작 → 박제 사진 3장 → 스푼 닉네임' })),
-    h('span', { class: 'bc-go' }, '베타 신청하기', icon('right')));
-}
-function betaBody() {
-  if (betaMod) return betaMod.betaView({ h, icon, call, billCall, S, go, toast, paint, openSheet, dropSession, busy, say, statusEl, hostText, key: KEY,
-    login: betaLogin, kakao: (age14) => { S.next = 'beta'; kakaoLogin(age14 === true); }, kakaoButton, ageBox, age14Need: AGE14_NEED, preview: S.betaPreview, setPreview: setBetaPreview });
-  if (!betaJob && !betaFail) betaJob = import('./beta.js?v=3').then((m) => { betaMod = m; }, () => { betaFail = true; }).finally(() => { betaJob = null; paint(); });
-  return h('section', { class: 'sect narrow' }, h('p', { class: betaFail ? 'status bad' : 'muted', text: betaFail ? '화면을 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고침해 주세요.' : '불러오는 중이에요…' }));
+      h('span', { class: 'bc-tag' }, h('i', { text: '12월 무료' }), '12월 31일까지 누구나'),
+      h('b', { text: '추억앨범을 무료로 만들어 보세요' }),
+      h('small', { text: '주소 이름만 정하면 바로 만들어져요' })),
+    h('span', { class: 'bc-go' }, '무료로 만들기', icon('right')));
 }
 function topbar() {
   // 먼치킨 안의 카카오 로그인 창: 이름표만(다른 화면으로 가는 단추 없음)
@@ -796,8 +767,8 @@ function topbar() {
   // 머리줄(2026-11-28 밤 사용자 "응 맞춰줘"): 먼치킨.com 첫 페이지·/tools 와 같은 메인 메뉴 —
   //  이용권 구매 · 유용한 도구 · 추억앨범(지금 이 페이지) · 키우기(www.키우기.com) · 로그인·회원가입(로그인했으면 내 정보) · 무료 받기.
   //  모양은 ../site.css .site-header·../pay.css .mk-auth 그대로(휴대폰에선 "이용권 · 도구 · 추억앨범 · 키우기", 무료 받기는 숨음).
-  //  베타·인생게임 화면에서 로그인하면 그 화면으로 돌아와요(S.next). [추억앨범]은 이 페이지 처음 화면으로(프로그램 로그인 화면이면 그 표시를 지우고).
-  const keepNext = () => { if (S.view === 'beta' || S.view === 'life') S.next = S.view; };
+  //  인생게임 화면에서 로그인하면 그 화면으로 돌아와요(S.next). [추억앨범]은 이 페이지 처음 화면으로(프로그램 로그인 화면이면 그 표시를 지우고).
+  const keepNext = () => { if (S.view === 'life') S.next = S.view; };
   const auth = S.session && S.me
     ? h('button', { class: 'btn line sm', type: 'button', text: '내 정보', onclick: () => go('me') })
     : [h('button', { class: 'btn line sm', type: 'button', text: '로그인', onclick: () => { keepNext(); openSheet('login'); } }),
@@ -888,7 +859,7 @@ const albumMonth = () => { const p = (S.session ? S.info : S.pub)?.prices?.album
 // 처음 화면 = 추억앨범 상품 페이지(2026-11-28 밤 새 흐름 — 먼치킨.com 첫 페이지 「시안 D」와 같은 방식, 사용자 "추억앨범 칸이나 유용한 도구 칸도 같은 맥락으로").
 //  장면마다 제목 → 그림이나 실제 화면 하나 → 글 한 줄. 자세한 건 접기로. 옷은 첫 페이지 것(../home.css 의 h- 이름 — 이 화면일 때만 body 에 home 을 붙여요, paint()).
 //  바탕 = 밤(첫 화면 · 눌러 보는 앨범) → 흰(포스트 비교 · 댓글 · 악플 · 이것도) → 밤(먼치킨 봇과 함께 쓰면 — 봇 이야기는 여기에만) → 흰(이용권 · 결제 전 확인) → 크림(만드는 법 · 질문) → 밤(마지막).
-//  결제·로그인·베타 신청·엠베서더 동작(payBox · betaCta · betaStrip · 신청 단추)은 그대로. 다시 그려도(paint) 고른 탭·하트·펼친 칸은 그대로.
+//  결제·로그인·12월 무료 만들기·엠베서더 동작(payBox · freeCta · freeStrip · 신청 단추)은 그대로. 다시 그려도(paint) 고른 탭·하트·펼친 칸은 그대로.
 const FAQ_OPEN = new Set();
 function homeView() {
   const mine = S.session && S.info?.albums?.length ? S.info.albums : null;
@@ -898,8 +869,8 @@ function homeView() {
   const EXAMPLE = '예시 화면이에요. 이름은 지어낸 거예요.';
   const applyBtn = (cls) => h('button', { class: cls, type: 'button', onclick: () => go('apply') }, icon('album'), mine ? '연장·신청하기' : '추억앨범 신청하기');
   const cta = (cls = 'btn main dl') => (beta ? previewLink(cls) : applyBtn(cls));
-  // 베타 모집 큰 칸(11/27 "어디에도 신청하는 방법이 없잖아" — 늘 보이는 입구): 첫 화면 제목·한 줄 바로 아래
-  const betaBox = mine ? null : betaCta();
+  // 12월 무료 큰 칸(옛 베타 모집 칸 자리 — 2026-12-09): 첫 화면 제목·한 줄 바로 아래
+  const freeBox = mine ? null : freeCta();
   const previewMore = () => h('a', { class: 'h-more', href: PREVIEW_URL, target: '_blank', rel: 'noopener' }, '한이준 추억앨범 미리 보기', h('span', { class: 'sr', text: '(새 창)' }));
   const scene = (id, cls, ...kids) => h('section', { class: ('h-scene ' + cls).trim(), id, 'aria-labelledby': id + '-t' }, h('div', { class: 'wrap' }, kids));
   const head = (id, title, eye) => h('div', { class: 'h-head' }, eye ? h('p', { class: 'h-eye', text: eye }) : null, h('h2', { id: id + '-t' }, title));
@@ -915,7 +886,7 @@ function homeView() {
     ['먼치킨 프로그램과는 어떻게 이어지나요?', '먼치킨에서 같은 먼치킨 계정으로 로그인하면 저절로 이어져요. 앨범이 생길 때 그 계정으로 로그인한 먼치킨이 있으면 그것도 바로 이어져요.'],
     ['이용 기간이 끝나면 앨범은 어떻게 되나요?', '앨범은 그대로 남고 보기만 할 수 있어요. 새 글 올리기와 저절로 올리기는 멈춰요.']];
   return [
-    betaStrip(),
+    freeStrip(),
     mine ? h('section', { class: 'mine-strip on-night' }, h('div', { class: 'wrap mine-row' }, mine.map(albumMini))) : null,
     // 밤: 첫 화면 — 눌러 보는 앨범이 그림
     h('div', { class: 'night h-zone' },
@@ -924,10 +895,10 @@ function homeView() {
           h('p', { class: 'h-kicker' }, h('i', { class: 'h-dot', 'aria-hidden': 'true' }), beta ? '먼치킨 추억앨범 · 베타 테스트 중' : '먼치킨 추억앨범 · 휴대폰만 있어도 돼요'),
           h('h1', { id: 'a-title' }, h('span', { text: '방송의 추억을' }), h('span', { class: 'h-name', text: '나만의 앨범으로' })),
           h('p', { class: 'h-one a-lead' }, brLines('박제판과 일상 사진을 인스타그램처럼 모아 두는 나만의 사이트예요.')),
-          betaBox),
+          freeBox),
         albumDemo(),
         h('div', { class: 'h-get-box' },
-          cta(betaBox ? 'btn line dl' : 'btn main dl'),
+          cta(freeBox ? 'btn line dl' : 'btn main dl'),
           h('p', { class: 'h-small' }, beta ? brLines(BETA_TEXT) : ['먼치킨 PLUS 추억앨범 ', h('b', { text: `한 달 ${month}` }), '부터 · 주소는 ', h('b', { class: 'nobr', text: '내이름.먼치킨.com' })]),
           beta ? null : previewMore())))),
     // 흰: 따져 보는 구간
@@ -1192,6 +1163,9 @@ const kvRow = (k, ...v) => h('div', { class: 'kv-row' }, h('dt', { text: k }), h
 const AMB_LINE = '🎖️ 먼치킨 엠베서더 · 모두 무료';
 const AMB_NOTE = '먼치킨 엠베서더라서 먼치킨·추억앨범·송출을 모두 무료로 써요. 이용권을 따로 사지 않아도 돼요.';
 const isAmb = () => Boolean(S.session && S.info?.ambassador === true);
+// 12월 무료(2026-12-09): 로그인했고 서버가 무료 기간이라고 하면(info.freeAlbum) 엠베서더가 아니어도 같은 칸으로 돈 없이 바로 만든다
+const freeAlbumNow = () => Boolean(S.session && S.info?.freeAlbum === true);
+const FREE_NOTE = '12월 31일까지는 누구나 추억앨범을 돈 없이 바로 만들 수 있어요. 1월 1일부터는 이용권이 있어야 새 글을 올릴 수 있어요. 만든 앨범과 글은 그대로 남아요.';
 function ambAlbumForm() {
   const me = S.me || {};
   const out = statusEl(), st = statusEl();
@@ -1209,10 +1183,10 @@ function ambAlbumForm() {
     S.draft.label = ''; S.labelOk = null; saveDraft();
     toast('앨범을 만들었어요');
     await loadInfo().catch(() => {});
-    paint();
+    if (S.view === 'apply') go('me'); else paint();   // 신청 화면에서 만들었으면 내 정보(만든 앨범·[앨범 열기])로 — 2026-12-09
   }) });
   if (S.draft.label) setTimeout(() => checkLabel(S.draft.label, out), 0);
-  return [h('p', { class: 'notice', text: '먼치킨 엠베서더라서 추억앨범을 돈 없이 바로 만들 수 있어요.' }),
+  return [h('p', { class: 'notice', text: isAmb() ? '먼치킨 엠베서더라서 추억앨범을 돈 없이 바로 만들 수 있어요.' : FREE_NOTE }),
     h('div', { class: 'field' }, h('label', { for: 'amb-label', text: '주소 이름' }),
       h('div', { class: 'addr' }, h('span', { class: 'addr-pre', text: 'https://' }), labelIn, h('span', { class: 'addr-suf', text: '.' + SUFFIX })),
       out,
@@ -1674,6 +1648,7 @@ function applyView() {
     const wait = (info.orders || []).filter((o) => o.state === 'pending');
     return h('section', { class: 'sect narrow' }, sectionHead('먼치킨 엠베서더', '이용권을 사지 않아도 돼요', '엠베서더인 동안 먼치킨·추억앨범·송출을 모두 무료로 써요.'),
       wait.length ? h('div', { class: 'stack' }, h('h3', { class: 'sub', text: '확인을 기다리는 신청' }), wait.map((o) => orderCard(o, info))) : null,
+      (info.albums || []).length || wait.some((o) => o.newAlbum) ? null : h('article', { class: 'card' }, h('h3', { text: '추억앨범 만들기' }), ambAlbumForm()),
       h('button', { class: 'btn main block', type: 'button', text: '내 정보 보기', onclick: () => go('me') }));
   }
   const albums = info.albums || [];
@@ -1696,7 +1671,13 @@ function applyView() {
   //  albumClosed = 새 앨범 신청을 받지 않음(운영자가 albumOpen:false) · albumBlocked = 새 앨범 신청이 이미 기다리는 중 → 그때는 먼치킨만 고를 수 있다
   const albumClosed = !owner && info.albumOpen !== true;
   const albumBlocked = !owner && Boolean(pendingNew);
-  const albumOk = !albumClosed && !albumBlocked;
+  // 12월 무료(2026-12-09): 앨범이 없고 기다리는 새 앨범 신청도 없으면 맨 위에서 돈 없이 바로 만든다 — 아래 이용권 칸은 먼치킨만(앨범은 만든 뒤 연장으로)
+  const albumFree = !owner && !albumClosed && !albumBlocked && info.freeAlbum === true;
+  const albumOk = !albumClosed && !albumBlocked && !albumFree;
+  if (albumFree) {
+    parts[1] = sectionHead('12월 무료', '추억앨범 무료로 만들기', '12월 31일까지는 주소 이름만 정하면 돈 없이 바로 만들어져요.');
+    parts.splice(2, 0, h('article', { class: 'card free-make' }, ambAlbumForm()));
+  }
   const munchkinOk = munchkinOpen(info);
   if (albumClosed) {
     parts[1] = munchkinOk ? sectionHead('이용권 신청', '먼치킨 이용권 신청하기') : sectionHead('추억앨범 신청', '아직 신청을 받지 않아요');
@@ -1742,6 +1723,8 @@ function applyView() {
     if (albumBlocked) cards.push(h('article', { class: 'card' }, h('p', { class: 'notice', text: pendingNew.pay === 'card'
       ? `${pendingNew.newAlbum.label}.${SUFFIX} 신청의 카드 결제를 아직 마치지 않았어요. 다른 주소로 새로 신청하려면 그 신청을 먼저 취소해 주세요.`
       : `${pendingNew.newAlbum.label}.${SUFFIX} 신청이 확인을 기다리고 있어요. 다른 주소로 새로 신청하려면 그 신청을 먼저 취소해 주세요.` })));
+    else if (albumFree) cards.push(h('h3', { class: 'sub', text: '먼치킨 봇 이용권' }), h('article', { class: 'card' },
+      h('p', { class: 'notice', text: '추억앨범은 위에서 먼저 무료로 만들어 주세요. 만든 뒤에는 1월부터 쓸 기간을 연장으로 미리 살 수 있어요.' })));
     else if (!albumClosed) cards.push(h('article', { class: 'card' }, h('h3', { text: '1·2. 주소 이름·앨범 이름' }),
       h('p', { class: 'notice', text: '먼치킨 PLUS 봇은 앨범이 필요 없어요. 추억앨범도 함께 쓰려면 아래 3번에서 "PRO"를 골라 주세요.' })));
   } else {
@@ -1761,9 +1744,9 @@ function applyView() {
     if (d.label) setTimeout(() => checkLabel(d.label, out), 0);
   }
   // 3. 이용권·기간
-  cards.push(h('article', { class: 'card', id: 'plan-card' }, h('h3', { text: owner ? '이용권·기간' : '3. 이용권·기간' }), planBlock(m, d, '#plan-card')));
+  cards.push(h('article', { class: 'card', id: 'plan-card' }, h('h3', { text: owner || albumFree ? '이용권·기간' : '3. 이용권·기간' }), planBlock(m, d, '#plan-card')));
   // 4. 결제(card.show — 모두에게 [카드로 결제], 결제창은 canPay 일 때만) · 4. 신청하고 이체하기(card.show 가 꺼져 있으면 예전 그대로)
-  cards.push(h('article', { class: 'card' }, h('h3', { text: card ? (owner ? '결제' : '4. 결제') : (owner ? '신청' : '4. 신청하고 이체하기') }),
+  cards.push(h('article', { class: 'card' }, h('h3', { text: card ? (owner || albumFree ? '결제' : '4. 결제') : (owner || albumFree ? '신청' : '4. 신청하고 이체하기') }),
     payActions({ amount, body: orderBody, ready, notReady, wantAlbum, key: 'a' })));
   stepperDone = () => [Boolean(S.labelOk), Boolean(S.labelOk) && nameOk(), Boolean(S.labelOk) && amount > 0, false];
   stepperRef = owner || !wantAlbum ? null : stepper(stepperDone());
@@ -1840,7 +1823,7 @@ function meView() {
           ? (orders.find((o) => o.state === 'pending' && o.newAlbum).pay === 'card'
             ? [h('p', { class: 'muted', text: `${orders.find((o) => o.state === 'pending' && o.newAlbum).newAlbum.label}.${SUFFIX} 신청의 ${CARD_WAIT}` }), h('button', { class: 'btn line block', type: 'button', text: '카드 결제 마치기', onclick: () => go('apply') })]
             : [h('p', { class: 'muted', text: `${orders.find((o) => o.state === 'pending' && o.newAlbum).newAlbum.label}.${SUFFIX} 신청이 확인을 기다리고 있어요. ${WAIT_ALBUM}` }), h('button', { class: 'btn line block', type: 'button', text: '입금 안내 보기', onclick: () => go('apply') })])
-          : isAmb() ? ambAlbumForm()
+          : isAmb() || freeAlbumNow() ? ambAlbumForm()
           : albumBeta()
             ? [h('p', { class: 'muted', text: '아직 추억앨범이 없어요. ' + BETA_TEXT }), previewBtn('btn main block')]
             : [h('p', { class: 'muted', text: '아직 추억앨범이 없어요.' }), h('button', { class: 'btn main block', type: 'button', text: '추억앨범 신청하기', onclick: () => go('apply') })]),
@@ -1968,8 +1951,8 @@ async function start() {
   if (RETURN.pay) { await payReturn(RETURN.pay); return; }
 
   if (RETURN.loginError) {
-    // 베타 신청에서 [카카오로 시작하기]를 눌렀다가 돌아옴(그만둠·처음 가입 만 14세 체크 등) → 뒤 화면은 베타 신청 그대로(인생게임 연결 번호도 같게)
-    const backTo = ['beta', 'life'].find((v) => RETURN.go === v || ss.get('mk_next') === v);
+    // 인생게임 연결 번호에서 [카카오로 시작하기]를 눌렀다가 돌아옴(그만둠·처음 가입 만 14세 체크 등) → 뒤 화면은 그 화면 그대로
+    const backTo = ['life'].find((v) => RETURN.go === v || ss.get('mk_next') === v);
     if (backTo && !S.session) { ss.del('mk_next'); S.next = backTo; S.view = backTo; paint(); }
     // 처음 카카오로 가입하는데 만 14세 체크가 없었다 → 가입 화면(맨 위 체크 칸)에서 다시
     if (RETURN.loginError === 'age14') { if (!S.session) openSheet('signup', { kakaoAge: true }); return; }
@@ -1985,12 +1968,13 @@ async function start() {
   }
   const want = RETURN.go || ss.get('mk_next') || back || '';
   if (want === 'find') { openSheet('find'); return; }
-  if (want === 'apply' || want === 'me' || want === 'beta' || want === 'life') {
+  if (want === 'beta') ss.del('mk_next');   // 옛 베타 신청 기억(2026-12-09 없앰)
+  if (want === 'apply' || want === 'me' || want === 'life') {
     ss.del('mk_next');
-    // 베타 신청은 로그인 창을 먼저 띄우지 않는다(설명·3단계부터, 2026-11-26) · 인생게임 연결 번호도 같게(2026-11-28)
-    if (!S.session && (want === 'beta' || want === 'life')) { go(want); return; }
+    // 인생게임 연결 번호는 로그인 창을 먼저 띄우지 않는다(설명·3단계부터, 2026-11-28)
+    if (!S.session && want === 'life') { go(want); return; }
     if (!S.session) { S.next = want; openSheet('login'); return; }
-    if (RETURN.ticket && S.me && !S.me.nickname && want !== 'beta' && want !== 'life') { S.next = want; openSheet('nickname', { join: true }); return; }
+    if (RETURN.ticket && S.me && !S.me.nickname && want !== 'life') { S.next = want; openSheet('nickname', { join: true }); return; }
     go(want);
   } else if (RETURN.ticket && S.session) {
     // 카카오로 막 로그인함 — 닉네임이 없으면 먼저
@@ -2070,13 +2054,13 @@ function homeAuth() {
 }
 function paintHome() {
   $('#mk-auth')?.replaceChildren(...[homeAuth()].flat());
-  $('#mk-beta')?.replaceChildren(...[betaStrip()].filter(Boolean));
-  // 첫 화면 추억앨범 칸: 설명 글 아래(미리 보기 단추 위)에 베타 단추
+  $('#mk-free')?.replaceChildren(...[freeStrip()].filter(Boolean));
+  // 첫 화면 추억앨범 칸: 설명 글 아래(미리 보기 단추 위)에 12월 무료 단추(옛 베타 단추 자리)
   const albumCopy = $('#album .album-copy');
   if (albumCopy) {
-    let slot = $('#mk-beta-album');
-    if (!slot) { slot = h('div', { id: 'mk-beta-album' }); (albumCopy.querySelector('.album-note') || albumCopy.lastElementChild)?.after(slot); }
-    slot.replaceChildren(...[betaCta()].filter(Boolean));
+    let slot = $('#mk-free-album');
+    if (!slot) { slot = h('div', { id: 'mk-free-album' }); (albumCopy.querySelector('.album-note') || albumCopy.lastElementChild)?.after(slot); }
+    slot.replaceChildren(...[freeCta()].filter(Boolean));
   }
   const box = $('#mk-pay');
   if (!box) return;
