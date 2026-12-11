@@ -89,9 +89,9 @@ ok(count(markup, /\bdata-dl-label\b/g) === links.length - 1, `받기 단추(머�
 
 // 4. css · js 판
 const head = html.slice(0, html.indexOf('</head>'));
-const siteAt = head.indexOf('<link rel="stylesheet" href="site.css?v=11">');
+const siteAt = head.indexOf('<link rel="stylesheet" href="site.css?v=12">');
 const payAt = head.indexOf('pay.css?v=');
-ok(siteAt >= 0, '<link rel="stylesheet" href="site.css?v=11"> 가 있어야 해요');
+ok(siteAt >= 0, '<link rel="stylesheet" href="site.css?v=12"> 가 있어야 해요');
 const renewCss = /<link rel="stylesheet" href="renew\.css\?v=\d+">/.exec(head);
 ok(renewCss && renewCss.index > siteAt && renewCss.index > payAt, 'site.css · pay.css 뒤에 renew.css?v= 가 있어야 해요(새 옷이 공용 모양을 덮어써요)');
 ok(/<script src="renew\.js\?v=\d+" defer><\/script>/.test(head), 'renew.js?v= 가 있어야 해요');

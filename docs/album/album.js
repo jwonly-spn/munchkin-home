@@ -902,7 +902,7 @@ function freeCta() {
 function topbar() {
   // 먼치킨 안의 카카오 로그인 창: 이름표만(다른 화면으로 가는 단추 없음)
   if (inApp()) return h('header', { class: 'top on-night' }, h('div', { class: 'wrap top-in' },
-    h('span', { class: 'brand' }, h('img', { src: '../munchkin-64.png', alt: '', width: '34', height: '34' }), h('span', null, '먼치킨 ', h('em', { text: '로그인' })))));
+    h('span', { class: 'brand' }, h('img', { src: '../mk-logo-white.svg', alt: '', width: '30', height: '30' }), h('span', null, '먼치킨 ', h('em', { text: '로그인' })))));
   // 머리줄(2026-11-28 밤 사용자 "응 맞춰줘"): 먼치킨.com 첫 페이지·/tools 와 같은 메인 메뉴 —
   //  이용권 구매 · 유용한 도구 · 추억앨범(지금 이 페이지) · 키우기(www.키우기.com) · 로그인·회원가입(로그인했으면 내 정보) · 무료 받기.
   //  모양은 ../site.css .site-header·../pay.css .mk-auth 그대로(휴대폰에선 "이용권 · 도구 · 추억앨범 · 키우기", 무료 받기는 숨음).
@@ -913,7 +913,7 @@ function topbar() {
     : [h('button', { class: 'btn line sm', type: 'button', text: '로그인', onclick: () => { keepNext(); openSheet('login'); } }),
       h('button', { class: 'btn line sm join', type: 'button', text: '회원가입', onclick: () => { keepNext(); openSheet('signup'); } })];
   return h('header', { class: 'site-header top on-night' }, h('div', { class: 'wrap header-in' },
-    h('a', { class: 'brand', href: '../' }, h('img', { src: '../munchkin-64.png', alt: '', width: '40', height: '40' }), '먼치킨'),
+    h('a', { class: 'brand', href: '../' }, h('img', { src: '../mk-logo-white.svg', alt: '', width: '34', height: '34' }), '먼치킨'),
     h('nav', { 'aria-label': '주 메뉴' },
       // [이용권 구매]: 이 페이지에도 이용권 칸이 있으니 첫 페이지로 넘기지 않고 이 페이지 이용권 칸으로(2026-11-28 흐름 점검)
       //  신청·내 정보 화면이면 처음 화면으로 돌아와 이용권 칸으로 · 프로그램 로그인 화면(app)이면 예전처럼 첫 페이지 이용권 칸
