@@ -102,7 +102,7 @@ ok(albumVer && head.includes(`<script type="module" src="album/album.js?v=${albu
 ok(head.includes('pay.css?v='), 'pay.css 가 있어야 해요(이용권 가격표 모양)');
 
 // 5. 글
-for (const t of ['스푼 방송의', '끝판왕,', 'PC 먼치킨 받기', '휴대폰 먼치킨 열기', '스푼 공식 API', '정식 사업자', '12월 31일까지 무료', '먼치킨 LIVE(먼치킨 송출)는 먼치킨 이용권에 함께 드리는 무료 덤이에요.', '다른 봇 기록 이어오기 가능!', '카드 한 번만 등록하면,', '스푼(Spoon)이 만든 프로그램이 아니며']) {
+for (const t of ['스푼 방송의', '끝판왕,', 'PC 먼치킨 받기', '먼치킨 모바일 열기', '스푼 공식 API', '정식 사업자', '12월 31일까지 무료', '먼치킨 LIVE(먼치킨 송출)는 먼치킨 이용권에 함께 드리는 무료 덤이에요.', '다른 봇 기록 이어오기 가능!', '카드 한 번만 등록하면,', '스푼(Spoon)이 만든 프로그램이 아니며']) {
   ok(html.includes(t), `글 "${t}" 이 있어야 해요`);
 }
 for (const [rel, s] of [['index.html', html], ['renew.js', read('renew.js')], ['renew.css', read('renew.css')]]) {
@@ -111,7 +111,7 @@ for (const [rel, s] of [['index.html', html], ['renew.js', read('renew.js')], ['
 
 // 5-1. 새 단장(2026-12-11): 핵심 기능 10가지 탭 · 휴대폰 먼치킨 길 · 숨긴 정기결제 칸 · 빼기로 한 칸
 {
-  const NAMES = ['먼치킨 LIVE', '통장 시스템', '사운드덱', '자동 신청곡', '각종 게임', '추억앨범', '추억의 뽑기판', '자체 편지함', '모바일 봇 지원', '24시간 AI 챗봇'];
+  const NAMES = ['먼치킨 LIVE', '통장 시스템', '사운드덱', '자동 신청곡', '각종 게임', '추억앨범', '추억의 뽑기판', '자체 편지함', '먼치킨 모바일', '24시간 AI 챗봇'];
   const tabsBox = block(html, 'feat-tabs');
   const tabs = [...tabsBox.matchAll(/<button [^>]*role="tab"[^>]*aria-controls="([^"]+)"[^>]*>[\s\S]*?<span>([^<]+)<\/span>/g)];
   ok(/role="tablist"/.test(tabsBox), '#feat-tabs 는 role="tablist" 여야 해요');
@@ -127,7 +127,7 @@ for (const [rel, s] of [['index.html', html], ['renew.js', read('renew.js')], ['
   ok(block(html, 'faq').includes('id="install-help"') && block(html, 'faq').includes('id="sure"'), '받을 때 경고(#install-help)와 결제 전 확인(#sure)은 자주 묻는 질문(#faq) 안에 있어야 해요');
   for (const bad of ['세금도 내요', '다른 봇들은']) ok(!html.includes(bad), `빼기로 한 글 "${bad}" 이 있으면 안 돼요`);
   // 2차 고침(12/11): 머리줄 웹봇 단추 · 예시 이름은 청취자A~ · LIVE 예시 두 장 · 추억앨범 PC+휴대폰 사진 · 통장 예시 명령어 다섯
-  ok(/<header[\s\S]*?<a class="rn-webbot" href="bot\/">[\s\S]*?웹봇<span> 바로가기<\/span><\/a>[\s\S]*?<\/header>/.test(html), '머리줄에 [웹봇 바로가기] 단추(bot/)가 있어야 해요');
+  ok(/<header[\s\S]*?<a class="rn-webbot" href="bot\/">[\s\S]*?<span>먼치킨 <\/span>모바일<\/a>[\s\S]*?<\/header>/.test(html), '머리줄에 [먼치킨 모바일] 단추(bot/)가 있어야 해요');
   for (const [rel, t] of [['index.html', html], ['renew.js', read('renew.js')]]) for (const old of ['밤톨', '달무리', '별사탕', '구름빵', '모카', '어느 DJ']) ok(!t.includes(old), `${rel}: 예시 이름 "${old}" 대신 청취자A~ · DJ A 를 써요`);
   ok(html.includes('rn-player') && html.includes('곡마다 소리 크기가 달라도 먼치킨이 알아서 맞춰요.'), '자동 신청곡은 재생 바 그림과 볼륨 자동 글이 있어야 해요');
   for (const m of ['media/capture-pick.webp', 'media/album-pc.webp', 'media/album-phone.webp', 'media/livecall.mp4', 'media/livecall-poster.webp']) ok(html.includes(m) && fs.existsSync(path.join(DOCS, m)), `${m} 이 페이지와 폴더에 있어야 해요`);

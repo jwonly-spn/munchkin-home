@@ -136,3 +136,20 @@
   const io = new IntersectionObserver(([e]) => document.body.classList.toggle('rn-past-hero', !e.isIntersecting), { rootMargin: '-120px 0px 0px 0px' });
   io.observe(hero);
 })();
+
+// 휴대폰 머리줄: 아래로 내리면 숨기고 위로 올리면 다시 보이기(화면을 늘 13% 가리던 것)
+(() => {
+  const small = window.matchMedia('(max-width: 720px)');
+  let last = window.scrollY, ticking = false;
+  const run = () => {
+    ticking = false;
+    const y = window.scrollY, d = y - last;
+    if (!small.matches || y < 120) document.body.classList.remove('rn-top-hide');
+    else if (d > 6) document.body.classList.add('rn-top-hide');
+    else if (d < -6) document.body.classList.remove('rn-top-hide');
+    if (Math.abs(d) > 6) last = y;
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
+  // 메뉴 안으로 초점이 오면 늘 보이게
+  document.querySelector('.rn-top')?.addEventListener('focusin', () => document.body.classList.remove('rn-top-hide'));
+})();

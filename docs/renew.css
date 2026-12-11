@@ -556,3 +556,55 @@ body.rn-past-hero .rn-top .header-get{background:var(--live-btn);color:#fff;box-
 .rn-basic .rn-sub{text-wrap:balance}
 /* 휴대폰: 라이브콜 화면 사진은 위 영상과 같은 내용이라 숨김(LIVE 칸 줄이기) */
 @media (max-width:720px){.rn-way .rn-crop-b{display:none}}
+/* 14. 남은 5가지(지원 님 "이것도 전부 보완해") */
+/* 기록 이어오기: 빨간 상자 제목 대신 어떻게 옮기는지 한 줄 */
+.rn-move-how{margin-top:16px}
+/* LIVE 탭: 그림 하나(라이브콜 판) — 다른 탭과 높이 맞추기 */
+.rn-live-peek{min-height:0;max-height:400px}
+.rn-live-peek img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+@media (max-width:720px){
+  /* 기능 탭: 탭마다 높이가 크게 달라 아래가 들썩이던 것 — 그림 칸 높이 제한·판 높이 고정 */
+  .rn-stage>.rn-panel{min-height:640px;align-content:start}
+  .rn-stage .rn-view{max-height:380px}
+  .rn-live-peek{height:380px}
+  /* 먼치킨 LIVE 칸 줄이기: 영상 아래 설명 목록·방송 화면 사진·재생 바 그림은 숨기고 글만 */
+  #live.rn-sec{padding-top:48px;padding-bottom:48px}
+  .rn-drag-win{max-width:210px}
+  .rn-live .rn-points{display:none}
+  .rn-way .rn-crop{display:none}
+  .rn-shot-song .rn-player{display:none}
+  .rn-shot-song figcaption{margin-top:0}
+  /* 머리줄: 내릴 땐 숨고, 올리면 다시 */
+  .rn-top{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+  body.rn-top-hide .rn-top{transform:translateY(-100%)}
+}
+@media (max-width:720px) and (prefers-reduced-motion:reduce){.rn-top{transition:none}}
+.rn-move-how b{color:var(--text)}
+@media (max-width:720px){
+  /* 추억앨범 탭: 휴대폰에선 휴대폰 화면 사진만 */
+  .rn-stage .rn-album-view .rn-browser{display:none}
+  .rn-stage .rn-album-view{max-height:420px;overflow:hidden}
+  /* LIVE 칸 더 줄이기 */
+  .rn-drag-win{max-width:180px}
+  .rn-way p{display:none}
+  .rn-way{padding:18px 20px}
+  .rn-shots-cap{display:none}
+}
+@media (max-width:720px){
+  .rn-live .rn-ways{margin-top:28px}
+  .rn-live .rn-drag{margin-top:28px;gap:16px}
+  .rn-live .rn-note{margin-top:12px}
+  .rn-live .rn-shots{margin-top:28px;gap:20px}
+}
+@media (max-width:720px){
+  .rn-drag-win{max-width:220px}
+  .rn-drag-win .rn-bar-note{display:none}
+  .rn-drag-win .rn-win-bar b{white-space:nowrap}
+}
+/* 휴대폰: 두 방송 종류는 바로 위 제목("일반 소통 방송도, 라이브콜 방송도")이 말해 줘서 빈 상자처럼 보이던 칸은 숨김 */
+@media (max-width:720px){.rn-live .rn-ways{display:none}}
+/* LIVE 탭 그림: PC·태블릿에선 오른쪽에 작게(크게 늘이면 흐려요) */
+@media (min-width:721px){
+  #p-live{grid-template-columns:minmax(0,1fr) minmax(0,280px)}
+  #p-live .rn-live-peek{max-height:420px;width:100%;justify-self:end}
+}
