@@ -876,3 +876,53 @@ body.rn .sheet-head{--focus:#16171a}body.rn .sheet-head h2,body.rn .sheet-head b
 .rn-chat-long{-webkit-mask-image:none;mask-image:none}
 #pay .seg button.on{background:#fff;color:var(--text);border-color:#16171a;box-shadow:inset 0 0 0 1px #16171a}
 #pay .seg button.on .chip.sale{color:var(--text);border-color:var(--frame)}
+
+/* ════ 12/11 밤 — 먼치킨다움 되살리기(지원 님 "너무 똑같이 만드는거에 집중해서 … 이게 먼치킨에 맞아?") ════
+   깔끔한 밝은 바탕은 그대로, 차가운 검정 대신 먼치킨 고양이에서 딴 색: 코코아 갈색 · 크림 · 헤드셋 분홍.
+   첫 화면 주인공은 헤드셋 쓴 먼치킨 고양이. */
+:root{
+  --bench:#fffcf8;--dock:#ffffff;--dock-hi:#f8f1e9;--pit:#f6efe7;--rail:#fbf6ef;
+  --text:#2b211c;--dim:#6b5d54;--mid:#4a3e37;--live-btn:#3a2a22;
+  --bg:#fffcf8;--ink:#2b211c;--ink-2:#6b5d54;--line:#eee5da;--soft:#fbf6ef;
+  --night:#3a2a22;--link:#2b211c;--focus:#3a2a22;--btn-bg:#3a2a22;--memo-ink:#2b211c;
+  --foot-bg:#fbf6ef;--foot-ink:#2b211c;--foot-ink-2:#6b5d54;--muted:#6b5d54;--accent:#3a2a22;
+  --frame:#dccfc2;--pink:#f2c4cc;--pink-ink:#a93f57;--field-line:#9a8b80;
+}
+body.rn{background:#fffcf8}
+body.rn :focus-visible{outline-color:#3a2a22}
+.rn-top{background:#fffcf8}
+.rn-hero,.rn-last,.rn-stage,.rn-tabs button,.rn-tabs button[aria-selected="true"],.rn-status{background:#fffcf8}
+/* 단추: 코코아 갈색 */
+.rn-btn-pc,body.rn .btn.main,body.rn .free-cta .bc-go,#pay .card .btn.main{background:#3a2a22;color:#fff}
+.rn-btn-pc:hover,body.rn .btn.main:hover,body.rn .free-cta:hover .bc-go{background:#55402f}
+@media (max-width:600px){.rn-cta .rn-btn-ph{background:#3a2a22}}
+#pay .pt-best{border-color:#3a2a22}
+#pay .seg button.on{border-color:#3a2a22;box-shadow:inset 0 0 0 1px #3a2a22}
+/* 분홍은 조금만: 첫 화면 꼬리표 · 고른 탭 밑줄 · 추천 표 */
+.rn-onair{background:#fdeef0;border-color:#f6d3d9;color:var(--pink-ink)}
+.rn-tabs button[aria-selected="true"]::before{background:#e48a9c;height:3px}
+.rn-tabs button[aria-selected="true"] svg{color:var(--pink-ink)}
+#pay .pt-badge{background:var(--pink-ink)}
+.rn-tag{color:var(--pink-ink)}
+/* 첫 화면: 먼치킨 고양이가 방송 창 위에 앉아 손을 흔들어요 */
+.rn-hero-demo{position:relative;display:flex;flex-direction:column;align-items:flex-end}
+.rn-hero-cat{position:relative;z-index:2;width:250px;height:auto;margin:0 18px -26px 0;filter:drop-shadow(0 10px 16px rgba(58,42,34,.12))}
+.rn-hero-demo .rn-win{width:100%;position:relative;z-index:1}
+.rn-hero-demo .rn-feed{height:360px}
+.rn-hero-in{padding-top:48px}
+@media (max-width:900px){.rn-hero-cat{width:210px;margin-right:12px}}
+@media (max-width:720px){
+  .rn-hero-demo{align-items:center}
+  .rn-hero-cat{width:190px;margin:0 0 -22px}
+  .rn-hero-demo .rn-feed{height:320px}
+}
+/* 편지함 예시: 빈 사진 칸 대신 청취자가 보낸 사진 */
+.rn-photo{background:#fff;overflow:hidden}
+.rn-photo img{display:block;width:100%;height:100%;object-fit:cover}
+/* 그림 판·창 그림자도 따뜻하게 */
+.rn-win,.rn-view.rn-chat,.rn-browser,.rn-letter{box-shadow:0 1px 2px rgba(58,42,34,.05),0 12px 32px rgba(58,42,34,.08)}
+.rn-phone-in{border-color:#2b211c;background:#2b211c}
+/* 고양이 탁자가 창 머리 글·멈춤 단추를 가리지 않게: 창 바로 위에 앉기 */
+.rn-hero-cat{margin-bottom:-6px}
+@media (max-width:720px){.rn-hero-cat{margin-bottom:-4px;width:180px}}
+.rn-letter-btns b{background:#3a2a22;border-color:#3a2a22}
