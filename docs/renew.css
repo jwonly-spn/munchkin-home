@@ -430,3 +430,19 @@ body.rn #install-help{padding:0}
   .rn-phone{width:min(64%,250px);margin-inline:auto!important}
   .rn-chat-long{max-height:460px}
 }
+
+/* 자동 신청곡 재생 — 재생 바 그림(사진 대신) */
+.rn-player{display:flex;flex-direction:column;gap:16px;padding:22px;background:var(--dock);border:1px solid var(--line);border-radius:var(--r);min-height:100%;justify-content:center}
+.rn-pl-top{display:flex;align-items:center;gap:12px}
+.rn-pl-ico{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--accent);color:#fff;flex:none}
+.rn-pl-name{display:flex;flex-direction:column;min-width:0;flex:1}
+.rn-pl-name b{font-size:16px}.rn-pl-name span{color:var(--ink-2);font-size:14px}
+.rn-pl-auto{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(46,204,113,.15);color:#5fd68f;flex:none}
+.rn-pl-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.rn-pl-bar i{display:block;height:100%;width:38%;background:var(--accent);border-radius:inherit;animation:rnPl 14s linear infinite}
+@keyframes rnPl{from{width:8%}to{width:96%}}
+.rn-pl-ctl{display:flex;align-items:center;gap:18px;color:var(--ink)}
+.rn-pl-play{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg)}
+.rn-pl-vol{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:#5fd68f}
+.rn-shot-song .rn-player{aspect-ratio:auto;padding:28px}
+@media (prefers-reduced-motion:reduce){.rn-pl-bar i{animation:none}}
