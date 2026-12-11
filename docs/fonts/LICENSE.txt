@@ -12,6 +12,11 @@
    확인한 날: 2026-11-20 (위 공식 페이지의 글). 공식 배포처: https://corp.gmarket.com/fonts/
    자르기 전 원본: 시안 폴더(기획\갈아엎기-20261119\g-home\새방향\assets\fonts\GmarketSansBold.woff)에 있던 웹글꼴 파일 — 그 파일을 받은 주소는 기록이 남아 있지 않아요.
 
+3) mk-head.woff2 — 페이퍼로지(Paperlogy) 9 Black 에서 사이트에 나오는 글자만 남긴 것(글꼴 안 이름은 "MK Head" 로 바꿈). 첫 페이지 제목에 써요.
+   Copyright (c) 2024 PT& · Paperlogy font is a trademark of Lee Juim. (www.designptn.com — 글꼴 안 이름표 그대로)
+   This Font Software is licensed under the SIL Open Font License, Version 1.1 (글꼴 안 라이선스 글 — 아래 전문과 같은 라이선스).
+   확인한 날: 2026-12-11. 자르기 전 원본: https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-9Black.woff2 (166,404바이트)
+
 만드는 법: tools/build-fonts.py
 
 ==== Pretendard LICENSE (SIL Open Font License 1.1 전문 포함) ====

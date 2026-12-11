@@ -540,3 +540,7 @@ body.rn .free-cta:hover .bc-go{background:#fff}
   .rn-webbot{display:none}
   .rn-hero h1{margin-top:0}
 }
+/* 12. 제목 글꼴 = 페이퍼로지 9 Black(지원 님 "추천안으로" — 4안) · 설명 글은 그대로 */
+@font-face{font-family:"MK Head";src:url("fonts/mk-head.woff2") format("woff2");font-weight:900;font-display:swap}
+body.rn h1,body.rn h2,body.rn h3{font-family:"MK Head",var(--body);font-weight:900}
+.rn-hero h1{letter-spacing:-.04em}
