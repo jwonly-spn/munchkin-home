@@ -1,6 +1,7 @@
 // 첫 페이지(docs/index.html) 구조 검사 — 이 PC 에서만 쓰는 도구예요(올리는 사이트가 부르는 파일이 아니에요).
 //   node tools/check-home.mjs   →  통과면 "검사 통과 N개"(종료 코드 0), 실패면 빠진 것을 한 줄씩(종료 코드 1).
-// 지키는 것(2026-11-28 새 흐름 「시안 D」): 공개 도구(release.cjs bumpPage)가 바꾸는 받기 링크·판 글 모양,
+// 2026-12-11 새 단장(방송 툴 옷 · 핵심 기능 10가지 탭)에 맞춰 고쳤어요 — 장면 id·글·css/js 이름만 새 구조로 바꾸고, 검사 가짓수는 늘렸어요.
+// 지키는 것: 공개 도구(release.cjs bumpPage)가 바꾸는 받기 링크·판 글 모양,
 //   album.js 가 채우는 자리(#mk-auth · #mk-free · #album .album-copy/.album-note · #pay 안 #mk-pay 가격표),
 //   끝 인라인 스크립트(휴대폰이면 "PC에서 받기" · 받기 누르면 설치 그림 펼치기 · 주소 복사·보내기), 장면 id, 글.
 import fs from 'node:fs';
@@ -50,7 +51,7 @@ const dlCount = count(html, /<a [^>]*\bdata-dl\b/g);
 ok(dlCount === links.length, `받기 링크마다 data-dl 이 붙어야 해요 — 링크 ${links.length}개, data-dl ${dlCount}개`);
 
 // 2. 있어야 하는 id
-for (const id of ['mk-auth', 'mk-free', 'pay', 'pay-title', 'mk-pay', 'album', 'install-help', 'ih-title', 'get', 's2-date', 'show', 'bank', 'game', 'grow', 'pick']) {
+for (const id of ['mk-auth', 'mk-free', 'pay', 'pay-title', 'mk-pay', 'goods', 'album', 'install-help', 'ih-title', 'get', 'features', 'feat-tabs', 'live', 'live-video', 'pick', 'basic', 'move', 'autopay', 'faq', 'sure', 'feed']) {
   ok(count(html, new RegExp(`\\bid="${id}"`, 'g')) === 1, `id="${id}" 가 한 번 있어야 해요`);
 }
 // 같은 id 가 두 번 나오면 안 돼요
@@ -89,28 +90,51 @@ ok(count(markup, /\bdata-dl-label\b/g) === links.length - 1, `받기 단추(머�
 // 4. css · js 판
 const head = html.slice(0, html.indexOf('</head>'));
 const siteAt = head.indexOf('<link rel="stylesheet" href="site.css?v=11">');
+const payAt = head.indexOf('pay.css?v=');
 ok(siteAt >= 0, '<link rel="stylesheet" href="site.css?v=11"> 가 있어야 해요');
-const homeCss = /<link rel="stylesheet" href="home\.css\?v=\d+">/.exec(head);
-ok(homeCss && homeCss.index > siteAt, 'site.css 뒤에 home.css?v= 가 있어야 해요');
-ok(/<script src="home\.js\?v=2" defer><\/script>/.test(head), 'home.js?v=2 가 있어야 해요');
+const renewCss = /<link rel="stylesheet" href="renew\.css\?v=\d+">/.exec(head);
+ok(renewCss && renewCss.index > siteAt && renewCss.index > payAt, 'site.css · pay.css 뒤에 renew.css?v= 가 있어야 해요(새 옷이 공용 모양을 덮어써요)');
+ok(/<script src="renew\.js\?v=\d+" defer><\/script>/.test(head), 'renew.js?v= 가 있어야 해요');
+ok(!head.includes('home.css') && !head.includes('home.js'), '첫 페이지는 home.css · home.js 를 부르지 않아요(옛 옷)');
+ok(!/(?:href|src)="https?:\/\/[^"]+\.(?:css|js|woff2?)\b/.test(head), '바깥 글꼴·스크립트·CSS 를 부르면 안 돼요');
 const albumVer = /album\.js\?v=(\d+)/.exec(read('album/index.html'))?.[1];
 ok(albumVer && head.includes(`<script type="module" src="album/album.js?v=${albumVer}"></script>`), `album/album.js?v=${albumVer}(추억앨범 화면과 같은 판)가 있어야 해요`);
 ok(head.includes('pay.css?v='), 'pay.css 가 있어야 해요(이용권 가격표 모양)');
 
 // 5. 글
-for (const t of ['방송을 더 즐겁게', '방송을 더 편하게', '먼치킨!', '다른 봇 석 달 쓸 돈이면, 먼치킨은 1년을 함께해요', '다른 봇 기록 이어오기 가능!', '스푼(Spoon)이 만든 프로그램이 아니며']) {
+for (const t of ['방송은 DJ가,', '먼치킨이 해요.', 'PC 먼치킨 받기', '휴대폰 먼치킨 열기', '스푼 공식 API', '정식 사업자', '12월 31일까지 무료', '먼치킨 LIVE(먼치킨 송출)는 먼치킨 이용권에 함께 드리는 무료 덤이에요.', '다른 봇 기록 이어오기 가능!', '카드 한 번만 등록하면,', '스푼(Spoon)이 만든 프로그램이 아니며']) {
   ok(html.includes(t), `글 "${t}" 이 있어야 해요`);
 }
-for (const [rel, s] of [['index.html', html], ['home.js', read('home.js')], ['home.css', read('home.css')]]) {
+for (const [rel, s] of [['index.html', html], ['renew.js', read('renew.js')], ['renew.css', read('renew.css')]]) {
   for (const bad of ['절세', '누구나 절세', '누구나 비용']) ok(!s.includes(bad), `${rel} 에 "${bad}" 가 있으면 안 돼요`);
 }
 
+// 5-1. 새 단장(2026-12-11): 핵심 기능 10가지 탭 · 휴대폰 먼치킨 길 · 숨긴 정기결제 칸 · 빼기로 한 칸
+{
+  const NAMES = ['먼치킨 LIVE', '통장 시스템', '사운드덱', '자동 신청곡', '각종 게임', '추억앨범', '추억의 뽑기판', '자체 편지함', '모바일 봇 지원', '24시간 AI 챗봇'];
+  const tabsBox = block(html, 'feat-tabs');
+  const tabs = [...tabsBox.matchAll(/<button [^>]*role="tab"[^>]*aria-controls="([^"]+)"[^>]*>[\s\S]*?<span>([^<]+)<\/span>/g)];
+  ok(/role="tablist"/.test(tabsBox), '#feat-tabs 는 role="tablist" 여야 해요');
+  ok(tabs.length === 10 && tabs.every((m, i) => m[2] === NAMES[i]), `핵심 기능 탭 10개가 이름·순서 그대로 있어야 해요 — 지금 ${tabs.map((m) => m[2]).join(', ')}`);
+  ok(tabs.every((m) => new RegExp(`<div [^>]*role="tabpanel"[^>]*id="${m[1]}"`).test(html)), '탭마다 role="tabpanel" 화면이 있어야 해요');
+  ok(count(tabsBox, /aria-selected="true"/g) === 1, '처음에 고른 탭은 하나여야 해요');
+  ok(count(markup, /href="bot\/"/g) >= 3, `휴대폰 먼치킨(bot/)으로 가는 길이 머리줄·첫 화면·마지막에 있어야 해요 — 지금 ${count(markup, /href="bot\/"/g)}개`);
+  ok(/<header\b[\s\S]*href="bot\/"[\s\S]*<\/header>/.test(html), '머리줄에 휴대폰 먼치킨(bot/) 메뉴가 있어야 해요');
+  ok(/<section [^>]*id="autopay"[^>]*\bhidden\b/.test(html), '카드 자동 결제 칸(#autopay)은 정기결제가 열릴 때까지 hidden 이어야 해요');
+  ok(/<video [^>]*\bmuted\b[^>]*\bplaysinline\b[^>]*poster="media\/[^"]+"/.test(html), '라이브콜 영상은 muted · playsinline · poster 가 있어야 해요');
+  const order = ['id="features"', 'id="live"', 'id="pick"', 'id="basic"', 'id="move"', 'id="autopay"', 'id="pay"', 'id="faq"'].map((x) => html.indexOf(x));
+  ok(order.every((x, i) => x > 0 && (i === 0 || x > order[i - 1])), '칸 순서: 핵심 기능 → 먼치킨 LIVE → 뽑기판 → 기본 기능 → 다른 봇 이어오기 → 카드 자동 결제 → 이용권 → 질문');
+  ok(block(html, 'faq').includes('id="install-help"') && block(html, 'faq').includes('id="sure"'), '받을 때 경고(#install-help)와 결제 전 확인(#sure)은 자주 묻는 질문(#faq) 안에 있어야 해요');
+  for (const bad of ['세금도 내요', '다른 봇들은']) ok(!html.includes(bad), `빼기로 한 글 "${bad}" 이 있으면 안 돼요`);
+  for (const t of ['입장 인사', '감사 인사', '단축 명령어', '후원 효과음', '후원 TTS', '애청지수', 'VIP 등급', '금지어 알림', '방송 요약 리포트', '운세·궁합']) ok(block(html, 'basic').includes(`<li>${t}</li>`), `기본 기능에 "${t}" 이 있어야 해요`);
+  for (const t of ['에디봇', 'ZIZI', '에디냥']) ok(block(html, 'move').includes(`<b>${t}</b>`), `다른 봇 이어오기에 "${t}" 이 있어야 해요`);
+}
 // 6. 장면 고양이 그림
 for (const f of ['bank', 'lottery', 'tax', 'chatbot', 'tools', 'moving']) {
   ok(fs.existsSync(path.join(DOCS, 'art', f + '.webp')), `docs/art/${f}.webp 가 있어야 해요`);
 }
 // 7. 문장마다 줄바꿈(11/23 규칙 · 11/28 사용자 "마침표 했으면 다음줄에 쓰라고"): 문장 끝(한글 + . ? !) 뒤에 글이 이어지면
-//    그 사이에 <br class="br-s"> 가 있어야 해요. 글 조각만 봐요(script·style 안, 봇 채팅 말풍선 .h-bub, 윈도·엣지 창 그림 .shot 은 빼요).
+//    그 사이에 <br class="br-s"> 가 있어야 해요. 글 조각만 봐요(script·style 안, 봇 채팅 말풍선 .h-bub·.rn-bub, 윈도·엣지 창 그림 .shot 은 빼요).
 //    앞 문장이 3자 이하("네.")면 괜찮아요.
 {
   const VOID = new Set(['br', 'img', 'input', 'meta', 'link', 'hr', 'source', 'use', 'path', 'circle', 'rect', 'line', 'polyline', 'wbr']);
@@ -128,7 +152,7 @@ for (const f of ['bank', 'lottery', 'tax', 'chatbot', 'tools', 'moving']) {
       else if (!tok.endsWith('/>') && !VOID.has(name)) { stack.push((/class="([^"]*)"/.exec(tok) || [])[1] || ''); tags.push(name); }
       return;
     }
-    if (skip > 0 || !tok.trim() || stack.some((c) => c.split(/\s+/).some((x) => x === 'shot' || x === 'h-bub' || x === 'h-float'))) return;
+    if (skip > 0 || !tok.trim() || stack.some((c) => c.split(/\s+/).some((x) => x === 'shot' || x === 'h-bub' || x === 'h-float' || x === 'rn-bub'))) return;
     let from = 0;
     for (const m of tok.matchAll(/([가-힣][.?!]+)[ \t\n]+/g)) {
       const before = tok.slice(from, m.index + m[1].length), after = tok.slice(m.index + m[0].length);
