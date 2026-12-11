@@ -922,3 +922,8 @@ body.rn .sheet-head{--focus:#16171a}body.rn .sheet-head h2,body.rn .sheet-head b
 .rn-top .rn-webbot .ico{color:var(--text)}
 .site-footer .brand{display:inline-flex;align-items:center;gap:8px}
 .site-footer .brand img{border-radius:0}
+/* 먼치킨 LIVE 칸: 송출 흐름 그림(PC → 청취자 휴대폰) — 12/12 지원 님 "송출에 대해서 표시하는 사진" · 1안 */
+.rn-live-flow{margin:0;border-radius:20px;overflow:hidden;background:#f1f0ec}
+.rn-live-flow img{display:block;width:100%;height:auto}
+@media (min-width:721px){#p-live,.rn-stage>#p-live{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center}}
+@media (min-width:721px) and (max-width:1100px){#p-live,.rn-stage>#p-live{grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr)}}
