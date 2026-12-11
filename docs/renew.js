@@ -107,7 +107,7 @@
     if (still) video.pause();
     if (vBtn) {
       vBtn.hidden = false;
-      const paint = () => { vBtn.textContent = video.paused ? '재생' : '멈춤'; vBtn.setAttribute('aria-pressed', String(video.paused)); vBtn.setAttribute('aria-label', '라이브콜 영상 ' + (video.paused ? '재생' : '멈춤')); };
+      const paint = () => { vBtn.textContent = video.paused ? '재생' : '멈춤'; vBtn.setAttribute('aria-label', '라이브콜 영상 ' + (video.paused ? '재생' : '멈춤')); };
       vBtn.addEventListener('click', () => { if (video.paused) { user = 'play'; video.play().catch(() => {}); } else { user = 'pause'; video.pause(); } });
       video.addEventListener('play', paint); video.addEventListener('pause', paint); paint();
     }

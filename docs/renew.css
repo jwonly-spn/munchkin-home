@@ -629,3 +629,22 @@ body.rn-past-hero .rn-top .header-get{background:var(--live-btn);color:#fff;box-
   .rn-stage>#album .rn-album-view{grid-template-columns:minmax(0,1fr) minmax(0,200px);gap:20px;max-height:520px}
 }
 .free-cta *{text-wrap:balance}
+/* 다시 검토 3차 */
+.nw{white-space:nowrap}
+body.rn p,body.rn figcaption,body.rn li{text-wrap:pretty}
+.rn-meter{display:none}
+.rn-more{color:var(--text);text-decoration:underline;text-decoration-color:rgba(236,237,237,.35);text-underline-offset:4px}
+.rn-more:hover{text-decoration-color:currentColor}
+@media (min-width:721px){
+  .rn-stage>.rn-panel,.rn-stage>#p-live{min-height:520px;align-items:center;align-content:center}
+  .rn-live .rn-shots{align-items:center}
+}
+@media (min-width:721px) and (max-width:1100px){.rn-checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){
+  .rn-chips li+li::before{content:none}
+  .rn-chips{gap:6px 16px}
+  .rn-pause,.rn-drag-win .rn-pause{min-height:44px}
+  .rn-live-peek{height:auto;max-height:none;width:min(100%,230px);aspect-ratio:576/960;margin:0 auto}
+  .rn-live .rn-shots figure{display:flex;flex-direction:column}
+  .rn-live .rn-shots figcaption{order:-1;margin:0 0 12px}
+}
