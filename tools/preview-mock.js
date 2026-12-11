@@ -17,8 +17,19 @@
 //   · 가짜 카드 등록 창(__mkMockPortOne.requestIssueBillingKey): sessionStorage mock_sub 가 ok·fail·cancel·mobile-ok·mobile-cancel 이면 그대로, 없으면 화면에 가짜 창
 //     (휴대폰은 redirectUrl 에 billingKey 또는 code·message 를 붙여 넘어감) · mock_charge=fail 이면 sub-key 의 첫 결제가 안 됨 · mock_busy=1 이면 sub-cancel 이 409(결제 중)
 //   · 시험용: 이 페이지가 부른 bakje-billing 동작 이름은 window.__mkCalls 에(메모리에만)
+//  2026-12-11 결제 방법 세 갈래(KG 카드 심사 — [1개월 이용권 · 1회 결제] [1개월 정기결제 · 매월 자동결제] [1년 이용권 · 1회 결제]):
+//   &login=1 = 로그인된 채로 시작(가짜 표 'T' 43자를 localStorage mk_session 에 — album.js 가 이 파일을 먼저 불러서 바로 씀)
+//   · &way=once|sub|year = 고른 결제 방법(sessionStorage mk_draft 에 — 첫 페이지 가격표도 그대로. 추억앨범 신청 화면은 주소 #go=apply&plan=…&months=1&way=sub 로도)
+//   정기결제 칸 보기: sub(심사 계정 — 열림 · 동의 체크 전엔 단추 꺼짐, 체크하면 켜짐) · new·owner(보통 계정 — "정기결제는 KG이니시스 카드 심사가 끝나면 열려요.")
+//   · amb(엠베서더 — 첫 페이지 가격표 [먼치킨 PLUS 먼치킨 봇 신청하기]) · sub-on(이미 정기결제 중 — "내 정보에서 끌 수 있어요")
 const SB = 'https://aksegkhhugqvvaidgvro.supabase.co';
 const q = new URLSearchParams(location.search);
+if (q.get('login')) localStorage.setItem('mk_session', 'T'.repeat(43));
+if (['once', 'sub', 'year'].includes(q.get('way'))) {
+  let d = {};
+  try { d = JSON.parse(sessionStorage.getItem('mk_draft') || '{}') || {}; } catch { /* 새로 */ }
+  sessionStorage.setItem('mk_draft', JSON.stringify({ ...d, months: q.get('way') === 'year' ? 12 : 1, sub: q.get('way') === 'sub' }));
+}
 if (q.get('mock') && q.get('mock') !== '1') sessionStorage.setItem('mock_kind', q.get('mock'));
 if (q.get('why')) sessionStorage.setItem('mock_why', q.get('why'));
 const kind = sessionStorage.getItem('mock_kind') || 'new';
