@@ -117,3 +117,14 @@
     }, { threshold: 0.3 }).observe(video);
   }
 })();
+
+// 이용권 상품 안내 접기(12/11 검토 — 휴대폰에서 글이 화면 4장이라 질문·시작 단추가 너무 멀었다): 글은 그대로, 휴대폰만 접어 둔다.
+// PC(넓은 화면)는 처음부터 펼침 · 주소가 #goods 나 그 안을 가리키면 펼침.
+(() => {
+  const fold = document.getElementById('goods-fold');
+  if (!fold) return;
+  const wide = window.matchMedia('(min-width: 901px)');
+  const want = () => { const id = location.hash.slice(1); return id && (id === 'goods' || fold.querySelector('#' + CSS.escape(id))); };
+  if (wide.matches || want()) fold.open = true;
+  window.addEventListener('hashchange', () => { if (want()) fold.open = true; });
+})();

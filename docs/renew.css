@@ -446,3 +446,38 @@ body.rn #install-help{padding:0}
 .rn-pl-vol{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:#5fd68f}
 .rn-shot-song .rn-player{aspect-ratio:auto;padding:28px}
 @media (prefers-reduced-motion:reduce){.rn-pl-bar i{animation:none}}
+
+/* ── 12/11 검토 다듬기(사용자 "전부 고쳐줘") ── */
+/* 12월 무료 띠: 빨강 위 남색 글은 흐렸다(대비 3.8) → 흰 글 · 휴대폰은 한 줄 */
+body.rn .free-strip{color:#fff}
+body.rn .free-strip:focus-visible{outline-color:#fff}
+@media (max-width:600px){
+  body.rn .free-strip{flex-wrap:nowrap;min-height:44px;padding:6px 14px;font-size:14px;gap:8px}
+  body.rn .free-strip .bs-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.rn .free-strip .bs-tag{font-size:13px;padding:2px 8px}
+  body.rn .free-strip .bs-go{white-space:nowrap}
+}
+/* 누르는 칸 44px: 데모 [멈춤]·[재생], 머리줄 단추(손가락 화면), 자주 묻는 질문 글 속 링크 */
+.rn-pause{min-height:44px;min-width:56px}
+@media (pointer:coarse){
+  .rn-top .mk-auth .btn.line,.rn-top .header-get,.rn-webbot{min-height:44px}
+}
+.rn-faq .rn-folds a,.site-footer a{display:inline-block;padding:12px 0;margin:-12px 0}
+/* 첫 화면 채팅 데모: 맨 위 말풍선이 반쯤 잘려 보이지 않게 위쪽을 더 길게 흐리게 */
+.rn-feed{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 24px,#000 120px);mask-image:linear-gradient(to bottom,transparent 0,transparent 24px,#000 120px)}
+/* 이용권 상품 안내 접기(글은 그대로 — 휴대폰만 접혀 있음) */
+.g-fold{margin-top:12px}
+.g-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--dock);color:#fff;font-size:16px;font-weight:700;cursor:pointer;list-style:none}
+.g-fold>summary::-webkit-details-marker{display:none}
+.g-fold>summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.g-fold[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.g-fold>summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.g-fold[open]>summary{margin-bottom:20px}
+@media (min-width:901px){.g-fold[open]>summary{display:none}}
+/* 먼치킨 LIVE 탭: 아래 칸과 같은 그림을 두 번 보이지 않게 — 네 가지 한 줄 요약만 */
+.rn-live-pts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rn-live-pts li{display:grid;gap:4px;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--dock)}
+.rn-live-pts b{font-size:17px;color:#fff}
+.rn-live-pts span{font-size:15px;color:var(--mid)}
+#p-live{min-height:0}
+@media (max-width:900px){.rn-live-pts{grid-template-columns:repeat(2,minmax(0,1fr))}.rn-live-pts li{padding:14px}.rn-live-pts b{font-size:16px}.rn-live-pts span{font-size:14px}}
