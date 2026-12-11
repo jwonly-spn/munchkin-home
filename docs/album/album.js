@@ -1108,7 +1108,7 @@ function homeView() {
         h('div', { class: 'a-vs2' },
           h('figure', null, h('div', { class: 'a-vs-spoon' }, shot('spoon-post', 516, 586, '스푼 포스트 화면. 글 여러 줄 아래에 사진 두 장이 나란히 잘려 보여요.')),
             h('figcaption', null, h('b', { text: '스푼 포스트' }), h('span', { text: '사진 3장까지 · 잘려 보여요' }))),
-          h('figure', null, h('div', { class: 'rn-phone-in' }, shot('feed-mdc', 787, 1436, '추억앨범 피드의 게시물 예시. 왼쪽 스푼 포스트와 같은 글을 올린 모습이에요. MDC AWARDS 포스터가 자르지 않고 그대로 보이고, 아래에 하트와 글이 모두 보여요.')),
+          h('figure', null, h('div', { class: 'a-vs-card' }, shot('feed-mdc', 787, 1436, '추억앨범 피드의 게시물 예시. 왼쪽 스푼 포스트와 같은 글을 올린 모습이에요. MDC AWARDS 포스터가 자르지 않고 그대로 보이고, 아래에 하트와 글이 모두 보여요.')),
             h('figcaption', null, h('b', { text: '추억앨범' }), h('span', { text: '사진 10장까지 · 비율 그대로' })))))),
     // 4. 먼치킨 봇과 함께 쓰면 — 후원 → 박제판 칸에 닉네임 → 앨범 게시물(봇 features/firstboard.mjs) + 뽑기판 LIVE(pick.mjs)
     sec('auto', '',
@@ -1126,9 +1126,9 @@ function homeView() {
             h('div', { class: 'meta' }, h('b', { text: '12월 박제판' }), h('div', { class: 'bar' }, h('s')),
               h('span', { class: 'cnt' }, h('span', { class: 'b4', text: '3 / 8칸' }), h('span', { class: 'a5', text: '4 / 8칸' }))))),
             h('p', { text: '앨범에 올라가요' }))))),
-      // 뽑기판 예시 사진: 진짜 추억앨범 사이트를 숨은 창으로 열고 그 창 안에서만 지어낸 판·"먼치"로 바꿔 찍은 것(2026-11-23)
+      // 뽑기판 예시 사진(2026-12-12 다시 — 지원 님 "모바일처럼 보이게 한 예시 이미지중에 전혀 모바일 환경 같지 않은 비율"): 박제관 미리 보기(가짜 자료)를 390×844 휴대폰 크기로 찍음 · 지어낸 판·"먼치"·청취자A~ (기획\앨범도구새옷-20261212\도구\pick-shot.cjs)
       h('div', { class: 'sub-split sub-split-rev a-pick2' },
-        h('figure', { class: 'rn-mobile-view' }, h('div', { class: 'rn-phone-in' }, shot('pick-phone', 786, 1546, '휴대폰 화면 예시. 먼치 추억앨범 프로필 아래에 할로윈 100칸 뽑기가 LIVE로 떠 있고, 남은 칸과 상품마다 남은 수가 보여요.'))),
+        h('figure', { class: 'rn-mobile-view' }, h('div', { class: 'rn-phone-in' }, shot('pick-phone', 780, 1688, '휴대폰 화면 예시. 먼치 추억앨범 프로필 아래에 겨울 100칸 뽑기가 LIVE로 떠 있고, 상품마다 남은 수와 열린 칸·꽝이 보여요.'))),
         h('div', null,
           h('h3', { class: 'a-h3', text: '청취자가 뽑기판을 앨범에서 실시간으로 봐요' }),
           h('p', { class: 'rn-sub' }, brLines('먼치킨 봇에서 뽑기판을 시작하면 앨범 프로필 아래에 "지금 뽑기판 LIVE"가 떠요. 칸이 열릴 때마다 몇 초 안에 바뀌어요.')),

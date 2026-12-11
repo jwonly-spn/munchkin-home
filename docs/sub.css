@@ -147,8 +147,8 @@
 .a-flow-pic img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--line),0 10px 28px rgba(0,0,0,.08)}
 .a-flow-phone img{border:6px solid #16171a;border-radius:26px}
 .a-flow-win img{height:auto;max-height:100%;align-self:center}
-.a-flow-bg{align-items:center}
-.a-flow-bg img{width:calc(50% - 4px);height:auto;max-height:100%;object-fit:cover;border:4px solid #16171a;border-radius:18px}
+.a-flow-bg{height:auto;align-items:flex-start}
+.a-flow-bg img{width:calc(50% - 4px);height:auto;max-height:none;border-radius:10px}
 .a-flow b{display:flex;align-items:center;gap:10px;font-size:18px;letter-spacing:-.02em}
 .a-flow b::before{content:counter(fl);display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#16171a;color:#fff;font-size:14px;font-weight:800}
 .a-flow span{font-size:15px;line-height:1.6;color:var(--dim)}
@@ -159,8 +159,7 @@
 .a-vs2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
 .a-vs2 figure{margin:0;display:grid;gap:10px;min-width:0}
 .a-vs-spoon img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff}
-.a-vs2 .rn-phone-in{width:100%}
-.a-vs2 .rn-phone-in img{display:block;width:100%;height:auto}
+.a-vs-card img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff}
 .a-vs2 figcaption,.a-pick2 figcaption{display:grid;font-size:14px;line-height:1.5;color:var(--dim)}
 .a-vs2 figcaption b{font-size:16px;color:var(--text)}
 .album-page .sub-split .rn-points li{grid-template-columns:180px minmax(0,1fr)}
@@ -185,7 +184,7 @@
 .a-pick2{margin-top:72px}
 .a-pick2 .rn-mobile-view{justify-self:center;width:min(100%,280px);padding:0;background:none!important}
 .a-pick2 .rn-phone-in{width:100%}
-.a-pick2 .rn-phone-in img{display:block;width:100%;height:auto;aspect-ratio:786/1060;object-fit:cover;object-position:top}
+.a-pick2 .rn-phone-in img{display:block;width:100%;height:auto}
 .a-h3{font-size:22px;line-height:1.35;letter-spacing:-.03em;margin:36px 0 0}
 .a-pick2 .a-h3{margin-top:0}
 .a-link{margin-top:20px}
@@ -249,3 +248,17 @@ html:not(.in-app) .album-page .view-me .sect.narrow>.head::after{background-imag
 html:not(.in-app) .album-page .btn.line{box-shadow:inset 0 0 0 1px var(--frame);background:#fff;color:var(--text)}
 html:not(.in-app) .album-page .btn.line:hover{background:var(--dock-hi)}
 html:not(.in-app) .album-page .notice,html:not(.in-app) .album-page .pay-album{background:var(--rail);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+/* 휴대폰 틀은 진짜 휴대폰 비율(390×844)로 — 첫 화면 눌러 보는 앨범(12/12 지원 님 비율 말) */
+.album-page .a-hero2 .phone .scr{display:flex;flex-direction:column;aspect-ratio:390/844}
+.album-page .a-hero2 .phone .ab-view{flex:1 1 0;height:auto;min-height:0}
+/* 세 단계 제목 줄 맞추기: 그림은 아래로 붙이고 제목·설명은 같은 높이에서 시작 */
+@media (min-width:901px){
+  .a-flow>li{grid-template-rows:1fr auto auto}
+  .a-flow-pic{align-self:end;align-items:flex-end}
+  .a-flow-win img{align-self:flex-end}
+}
+/* 비율 검토 고침: 태블릿에서 배경 두 장이 글을 덮지 않게 · 휴대폰에선 조금 작게 · 첫 화면 휴대폰 속 사진도 비율 그대로(3:4) */
+@media (max-width:900px){.a-flow-bg{height:auto}}
+@media (max-width:720px){.a-flow-bg img{width:min(68%,240px)}}
+.album-page .a-hero2 .ab-photo{aspect-ratio:3/4}
+.album-page .a-hero2 .phone .scr .ab-photo img{object-position:50% 50%}
