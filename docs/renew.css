@@ -390,3 +390,43 @@ body.rn #install-help{padding:0}
 @media (max-width:720px){.rn-top .mk-auth .btn.line{min-height:44px}}
 .rn-pause{min-height:32px}
 .rn-pause::after{inset:-7px -4px}
+
+/* ── 2차 고침(12/11): 웹봇 단추 · 넓은 탭 칸(LIVE 예시 두 장 · 추억앨범 PC+휴대폰) · LIVE 예시 화면 ── */
+.rn-webbot{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 15px;border-radius:var(--r);background:var(--sig);color:#0d1f14;font-size:15px;font-weight:800;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+.rn-webbot:hover{filter:brightness(1.08)}
+.rn-webbot .ico{width:17px;height:17px;stroke-width:2.2}
+.rn-panel.rn-panel-wide{grid-template-columns:1fr;gap:30px;align-items:start}
+.rn-panel-wide .rn-say{max-width:720px}
+.rn-duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.rn-duo figure,.rn-album-view figure,.rn-shot{margin:0}
+.rn-duo img{display:block;width:100%;height:auto;border:1px solid #4a4f58;border-radius:var(--r);background:var(--pit)}
+.rn-duo figcaption,.rn-album-view figcaption{margin-top:10px;font-size:14.5px;font-weight:700;color:var(--mid);display:flex;align-items:center;gap:8px}
+.rn-duo figcaption::before,.rn-album-view figcaption::before{content:"";width:6px;height:6px;background:var(--sig);flex:none}
+.rn-album-view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,230px);gap:28px;align-items:end}
+.rn-browser{border:1px solid #4a4f58;border-radius:8px 8px var(--r) var(--r);background:#fff;overflow:visible}
+.rn-browser-bar{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;background:#33373e;border-radius:7px 7px 0 0}
+.rn-browser-bar i{width:9px;height:9px;border-radius:50%;background:#6b717c}
+.rn-browser-bar span{margin-left:10px;flex:1;max-width:320px;height:22px;display:flex;align-items:center;padding:0 10px;border-radius:11px;background:#1f2226;color:#c9ccd2;font-size:12.5px;font-weight:600}
+.rn-browser img{display:block;width:100%;height:auto}
+.rn-browser figcaption,.rn-phone figcaption{position:relative}
+.rn-browser figcaption{padding:10px 0 0;background:var(--rail);margin:0 -1px -1px;border-top:1px solid #4a4f58}
+.rn-phone-in{border:7px solid #0b0c0e;outline:1px solid #4a4f58;border-radius:30px;overflow:hidden;background:#fff}
+.rn-phone-in img{display:block;width:100%;height:auto}
+.rn-chat-long{justify-content:flex-start;max-height:520px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#4a4f58 transparent}
+.rn-shots{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px;align-items:start}
+.rn-shot .rn-win img{display:block;width:100%;height:auto}
+.rn-shot figcaption{margin-top:16px;display:grid;gap:6px}
+.rn-shot figcaption b{font-size:21px;letter-spacing:-.03em}
+.rn-shot figcaption span{font-size:16px;color:var(--mid)}
+.rn-shots-cap{margin-top:18px}
+@media (max-width:900px){
+  .rn-shots{grid-template-columns:1fr;gap:32px}
+}
+@media (max-width:720px){
+  .rn-webbot{min-height:44px;padding:0 12px;margin-left:auto}
+  .rn-webbot span{display:none}
+  .rn-duo{grid-template-columns:1fr;gap:22px}
+  .rn-album-view{grid-template-columns:1fr;gap:24px}
+  .rn-phone{width:min(64%,250px);margin-inline:auto!important}
+  .rn-chat-long{max-height:460px}
+}

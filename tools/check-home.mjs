@@ -126,6 +126,13 @@ for (const [rel, s] of [['index.html', html], ['renew.js', read('renew.js')], ['
   ok(order.every((x, i) => x > 0 && (i === 0 || x > order[i - 1])), '칸 순서: 핵심 기능 → 먼치킨 LIVE → 뽑기판 → 기본 기능 → 다른 봇 이어오기 → 카드 자동 결제 → 이용권 → 질문');
   ok(block(html, 'faq').includes('id="install-help"') && block(html, 'faq').includes('id="sure"'), '받을 때 경고(#install-help)와 결제 전 확인(#sure)은 자주 묻는 질문(#faq) 안에 있어야 해요');
   for (const bad of ['세금도 내요', '다른 봇들은']) ok(!html.includes(bad), `빼기로 한 글 "${bad}" 이 있으면 안 돼요`);
+  // 2차 고침(12/11): 머리줄 웹봇 단추 · 예시 이름은 청취자A~ · LIVE 예시 두 장 · 추억앨범 PC+휴대폰 사진 · 통장 예시 명령어 다섯
+  ok(/<header[\s\S]*?<a class="rn-webbot" href="bot\/">[\s\S]*?웹봇<span> 바로가기<\/span><\/a>[\s\S]*?<\/header>/.test(html), '머리줄에 [웹봇 바로가기] 단추(bot/)가 있어야 해요');
+  for (const [rel, t] of [['index.html', html], ['renew.js', read('renew.js')]]) for (const old of ['밤톨', '달무리', '별사탕', '구름빵', '모카', '어느 DJ']) ok(!t.includes(old), `${rel}: 예시 이름 "${old}" 대신 청취자A~ · DJ A 를 써요`);
+  for (const m of ['media/song-auto.webp', 'media/capture-auto.webp', 'media/album-pc.webp', 'media/album-phone.webp', 'media/livecall.mp4', 'media/livecall-poster.webp']) ok(html.includes(m) && fs.existsSync(path.join(DOCS, m)), `${m} 이 페이지와 폴더에 있어야 해요`);
+  const bankTab = (html.match(/id="p-bank"[\s\S]*?id="p-deck"/) || [''])[0];
+  for (const c of ['!실드', '!룰렛', '!뽑기', '!펀딩', '!메뉴']) ok(bankTab.split(c).length > 2, `통장 시스템 탭에 ${c} 예시가 있어야 해요`);
+  ok(html.includes('자동 신청곡 재생과 자동 박제 기능도 있어요.') && html.includes('먼치킨 봇을 완벽히 아는 AI 챗봇이 언제든 문의에 답해 드려요.'), '사용자가 정한 글(LIVE · AI 챗봇)이 있어야 해요');
   for (const t of ['입장 인사', '감사 인사', '단축 명령어', '후원 효과음', '후원 TTS', '애청지수', 'VIP 등급', '금지어 알림', '방송 요약 리포트', '운세·궁합']) ok(block(html, 'basic').includes(`<li>${t}</li>`), `기본 기능에 "${t}" 이 있어야 해요`);
   for (const t of ['에디봇', 'ZIZI', '에디냥']) ok(block(html, 'move').includes(`<b>${t}</b>`), `다른 봇 이어오기에 "${t}" 이 있어야 해요`);
 }

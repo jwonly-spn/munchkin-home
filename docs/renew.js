@@ -6,23 +6,28 @@
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
   // ── ① 첫 화면 채팅 ──
-  // who: bot = 먼치킨(매니저) · dj = 먼치 · 그 밖 = 청취자 · st = 상황 설명(채팅이 아님)
-  const P = { dj: ['먼치', 'rn-c0', 'DJ'], a1: ['밤톨', 'rn-c1'], a2: ['달무리', 'rn-c2'], a3: ['별사탕', 'rn-c3'], a4: ['구름빵', 'rn-c6'], a5: ['모카', 'rn-c5'] };
+  // who: bot = 먼치킨(매니저) · dj = DJ · 그 밖 = 청취자A~E · st = 상황 설명(채팅이 아님)
+  const P = { dj: ['DJ', 'rn-c0', 'DJ'], a1: ['청취자A', 'rn-c1', 'A'], a2: ['청취자B', 'rn-c2', 'B'], a3: ['청취자C', 'rn-c3', 'C'], a4: ['청취자D', 'rn-c6', 'D'], a5: ['청취자E', 'rn-c5', 'E'] };
+  // 통장 한 바퀴(실드 · 룰렛 · 뽑기판 · 펀딩 · 메뉴판) → 게임 → 신청곡. 룰렛·뽑기·펀딩·메뉴 내용은 DJ가 미리 정해 둔 것(예시).
   const SCRIPT = [
-    ['st', '달무리가 100스푼을 후원해요'],
-    ['bot', '🏦 달무리님 100스푼 자동 입금!\n💰 잔액 100스푼\n⏰ 이번 방송 안에 안 쓰면 삭제돼요!\n👉 !실드 명령어로 바로 사용하실 수 있어요.'],
-    ['a2', '!실드 +100'],
+    ['st', '청취자A가 100스푼을 후원해요'],
+    ['bot', '🏦 청취자A님 100스푼 자동 입금!\n💰 잔액 100스푼\n⏰ 이번 방송 안에 안 쓰면 삭제돼요!\n👉 !실드 명령어로 바로 사용하실 수 있어요.'],
+    ['a1', '!실드 +100'],
     ['bot', '✅ 실드 +100 적용\n💸 통장 100스푼 차감\n🛡 현재 실드: 100\n🏦 보유 잔액: 0스푼'],
+    ['a2', '!룰렛 3'],
+    ['bot', '🎯 청취자B님의 기본 룰렛 결과\n1. 노래 한 곡\n2. 꽝\n3. 애교 한 번\n🎟 잔여 기본 룰렛권 0장\n🏦 통장 90스푼 사용 (3회 × 30)\n💰 남은 통장 10스푼'],
+    ['a3', '!뽑기 13'],
+    ['bot', '🎁 13번 칸 · 청취자C님\n🎉 2등 당첨!\n🎁 복권 2장\n🏦 통장 −30스푼 (남은 510스푼)\n📋 남은 칸 22\n🏆 남은 당첨 5'],
+    ['a4', '!펀딩 +100'],
+    ['bot', '✅ 새 마이크 +100 적용\n💸 통장 100스푼 차감\n🎯 현재 새 마이크: 3,100\n🏦 보유 잔액: 0스푼'],
+    ['a5', '!메뉴 1'],
+    ['bot', '🍽 노래 한 곡 사용 완료\n💸 100스푼 차감\n🏦 현재 통장 0스푼'],
     ['dj', '!초성퀴즈'],
     ['bot', '🔤 초성퀴즈 시작!\n1/5 [동물] ㄱㅇㅇ\n👉 정답을 채팅으로 적어 주세요\n🎁 복권 1장'],
-    ['a4', '고양이'],
-    ['bot', '🎉 정답! 구름빵님이 맞혔어요\n✅ 고양이\n🎟 구름빵님 복권 1장 지급! (보유 1장)'],
+    ['a1', '고양이'],
+    ['bot', '🎉 정답! 청취자A님이 맞혔어요\n✅ 고양이\n🎟 청취자A님 복권 1장 지급! (보유 1장)'],
     ['a3', '!신청곡 별빛밴드 - 밤하늘 산책'],
     ['bot', '🎵 1번째로 받았어요\n별빛밴드 - 밤하늘 산책'],
-    ['a5', '!뽑기 13'],
-    ['bot', '🎁 13번 칸 · 모카님\n🎉 2등 당첨!\n🎁 복권 2장\n🏦 통장 −30스푼 (남은 510스푼)\n📋 남은 칸 22\n🏆 남은 당첨 5'],
-    ['a1', '!가위바위보 바위'],
-    ['bot', '✊ 밤톨님 바위 vs 봇 가위 ✌️\n🎉 이겼어요!'],
   ];
   const row = ([who, text]) => {
     if (who === 'st') return el('p', 'rn-st', text);
@@ -32,9 +37,9 @@
       const w = el('p', 'rn-who', '먼치킨'); w.append(el('span', '', '매니저'));
       body.append(w, el('p', 'rn-bub', text)); m.append(i, body); return m;
     }
-    const [name, color, role] = P[who];
-    const av = el('span', 'rn-av ' + color, name.charAt(0)); av.setAttribute('aria-hidden', 'true');
-    const w = el('p', 'rn-who', name); if (role) w.append(el('span', 'rn-dj', role));
+    const [name, color, mark] = P[who];
+    const av = el('span', 'rn-av ' + color, mark); av.setAttribute('aria-hidden', 'true');
+    const w = el('p', 'rn-who', name);
     body.append(w, el('p', 'rn-bub', text)); m.append(av, body); return m;
   };
   const feed = document.getElementById('feed'), pauseBtn = document.getElementById('feed-pause');
