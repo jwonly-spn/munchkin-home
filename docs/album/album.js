@@ -851,10 +851,9 @@ function paint() {
   if (HOME) { paintHome(); return; }
   // 모양만: 어느 화면인지 CSS 가 알게 이름을 적어 둔다(view-home · view-apply · view-me · view-app · view-life)
   const name = S.view === 'app' ? 'app' : S.view === 'apply' || S.view === 'life' || (S.view === 'me' && S.session) ? S.view : 'home';
-  // 처음 화면만 먼치킨.com 첫 페이지와 같은 옷(../home.css 는 body.home 아래에만 걸려요 — 신청·내 정보·인생게임 화면은 그대로)
-  document.body.classList.toggle('home', name === 'home');
+  document.body.classList.toggle('a-home', name === 'home');   // 2026-12-12 새 옷: 예전 body.home(../home.css·site.css .home) 대신
   const main = h('main', { class: 'page view-' + name, id: 'main' }, viewBody());
-  app.replaceChildren(topbar(), main, footer());
+  app.replaceChildren(...(inApp() ? [] : [h('a', { class: 'skip', href: '#main' }, '본문으로 바로 가기')]), topbar(), main, footer());
   breakSentences(main);
 }
 function viewBody() {
@@ -903,27 +902,26 @@ function topbar() {
   // 먼치킨 안의 카카오 로그인 창: 이름표만(다른 화면으로 가는 단추 없음)
   if (inApp()) return h('header', { class: 'top on-night' }, h('div', { class: 'wrap top-in' },
     h('span', { class: 'brand' }, h('img', { src: '../mk-logo-white.svg', alt: '', width: '30', height: '30' }), h('span', null, '먼치킨 ', h('em', { text: '로그인' })))));
-  // 머리줄(2026-11-28 밤 사용자 "응 맞춰줘"): 먼치킨.com 첫 페이지·/tools 와 같은 메인 메뉴 —
-  //  이용권 구매 · 유용한 도구 · 추억앨범(지금 이 페이지) · 키우기(www.키우기.com) · 로그인·회원가입(로그인했으면 내 정보) · 무료 받기.
-  //  모양은 ../site.css .site-header·../pay.css .mk-auth 그대로(휴대폰에선 "이용권 · 도구 · 추억앨범 · 키우기", 무료 받기는 숨음).
+  // 머리줄(2026-12-12 새 옷): 먼치킨.com 첫 페이지와 같은 밝은 머리줄(../renew.css .rn-top) —
+  //  이용권 · 도구 · 추억앨범(지금 이 페이지) · 키우기(새 창) · 먼치킨 모바일 · 로그인·회원가입(로그인했으면 내 정보) · PC 먼치킨 받기(첫 페이지 받기 칸으로).
   //  인생게임 화면에서 로그인하면 그 화면으로 돌아와요(S.next). [추억앨범]은 이 페이지 처음 화면으로(프로그램 로그인 화면이면 그 표시를 지우고).
   const keepNext = () => { if (S.view === 'life') S.next = S.view; };
   const auth = S.session && S.me
     ? h('button', { class: 'btn line sm', type: 'button', text: '내 정보', onclick: () => go('me') })
     : [h('button', { class: 'btn line sm', type: 'button', text: '로그인', onclick: () => { keepNext(); openSheet('login'); } }),
       h('button', { class: 'btn line sm join', type: 'button', text: '회원가입', onclick: () => { keepNext(); openSheet('signup'); } })];
-  return h('header', { class: 'site-header top on-night' }, h('div', { class: 'wrap header-in' },
-    h('a', { class: 'brand', href: '../' }, h('img', { src: '../mk-logo-white.svg', alt: '', width: '34', height: '34' }), '먼치킨'),
-    h('nav', { 'aria-label': '주 메뉴' },
-      // [이용권 구매]: 이 페이지에도 이용권 칸이 있으니 첫 페이지로 넘기지 않고 이 페이지 이용권 칸으로(2026-11-28 흐름 점검)
+  return h('header', { class: 'rn-top top' }, h('div', { class: 'rn-wrap rn-top-in' },
+    h('a', { class: 'rn-logo', href: '../' }, h('img', { src: '../mk-logo.svg', alt: '', width: '32', height: '32' }), '먼치킨'),
+    h('nav', { class: 'rn-menu', 'aria-label': '주 메뉴' },
+      // [이용권]: 이 페이지에도 이용권 칸이 있으니 첫 페이지로 넘기지 않고 이 페이지 이용권 칸으로(2026-11-28 흐름 점검)
       //  신청·내 정보 화면이면 처음 화면으로 돌아와 이용권 칸으로 · 프로그램 로그인 화면(app)이면 예전처럼 첫 페이지 이용권 칸
       h('a', { href: '../#pay', onclick: (e) => {
         if (S.view === 'app') return;
         e.preventDefault();
         if (S.view !== 'home') go('home');
         setTimeout(() => { $('#pay')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); $('#pay-title')?.focus({ preventScroll: true }); }, 60);
-      } }, '이용권', h('span', { class: 'nav-long nav-after', text: '구매' })),
-      h('a', { href: '../tools/' }, h('span', { class: 'nav-long', text: '유용한 ' }), '도구'),
+      } }, '이용권'),
+      h('a', { href: '../tools/' }, '도구'),
       h('a', { href: './', 'aria-current': 'page', onclick: (e) => {
         e.preventDefault();
         if (S.view === 'app') { S.app = ''; S.appDone = ''; try { history.replaceState(null, '', location.pathname); } catch { /* 그대로 */ } }
@@ -931,24 +929,28 @@ function topbar() {
       } }, '추억앨범'),
       // 키우기.com 에는 먼치킨.com 으로 돌아오는 길이 없어 새 창으로(디스코드·약관처럼 — 2026-11-28 흐름 점검)
       h('a', { href: 'https://www.xn--ok0bp87bn6g.com/', target: '_blank', rel: 'noopener' }, '키우기', h('span', { class: 'sr', text: '(새 창)' }))),
+    h('a', { class: 'rn-webbot', href: '../bot/' }, h('span', { text: '먼치킨 ' }), '모바일'),
     h('div', { class: 'mk-auth' }, auth),
-    h('a', { class: 'btn main sm header-get', href: '../#get', text: '무료 받기' })));
+    h('a', { class: 'btn main sm header-get', href: '../#get', text: 'PC 먼치킨 받기' })));
 }
 function footer() {
   if (inApp()) return h('footer', { class: 'foot' }, h('div', { class: 'wrap' },
     h('p', { class: 'muted small', text: '먼치킨 프로그램의 로그인 창이에요. 로그인하면 이 창은 저절로 닫혀요.' }),
     h('p', { class: 'muted small', text: '먼치킨과 추억앨범은 스푼(Spoon)이 만든 서비스가 아니고, 스푼과 제휴 관계도 아니에요.' })));
-  return h('footer', { class: 'foot' }, h('div', { class: 'wrap' },
-    h('p', { class: 'foot-links' },
-      h('a', { href: TERMS, target: '_blank', rel: 'noopener', text: '이용약관' }), ' · ',
-      h('a', { href: PRIVACY, target: '_blank', rel: 'noopener', text: '개인정보처리방침' }), ' · ',
-      h('a', { href: '../', text: '먼치킨 첫 화면' })),
-    h('p', { class: 'muted small', text: '먼치킨과 추억앨범은 스푼(Spoon)이 만든 서비스가 아니고, 스푼과 제휴 관계도 아니에요.' }),
-    // 운영자 사업자 정보 — 평소엔 접어 두고 누르면 펼침(추억앨범 사이트와 같게)
+  // 바닥(2026-12-12 새 옷): 첫 페이지와 같은 .site-footer
+  const out = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text, h('span', { class: 'sr', text: '(새 창)' }), icon('ext'));
+  return h('footer', { class: 'site-footer' }, h('div', { class: 'wrap' },
+    h('div', { class: 'footer-top' },
+      h('a', { class: 'brand', href: '../' }, h('img', { src: '../mk-logo.svg', alt: '', width: '26', height: '26' }), '먼치킨'),
+      h('nav', { class: 'footer-links', 'aria-label': '바닥 메뉴' }, out(TERMS, '이용약관'), out(PRIVACY, '개인정보처리방침'), out('https://discord.gg/XjfyZDfBtW', '디스코드'))),
+    S.view === 'home' ? h('p', { class: 'h-foot-note' }, brLines('화면 속 이름과 글은 모두 지어낸 예시예요. 스푼 포스트 사진만 한이준 실제 포스트예요.')) : null,
+    h('p', { class: 'indep' }, '먼치킨과 추억앨범은 스푼(Spoon)이 만든 서비스가 아니며, 스푼과 ', h('span', { class: 'nw', text: '제휴 관계가' }), ' 없는 독립 서비스예요.'),
+    // 운영자 사업자 정보 — 평소엔 접어 두고 누르면 펼침
     h('details', { class: 'foot-biz' },
       h('summary', { text: '사업자 정보' }),
-      h('p', { text: '뉴비랩 (NEWVIE Lab) · 대표 이지원 · 사업자등록번호 748-15-02934 · 통신판매업 신고번호 제2026-대구수성구-1478호' }),
-      h('p', { text: '대구광역시 수성구 동대구로 336 · 전화번호 0505-008-0032 · likegorogoro@naver.com' }))));
+      h('p', null, ['뉴비랩 (NEWVIE Lab)', '대표 이지원', '사업자등록번호 748-15-02934', '통신판매업 신고번호 제2026-대구수성구-1478호'].map((t) => h('span', { text: t }))),
+      h('p', null, ['대구광역시 수성구 동대구로 336', '전화번호 0505-008-0032', 'likegorogoro@naver.com'].map((t) => h('span', { text: t })))),
+    h('p', { class: 'copyright', text: '© MUNCHKIN · 작은 친구, 더 즐거운 방송.' })));
 }
 const sectionHead = (eyebrow, title, lead) => h('div', { class: 'head' }, eyebrow ? h('p', { class: 'eyebrow', text: eyebrow }) : null, h('h2', { text: title }), lead ? h('p', { class: 'lead', text: lead }) : null);
 // 추억앨범 베타(2026-11-05 사용자 "추억앨범은 아직 다른 디제이들은 이용할 수 없어 — 베타테스트 중이라 추후 공개 예정 · 미리보기 버튼 → 한이준.com"):
@@ -1017,146 +1019,167 @@ function showBundle() {
 }
 // 추억앨범만 한 달 값(서버 가격을 받았으면 그것으로)
 const albumMonth = () => { const p = (S.session ? S.info : S.pub)?.prices?.album; return Number(p) > 0 ? Number(p) : 3000; };
-// 처음 화면 = 추억앨범 상품 페이지(2026-11-28 밤 새 흐름 — 먼치킨.com 첫 페이지 「시안 D」와 같은 방식, 사용자 "추억앨범 칸이나 유용한 도구 칸도 같은 맥락으로").
-//  장면마다 제목 → 그림이나 실제 화면 하나 → 글 한 줄. 자세한 건 접기로. 옷은 첫 페이지 것(../home.css 의 h- 이름 — 이 화면일 때만 body 에 home 을 붙여요, paint()).
-//  바탕 = 밤(첫 화면 · 눌러 보는 앨범) → 흰(포스트 비교 · 댓글 · 악플 · 이것도) → 밤(먼치킨 봇과 함께 쓰면 — 봇 이야기는 여기에만) → 흰(이용권 · 결제 전 확인) → 크림(만드는 법 · 질문) → 밤(마지막).
+// 처음 화면 = 추억앨범 상품 페이지(2026-12-12 새 옷 — 지원 님 "유용한 도구 탭이랑 추억앨범 탭도 먼치킨.com 메인 디자인이랑 같이, 이번에 업데이트 된 기능들 까지 상세 설명에 넣어서").
+//  옷은 첫 페이지와 같은 밝은 옷(../renew.css 의 rn- 이름 + ../sub.css). 흐름: 첫 화면(눌러 보는 앨범) → 상태 줄 → 편지함(12/9 새로) → 스푼 포스트 vs 추억앨범
+//   → 먼치킨 봇과 함께 쓰면(최초 박제판 저절로 · 뽑기판 LIVE) → 댓글·악플 → 이것도 → 세 단계 → 이용권 → 자주 묻는 질문 · 결제 전에 확인 → 마지막.
+//  글은 확인한 것만: 편지함 = 봇 소식 0.24.17 · 박제관 bakje-letter · 12월 무료 = bakje-billing v22 · 나머지는 예전 글 그대로(박제관 app.js · 봇 firstboard.mjs·pick.mjs).
 //  결제·로그인·12월 무료 만들기·엠베서더 동작(payBox · freeCta · freeStrip · 신청 단추)은 그대로. 다시 그려도(paint) 고른 탭·하트·펼친 칸은 그대로.
 const FAQ_OPEN = new Set();
+const chk = () => { const el = icon('check'); el.setAttribute('class', 'ico'); return el; };
 function homeView() {
   const mine = S.session && S.info?.albums?.length ? S.info.albums : null;
   if (S.session && !S.info) ensureInfo();
   const beta = albumBeta() && !mine;
   const month = won(albumMonth());
-  const EXAMPLE = '예시 화면이에요. 이름은 지어낸 거예요.';
   const applyBtn = (cls) => h('button', { class: cls, type: 'button', onclick: () => go('apply') }, icon('album'), mine ? '연장·신청하기' : '추억앨범 신청하기');
-  const cta = (cls = 'btn main dl') => (beta ? previewLink(cls) : applyBtn(cls));
-  // 12월 무료 큰 칸(옛 베타 모집 칸 자리 — 2026-12-09): 첫 화면 제목·한 줄 바로 아래
+  const cta = (cls = 'rn-btn rn-btn-pc') => (beta ? previewLink(cls) : applyBtn(cls));
   const freeBox = mine ? null : freeCta();
-  const previewMore = () => h('a', { class: 'h-more', href: PREVIEW_URL, target: '_blank', rel: 'noopener' }, '한이준 추억앨범 미리 보기', h('span', { class: 'sr', text: '(새 창)' }));
-  const scene = (id, cls, ...kids) => h('section', { class: ('h-scene ' + cls).trim(), id, 'aria-labelledby': id + '-t' }, h('div', { class: 'wrap' }, kids));
-  const head = (id, title, eye) => h('div', { class: 'h-head' }, eye ? h('p', { class: 'h-eye', text: eye }) : null, h('h2', { id: id + '-t' }, title));
+  const previewBtn2 = () => h('a', { class: 'rn-btn rn-btn-ph', href: PREVIEW_URL, target: '_blank', rel: 'noopener' }, '한이준 추억앨범 미리 보기', h('span', { class: 'sr', text: '(새 창)' }), icon('ext'));
+  const sec = (id, cls, ...kids) => h('section', { class: ('rn-sec sub-sec ' + cls).trim(), id, 'aria-labelledby': id + '-t' }, h('div', { class: 'rn-wrap' }, kids));
+  const head = (id, tag, title, sub) => h('div', { class: 'sub-head' }, tag ? h('p', { class: 'rn-tag', text: tag }) : null, h('h2', { id: id + '-t' }, title), sub ? h('p', { class: 'rn-sub' }, brLines(sub)) : null);
   const two = (a, b) => [a, h('br'), b];
-  const tick = (b, span, soon) => h('li', { class: soon ? 'a-soon' : null }, h('div', null, h('b', null, b, soon ? h('span', { class: 'a-soon-tag', text: soon }) : null), h('span', null, brLines(span))));
-  const step = (b, span) => h('li', null, h('div', null, h('b', { text: b }), h('span', null, brLines(span))));
+  const point = (b, span, chip) => h('li', null, h('b', null, b, chip || null), h('span', null, brLines(span)));
+  const newChip = (t = '새로') => h('span', { class: 'sub-chip', text: t });
   const card = cardCanPay();
   const faqs = [...(beta ? [['지금 신청할 수 있나요?', '아직은 베타 테스트 중이라 신청을 받지 않아요. 추후 공개할 예정이에요. 어떤 모습인지는 한이준 추억앨범(한이준.com)에서 미리 볼 수 있어요.']] : []),
-    ['휴대폰만 있어도 되나요?', '네. 가입과 신청, 글 올리기까지 휴대폰에서 다 할 수 있어요. 먼치킨 계정으로 로그인만 하면 돼요.'],
-    ['먼치킨 프로그램을 안 써도 되나요?', '네. 추억앨범만 신청해도 돼요. 먼치킨 봇을 함께 쓰면 최초 박제판이 저절로 올라가고, 뽑기판도 앨범에서 실시간으로 보여요.'],
-    ['주소는 어떻게 정하나요?', '신청할 때 주소 이름을 적어요. 밤톨이라고 적으면 밤톨.먼치킨.com이 돼요. 이미 쓰는 이름이면 다른 이름으로 정해요.'],
+    ['휴대폰만 있어도 되나요?', '네, 가입과 신청, 글 올리기까지 휴대폰에서 다 할 수 있어요. 먼치킨 계정으로 로그인만 하면 돼요.'],
+    ['먼치킨 프로그램을 안 써도 되나요?', '네, 추억앨범만 신청해도 돼요. 먼치킨 봇을 함께 쓰면 최초 박제판이 저절로 올라가고, 뽑기판도 앨범에서 실시간으로 보여요.'],
+    ['주소는 어떻게 정하나요?', '신청할 때 주소 이름을 적어요. 먼치라고 적으면 먼치.먼치킨.com이 돼요. 이미 쓰는 이름이면 다른 이름으로 정해요.'],
     ['청취자도 가입해야 하나요?', '앨범은 누구나 볼 수 있어요. 댓글을 달 때만 가입하면 돼요.'],
+    ['편지는 언제 받고, 언제 지워지나요?', '편지는 DJ가 방송 중일 때만 받아요. 방송이 끝나면 저절로 지워져요. 로그인한 사람만 받을지, 누구나 받을지는 DJ가 편지함 설정에서 정해요.'],
     ['먼치킨 프로그램과는 어떻게 이어지나요?', '먼치킨에서 같은 먼치킨 계정으로 로그인하면 저절로 이어져요. 앨범이 생길 때 그 계정으로 로그인한 먼치킨이 있으면 그것도 바로 이어져요.'],
     ['이용 기간이 끝나면 앨범은 어떻게 되나요?', '앨범은 그대로 남고 보기만 할 수 있어요. 새 글 올리기와 저절로 올리기는 멈춰요.']];
+  const folds = (list, openSet) => h('div', { class: 'rn-folds' }, list.map(([q, a], i) => {
+    const key = typeof q === 'string' ? q : i;
+    const d = h('details', null, h('summary', { text: q }), h('p', null, typeof a === 'string' ? brLines(a) : a));
+    d.open = openSet.has(key);
+    d.addEventListener('toggle', () => { if (d.open) openSet.add(key); else openSet.delete(key); });
+    return d;
+  }));
   return [
     freeStrip(),
-    mine ? h('section', { class: 'mine-strip on-night' }, h('div', { class: 'wrap mine-row' }, mine.map(albumMini))) : null,
-    // 밤: 첫 화면 — 눌러 보는 앨범이 그림
-    h('div', { class: 'night h-zone' },
-      h('section', { class: 'h-hero a-hero', 'aria-labelledby': 'a-title' }, h('div', { class: 'wrap' },
-        h('div', { class: 'h-copy' },
-          h('p', { class: 'h-kicker' }, h('i', { class: 'h-dot', 'aria-hidden': 'true' }), beta ? '먼치킨 추억앨범 · 베타 테스트 중' : '먼치킨 추억앨범 · 휴대폰만 있어도 돼요'),
-          h('h1', { id: 'a-title' }, h('span', { text: '방송의 추억을' }), h('span', { class: 'h-name', text: '나만의 앨범으로' })),
-          h('p', { class: 'h-one a-lead' }, brLines('박제판과 일상 사진을 인스타그램처럼 모아 두는 나만의 사이트예요.')),
-          freeBox),
-        albumDemo(),
-        h('div', { class: 'h-get-box' },
-          cta(freeBox ? 'btn line dl' : 'btn main dl'),
-          h('p', { class: 'h-small' }, beta ? brLines(BETA_TEXT) : ['먼치킨 PLUS 추억앨범 ', h('b', { text: `한 달 ${month}` }), '부터 · 주소는 ', h('b', { class: 'nobr', text: '내이름.먼치킨.com' })]),
-          beta ? null : previewMore())))),
-    // 흰: 따져 보는 구간
-    h('div', { class: 'h-zone h-paper' },
-      // 스푼 포스트 vs 추억앨범(사용자 말 그대로의 불편 — 새 주장은 넣지 않는다)
-      scene('post', '',
-        head('post', two('스푼 포스트,', '불편하지 않으셨나요?')),
-        h('div', { class: 'h-pic a-vs' },
+    mine ? h('section', { class: 'mine-strip' }, h('div', { class: 'rn-wrap mine-row' }, mine.map(albumMini))) : null,
+    // 1. 첫 화면 — 글 + 눌러 보는 앨범
+    h('section', { class: 'rn-hero sub-hero a-hero2', 'aria-labelledby': 'a-title' }, h('div', { class: 'rn-wrap sub-split' },
+      h('div', { class: 'sub-hero-copy' },
+        h('p', { class: 'rn-onair', text: beta ? '먼치킨 추억앨범 · 베타 테스트 중' : '먼치킨 추억앨범 · 휴대폰만 있어도 돼요' }),
+        h('h1', { id: 'a-title' }, '방송의 추억을,', h('br'), '나만의 앨범으로.'),
+        h('p', { class: 'rn-lead' }, brLines('박제판과 일상 사진을 인스타그램처럼 모아 두는 나만의 사이트예요.'), h('br', { class: 'br-s' }), '주소는 ', h('b', { class: 'nw', text: '내이름.먼치킨.com' }), '이에요.'),
+        freeBox,
+        h('div', { class: 'rn-cta' }, cta(freeBox ? 'rn-btn rn-btn-ph' : 'rn-btn rn-btn-pc'), beta ? null : previewBtn2()),
+        h('p', { class: 'rn-mini' }, beta ? brLines(BETA_TEXT) : ['먼치킨 PLUS 추억앨범 ', h('b', { text: `한 달 ${month}` }), '부터예요.'])),
+      albumDemo())),
+    h('div', { class: 'rn-status' }, h('div', { class: 'rn-wrap rn-status-in' },
+      h('ul', { 'aria-label': '추억앨범 한눈에' }, [freeOn() ? '12월 31일까지 누구나 무료' : '내이름.먼치킨.com 주소', '사진 10장까지 · 비율 그대로', '사진 넣는 편지함'].map((t) => h('li', null, chk(), t))))),
+    // 2. 편지함(2026-12-09 새로 — 봇·송출 0.24.17 · 박제관 bakje-letter: 사진 1장 · 글 300자 TEXT_MAX · 방송 중에만 · 끝나면 지움)
+    //  2026-12-12 지원 님 "스푼의 편지함은 사진도 못넣고 글자수 제한도 작은데 우리는 사진도 넣을 수 있고 글자수 제한도 널널하고 송출 프로그램과 함께 쓰면 배사로도 바로 변경가능하다 … 예시 이미지들과 함께 어필하자"
+    //  스푼 편지함 글자 수는 확인하지 못해 숫자를 쓰지 않는다(사진을 못 넣는 것만 — 기획\추억앨범편지함-20261209\설계.md).
+    //  사진: 기획\추억앨범편지함-20261209\사진(사이트 쓰기 창 · 송출 시험 창 목록 · [배경으로]가 만든 배경 그림 두 장) — 이름은 지어낸 것.
+    sec('letter', '',
+      head('letter', '12월 새 기능 · 추억앨범 편지함', two('사진 한 장과 긴 사연이,', '방송 배경이 돼요.'), '청취자가 내 앨범에서 사진 한 장과 글 300자까지 보내요. 먼치킨 LIVE와 함께 쓰면 [배경으로] 한 번에 방송 배경 사진(배사)이 바뀌어요.'),
+      h('ul', { class: 'a-vsl', 'aria-label': '편지함 비교' },
+        h('li', null, h('b', { text: '스푼 편지함' }), h('span', { text: '글만 보낼 수 있어요' })),
+        h('li', { class: 'on' }, h('b', { text: '추억앨범 편지함' }), h('span', { text: '사진 한 장 + 글 300자 · 배경으로 바로' }))),
+      h('ol', { class: 'a-flow' },
+        h('li', null, h('div', { class: 'a-flow-pic a-flow-phone' }, shot('letter-phone', 390, 844, '휴대폰의 편지 보내기 창. 보내는 이름(먼치킨 닉네임·익명·직접 쓰기), 사진 한 장, 글 칸(39/300), 편지지 색과 보내기 단추가 있어요.')),
+          h('b', { text: '청취자는 앨범에서 보내요' }), h('span', null, brLines('사진 한 장과 글 300자까지예요. 이름은 닉네임·익명·직접 쓰기 중에 골라요.'))),
+        h('li', null, h('div', { class: 'a-flow-pic a-flow-win' }, shot('letter-list', 472, 551, '먼치킨 LIVE 왼쪽 편지함 칸. 추억앨범 편지함 탭에 새 편지 2통 표시가 있고, 편지마다 사진·이름·글 첫 줄·받은 시각이 보여요.')),
+          h('b', { text: 'DJ는 먼치킨 LIVE에서 받아요' }), h('span', null, brLines('방송 화면 옆 편지함에 바로 들어와요. 새 편지는 숫자로 알려 줘요.'))),
+        h('li', null, h('div', { class: 'a-flow-pic a-flow-bg' },
+            shot('letter-bg-photo', 540, 960, '[배경으로]를 누르면 만들어지는 방송 배경 첫 장. 청취자가 보낸 밤하늘 사진이 세로 화면을 채우고, 왼쪽 위에 "먼치님이 보낸 사진" 이름표가 있어요.'),
+            shot('letter-bg-text', 540, 960, '방송 배경 둘째 장. 분홍 편지지에 "먼치님의 편지" 제목과 사연 네 줄, 오른쪽 위에 보낸 사진이 작게 붙어 있어요.')),
+          h('b', { text: '[배경으로] 한 번이면 배사로' }), h('span', null, brLines('사진과 함께 글이 길면 두 장으로 만들어요. [다음 장]으로 넘기고, 다 보면 [원래 배경으로]를 눌러요.')))),
+      h('ul', { class: 'sub-grid', 'aria-label': '편지함 알아 둘 것' },
+        point('방송 중에만 받아요', '방송이 끝나면 편지는 저절로 지워져요.'),
+        point('받을 사람은 DJ가 정해요', '로그인한 사람만, 또는 누구나 받을지 편지함 설정에서 골라요.'),
+        point('휴대폰으로 방송해도 돼요', '추억앨범에서 [사진 저장]을 누르면 사진첩에 들어가요. 스푼 앱에서 배경으로 골라요.'),
+        point('채팅 !편지', '청취자가 !편지 를 치면 봇이 편지함 주소를 알려 줘요.')),
+      h('p', { class: 'rn-mini' }, brLines('배경으로 바로 바꾸기는 먼치킨 LIVE(PC 방송)에서 돼요. 화면 속 이름과 글은 지어낸 예시예요.'))),
+    // 3. 스푼 포스트 vs 추억앨범(사용자 말 그대로의 불편 — 새 주장은 넣지 않는다)
+    sec('post', 'sub-alt',
+      h('div', { class: 'sub-split' },
+        h('div', null,
+          head('post', '', two('스푼 포스트,', '불편하지 않으셨나요?'), '홍보글은 스푼 포스트에, 일상과 박제판은 추억앨범에.'),
+          h('ul', { class: 'rn-points' },
+            point('사진 10장까지', '스푼 포스트는 3장까지예요.'),
+            point('비율 그대로', '사진을 자르지 않고 그대로 보여 줘요.'),
+            point('내 이름 주소', '내이름.먼치킨.com 하나로 모든 추억을 모아요.')),
+          h('p', { class: 'rn-mini' }, brLines('왼쪽은 한이준 실제 포스트, 오른쪽은 같은 글을 올린 예시 화면이에요.'))),
+        h('div', { class: 'a-vs2' },
           h('figure', null, h('div', { class: 'a-vs-spoon' }, shot('spoon-post', 516, 586, '스푼 포스트 화면. 글 여러 줄 아래에 사진 두 장이 나란히 잘려 보여요.')),
             h('figcaption', null, h('b', { text: '스푼 포스트' }), h('span', { text: '사진 3장까지 · 잘려 보여요' }))),
-          h('figure', null, h('div', { class: 'phone' }, shot('feed-mdc', 787, 1436, '추억앨범 피드의 게시물 예시. 왼쪽 스푼 포스트와 같은 글을 올린 모습이에요. MDC AWARDS 포스터가 자르지 않고 그대로 보이고, 아래에 하트와 글이 모두 보여요.')),
-            h('figcaption', null, h('b', { text: '추억앨범' }), h('span', { text: '사진 10장까지 · 비율 그대로' })))),
-        h('div', { class: 'h-tail' },
-          h('p', { class: 'h-one' }, '홍보글은 스푼 포스트에, ', h('b', { text: '일상과 박제판은 추억앨범에' }), '.'),
-          h('p', { class: 'h-small' }, brLines('왼쪽은 한이준 실제 포스트, 오른쪽은 같은 글을 올린 예시 화면이에요.')))),
-      // 댓글: 청취자도, 다른 DJ도(표시는 서버 bakje-social 이 정함 — 박제관 app.js ROLE_ICON)
-      scene('talk', '',
-        head('talk', two('청취자도, 다른 DJ도', '댓글을 달아요')),
-        h('figure', { class: 'h-pic a-talk' },
-          h('div', { class: 'sheet' },
-            h('div', { class: 'sheet-post' },
-              h('img', { src: 'shots/feed-cafe.webp', width: '810', height: '1080', alt: '', decoding: 'async', loading: 'lazy' }),
-              h('div', null, h('b', { text: '먼치' }), h('span', { text: '카페에 왔다가 생각나서 글 써 봐요.' }))),
-            h('div', { class: 'sheet-count', text: '댓글 5개 중 3개' }),
-            demoThread(2))),
-        h('div', { class: 'h-tail' },
-          h('p', { class: 'h-one' }, brLines('이름 옆 표시로 리스너인지 DJ인지 보여요.')),
-          h('p', { class: 'h-small' }, brLines(EXAMPLE)))),
-      // 악플: 박제관 supabase/functions/bakje/index.ts 에서 확인한 것만. 마지막 줄(같은 명의 가입 막기)은 본인인증이 열려야 돼서 "준비 중"
-      scene('guard', 'h-solo',
-        head('guard', two('악플 걱정은', '덜어 두세요')),
-        h('ul', { class: 'h-pic h-ticks a-guard' },
-          tick('댓글은 로그인한 사람만', '먼치킨 계정으로 로그인해야 달 수 있어요'),
-          tick('신고하고, 지우고, 막아요', '누구나 신고할 수 있고, DJ는 지우거나 그 사람을 막아요. 댓글을 닫을 수도 있어요'),
-          tick('막힌 계정은 로그인부터 안 돼요', '운영자가 막은 계정이에요'),
-          tick('같은 명의로 다시 가입할 수 없게', '본인인증 가입이 열린 뒤에 해요', '준비 중'))),
-      // 이것도 들어 있어요(박제관 app.js 에 있는 것만)
-      scene('more', 'h-solo',
-        head('more', '이것도 들어 있어요'),
-        h('ul', { class: 'h-pic h-checks' }, ['박제판 D-day', '후원자 닉네임', '날짜로 찾는 달력', '새 하트·댓글 알림', '중요한 글 고정', '내 이름 주소'].map((t) => h('li', { text: t }))))),
-    // 밤: 먼치킨 봇과 함께 쓰면 — 후원 → 박제판 칸에 닉네임 → 앨범 게시물(봇 features/firstboard.mjs) + 뽑기판 LIVE(pick.mjs)
-    h('div', { class: 'night h-zone' },
-      scene('auto', '',
-        head('auto', two('후원이 오면', '앨범에 저절로'), '먼치킨 봇과 함께 쓰면'),
-        flowOnce(h('div', { class: 'h-pic a-chain', role: 'img', 'aria-label': '예시. 달무리 님이 100스푼을 후원하면 최초 박제판의 100스푼 칸에 달무리가 적히고, 그 판이 앨범 게시물로 올라가 채운 칸이 3칸에서 4칸으로 바뀌어요.' },
-          h('div', { class: 'a-step' }, h('div', { class: 'stagebox' }, h('div', { class: 'giftcard' }, '달무리', h('b', { text: '100스푼' }))), h('p', { text: '후원이 오면' })),
+          h('figure', null, h('div', { class: 'rn-phone-in' }, shot('feed-mdc', 787, 1436, '추억앨범 피드의 게시물 예시. 왼쪽 스푼 포스트와 같은 글을 올린 모습이에요. MDC AWARDS 포스터가 자르지 않고 그대로 보이고, 아래에 하트와 글이 모두 보여요.')),
+            h('figcaption', null, h('b', { text: '추억앨범' }), h('span', { text: '사진 10장까지 · 비율 그대로' })))))),
+    // 4. 먼치킨 봇과 함께 쓰면 — 후원 → 박제판 칸에 닉네임 → 앨범 게시물(봇 features/firstboard.mjs) + 뽑기판 LIVE(pick.mjs)
+    sec('auto', '',
+      head('auto', '먼치킨 봇과 함께 쓰면', two('후원이 오면,', '앨범이 저절로 채워져요.'), '같은 스푼 수의 최초 박제판 칸에 봇이 닉네임을 적고, 그 판이 앨범 게시물에 저절로 올라가요.'),
+      h('div', { class: 'sub-stage a-stage' },
+        flowOnce(h('div', { class: 'a-chain', role: 'img', 'aria-label': '예시. 청취자A 님이 100스푼을 후원하면 최초 박제판의 100스푼 칸에 청취자A가 적히고, 그 판이 앨범 게시물로 올라가 채운 칸이 3칸에서 4칸으로 바뀌어요.' },
+          h('div', { class: 'a-step' }, h('div', { class: 'stagebox' }, h('div', { class: 'giftcard' }, '청취자A', h('b', { text: '100스푼' }))), h('p', { text: '후원이 오면' })),
           h('i', { class: 'a-arrow', 'aria-hidden': 'true', text: '→' }),
           h('div', { class: 'a-step' }, h('div', { class: 'stagebox' }, h('div', { class: 'board' },
-            [[50, '구름빵'], [100, '달무리', 'new'], [300, ''], [500, '']].map(([n, name, cls]) => h('i', { class: cls || null }, String(n), h('b', { text: name }))))),
+            [[50, '청취자B'], [100, '청취자A', 'new'], [300, ''], [500, '']].map(([n, name, cls]) => h('i', { class: cls || null }, String(n), h('b', { text: name }))))),
             h('p', { text: '박제판 칸에 닉네임' })),
           h('i', { class: 'a-arrow', 'aria-hidden': 'true', text: '→' }),
           h('div', { class: 'a-step' }, h('div', { class: 'stagebox' }, h('div', { class: 'tilecard' },
             h('div', { class: 'pic' }, [1, 1, 1, 2, 0, 0, 0, 0].map((v) => h('u', { class: v === 2 ? 'on late' : v ? 'on' : null }))),
             h('div', { class: 'meta' }, h('b', { text: '12월 박제판' }), h('div', { class: 'bar' }, h('s')),
               h('span', { class: 'cnt' }, h('span', { class: 'b4', text: '3 / 8칸' }), h('span', { class: 'a5', text: '4 / 8칸' }))))),
-            h('p', { text: '앨범에 올라가요' })))),
-        h('div', { class: 'h-tail' },
-          h('p', { class: 'h-one' }, brLines('같은 스푼 수의 최초 박제판 칸에 봇이 닉네임을 적고, 그 판이 앨범 게시물에 저절로 올라가요.')))),
+            h('p', { text: '앨범에 올라가요' }))))),
       // 뽑기판 예시 사진: 진짜 추억앨범 사이트를 숨은 창으로 열고 그 창 안에서만 지어낸 판·"먼치"로 바꿔 찍은 것(2026-11-23)
-      scene('pick', '',
-        head('pick', two('청취자가 뽑기판을', '앨범에서 실시간으로 봐요'), '먼치킨 봇과 함께 쓰면'),
-        h('figure', { class: 'h-pic a-pick' }, h('div', { class: 'phone' }, shot('pick-phone', 786, 1546, '휴대폰 화면 예시. 먼치 추억앨범 프로필 아래에 할로윈 100칸 뽑기가 LIVE로 떠 있고, 남은 칸과 상품마다 남은 수가 보여요.'))),
-        h('div', { class: 'h-tail' },
-          h('p', { class: 'h-one' }, brLines('먼치킨 봇에서 뽑기판을 시작하면 앨범 프로필 아래에 "지금 뽑기판 LIVE"가 떠요. 칸이 열릴 때마다 몇 초 안에 바뀌어요.')),
-          h('p', { class: 'h-small' }, brLines('저절로 올리기와 뽑기판 LIVE는 PC에 켜 둔 먼치킨 봇이 해요. 추억앨범은 휴대폰만 있어도 돼요.')),
-          beta ? null : h('button', { class: 'h-more a-link', type: 'button', onclick: showBundle, text: '먼치킨 PRO 이용권 보기' })))),
-    // 흰: 이용권(2026-11-23 사용자 "추억앨범 화면에서도 결제 창·회원가입·로그인" — 로그인 전에도 종류·기간·금액이 보인다) · 결제 전에 확인해 보세요
-    h('div', { class: 'h-zone h-paper' },
-      h('section', { class: 'h-scene h-solo h-wide pay-home', id: 'pay', 'aria-labelledby': 'pay-title' }, h('div', { class: 'wrap' },
-        h('div', { class: 'h-head' }, h('h2', { id: 'pay-title', tabindex: '-1', text: '이용권' }), h('p', { class: 'h-one' }, brLines('추억앨범만 쓰면 먼치킨 PLUS예요. 먼치킨 봇·휴대폰 먼치킨과 함께 쓰면 먼치킨 PRO예요.'))),
-        h('div', { class: 'h-pic' }, h('div', { class: 'pt pay-box', id: 'mk-pay' }, payBox())))),
-      sureSection()),
-    // 크림: 만드는 법 · 묻고 답하기
-    h('div', { class: 'h-zone h-cream' },
-      scene('start', 'h-solo',
-        head('start', beta ? '공개되면 세 단계예요' : '세 단계면 끝나요'),
-        h('ol', { class: 'h-pic h-steps' },
-          step('먼치킨 계정으로 로그인', '없으면 1분이면 가입해요. 카카오로도 돼요.'),
-          step('신청하기', card ? '주소 이름·앨범 이름·기간을 고르고 카드나 계좌이체로 결제해요.' : '주소 이름·앨범 이름·기간을 고르고 계좌로 이체해요.'),
-          step('바로 열려요', card ? '카드는 결제하면 바로, 계좌이체는 운영자가 입금을 확인하면(최대 24시간) 앨범과 주소가 만들어져요.' : '운영자가 입금을 확인하면(최대 24시간) 앨범과 주소가 만들어져요.')),
-        beta ? h('div', { class: 'h-tail' }, h('p', { class: 'h-one' }, brLines('지금은 베타 테스트 중이라 신청을 받지 않아요.'))) : null),
-      scene('faq', 'h-solo',
-        head('faq', '자주 묻는 질문'),
-        h('div', { class: 'h-pic h-folds' }, faqs.map(([q, a]) => {
-          const d = h('details', null, h('summary', { text: q }), h('p', null, brLines(a)));
-          d.open = FAQ_OPEN.has(q);
-          d.addEventListener('toggle', () => { if (d.open) FAQ_OPEN.add(q); else FAQ_OPEN.delete(q); });
-          return d;
-        })))),
-    // 밤: 마지막 신청
-    h('section', { class: 'night h-scene h-last', 'aria-labelledby': 'end-t' }, h('div', { class: 'wrap' },
-      h('figure', { class: 'h-pic h-cat' }, h('img', { src: '../art/album.webp', width: '581', height: '720', alt: '', decoding: 'async', loading: 'lazy' })),
-      h('div', { class: 'h-head' }, h('h2', { id: 'end-t' }, '오늘 방송의 추억부터', h('br'), '모아 볼까요?')),
-      h('div', { class: 'h-tail' },
-        cta(),
-        h('p', { class: 'h-small' }, brLines(beta ? BETA_TEXT : `먼치킨 PLUS 추억앨범은 한 달 ${month}부터예요.`)),
-        beta ? null : previewMore())))
+      h('div', { class: 'sub-split sub-split-rev a-pick2' },
+        h('figure', { class: 'rn-mobile-view' }, h('div', { class: 'rn-phone-in' }, shot('pick-phone', 786, 1546, '휴대폰 화면 예시. 먼치 추억앨범 프로필 아래에 할로윈 100칸 뽑기가 LIVE로 떠 있고, 남은 칸과 상품마다 남은 수가 보여요.'))),
+        h('div', null,
+          h('h3', { class: 'a-h3', text: '청취자가 뽑기판을 앨범에서 실시간으로 봐요' }),
+          h('p', { class: 'rn-sub' }, brLines('먼치킨 봇에서 뽑기판을 시작하면 앨범 프로필 아래에 "지금 뽑기판 LIVE"가 떠요. 칸이 열릴 때마다 몇 초 안에 바뀌어요.')),
+          h('p', { class: 'rn-mini' }, brLines('저절로 올리기와 뽑기판 LIVE는 PC에 켜 둔 먼치킨 봇이 해요. 추억앨범은 휴대폰만 있어도 돼요.')),
+          beta ? null : h('button', { class: 'rn-btn rn-btn-ph a-link', type: 'button', onclick: showBundle }, '먼치킨 PRO 이용권 보기', icon('right'))))),
+    // 5. 댓글 · 악플(표시는 서버 bakje-social 이 정함 — 박제관 app.js ROLE_ICON · 악플은 박제관 bakje/index.ts 에서 확인한 것만)
+    sec('talk', 'sub-alt',
+      h('div', { class: 'sub-split' },
+        h('div', null,
+          head('talk', '', two('청취자도, 다른 DJ도', '댓글을 달아요.'), '이름 옆 표시로 리스너인지 DJ인지 보여요.'),
+          h('h3', { class: 'a-h3', text: '악플 걱정은 덜어 두세요' }),
+          h('ul', { class: 'rn-points a-guard2' },
+            point('로그인한 사람만', '먼치킨 계정으로 로그인해야 댓글을 달 수 있어요.'),
+            point('신고·지우기·막기', '누구나 신고할 수 있고, DJ는 지우거나 그 사람을 막아요. 댓글을 닫을 수도 있어요.'),
+            point('막힌 계정', '운영자가 막은 계정은 로그인부터 안 돼요.'),
+            point('같은 명의 다시 가입', '본인인증 가입이 열린 뒤에 막아요.', h('span', { class: 'rn-beta', text: '준비 중' })))),
+        h('figure', { class: 'a-talk2' },
+          h('div', { class: 'sheet' },
+            h('div', { class: 'sheet-post' },
+              h('img', { src: 'shots/feed-cafe.webp', width: '810', height: '1080', alt: '', decoding: 'async', loading: 'lazy' }),
+              h('div', null, h('b', { text: '먼치' }), h('span', { text: '카페에 왔다가 생각나서 글 써 봐요.' }))),
+            h('div', { class: 'sheet-count', text: '댓글 5개 중 3개' }),
+            demoThread(2)),
+          h('figcaption', { class: 'rn-cap' }, brLines('예시 화면이에요. 이름은 지어낸 거예요.'))))),
+    // 6. 이것도 들어 있어요(박제관 app.js 에 있는 것만)
+    sec('more', 'rn-basic',
+      head('more', '', '이것도 들어 있어요'),
+      h('ul', { class: 'rn-checks' }, ['박제판 D-day', '후원자 닉네임', '날짜로 찾는 달력', '새 하트·댓글 알림', '중요한 글 고정', '내 이름 주소', '편지함', '뽑기판 LIVE'].map((t) => h('li', { text: t })))),
+    // 7. 세 단계
+    sec('start', '',
+      head('start', '', beta ? '공개되면 세 단계예요' : '세 단계면 끝나요'),
+      h('ol', { class: 'a-steps' },
+        h('li', null, h('b', { text: '먼치킨 계정으로 로그인' }), h('span', null, brLines('없으면 1분이면 가입해요. 카카오로도 돼요.'))),
+        h('li', null, h('b', { text: '신청하기' }), h('span', null, brLines(card ? '주소 이름·앨범 이름·기간을 고르고 카드나 계좌이체로 결제해요.' : '주소 이름·앨범 이름·기간을 고르고 계좌로 이체해요.'))),
+        h('li', null, h('b', { text: '바로 열려요' }), h('span', null, brLines(card ? '카드는 결제하면 바로, 계좌이체는 운영자가 입금을 확인하면(최대 24시간) 앨범과 주소가 만들어져요.' : '운영자가 입금을 확인하면(최대 24시간) 앨범과 주소가 만들어져요.')))),
+      freeOn() ? h('p', { class: 'rn-mini' }, brLines('12월 31일까지는 주소 이름만 정하면 돈 없이 바로 만들어져요.')) : null,
+      beta ? h('p', { class: 'rn-mini' }, brLines('지금은 베타 테스트 중이라 신청을 받지 않아요.')) : null),
+    // 8. 이용권(2026-11-23 사용자 "추억앨범 화면에서도 결제 창·회원가입·로그인" — 로그인 전에도 종류·기간·금액이 보인다) — #pay 모양은 ../renew.css
+    h('section', { class: 'h-scene h-solo h-wide pay-home', id: 'pay', 'aria-labelledby': 'pay-title' }, h('div', { class: 'wrap' },
+      h('div', { class: 'h-head' }, h('h2', { id: 'pay-title', tabindex: '-1', text: '이용권' }), h('p', { class: 'h-one' }, brLines('추억앨범만 쓰면 먼치킨 PLUS예요. 먼치킨 봇·휴대폰 먼치킨과 함께 쓰면 먼치킨 PRO예요.'))),
+      h('div', { class: 'h-pic' }, h('div', { class: 'pt pay-box', id: 'mk-pay' }, payBox())))),
+    // 9. 자주 묻는 질문 · 결제 전에 확인해 보세요
+    h('section', { class: 'rn-sec rn-faq', id: 'faq', 'aria-labelledby': 'faq-t' }, h('div', { class: 'rn-wrap rn-faq-in' },
+      h('div', { class: 'rn-faq-head' }, h('h2', { id: 'faq-t', text: '자주 묻는 질문' }), h('img', { class: 'rn-cat rn-cat-faq', src: '../art/cat-c.webp', width: '420', height: '419', alt: '', 'aria-hidden': 'true', loading: 'lazy' })),
+      folds(faqs, FAQ_OPEN),
+      sureSection())),
+    // 10. 마지막
+    h('section', { class: 'rn-sec rn-last', 'aria-labelledby': 'end-t' }, h('div', { class: 'rn-wrap' },
+      h('h2', { id: 'end-t' }, '오늘 방송의 추억부터,', h('br'), '모아 볼까요?'),
+      h('div', { class: 'rn-cta' }, cta(), beta ? null : previewBtn2()),
+      h('p', { class: 'rn-mini' }, brLines(beta ? BETA_TEXT : `먼치킨 PLUS 추억앨범은 한 달 ${month}부터예요.`))))
   ];
 }
 // ── 눌러 보는 앨범(첫 화면 휴대폰 틀): 탭 네 개 + 하트. 서버에 아무것도 보내지 않는다 — 고른 탭·하트는 이 화면에만 남는다(다시 그려도 그대로).
@@ -1181,11 +1204,11 @@ function demoIco(name) {
 const demoRole = (r) => h('span', { class: 'dc-role r-' + r, 'aria-hidden': 'true' }, demoIco(r === 'fan' ? 'headphones' : 'mic'));
 // 예시 댓글(모두 지어낸 이름): r = owner 앨범 주인 · dj 이용권을 결제한 다른 DJ · fan 리스너
 const DEMO_COMMENTS = [
-  { r: 'fan', nick: '밤톨', ago: '1시간 전', text: '저 지금 퇴근길 지하철이요 ㅠㅠ 커피 맛있겠다',
+  { r: 'fan', nick: '청취자A', ago: '1시간 전', text: '저 지금 퇴근길 지하철이요 ㅠㅠ 커피 맛있겠다',
     re: [{ r: 'owner', nick: '먼치', ago: '54분 전', text: '조심히 들어가요! 이따 방송에서 봐요 ㅎㅎ' }] },
-  { r: 'dj', nick: '새벽달', ago: '47분 전', text: '저는 오늘 방송 준비 중이에요 ㅎㅎ 카페 분위기 좋다' },
-  { r: 'fan', nick: '달무리', ago: '32분 전', text: '방금 일어났어요… 모자 귀엽다 ㅋㅋ' },
-  { r: 'fan', nick: '구름빵', ago: '10분 전', text: '과제하다가 잠깐 구경 왔어요!' }
+  { r: 'dj', nick: 'DJ B', ago: '47분 전', text: '저는 오늘 방송 준비 중이에요 ㅎㅎ 카페 분위기 좋다' },
+  { r: 'fan', nick: '청취자B', ago: '32분 전', text: '방금 일어났어요… 모자 귀엽다 ㅋㅋ' },
+  { r: 'fan', nick: '청취자C', ago: '10분 전', text: '과제하다가 잠깐 구경 왔어요!' }
 ];
 function demoComment(c) {
   return h('li', { class: 'dc-item' },
@@ -1288,14 +1311,15 @@ function sureSection() {
     ['먼치킨 봇은 스푼 공식 API로 연결해요', ['허용은 스푼 화면에서 누르고, 스푼 비밀번호는 먼치킨에 적지 않아요.']],
     ['물어볼 곳이 있어요', ['고객안내 0505-008-0032 · 디스코드 「먼치킨 DJ 모임」']]
   ];
-  return h('section', { class: 'h-scene h-solo h-sure', id: 'sure', 'aria-labelledby': 'sure-t' }, h('div', { class: 'wrap' },
-    h('div', { class: 'h-head' }, h('h2', { id: 'sure-t' }, '결제 전에 ', h('br', { class: 'h-pc-on' }), '확인해 보세요')),
-    h('div', { class: 'h-pic h-folds' }, rows.map(([t, body], i) => {
-      const d = h('details', null, h('summary', null, h('span', { class: 'h-ok', text: t })), h('p', null, body));
+  // 2026-12-12 새 옷: 자주 묻는 질문 아래 접는 칸(../renew.css .rn-folds)
+  return h('div', { class: 'a-sure', id: 'sure' },
+    h('h3', { id: 'sure-t', text: '결제 전에 확인해 보세요' }),
+    h('div', { class: 'rn-folds' }, rows.map(([t, body], i) => {
+      const d = h('details', null, h('summary', { text: t }), h('p', null, body));
       d.open = SURE_OPEN.has(i);
       d.addEventListener('toggle', () => { if (d.open) SURE_OPEN.add(i); else SURE_OPEN.delete(i); });
       return d;
-    }))));
+    })));
 }
 // 남은 기간 글
 function leftOf(a) {
@@ -2195,7 +2219,7 @@ function applyView() {
   } else {
     // 1. 주소 이름 · 2. 앨범 이름
     const out = statusEl();
-    const labelIn = input('a-label', { maxlength: '15', value: d.label, placeholder: '예: 밤톨', autocapitalize: 'none', spellcheck: 'false', autocomplete: 'off', inputmode: 'text' });
+    const labelIn = input('a-label', { maxlength: '15', value: d.label, placeholder: '예: 먼치', autocapitalize: 'none', spellcheck: 'false', autocomplete: 'off', inputmode: 'text' });
     labelIn.addEventListener('input', (e) => { if (!e.isComposing) checkLabel(labelIn.value, out); });
     labelIn.addEventListener('compositionend', () => checkLabel(labelIn.value, out));
     cards.push(
