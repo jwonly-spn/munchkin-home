@@ -10,8 +10,15 @@ body[data-program=bot].manager-app.desk-manager{padding-left:76px}
 body[data-program=bot].desk-manager .desk-nav{width:76px;padding:12px 8px;gap:2px;border-right:0}
 body[data-program=bot].desk-manager .desk-nav button{position:relative;min-height:54px;height:54px;padding:0;gap:4px;font-size:var(--wg-t-xs);line-height:1.2;letter-spacing:-.02em;border-radius:12px!important}
 body[data-program=bot].desk-manager .desk-nav svg{width:20px;height:20px}
-body[data-program=bot].desk-manager .desk-nav .desk-brand{min-height:0;height:auto;margin:0 0 4px;padding:6px 0 8px;gap:4px;font-size:var(--wg-t-xs);font-weight:650}
-body[data-program=bot].desk-manager .desk-nav .desk-brand img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--wg-paper);box-shadow:0 0 0 1px var(--wg-hair)}
+/* 로고(2026-12-12 새 로고 — 고양이 + 먼치킨 + BOT, tokens.css .brand-lockup): 넉넉한 창은 왼쪽 위 구석(왼쪽 줄 + 윗줄 머리에 걸쳐 · 윗줄 가운데 높이)에 가로 로고 32px.
+   왼쪽 줄 단추들은 예전 로고 칸만큼 아래에서 시작한다(위 여백) · 윗줄은 로고만큼 오른쪽에서 시작한다(아래 :has 규칙). 낮은 창(2·3단계)·좁은 창은 줄 안에 고양이만. */
+body[data-program=bot].desk-manager .desk-nav{padding-top:84px;z-index:31} /* 윗줄(sticky, z 30) 위 — 로고가 윗줄 머리에 걸쳐 보이게 */
+/* 왼쪽 줄 바탕 = 윗줄 바탕(var(--bg)): 밝게는 예전과 같은 색 · 어둡게는 윗줄과 한 색이 되어 구석의 로고가 두 색에 걸치지 않는다(밝게와 같은 짜임 — 바탕 위에 흰 칸) */
+body[data-program=bot].desk-manager:not([data-web] *) .desk-nav{background:var(--bg)}
+body[data-program=bot].desk-manager .desk-nav .desk-brand{position:fixed;top:14px;left:16px;z-index:2;width:auto;min-height:0;height:32px;margin:0;padding:0;gap:0;background:none!important;box-shadow:none!important;border-radius:8px!important}
+body[data-program=bot].desk-manager .desk-nav .desk-brand .brand-lockup{height:32px}
+body[data-program=bot].desk-manager .desk-nav .desk-brand-name{display:none}
+@media (min-width:901px){body[data-program=bot].desk-manager:not([data-web] *):has(.desk-nav:not(.desk-fit-2):not(.desk-fit-3)) .workspace>header{padding-left:56px}}
 body[data-program=bot].desk-manager .desk-nav .desk-nav-find{min-height:52px;height:52px;margin-bottom:6px;color:var(--wg-ink);box-shadow:inset 0 0 0 1px var(--wg-hair-2)}
 /* 방송 중이면 [방송]에 작은 빨간 점(어느 화면에 있어도 방송 중인지 보인다) */
 body[data-program=bot][data-wg-live].desk-manager .desk-nav [data-desk-key=board]::after{content:"";position:absolute;top:8px;right:15px;width:8px;height:8px;border-radius:50%;background:var(--wg-air-fill);box-shadow:0 0 0 2px var(--wg-wall)}
@@ -23,19 +30,19 @@ body[data-program=bot].desk-manager .desk-nav .desk-nav-foot,body[data-program=b
 /* 낮은 창: 칸을 단계로 줄이고(control-desk.js installNavFit), 마지막 단계는 아이콘만(이름은 읽어 주는 프로그램에만 남긴다) */
 body[data-program=bot].desk-manager .desk-nav.desk-fit-1{padding:10px 8px;gap:1px}
 body[data-program=bot].desk-manager .desk-nav.desk-fit-1 button{min-height:48px;height:48px;gap:3px}
-body[data-program=bot].desk-manager .desk-nav.desk-fit-1 .desk-brand{min-height:0;height:auto;padding:2px 0 6px}
+body[data-program=bot].desk-manager .desk-nav.desk-fit-1{padding-top:58px}
 body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3){padding:6px 6px 8px;gap:1px}
 body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) button{min-height:36px;height:36px;border-radius:10px!important}
 body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) button>span:not(.desk-new){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) .desk-brand{min-height:0;height:auto;margin:0 0 2px;padding:3px 0;font-size:0;gap:0}
-body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) .desk-brand img{width:26px;height:26px}
+body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) .desk-brand{position:relative;top:auto;left:auto;width:auto;min-height:0;height:auto;margin:0 0 2px;padding:3px 0;font-size:0;gap:0}
+body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) .desk-brand .brand-lockup{--bl-now:var(--bl-mark);aspect-ratio:1;height:26px}
 body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) .desk-nav-find{margin-bottom:2px}
 body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) .desk-nav-extra::before{margin:2px 6px}
 body[data-program=bot][data-wg-live].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) [data-desk-key=board]::after{top:5px;right:6px}
 /* 가장 줄인 단계(반쪽 창 384px 에 봇 연결 단추까지 떴을 때): 단추 32px · 여백 최소 — [도움]까지 굴리지 않고 다 보인다. (위의 2·3단계 공통 규칙과 무게가 같아 그 뒤에 둔다) */
 body[data-program=bot].desk-manager .desk-nav.desk-fit-3{padding:4px 6px 4px;gap:0}
 body[data-program=bot].desk-manager .desk-nav.desk-fit-3 .desk-brand{margin:0;padding:2px 0}
-body[data-program=bot].desk-manager .desk-nav.desk-fit-3 .desk-brand img{width:24px;height:24px}
+body[data-program=bot].desk-manager .desk-nav.desk-fit-3 .desk-brand .brand-lockup{height:24px}
 body[data-program=bot].desk-manager .desk-nav.desk-fit-3 .desk-nav-find{margin-bottom:1px}
 body[data-program=bot].desk-manager .desk-nav.desk-fit-3 .desk-nav-extra::before{margin:1px 6px}
 body[data-program=bot].desk-manager .desk-nav.desk-fit-3 button{min-height:32px;height:32px}
@@ -45,8 +52,8 @@ body[data-program=bot][data-wg-live].desk-manager .desk-nav.desk-fit-3 [data-des
   body[data-program=bot].desk-manager .desk-nav{width:52px;padding:6px 6px 8px;gap:1px}
   body[data-program=bot].desk-manager .desk-nav button{min-height:36px;height:36px;border-radius:10px!important}
   body[data-program=bot].desk-manager .desk-nav button>span:not(.desk-new){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  body[data-program=bot].desk-manager .desk-nav .desk-brand{min-height:0;height:auto;margin:0 0 2px;padding:3px 0;font-size:0;gap:0}
-  body[data-program=bot].desk-manager .desk-nav .desk-brand img{width:26px;height:26px}
+  body[data-program=bot].desk-manager .desk-nav .desk-brand{position:relative;top:auto;left:auto;width:auto;min-height:0;height:auto;margin:0 0 2px;padding:3px 0;font-size:0;gap:0}
+  body[data-program=bot].desk-manager .desk-nav .desk-brand .brand-lockup{--bl-now:var(--bl-mark);aspect-ratio:1;height:26px}
   body[data-program=bot].desk-manager .desk-nav .desk-nav-find{margin-bottom:2px}
   body[data-program=bot].desk-manager .desk-nav .desk-nav-extra::before{margin:2px 6px}
   body[data-program=bot][data-wg-live].desk-manager .desk-nav [data-desk-key=board]::after{top:5px;right:6px}
@@ -106,7 +113,7 @@ body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-pause.primary,body[d
 /* ⋯ */
 body[data-program=bot].desk-manager .workspace>header #more-toggle{position:relative;width:36px;min-height:36px;height:36px;margin-left:4px;padding:0;border:0;border-radius:var(--wg-r-m)!important;background:none;color:var(--wg-ink-2);font-size:20px;box-shadow:none}
 body[data-program=bot].desk-manager .workspace>header #more-toggle:is(:hover,[aria-expanded=true]){background:var(--wg-wall);color:var(--wg-ink);border:0}
-body[data-program=bot].desk-manager .workspace>header #more-toggle[data-wg-dot]::after{content:"";position:absolute;top:7px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--wg-accent);box-shadow:0 0 0 2px var(--wg-paper)}
+body[data-program=bot].desk-manager .workspace>header #more-toggle[data-wg-dot]::after{content:"";position:absolute;top:7px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--wg-ink);box-shadow:0 0 0 2px var(--wg-paper)}
 /* 윗줄의 원래 디스코드·문의하기 단추는 ⋯ 안의 같은 단추가 맡는다 */
 body[data-program=bot].desk-manager .workspace>header :is(#discord-open,#support-open){display:none!important}
 /* 좁은 창: 글 대신 아이콘(이름은 title·aria 로 남는다) */
@@ -177,3 +184,125 @@ body[data-program=bot].desk-manager>.bot-chat{flex:0 0 304px;width:304px;border-
   body[data-program=bot].desk-manager .more-menu .wg-swi,body[data-program=bot].desk-manager .more-menu .wg-swi::after{transition:none}
   body[data-program=bot].desk-manager #bar-slot .bot-bar :is(#bot-studio-open,#bot-chat-toggle,#bot-sounds,#bot-pause):active{transform:none}
 }
+
+/* ── 시안6 윗줄(2026-12-11 — 기획\편의디자인-20261211\시안6 봇, 프로그램-디자인-규칙.md 4절 봇) ──
+   바탕은 칸 밖과 같은 회색(흰 띠 없음) · 봇 상태는 알약 대신 점 + 글 · [소리 정지] · [봇 멈추기] 는 급할 때 단추(흰 바탕 + 1.5px 테 --line2, 알약).
+   기능·연결은 그대로(같은 단추 · 같은 id) — 모양만. */
+body[data-program=bot].desk-manager .workspace>header{background:var(--bg);box-shadow:none}
+body[data-program=bot].desk-manager #bar-slot .bot-bar .bot-pill:not([data-state=paused]):not([data-state=down]):not([data-state=no-records]){background:transparent;border-color:transparent;box-shadow:none;padding-left:4px}
+body[data-program=bot].desk-manager #bar-slot .bot-bar .bot-pill::before{width:8px;height:8px}
+body[data-program=bot].desk-manager #bar-slot .bot-bar :is(#bot-sounds,#bot-pause){height:40px;min-height:40px;padding:0 16px;border-radius:var(--wg-r-pill)!important;background:var(--wg-paper);color:var(--wg-ink);font-weight:700;border:0;box-shadow:inset 0 0 0 1.5px var(--line2)}
+body[data-program=bot].desk-manager #bar-slot .bot-bar :is(#bot-sounds,#bot-pause):not(:disabled):hover{background:var(--wg-wall);color:var(--wg-ink)}
+body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-pause{margin-left:8px}
+/* 방송 중 숫자: 큰 숫자 세 칸 → 한 줄(청취자 10명 · 후원 1,078스푼 · 좋아요 630개) */
+body[data-program=bot].desk-manager #content #live-overview .dash-live .stats.live-stats{display:flex;flex-wrap:wrap;gap:6px 24px;border:0;padding:0;margin-top:8px;background:none}
+body[data-program=bot].desk-manager #content #live-overview .dash-live .live-stats .stat{display:flex;align-items:baseline;gap:8px;padding:0;border:0;background:none;min-height:0}
+body[data-program=bot].desk-manager #content #live-overview .dash-live .live-stats .stat span{font-size:14px;color:var(--muted);font-weight:500}
+body[data-program=bot].desk-manager #content #live-overview .dash-live .live-stats .stat strong{font-size:16px;line-height:1.3;font-weight:700;display:inline-flex;gap:0 2px}
+body[data-program=bot].desk-manager #content #live-overview .dash-live .live-stats .stat strong small{font-size:14px;font-weight:600}
+/* 칸 둥글기 16 · 테 없는 흰 칸(바탕 회색 위) */
+body[data-program=bot].desk-manager #content :is(.panel,.card,section.panel){border-radius:16px;border-color:transparent;box-shadow:none}
+/* [채팅 보기]·[송출 열기] 도 같은 알약(테 없는 회색) — 윗줄 단추 모양을 한 집안으로 */
+body[data-program=bot].desk-manager #bar-slot .bot-bar :is(#bot-chat-toggle,#bot-studio-open){height:40px;min-height:40px;padding:0 16px;border-radius:var(--wg-r-pill)!important;border:0;background:var(--wg-wall-2);box-shadow:none;font-weight:600}
+
+/* ── 시안6 2단계(2026-12-11): 머리줄 [기능 찾기] 칸 · 홈 = 가운데(방송 요약 + 방송 채팅) + 오른쪽(후원 감사·바로 시작·신청곡·켜 둔 기능 — home-side.js) ── */
+body[data-program=bot].desk-manager .workspace>header>.mk-find{display:inline-flex;align-items:center;gap:10px;flex:0 1 320px;min-width:160px;height:40px;margin-right:12px;padding:0 8px 0 16px;border:0;border-radius:var(--wg-r-pill)!important;background:var(--wg-paper);color:var(--wg-ink-2);font-size:14px;font-weight:500;cursor:pointer;box-shadow:none}
+body[data-program=bot].desk-manager .workspace>header>.mk-find svg{width:18px;height:18px;flex:none}
+body[data-program=bot].desk-manager .workspace>header>.mk-find kbd{margin-left:auto;padding:3px 8px;border-radius:var(--wg-r-pill);background:var(--wg-wall-2);color:var(--wg-ink-2);font:600 11.5px/1.2 inherit}
+body[data-program=bot].desk-manager .workspace>header>.mk-find:hover{background:var(--wg-wall-2)}
+/* 머리줄에 찾기 칸이 있으니 왼쪽 줄 [찾기]는 뺀다(휴대폰은 머리줄 돋보기 그대로 — web.css) */
+body[data-program=bot].desk-manager:not([data-web]) .desk-nav .desk-nav-find{display:none!important}
+body[data-program=bot][data-web] .mk-find{display:none!important}
+@media (max-width:760px){body[data-program=bot].desk-manager .workspace>header>.mk-find{min-width:44px;flex:none;padding:0 12px}body[data-program=bot].desk-manager .workspace>header>.mk-find :is(span,kbd){display:none}}
+
+/* 홈 제목 줄은 화면 읽기에만(시안6 홈은 제목 없이 방 이름부터) */
+body[data-program=bot][data-workspace-page=home] #content>.page-head:has(+.home-mk){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0}
+body[data-program=bot] .home-mk{display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:12px;align-items:stretch;height:calc(100dvh / var(--page-zoom,1) - 96px);min-height:540px;margin-bottom:16px}
+body[data-program=bot] .home-mk.home-nochat{height:auto;min-height:0}
+body[data-program=bot] .home-main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:20px 24px 16px;border-radius:16px;background:var(--wg-paper)}
+body[data-program=bot] .home-main>#live-overview{flex:none}
+body[data-program=bot] .home-main>#live-overview :is(.panel,.dash-live){margin:0;padding:0;border:0;background:none;box-shadow:none}
+body[data-program=bot] .home-main>#live-overview .dash-live .primary{background:var(--wg-wall-2);color:var(--wg-ink);border-color:transparent;border-radius:var(--wg-r-pill)!important;box-shadow:none}
+body[data-program=bot] .home-main>#live-overview .dash-live .primary:not(:disabled):hover{background:var(--wg-wall);color:var(--wg-ink)}
+body[data-program=bot] .home-chat{flex:1;display:flex;min-height:0;margin-top:16px;padding-top:4px;border-top:1px solid var(--wg-hair)}
+body[data-program=bot] .home-chat>.bot-chat{position:static!important;display:flex!important;flex:1 1 auto;width:auto!important;height:auto!important;min-height:0;border:0;background:none!important;box-shadow:none!important;z-index:auto}
+body[data-program=bot] .home-chat>.bot-chat .bc-tools{display:none}
+body[data-program=bot].mk-home-chat #bar-slot .bot-bar #bot-chat-toggle{display:none!important}
+body[data-program=bot] .home-side{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow-y:auto;scrollbar-width:thin}
+@media (max-width:1100px){body[data-program=bot] .home-mk{grid-template-columns:minmax(0,1fr) 300px}}
+@media (max-width:999px){body[data-program=bot] .home-mk{display:flex;flex-direction:column;height:auto;min-height:0}body[data-program=bot] .home-side{overflow:visible}}
+
+/* 오른쪽 칸 카드 */
+body[data-program=bot] .hs-card{flex:none;padding:18px 20px;border-radius:16px;background:var(--wg-paper);color:var(--wg-ink);word-break:keep-all}
+body[data-program=bot] .hs-card[hidden]{display:none}
+body[data-program=bot] .hs-card h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em;color:var(--wg-ink)}
+body[data-program=bot] .hs-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
+body[data-program=bot] .hs-h h2 span{margin-left:4px;font-size:13px;font-weight:500;color:var(--wg-ink-2)}
+body[data-program=bot] .hs-empty,body[data-program=bot] .hs-sub{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--wg-ink-2)}
+body[data-program=bot] .hs-link{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:-10px -6px -10px 0;padding:0 6px;border:0;background:none;color:var(--wg-ink);font-size:14px;font-weight:600;cursor:pointer;box-shadow:none}
+body[data-program=bot] .hs-link svg,body[data-program=bot] .hs-people svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body[data-program=bot] .hs-thanks{background:var(--acc-soft);box-shadow:inset 0 0 0 1.5px var(--accent-fill)}
+body[data-program=bot] .hs-thanks:not([data-kind=gift]){background:var(--wg-paper);box-shadow:none}
+body[data-program=bot] .hs-k{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+body[data-program=bot] .hs-k b{color:var(--acc-ink);font-weight:700}
+body[data-program=bot] .hs-thanks:not([data-kind=gift]) .hs-k b{color:var(--wg-ink);font-size:16px;font-weight:800}
+body[data-program=bot] .hs-k span{color:var(--wg-ink-2)}
+body[data-program=bot] .hs-who{margin:14px 0 4px;font-size:20px;font-weight:800;line-height:1.3;color:var(--wg-ink);overflow-wrap:anywhere}
+body[data-program=bot] .hs-note{margin:0;font-size:13px;line-height:1.5;color:var(--wg-ink-2);overflow-wrap:anywhere}
+body[data-program=bot] .hs-thank{display:block;width:100%;min-height:52px;margin-top:14px;border:0;border-radius:14px!important;background:var(--accent-fill);color:var(--on-accent-fill);font-size:17px;font-weight:700;cursor:pointer;box-shadow:none}
+body[data-program=bot] .hs-thank:disabled{opacity:.6}
+body[data-program=bot] .hs-next{margin:10px 0 0;text-align:center;font-size:12.5px;color:var(--wg-ink-2)}
+body[data-program=bot] .hs-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+body[data-program=bot] .hs-chip{min-height:44px;padding:0 16px;border:0;border-radius:var(--wg-r-pill)!important;background:var(--wg-wall-2);color:var(--wg-ink);font-size:14.5px;font-weight:600;cursor:pointer;box-shadow:none}
+body[data-program=bot] .hs-chip:not(:disabled):hover{background:var(--wg-wall)}
+body[data-program=bot] .hs-chip:disabled{opacity:.6;cursor:default}
+body[data-program=bot] .hs-chip.hs-confirm{background:var(--accent-fill);color:var(--on-accent-fill)}
+body[data-program=bot] .hs-chips .hs-link{margin:0;padding:0 10px}
+body[data-program=bot] .hs-songs{margin:8px 0 0;padding:0;list-style:none}
+body[data-program=bot] .hs-songs li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--wg-hair)}
+body[data-program=bot] .hs-songs li:last-child{border-bottom:0;padding-bottom:0}
+body[data-program=bot] .hs-n{font-size:13px;font-weight:600;color:var(--wg-ink-2);text-align:center}
+body[data-program=bot] .hs-song{min-width:0}
+body[data-program=bot] .hs-song b{display:block;font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-program=bot] .hs-song i{display:block;font-style:normal;font-size:12.5px;color:var(--wg-ink-2)}
+body[data-program=bot] .hs-songs em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--acc-ink);white-space:nowrap}
+body[data-program=bot] .hs-on{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body[data-program=bot] .hs-on>div{min-width:0}
+body[data-program=bot] .hs-on p{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:var(--wg-ink-2)}
+body[data-program=bot] .hs-ghost{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:var(--wg-r-pill)!important;background:var(--wg-wall-2);color:var(--wg-ink);font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:none}
+body[data-program=bot] .hs-ghost:hover{background:var(--wg-wall)}
+/* 지금 방에 있는 사람(휴대폰 웹봇만) */
+body[data-program=bot]:not([data-web]) .hs-peoplecard{display:none!important}
+body[data-program=bot] .hs-total{font-size:14px;color:var(--wg-ink-2)}
+body[data-program=bot] .hs-people{margin:6px 0 0;padding:0;list-style:none}
+body[data-program=bot] .hs-people li{border-top:1px solid var(--wg-hair)}
+body[data-program=bot] .hs-people button{display:grid;grid-template-columns:112px minmax(0,1fr) 20px;align-items:center;width:100%;min-height:56px;padding:0;border:0;background:none;color:var(--wg-ink);text-align:left;cursor:pointer;box-shadow:none}
+body[data-program=bot] .hs-g{font-size:16px;font-weight:700}
+body[data-program=bot] .hs-g b{font-weight:600;color:var(--wg-ink-2)}
+body[data-program=bot] .hs-faces{display:flex;min-width:0}
+body[data-program=bot] .hs-faces i{display:grid;place-items:center;width:34px;height:34px;margin-right:-6px;border-radius:50%;background:var(--wg-wall-2);box-shadow:0 0 0 2px var(--wg-paper);font:700 13px/1 inherit;font-style:normal;color:var(--wg-ink)}
+body[data-program=bot] .hs-faces i.hs-more{width:auto;min-width:34px;padding:0 8px;border-radius:999px;font-size:12px}
+body[data-program=bot] .hs-people svg{color:var(--wg-ink-2)}
+/* 홈 바깥 틀: 예전 두 칸 격자(control-desk.css — 오른쪽에 시작하기 칸) 대신 위에서 아래로 쌓는다 — 두 칸은 .home-mk 안에서 */
+body[data-program=bot].desk-manager[data-workspace-page=home] #content:has(>.home-mk){display:block!important}
+body[data-program=bot].desk-manager[data-workspace-page=home] #content:has(>.home-mk)>*+*{margin-top:16px}
+body[data-program=bot].desk-manager[data-workspace-page=home] #content:has(>.home-mk)>.page-head+.home-mk{margin-top:0}
+/* 채팅 칸 [채팅]·[지정 채팅] = 알약 탭(시안6 — 고른 것 = 밝게 흰 + 보라 테 / 어둡게 흰 알약) */
+body[data-program=bot] .bot-chat .bot-chat-box .bc-seg{gap:6px;padding:0;background:none;border-radius:0}
+body[data-program=bot] .bot-chat .bot-chat-box .bc-tab.bc-tab{height:36px;min-height:36px;padding:0 14px;border-radius:var(--wg-r-pill)!important;background:none;color:var(--wg-ink-2);font-weight:600;box-shadow:none}
+body[data-program=bot] .bot-chat .bot-chat-box .bc-tab.bc-tab:hover{background:var(--wg-wall-2);color:var(--wg-ink)}
+body[data-program=bot] .bot-chat .bot-chat-box .bc-tab.bc-tab[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-ink);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--sel-line)}
+/* 홈 가운데 칸 안: "방송 채팅" 제목 줄 오른쪽에 알약 탭(시안6) · 줄 긋기 없이 */
+body[data-program=bot] .home-chat .bot-chat-box{position:relative}
+body[data-program=bot].manager-app .home-chat .bot-chat .bot-chat-box .bc-head{height:52px;min-height:52px;padding:0;box-shadow:none}
+body[data-program=bot] .home-chat .bot-chat .bot-chat-box .bc-title{font-size:16px;font-weight:800}
+body[data-program=bot] .home-chat .bot-chat .bot-chat-box .bc-seg{position:absolute;top:8px;right:0;margin:0}
+body[data-program=bot] .home-chat .bot-chat .bot-chat-box .bc-opts{padding:0 0 8px;box-shadow:none}
+body[data-program=bot] .home-chat .bot-chat .bot-chat-box .bc-log{padding-left:0;padding-right:0}
+body[data-program=bot].manager-app #content .home-main>#live-overview .dash-live button.primary{background:var(--wg-wall-2);color:var(--wg-ink)!important;border-color:transparent}
+body[data-program=bot].manager-app #content .home-main>#live-overview .dash-live button.primary:not(:disabled):hover{background:var(--wg-wall)!important;color:var(--wg-ink)!important}
+body[data-program=bot] #home-side button.hs-thank{background:var(--accent-fill);color:var(--on-accent-fill);border:0}
+body[data-program=bot] #home-side button.hs-link{background:none;border:0}
+body[data-program=bot] #home-side button.hs-link:hover{background:none;text-decoration:underline;text-underline-offset:3px}
+body[data-program=bot] .bot-chat .bot-chat-box .bc-seg .bc-tab.bc-tab.bc-tab[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-ink);box-shadow:inset 0 0 0 1.5px var(--sel-line)}
+body[data-program=bot] .bot-chat .bot-chat-box .bc-seg .bc-tab.bc-tab.bc-tab:not([aria-pressed=true]){background:none;color:var(--wg-ink-2)}

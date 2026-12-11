@@ -1,5 +1,6 @@
 /* 먼치킨 봇 프로그램 — "화이트 갤러리" 테마 층 (2026-11-19, 사용자가 고른 마감 2).
-   종이(따뜻한 흰색) 한 장 위에 먹색 글. 칸은 여백·가는 선·바탕 한 단계(벽)로 나눈다. 강조는 코발트 하나(지금 볼 것·초점), 상태 색(방송 중 빨강·잘됨 초록·손볼 것 호박)은 따로.
+   2026-12-11 새 색(작업 폴더 기획\편의디자인-20261211\시안6\만들기.cjs — 사용자 "괜찮아, 기본은 밝게로"): 차가운 회색 바탕 #F4F5F7 위 흰 칸 #FFFFFF · 먹 글 #15171C ·
+   강조는 보라 하나(밝게 #6B46E5 · 어둡게 채움 #6B46E5 + 글 #B09BFF) · 산호색 없음 · 빨강은 방송 중 점과 정말 위험한 일만. 그림자 없음.
    그림자는 떠 있는 것에만(단추의 옅은 테 · 고른 탭 · 메뉴 · 묻는 창).
    · 봇 프로그램에서만: 모든 선택자가 body[data-program=bot] 로 시작한다(manager.js applyProgram 이 봇일 때만 붙이는 표시). 송출·통합판·심사용에는 닿지 않는다.
    · bot-shell.js(관리 창)·card-ui.js(칸 창)가 이 파일을 맨 끝에 붙인다 → 같은 무게의 tokens.css 규칙보다 늦게 와서 이긴다. 공유 CSS 의 값은 고치지 않는다.
@@ -10,88 +11,98 @@
 /* ── 1. 기준값: 밝게 ─────────────────────────────────────── */
 body[data-program=bot]{
   /* 바탕 — 종이 · 벽(왼쪽 줄·눌리는 것의 바탕) · 벽 위에 올렸을 때 */
-  --wg-paper:#FCFCFA;--wg-wall:#F4F4F1;--wg-wall-2:#EAEAE5;
+  --wg-paper:#FFFFFF;--wg-wall:#F4F5F7;--wg-wall-2:#ECEEF1;
   /* 선 — 가는 선 · 조금 진한 선(단추 테·손잡이) */
-  --wg-hair:#E8E8E3;--wg-hair-2:#D6D6D0;
-  /* 글 — 먹(종이 16.7:1) · 덧글(종이 5.6 · 벽 5.2) · 글이 아닌 것(입력칸 테두리·꺼진 스위치 — 종이 3.3 · 벽 3.0) */
-  --wg-ink:#1B1B1D;--wg-ink-2:#66666B;--wg-ink-3:#8C8C91;--wg-on-ink:#FFFFFF;
-  /* 강조 코발트(종이 6.7:1) */
-  --wg-accent:#2347E0;--wg-accent-soft:#EEF1FD;--wg-accent-ink:#1A37B4;
-  /* 방송 중 — 글(종이 4.7:1. 벽 위는 4.4:1 이라 벽 위 빨간 글은 --wg-danger) · 채움 · ON AIR 등 위→아래 · 옅은 바탕 · 번짐 */
-  --wg-air:#D92D20;--wg-air-fill:#D92D20;--wg-lamp-a:#DC3324;--wg-lamp-b:#C6261A;--wg-air-soft:#FDECEA;--wg-air-glow:rgba(217,45,32,.14);
+  --wg-hair:#E5E7EB;--wg-hair-2:#D5D8DE;
+  /* 글 — 먹(종이 17:1) · 덧글(종이 5.7 · 벽 5.2) · 글이 아닌 것(입력칸 테두리·꺼진 스위치 — 종이 3.6 · 벽 3.3) */
+  --wg-ink:#15171C;--wg-ink-2:#4B5160;--wg-ink-3:#7D8390;--wg-on-ink:#FFFFFF;
+  /* 강조 보라(2026-12-11 시안6 — 주 단추·고른 것·켜진 스위치·초점. 채움 #6B46E5 + 흰 글 · 글로 쓸 때는 --wg-accent-ink) */
+  --wg-accent:#6B46E5;--wg-accent-soft:#F1EDFF;--wg-accent-ink:#6B46E5;
+  /* 방송 중 — 글(종이 5.0:1. 벽 위는 4.5:1 이라 벽 위 빨간 글은 --wg-danger) · 채움 · ON AIR 등 위→아래 · 옅은 바탕 · 번짐 */
+  --wg-air:#D2303F;--wg-air-fill:#D2303F;--wg-lamp-a:#D2303F;--wg-lamp-b:#BF2A38;--wg-air-soft:#FDECEC;--wg-air-glow:rgba(210,48,63,.14);
   --wg-danger:#B3261E;--wg-danger-edge:#E3A7A1;
   /* 잘됨 · 손볼 것 */
-  --wg-ok:#18794E;--wg-ok-soft:#E6F4EC;--wg-meter:#1F9D64;
+  --wg-ok:#13734A;--wg-ok-soft:#E7F5EE;--wg-meter:#188A56;
   --wg-warn:#8A5A00;--wg-warn-soft:#FBF3DC;--wg-warn-edge:#EAD8A4;
-  /* 그림자 — 떠 있는 것에만: tile(고른 탭·작은 장) · lift(메뉴) · pop(묻는 창·알림) */
-  --wg-tile:0 0 0 1px rgba(27,27,29,.05),0 1px 2px rgba(27,27,29,.06),0 6px 14px -6px rgba(27,27,29,.12);
-  --wg-lift:0 0 0 1px rgba(27,27,29,.05),0 1px 2px rgba(27,27,29,.05),0 12px 28px -12px rgba(27,27,29,.18);
-  --wg-pop:0 0 0 1px rgba(27,27,29,.06),0 2px 4px rgba(27,27,29,.05),0 24px 48px -16px rgba(27,27,29,.28);
-  /* 단추 — 흰 바탕 + 1px --wg-hair-2 테 + 옅은 그림자 · 주 단추는 먹색 채움 */
-  --wg-btn:#FFFFFF;--wg-btn-hover:#F6F6F3;--wg-btn-edge:0 1px 2px rgba(27,27,29,.06);
-  --wg-btn-primary-edge:inset 0 1px 0 rgba(255,255,255,.14),0 8px 16px -8px rgba(27,27,29,.5);--wg-btn-primary-hover:brightness(1.25);
-  /* 스위치 — 켜짐은 초록(흰 손잡이 5.4:1), 꺼짐은 --wg-ink-3 */
-  --wg-switch-on:#18794E;--wg-scroll:#D6D6D0;--wg-scroll-hover:#8C8C91;
+  /* 그림자 없음(2026-12-11 새 색 — 휴대폰 미리 보기만 그림자). tile 은 없음 · lift(메뉴)·pop(묻는 창·알림)은 1px 테만 */
+  --wg-tile:none;
+  --wg-lift:0 0 0 1px #E5E7EB, 0 12px 32px -16px rgba(15,17,21,.25);
+  --wg-pop:0 0 0 1px #E5E7EB, 0 12px 32px -16px rgba(15,17,21,.25);
+  /* 단추 — 흰 바탕 + 1px --wg-hair-2 테(그림자 없음) · 주 단추는 먹색 채움 */
+  --wg-btn:#F4F5F7;--wg-btn-hover:#ECEEF1;--wg-btn-edge:none;
+  --wg-btn-primary-edge:none;--wg-btn-primary-hover:brightness(1.08);
+  /* 스위치 — 켜짐은 초록(흰 손잡이 3.4:1), 꺼짐은 --wg-ink-3 */
+  --wg-switch-on:#6B46E5;--wg-scroll:#D5D8DE;--wg-scroll-hover:#7D8390;
   /* 글꼴 — 몸통은 Pretendard(JunSans, refined-theme.css) · 쿠키 금액 숫자에만 Jua */
   --wg-font:JunSans,'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;--wg-jua:'Jua',var(--wg-font);
-  /* 글자 계단: 13 덧글 · 15 몸통 · 17 칸 제목 · 20 읽을 숫자 / 둥글기 8 · 10 · 14 */
+  /* 글자 계단: 13 덧글 · 15 몸통 · 17 칸 제목 · 20 읽을 숫자 / 둥글기 8 · 12(단추) · 18(큰 칸) */
   --wg-t-xs:13px;--wg-t-sm:15px;--wg-t-md:17px;--wg-t-lg:20px;
-  --wg-r-s:8px;--wg-r-m:10px;--wg-r-l:14px;--wg-r-pill:999px;
+  --wg-r-s:8px;--wg-r-m:12px;--wg-r-l:18px;--wg-r-pill:999px;
   --wg-ease:cubic-bezier(.2,0,0,1);--wg-spring:cubic-bezier(.2,.9,.25,1.15);
 
   /* ── 예전 이름 다시 매기기(tokens.css 1절과 같은 이름) ──
-     칸 바깥·칸 = 종이(칸은 가는 선으로만 나뉜다) · 한 단계 다른 칸 = 벽 · 예전 "강조"(주 단추·고른 것)는 먹색 — 코발트는 초점 고리와 "지금 볼 것"에만 */
-  --well:#EAEAE5;--bg:#FCFCFA;--canvas:#FCFCFA;--surface:#FCFCFA;--paper:#FCFCFA;--soft:#F4F4F1;--paper-3:#FFFFFF;--paper-4:#EAEAE5;
+     칸 바깥 = 벽(회색) · 칸 = 종이(흰색) · 한 단계 다른 칸 = 벽 · 예전 "강조"(주 단추·고른 것)는 보라(시안6) — 초점 고리도 보라(--wg-focus) */
+  --well:#ECEEF1;--bg:#F4F5F7;--canvas:#F4F5F7;--surface:#FFFFFF;--paper:#FFFFFF;--soft:#F4F5F7;--paper-3:#FFFFFF;--paper-4:#ECEEF1;
   /* 예전 --ink-3 은 글자색으로 쓰인다 → 덧글 색(4.5:1). 시안의 '글이 아닌 것' 회색은 --wg-ink-3 */
-  --ink:#1B1B1D;--muted:#66666B;--ink-3:#66666B;
-  --line:#E8E8E3;--rule-soft:#E8E8E3;--field-line:#8C8C91;
-  --accent:#1B1B1D;--blue:#1B1B1D;--accent-wash:#1B1B1D0f;--blue-soft:#EAEAE5;--design-on-accent:#FFFFFF;--on-accent:var(--design-on-accent);--design-focus:#2347E0;
-  --jb-q:#EEF1FD;--jb-q-ink:#1A37B4;--desk-shadow:none;
-  --switch-off:#8C8C91;--switch-knob:#FFFFFF;
-  --good:#18794E;--good-ink:#18794E;--good-soft:#E6F4EC;
+  --ink:#15171C;--muted:#4B5160;--ink-3:#5B6170;
+  --line:#E5E7EB;--rule-soft:#EDEEF1;--field-line:#7D8390;
+  --accent:#6B46E5;--blue:#6B46E5;--accent-wash:#6B46E514;--blue-soft:#F1EDFF;--design-on-accent:#FFFFFF;--on-accent:var(--design-on-accent);--design-focus:#6B46E5;
+  --jb-q:#F1EDFF;--jb-q-ink:#6B46E5;--desk-shadow:none;
+  --switch-off:#7D8390;--switch-knob:#FFFFFF;
+  --good:#188A56;--good-ink:#13734A;--good-soft:#E7F5EE;
   --warn:#8A5A00;--warn-ink:#8A5A00;--warn-soft:#FBF3DC;
-  --bad:#D92D20;--bad-ink:#B3261E;--bad-soft:#FDECEA;--bad-line:#E3A7A1;
-  --live:#D92D20;--live-ink:#B3261E;--live-text:#B3261E;--live-soft:#FDECEA;--on-live:#FFFFFF;
-  --meter-ok:#1F9D64;
+  --bad:#D2303F;--bad-ink:#B3261E;--bad-soft:#FDECEC;--bad-line:#E3A7A1;
+  --live:#D2303F;--live-ink:#B3261E;--live-text:#B3261E;--live-soft:#FDECEC;--on-live:#FFFFFF;
+  --meter-ok:#188A56;
   /* 봇 틀(bot.css)의 상태 색 */
-  --bot-warn:#FBF3DC;--bot-warn-ink:#8A5A00;--bot-bad:#FDECEA;--bot-bad-ink:#B3261E;--bot-good:#18794E;--bot-live:#D92D20;
+  --bot-warn:#FBF3DC;--bot-warn-ink:#8A5A00;--bot-bad:#FDECEC;--bot-bad-ink:#B3261E;--bot-good:#13734A;--bot-live:#D2303F;
   /* 모서리 · 글자 크기(몸통 15px · 작은 덧글 13px) */
-  --radius-sm:8px;--radius:10px;--radius-md:12px;--radius-lg:14px;--radius-ctl:8px;
+  --radius-sm:8px;--radius:12px;--radius-md:12px;--radius-lg:18px;--radius-ctl:8px;
   --text-xs:13px;--text-sm:15px;--text-md:15px;--text-lg:17px;--text-xl:20px;
   --text-cap:13px;--text-ui:15px;--text-chat:15px;--text-head:17px;
   /* 누르는 곳 32px 이상: 작은 단추(tokens.css 2절 .ui-btn--sm·button.small … 의 min-height:var(--control-h-sm), 예전 24px)도 봇에서는 32px */
   --control-h:32px;--control-h-sm:32px;
-  font-family:var(--wg-font);font-size:var(--wg-t-sm);color:var(--wg-ink);background:var(--wg-paper);color-scheme:light}
+  font-family:var(--wg-font);font-size:var(--wg-t-sm);color:var(--wg-ink);background:var(--bg);
+  /* 새 색(2026-12-11 시안6)에서 더한 이름 — 초점 고리(보라) · 보라 채움 위 글 · 켜진 스위치(보라) */
+  --wg-focus:#6B46E5;--wg-on-accent:#FFFFFF;--switch-on:#6B46E5;
+  /* 시안6(2026-12-11) 더한 이름 — 주 단추 채움(두 화면 모두 보라 + 흰 글) · 방송 중 점 · 급할 때 단추 테 · 고른 알약 탭(밝게 흰 + 보라 테 · 어둡게 흰 알약) */
+  --accent-fill:#6B46E5;--on-accent-fill:#FFFFFF;--live-dot:#F04452;--line2:#7D8390;--acc-ink:#6B46E5;--acc-soft:#F1EDFF;--off-dot:#7D8390;--sel-bg:#FFFFFF;--sel-ink:#6B46E5;--sel-line:#6B46E5;--go:#6B46E5;--on-go:#FFFFFF;--go-soft:#F1EDFF;--go-ink:#6B46E5;
+  color-scheme:light}
 
 /* ── 1-2. 기준값: 어둡게(지금 방식 그대로 body[data-theme=on]) ── */
 body[data-program=bot][data-theme=on]{
-  --wg-paper:#17171A;--wg-wall:#202024;--wg-wall-2:#2A2A2F;
-  --wg-hair:#2A2A2F;--wg-hair-2:#3A3A40;
-  --wg-ink:#F2F2EE;--wg-ink-2:#A9A9AE;--wg-ink-3:#7C7C83;--wg-on-ink:#17171A;
-  --wg-accent:#8FA6FF;--wg-accent-soft:#1F2647;--wg-accent-ink:#B9C6FF;
-  --wg-air:#FF7A6E;--wg-air-fill:#D92D20;--wg-lamp-a:#DC3324;--wg-lamp-b:#C6261A;--wg-air-soft:#3A1C19;--wg-air-glow:rgba(240,89,77,.22);
+  --wg-paper:#1A1D23;--wg-wall:#23272F;--wg-wall-2:#2C313A;
+  --wg-hair:#2A2E36;--wg-hair-2:#3A3F49;
+  --wg-ink:#F2F3F5;--wg-ink-2:#C9CCD3;--wg-ink-3:#6B717C;--wg-on-ink:#0F1115;
+  --wg-accent:#6B46E5;--wg-accent-soft:#221E36;--wg-accent-ink:#B09BFF;
+  --wg-air:#FF7A6E;--wg-air-fill:#D2303F;--wg-lamp-a:#D2303F;--wg-lamp-b:#BF2A38;--wg-air-soft:#3A1C19;--wg-air-glow:rgba(240,89,77,.22);
   --wg-danger:#FF8A80;--wg-danger-edge:#7A3A34;
-  --wg-ok:#5FCB98;--wg-ok-soft:#16302A;--wg-meter:#3FBF86;
-  --wg-warn:#F0C465;--wg-warn-soft:#332912;--wg-warn-edge:#5E4B1C;
-  --wg-tile:0 0 0 1px rgba(255,255,255,.06),0 6px 14px -6px rgba(0,0,0,.6);
-  --wg-lift:0 0 0 1px rgba(255,255,255,.07),0 12px 28px -12px rgba(0,0,0,.7);
-  --wg-pop:0 0 0 1px rgba(255,255,255,.08),0 24px 48px -16px rgba(0,0,0,.8);
-  --wg-btn:#202024;--wg-btn-hover:#2A2A2F;--wg-btn-edge:0 0 0 0 rgba(0,0,0,0);
-  --wg-btn-primary-edge:0 8px 16px -8px rgba(0,0,0,.6);--wg-btn-primary-hover:brightness(.92);
-  --wg-switch-on:#18794E;--wg-scroll:#3A3A40;--wg-scroll-hover:#7C7C83;
+  --wg-ok:#4CD69A;--wg-ok-soft:#16302A;--wg-meter:#4CD69A;
+  --wg-warn:#E8B34B;--wg-warn-soft:#332912;--wg-warn-edge:#5E4B1C;
+  --wg-tile:none;
+  --wg-lift:0 0 0 1px #2A2E36, 0 12px 32px -12px rgba(0,0,0,.6);
+  --wg-pop:0 0 0 1px #2A2E36, 0 12px 32px -12px rgba(0,0,0,.6);
+  --wg-btn:#23272F;--wg-btn-hover:#2C313A;--wg-btn-edge:none;
+  --wg-btn-primary-edge:none;--wg-btn-primary-hover:brightness(1.1);
+  --wg-switch-on:#7B5AF0;--wg-scroll:#3A3F49;--wg-scroll-hover:#6B717C;
 
-  --well:#0E0E10;--bg:#17171A;--canvas:#17171A;--surface:#17171A;--paper:#17171A;--soft:#202024;--paper-3:#202024;--paper-4:#2A2A2F;
-  --ink:#F2F2EE;--muted:#A9A9AE;--ink-3:#A9A9AE;
-  --line:#2A2A2F;--rule-soft:#2A2A2F;--field-line:#7C7C83;
-  --accent:#F2F2EE;--blue:#F2F2EE;--accent-wash:#F2F2EE14;--blue-soft:#2A2A2F;--design-on-accent:#17171A;--design-focus:#8FA6FF;
-  --jb-q:#1F2647;--jb-q-ink:#B9C6FF;
-  --switch-off:#7C7C83;--switch-knob:#FFFFFF;
-  --good:#5FCB98;--good-ink:#5FCB98;--good-soft:#16302A;
-  --warn:#F0C465;--warn-ink:#F0C465;--warn-soft:#332912;
+  --well:#0B0D10;--bg:#0F1115;--canvas:#0F1115;--surface:#1A1D23;--paper:#1A1D23;--soft:#23272F;--paper-3:#23272F;--paper-4:#2C313A;
+  --ink:#F2F3F5;--muted:#C9CCD3;--ink-3:#9A9FAA;
+  --line:#2A2E36;--rule-soft:#23272F;--field-line:#6B717C;
+  --accent:#B09BFF;--blue:#B09BFF;--accent-wash:#B09BFF14;--blue-soft:#221E36;--design-on-accent:#0F1115;--design-focus:#B09BFF;
+  --jb-q:#221E36;--jb-q-ink:#B09BFF;
+  --switch-off:#6B717C;--switch-knob:#FFFFFF;
+  --good:#4CD69A;--good-ink:#4CD69A;--good-soft:#16302A;
+  --warn:#E8B34B;--warn-ink:#E8B34B;--warn-soft:#332912;
   --bad:#FF7A6E;--bad-ink:#FF8A80;--bad-soft:#3A1C19;--bad-line:#7A3A34;
-  --live:#D92D20;--live-ink:#FF8A80;--live-text:#FF8A80;--live-soft:#3A1C19;--on-live:#FFFFFF;
-  --meter-ok:#3FBF86;
-  --bot-warn:#332912;--bot-warn-ink:#F0C465;--bot-bad:#3A1C19;--bot-bad-ink:#FF8A80;--bot-good:#5FCB98;--bot-live:#FF7A6E;
+  --live:#D2303F;--live-ink:#FF8A80;--live-text:#FF8A80;--live-soft:#3A1C19;--on-live:#FFFFFF;
+  --meter-ok:#4CD69A;
+  --bot-warn:#332912;--bot-warn-ink:#E8B34B;--bot-bad:#3A1C19;--bot-bad-ink:#FF8A80;--bot-good:#4CD69A;--bot-live:#FF7A6E;
+  
+  /* 새 색(2026-12-11 시안6)에서 더한 이름 — 초점 고리(보라) · 보라 채움 위 글 · 켜진 스위치(보라) */
+  --wg-focus:#B09BFF;--wg-on-accent:#FFFFFF;--switch-on:#7B5AF0;
+  /* 시안6(2026-12-11) 더한 이름 — 주 단추 채움(두 화면 모두 보라 + 흰 글) · 방송 중 점 · 급할 때 단추 테 · 고른 알약 탭(밝게 흰 + 보라 테 · 어둡게 흰 알약) */
+  --accent-fill:#6B46E5;--on-accent-fill:#FFFFFF;--live-dot:#F04452;--line2:#454B57;--acc-ink:#B09BFF;--acc-soft:#221E36;--off-dot:#6B717C;--sel-bg:#F2F3F5;--sel-ink:#0F1115;--sel-line:transparent;--go:#6B46E5;--on-go:#FFFFFF;--go-soft:#221E36;--go-ink:#B09BFF;
   color-scheme:dark}
 
 /* ── 2. 글 ─────────────────────────────────────────────────
@@ -103,8 +114,8 @@ body[data-program=bot] :is(small,.hint,.eyebrow,.pill,kbd,th,.more-keys){font-si
 body[data-program=bot] :where(.muted,.st-count):not(html){font-size:var(--text-xs)}
 body[data-program=bot] ::selection{background:var(--wg-accent-soft);color:var(--wg-ink)}
 
-/* ── 3. 초점 고리: 코발트 3px ───────────────────────────── */
-body[data-program=bot] :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--wg-accent)!important;outline-offset:2px}
+/* ── 3. 초점 고리: 먹색 3px(--wg-focus) ─────────────────────── */
+body[data-program=bot] :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--wg-focus)!important;outline-offset:2px}
 
 /* ── 4. 단추 ──────────────────────────────────────────────
    바탕(밝게 흰색 · 어둡게 벽)은 예전 기본 규칙이 이미 그 값이다(manager.css button · workspace.css 어두운 화면) — 여기서는 테와 그림자만.
@@ -122,18 +133,18 @@ body[data-program=bot].desk-manager #content .st-vars button,body[data-program=b
 body[data-program=bot] .cm-head .cm-copy{min-height:32px!important}
 body[data-program=bot].desk-manager :is(.desk-fly,.desk-menu) .desk-all-item:not(.desk-all-sub){min-height:32px!important}
 
-/* ── 5. 입력칸: 종이 바탕 + --wg-ink-3 테(3:1), 고르면 코발트 ── */
+/* ── 5. 입력칸: 종이 바탕 + --wg-ink-3 테(3:1), 고르면 먹색 ── */
 body[data-program=bot] :where(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){background:var(--wg-paper);color:var(--wg-ink);border-color:var(--field-line)}
-body[data-program=bot] :where(input:focus:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select:focus,textarea:focus){border-color:var(--wg-accent)}
+body[data-program=bot] :where(input:focus:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select:focus,textarea:focus){border-color:var(--wg-focus)}
 body[data-program=bot] :is(input,textarea)::placeholder{color:var(--wg-ink-2);opacity:1}
 
 /* ── 6. 탭: 벽 묶음 안에서 고른 탭만 종이 한 장(떠 있음) ──── */
-body[data-program=bot] :where(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs){padding:2px;background:var(--wg-wall);border-radius:var(--wg-r-m)}
-body[data-program=bot] :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs)>button){border-radius:var(--wg-r-s);color:var(--wg-ink-2);font-weight:500}
+body[data-program=bot] :where(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs){padding:2px;background:transparent;border-radius:0;gap:6px}
+body[data-program=bot] :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs)>button){border-radius:var(--wg-r-pill);color:var(--muted);font-weight:600}
 body[data-program=bot] :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])),
-body[data-program=bot] :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])):not(:disabled):hover{background:var(--wg-paper);color:var(--wg-ink);font-weight:650;box-shadow:var(--wg-tile)}
+body[data-program=bot] :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])):not(:disabled):hover{background:var(--sel-bg);color:var(--sel-ink);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--sel-line)}
 body[data-program=bot][data-theme=on] :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])),
-body[data-program=bot][data-theme=on] :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])):not(:disabled):hover{background:var(--wg-wall-2);box-shadow:var(--wg-tile)}
+body[data-program=bot][data-theme=on] :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])):not(:disabled):hover{background:var(--sel-bg);color:var(--sel-ink);box-shadow:inset 0 0 0 1.5px var(--sel-line)}
 
 /* ── 7. 알약(작은 꼬리표) ─────────────────────────────────── */
 body[data-program=bot] :where(.pill,.badge):where(:not(.hot)){background:var(--wg-wall);color:var(--wg-ink-2);border-color:transparent;border-radius:var(--wg-r-pill)}
@@ -187,3 +198,5 @@ body[data-program=bot] :where(button,input,select,textarea){transition:backgroun
 @media (prefers-reduced-motion:reduce){
   body[data-program=bot] :where(button,input,select,textarea){transition:none}
 }
+/* 고른 알약 탭 안 숫자(예: 인사 3): 탭 글색을 따른다 — 어둡게는 흰 알약이라 회색 숫자가 안 보였다(2026-12-11 시안6 검사) */
+body[data-program=bot].desk-manager #content :is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page]) .st-count{color:inherit;opacity:.75}

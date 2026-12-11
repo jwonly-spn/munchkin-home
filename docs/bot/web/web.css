@@ -50,42 +50,46 @@ html[data-web] .bot-alert-strip[data-key="join"] > button:not(.primary) { displa
 @media (max-width: 900px) {
   html[data-web] {
     --web-head: 56px;
-    --web-tab: 60px;
+    --web-tab: 0px; /* 아래 탭 줄 없음(시안6 — 탭은 머리줄 아래 알약) */
+    --web-pills: 56px;
     --web-safe: env(safe-area-inset-bottom, 0px);
     --web-tab-h: calc(var(--web-tab) + var(--web-safe));
   }
   html[data-web] body.manager-app.desk-manager { padding-left: 0 !important; }
   html[data-web] body.desk-manager .workspace { height: calc(100dvh - var(--web-tab-h)) !important; }
 
-  /* 아래 탭 줄 */
+  /* 탭 줄 = 머리줄 바로 아래 알약 탭(2026-12-11 시안6 웹봇 — 예전 아래 탭 줄). 글만(그림 없음) · 높이 44 · 고른 탭 = 밝게 흰 + 보라 테 / 어둡게 흰 알약.
+     많으면 옆으로 밀어 넘긴다(흐림 마스크는 안 씀 — 로고·찾기(fixed)가 같이 잘린다). 아래는 비워 둔다 — 화면이 아래 끝까지 쓴다. */
   html[data-web] body.desk-manager .desk-nav {
-    top: auto !important; bottom: 0 !important; left: 0 !important; right: 0 !important;
-    width: auto !important; height: var(--web-tab-h) !important;
-    flex-direction: row !important; align-items: stretch !important; gap: 0 !important;
-    padding: 0 4px var(--web-safe) !important;
-    overflow: visible !important; z-index: 31 !important; /* 머리줄(30) 위 — 로고·찾기가 머리줄 바탕에 가리지 않게 */
-    background: var(--wg-paper); border: 0 !important; box-shadow: inset 0 1px 0 var(--wg-hair);
+    top: var(--web-head) !important; bottom: auto !important; left: 0 !important; right: 0 !important;
+    width: auto !important; height: var(--web-pills) !important;
+    flex-direction: row !important; align-items: center !important; gap: 6px !important;
+    padding: 0 12px !important;
+    overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none; z-index: 31 !important; /* 머리줄(30) 위 — 로고·찾기가 머리줄 바탕에 가리지 않게 */
+    background: var(--bg); border: 0 !important; box-shadow: none;
   }
+  html[data-web] body.desk-manager .desk-nav::-webkit-scrollbar { display: none; }
   html[data-web] body.desk-manager .desk-nav .desk-nav-extra { display: contents !important; }
   html[data-web] body.desk-manager .desk-nav .desk-nav-extra::before,
   html[data-web] body.desk-manager .desk-nav .desk-nav-foot { display: none !important; }
   html[data-web] body.desk-manager .desk-nav button.desk-nav-item:not(.desk-nav-find) {
-    flex: 1 1 0 !important; min-width: 0 !important; width: auto !important;
-    height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 6px 0 4px !important;
-    flex-direction: column !important; justify-content: center !important; gap: 4px !important;
-    background: none !important; box-shadow: none !important; border-radius: 0 !important;
-    color: var(--wg-ink-2); font-size: var(--wg-t-xs) !important; font-weight: 550; letter-spacing: -.03em; line-height: 1.15;
+    position: relative; flex: none !important; min-width: 0 !important; width: auto !important;
+    height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 16px !important;
+    flex-direction: row !important; justify-content: center !important; gap: 0 !important;
+    background: none !important; box-shadow: none !important; border-radius: var(--wg-r-pill) !important;
+    color: var(--muted); font-size: 15px !important; font-weight: 600; letter-spacing: -.01em; line-height: 1;
   }
   html[data-web] body.desk-manager .desk-nav button.desk-nav-item:not(.desk-nav-find) > span:not(.desk-new) {
-    position: static !important; width: auto !important; height: auto !important; overflow: hidden !important;
-    clip-path: none !important; max-width: 100%; white-space: nowrap; text-overflow: ellipsis;
+    position: static !important; width: auto !important; height: auto !important; overflow: visible !important;
+    clip-path: none !important; white-space: nowrap;
   }
-  html[data-web] body.desk-manager .desk-nav button.desk-nav-item:not(.desk-nav-find) svg {
-    box-sizing: content-box; width: 22px !important; height: 22px !important; padding: 3px 14px; border-radius: var(--wg-r-pill);
+  html[data-web] body.desk-manager .desk-nav button.desk-nav-item:not(.desk-nav-find) svg { display: none !important; }
+  html[data-web] body.desk-manager .desk-nav button.desk-nav-item[aria-current=page] {
+    background: var(--sel-bg) !important; color: var(--sel-ink); font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--sel-line) !important;
   }
-  html[data-web] body.desk-manager .desk-nav button.desk-nav-item[aria-current=page] { color: var(--wg-ink); font-weight: 700; }
-  html[data-web] body.desk-manager .desk-nav button.desk-nav-item[aria-current=page] svg { background: var(--wg-wall-2); }
-  html[data-web] body[data-wg-live].desk-manager .desk-nav [data-desk-key=board]::after { top: 7px !important; right: calc(50% - 21px) !important; }
+  html[data-web] body[data-wg-live].desk-manager .desk-nav [data-desk-key=board]::after { top: 6px !important; right: 2px !important; }
+  /* 머리줄 아래에 탭 줄 자리 */
+  html[data-web] body.desk-manager .workspace > header { margin-bottom: var(--web-pills) !important; }
   /* 묶음 펼침(마우스를 올리면 뜨는 작은 메뉴)은 휴대폰에선 안 쓴다 — 누르면 바로 그 묶음 화면 */
   html[data-web] .desk-fly:not(.desk-help-fly) { display: none !important; }
 
@@ -96,6 +100,9 @@ html[data-web] .bot-alert-strip[data-key="join"] > button:not(.primary) { displa
     font-size: 0 !important; gap: 0 !important; justify-content: center !important; border-radius: var(--wg-r-pill) !important;
   }
   html[data-web] body.desk-manager .desk-nav .desk-brand img { width: 32px !important; height: 32px !important; }
+  /* 2026-12-12 새 로고: 휴대폰 머리줄 칸(44px)에는 고양이만(tokens.css .brand-lockup) */
+  html[data-web] body.desk-manager .desk-nav .desk-brand .brand-lockup { --bl-now: var(--bl-mark); aspect-ratio: 1; height: 30px !important; }
+  html[data-web] body.desk-manager .desk-nav .desk-brand-name { display: none; }
   /* 찾기: 머리줄 ⋯ 바로 왼쪽(⋯ 앞에 44px 자리를 비워 둔다) */
   html[data-web] body.desk-manager .desk-nav .desk-nav-find {
     position: fixed !important; top: calc((var(--web-head) - 44px) / 2) !important; right: 48px !important; z-index: 21;
@@ -112,6 +119,9 @@ html[data-web] .bot-alert-strip[data-key="join"] > button:not(.primary) { displa
     height: var(--web-head) !important; min-height: var(--web-head) !important; padding: 0 4px 0 50px !important; gap: 4px !important;
   }
   html[data-web] body.desk-manager .workspace > header > .header-actions { margin-left: 44px !important; }
+  /* 밝게/어둡게 단추(theme-quick.js — ⋯ 바로 앞)가 있으면 찾기(돋보기)는 그 왼쪽으로 한 칸 더(겹치지 않게) */
+  html[data-web] body.desk-manager:has(#theme-quick) .desk-nav .desk-nav-find { right: 92px !important; }
+  html[data-web] body.desk-manager .workspace > header #theme-quick { margin: 0 !important; background: none; }
   /* [사용 안내 ?] 는 보통 ⋯ 메뉴 안으로 옮겨지는데, 서버 답이 늦어 처음 그리기가 덜 끝나면 머리줄에 남아 찾기(돋보기)와 겹쳤다(12/11) → 휴대폰 머리줄에선 숨김(⋯ 메뉴·도움 탭에 그대로) */
   html[data-web] body.desk-manager .workspace > header > .header-actions > .tour-open { display: none !important; }
   html[data-web] body.desk-manager .workspace > header #more-toggle { width: 44px !important; height: 44px !important; min-height: 44px !important; margin-left: 0 !important; }
@@ -227,17 +237,101 @@ html[data-web] body.manager-app:not(.desk-manager):not(.chat-only) > :not(.web-l
 html[data-web] body.desk-manager .web-loading { display: none !important; }
 html[data-web] .web-loading {
   position: fixed; inset: 0; z-index: 51; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  padding: 24px; background: #f6f5f2; color: #1c1b19; text-align: center; word-break: keep-all; font: 15px/1.6 system-ui, -apple-system, sans-serif;
+  padding: 24px; background: var(--canvas); color: var(--ink); text-align: center; word-break: keep-all; font: 15px/1.6 system-ui, -apple-system, sans-serif;
 }
 html[data-web] .web-loading-logo { width: 64px; height: 64px; border-radius: 50%; margin-bottom: 6px; animation: web-loading-bob 1.6s ease-in-out infinite; }
 html[data-web] .web-loading-title { font-size: 18px; font-weight: 750; letter-spacing: -.01em; }
-html[data-web] .web-loading-step { color: #55534e; font-weight: 600; min-height: 1.6em; }
-html[data-web] .web-loading-bar { width: min(260px, 72vw); height: 8px; border-radius: 999px; background: #e6e3dc; overflow: hidden; margin: 4px 0; }
-html[data-web] .web-loading-bar i { display: block; height: 100%; width: 4%; border-radius: inherit; background: #1c1b19; transition: width 1s linear; }
-html[data-web] .web-loading-time { color: #8a877f; font-size: 13px; min-height: 1.6em; font-variant-numeric: tabular-nums; }
-html[data-web] .web-loading-note { margin: 6px 0 0; color: #55534e; font-size: 14px; }
+html[data-web] .web-loading-step { color: var(--muted); font-weight: 600; min-height: 1.6em; }
+html[data-web] .web-loading-bar { width: min(260px, 72vw); height: 8px; border-radius: 999px; background: var(--paper-4); overflow: hidden; margin: 4px 0; }
+html[data-web] .web-loading-bar i { display: block; height: 100%; width: 4%; border-radius: inherit; background: var(--accent-fill); transition: width 1s linear; }
+html[data-web] .web-loading-time { color: var(--ink-3); font-size: 13px; min-height: 1.6em; font-variant-numeric: tabular-nums; }
+html[data-web] .web-loading-note { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
 html[data-web] .web-loading[data-stuck] .web-loading-bar, html[data-web] .web-loading[data-stuck] .web-loading-time { display: none; }
 html[data-web] .web-loading[data-stuck] .web-loading-logo { animation: none; }
-html[data-web] .web-loading button { min-height: 48px; margin-top: 8px; padding: 0 22px; border: 0; border-radius: 999px; background: #1c1b19; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+html[data-web] .web-loading button { min-height: 48px; margin-top: 8px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--accent-fill); color: var(--on-accent-fill); font: inherit; font-weight: 700; cursor: pointer; }
 @keyframes web-loading-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { html[data-web] .web-loading-logo { animation: none; } html[data-web] .web-loading-bar i { transition: none; } }
+
+/* 방송 중 표시(머리줄): 빨간 동그라미 칩 대신 빨간 점 하나 + 시간(시안6 — "라이브 칩은 점만") */
+@media (max-width: 900px) {
+  html[data-web] body[data-program=bot] .wg-seat .wg-lamp-s { background: none !important; box-shadow: none !important; color: var(--wg-ink); padding: 0 !important; }
+  html[data-web] body[data-program=bot] .wg-seat .wg-lamp-s::before { width: 8px; height: 8px; background: var(--live-dot); }
+  html[data-web] body[data-program=bot] .wg-seat[data-on="0"] .wg-lamp-s::before { background: var(--off-dot); }
+}
+
+/* ── 시안6 2단계(2026-12-11): 탭 줄 맨 앞 [홈] · 탭 줄 오른쪽 흐림(더 있다는 표시) · 홈 칸 차례 · 아래 단추 줄(web-dock.js) · 빠른 설정 창 ── */
+html[data-web] .web-dock, html[data-web] .web-sheet { display: none; }
+@media (max-width: 900px) {
+  html[data-web] { --web-tab: 80px; } /* 아래 단추 줄 높이(안전 영역은 따로 — --web-safe) */
+  /* 탭 줄: 끝이 잘려 보이지 않게 오른쪽을 배경색으로 흐리고(탭 줄 위에 얹은 띠 — 로고·찾기를 자르는 마스크는 안 씀) 마지막 탭 뒤에 그만큼 여백 */
+  html[data-web] body.desk-manager .desk-nav { padding-right: 40px !important; scroll-padding-inline: 12px 40px; }
+  html[data-web] body.desk-manager .desk-nav::after {
+    content: ""; position: fixed; top: var(--web-head); right: 0; width: 40px; height: var(--web-pills); z-index: 1; pointer-events: none;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 78%);
+  }
+  /* [채팅]은 아래 단추 줄에 — 머리줄 말풍선 단추는 숨김(같은 일) */
+  html[data-web] body.desk-manager #bar-slot .bot-bar #bot-chat-toggle { display: none !important; }
+
+  /* 홈: 후원 감사 → 방송 요약 → 지금 방에 있는 사람 → 바로 시작 → 신청곡 → 켜 둔 기능 → (아래) 시작하기·방송 도구·봇이 한 일 → 이용권 띠 */
+  html[data-web] body[data-program=bot][data-workspace-page=home] #content > .page-head:has(+ .home-mk) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; padding: 0; }
+  html[data-web] body[data-program=bot] .home-mk { display: flex; flex-direction: column; gap: 12px; height: auto; min-height: 0; }
+  html[data-web] body[data-program=bot] .home-main, html[data-web] body[data-program=bot] .home-side { display: contents; }
+  html[data-web] body[data-program=bot] .home-side > [data-hs=thanks] { order: 1; }
+  html[data-web] body[data-program=bot] .home-main > #live-overview { order: 2; }
+  html[data-web] body[data-program=bot] .home-side > [data-hs=people] { order: 3; }
+  html[data-web] body[data-program=bot] .home-side > [data-hs=starts] { order: 4; }
+  html[data-web] body[data-program=bot] .home-side > [data-hs=songs] { order: 5; }
+  html[data-web] body[data-program=bot] .home-side > [data-hs=on] { order: 6; }
+  html[data-web] body[data-program=bot] .home-main > #live-overview .dash-live { padding: 4px 4px 0; background: none; box-shadow: none; }
+  html[data-web] body[data-program=bot].desk-manager #content .home-main > #live-overview .dash-live .stats.live-stats { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 4px 12px !important; }
+  html[data-web] body[data-program=bot].desk-manager #content .home-main > #live-overview .dash-live .live-stats .stat { min-width: 0 !important; width: auto !important; grid-column: auto !important; }
+  html[data-web] body[data-program=bot].desk-manager #content .home-main > #live-overview .dash-live .live-stats .stat span { font-size: 13px !important; white-space: nowrap; }
+  html[data-web] body[data-program=bot] .home-main > #live-overview .dash-live .live-stats .stat { display: flex !important; flex-direction: column; align-items: flex-start !important; gap: 2px !important; }
+  html[data-web] body[data-program=bot] .home-main > #live-overview .dash-live .live-stats .stat strong { font-size: 20px !important; }
+  html[data-web] body[data-program=bot] .hs-card { padding: 18px 20px; }
+  html[data-web] body[data-program=bot] .hs-who { font-size: 22px; }
+  html[data-web] body[data-program=bot] .hs-thank { min-height: 56px; font-size: 18px; }
+  /* 이용권 띠: 홈 맨 아래(manager.js homeBand) — 글은 그대로 */
+  html[data-web] #content > .bot-notices.home-band { padding: 0 !important; margin-top: 16px; }
+
+  /* 아래 단추 줄: [⚙] [채팅 보기] [봇 켜기·끄기] — 화면 맨 아래(안전 영역 위) */
+  html[data-web] body.desk-manager .web-dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 8px;
+    height: calc(var(--web-tab) + var(--web-safe)); padding: 0 12px var(--web-safe); box-sizing: border-box;
+    background: var(--wg-paper); box-shadow: 0 -1px 0 var(--wg-hair);
+  }
+  html[data-web] .web-dock button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; min-height: 52px; margin: 0; border: 0; border-radius: var(--wg-r-pill) !important; font: inherit; font-size: 16px; font-weight: 700; color: var(--wg-ink); cursor: pointer; box-shadow: none; }
+  html[data-web] .web-dock svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  html[data-web] .web-dock .wd-gear { flex: none; width: 52px; padding: 0; background: var(--wg-wall-2); }
+  html[data-web] .web-dock .wd-btn { flex: 1 1 0; min-width: 0; padding: 0 12px; white-space: nowrap; }
+  html[data-web] .web-dock .wd-line { background: var(--wg-paper); box-shadow: inset 0 0 0 1.5px var(--line2) !important; }
+  html[data-web] .web-dock .wd-soft { background: var(--wg-wall-2); }
+  html[data-web] .web-dock button:active { transform: scale(.98); }
+  /* 열린 채팅 칸(화면 위에 뜸)은 아래 줄 위로 */
+  html[data-web] body.desk-manager > .bot-chat { z-index: 60 !important; left: 0 !important; width: 100vw !important; flex-basis: 100vw !important; box-shadow: none !important; }
+
+  /* 빠른 설정: 아래에서 올라오는 창 */
+  html[data-web] .web-sheet[open] {
+    display: block; position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; max-height: 88dvh; margin: 0; padding: 8px 20px calc(16px + var(--web-safe)); box-sizing: border-box; overflow-y: auto;
+    border: 0; border-radius: 24px 24px 0 0; background: var(--wg-paper); color: var(--wg-ink); word-break: keep-all;
+  }
+  html[data-web] .web-sheet::backdrop { background: color-mix(in srgb, var(--wg-ink) 45%, transparent); }
+  html[data-web] .web-sheet .ws-grip { width: 40px; height: 5px; margin: 4px auto 8px; border-radius: 999px; background: var(--line2); }
+  html[data-web] .web-sheet .ws-head { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
+  html[data-web] .web-sheet h2 { margin: 0; font-size: 20px; font-weight: 800; }
+  html[data-web] .web-sheet .ws-x { display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; margin-right: -10px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--wg-ink-2); box-shadow: none; }
+  html[data-web] .web-sheet svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  html[data-web] .web-sheet .ws-set { margin: 8px 0 0; padding: 0; border: 0; }
+  html[data-web] .web-sheet legend { padding: 8px 0 4px; font-size: 14px; font-weight: 700; color: var(--wg-ink-2); }
+  html[data-web] .web-sheet .ws-radio { position: relative; display: flex; align-items: center; gap: 14px; min-height: 48px; font-size: 16px; font-weight: 600; cursor: pointer; }
+  html[data-web] .web-sheet .ws-radio input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  html[data-web] .web-sheet .ws-radio i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line2); flex: none; }
+  html[data-web] .web-sheet .ws-radio input:checked + i { background: var(--accent-fill); box-shadow: inset 0 0 0 6px var(--accent-fill), inset 0 0 0 11px var(--on-accent-fill); }
+  html[data-web] .web-sheet .ws-radio input:checked ~ span { color: var(--acc-ink); }
+  html[data-web] .web-sheet .ws-radio input:focus-visible + i { outline: 2px solid var(--accent-fill); outline-offset: 2px; }
+  html[data-web] .web-sheet .ws-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 64px; margin-top: 12px; padding: 0; border: 0; border-top: 1px solid var(--wg-hair); border-radius: 0; background: none; color: var(--wg-ink); text-align: left; box-shadow: none; }
+  html[data-web] .web-sheet .ws-row b { display: block; font-size: 16px; }
+  html[data-web] .web-sheet .ws-row small { display: block; margin-top: 2px; font-size: 13px; color: var(--wg-ink-2); }
+  html[data-web] .web-sheet .ws-done { display: block; width: 100%; min-height: 56px; margin-top: 12px; border: 0; border-radius: 16px; background: var(--accent-fill); color: var(--on-accent-fill); font: inherit; font-size: 17px; font-weight: 700; box-shadow: none; }
+  html[data-web] .web-sheet .ws-note { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--wg-ink-2); }
+}

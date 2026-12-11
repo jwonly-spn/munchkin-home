@@ -18,7 +18,7 @@ const CSS=`
 .gm-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px}
 .gm-head>div:first-child{flex:1;min-width:220px}
 .gm button{font:inherit;font-size:15px;min-height:var(--control-h,40px);padding:8px 16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer}
-.gm button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+.gm button.primary{background:var(--accent-fill,var(--accent));border-color:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--on-accent,#fff))}
 .gm button.gm-big{min-height:48px;padding:10px 22px;font-size:17px}
 .gm button[data-armed]{border-color:var(--accent);color:var(--accent);background:var(--blue-soft)}
 .gm-live{border:2px solid var(--accent)}
@@ -31,7 +31,7 @@ const CSS=`
 .gm-pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 11px;font-size:14px;font-weight:700;background:var(--blue-soft);color:var(--accent);margin-right:8px;vertical-align:middle}
 .gm-tabs{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;width:max-content;max-width:100%}
 .gm .gm-tabs button{border:0;background:transparent;color:var(--muted)}
-.gm .gm-tabs button[aria-selected=true]{background:var(--accent);color:var(--on-accent)}
+.gm .gm-tabs button[aria-selected=true]{background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--on-accent))}
 .gm-field{display:grid;gap:6px;margin-top:16px;min-width:0;align-content:start}
 .gm-field>label,.gm-label{font-weight:700;font-size:15px}
 .gm-field input[type=number],.gm-field input[type=text],.gm-field select,.gm-field textarea{font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--field-line,var(--line));background:var(--surface);color:var(--ink);min-height:44px;max-width:100%}
@@ -117,6 +117,30 @@ export function alertNotes(state,escape=esc){
  return out;
 }
 // 화면 머리줄 제목 옆 ⓘ(2026-11-07 화면 정리 — 긴 설명 문단은 여기로). 머리줄이 없으면(시험·따로 띄운 창) 아무것도 하지 않는다. 게임·이벤트 화면들이 함께 쓴다.
+// 퀴즈 기본 문제 받기 줄(2026-12-11 — 엔진 ../src/bot/quiz-online.mjs): "기본 문제: 2026년 12월 [새 문제 받기]" + 결과 한 줄.
+//  미니게임·OX·밸런스 "지금 하기" 칸 맨 아래에 같은 줄(문제 한 벌이 셋을 같이 바꾼다). onChanged = 새 문제로 바뀐 뒤 그 화면이 묶음 이름·수를 다시 칠한다.
+const QS_STYLE_ID='qs-style';
+const QS_CSS=`.qs-line .qs-k{font-weight:700;font-size:15px;color:var(--ink)}
+.qs-line .qs-k b{font-weight:800}
+.qs-line [data-qs-msg]{font-size:14px}
+.qs-line [data-qs-msg][data-tone=ok]{color:var(--ink)}`;
+export function quizSetLineHtml(escape=esc){
+ return `<div class="cg-line qs-line" data-quiz-set><span class="qs-k">기본 문제: <b data-qs-title>${escape('…')}</b></span>${tipHtml('초성퀴즈 단어·OX 문제·밸런스 질문의 기본 문제예요. 한 달에 한 번 새로 나오고, 봇을 업데이트하지 않아도 저절로 받아요. 진행 중인 판은 그 판 문제 그대로 끝나요. 내 단어·내 문제는 그대로예요.','기본 문제 설명')}<button type="button" data-qs-get>새 문제 받기</button><span class="cg-meta" data-qs-msg aria-live="polite"></span></div>`;
+}
+export function wireQuizSet(root,{api,onChanged=async()=>{}}={}){
+ if(typeof document!=='undefined'&&!document.getElementById(QS_STYLE_ID)){const s=document.createElement('style');s.id=QS_STYLE_ID;s.textContent=QS_CSS;document.head.append(s);}
+ const line=root?.querySelector?.('[data-quiz-set]');if(!line)return;
+ const title=line.querySelector('[data-qs-title]'),btn=line.querySelector('[data-qs-get]'),msg=line.querySelector('[data-qs-msg]');
+ const paint=s=>{if(s&&typeof s.title==='string')title.textContent=s.title;};
+ wireCalm(line);
+ api('quiz-set').then(paint).catch(()=>{title.textContent='—';});
+ btn.addEventListener('click',async()=>{
+  btn.disabled=true;msg.dataset.tone='';msg.textContent='확인하는 중이에요…';
+  try{const r=await api('quiz-set',{});paint(r);msg.textContent=r.message||'';msg.dataset.tone=r.result==='changed'||r.result==='latest'?'ok':'';if(r.result==='changed')try{await onChanged();}catch{}}
+  catch{msg.textContent='인터넷이 안 돼서 못 받았어요 — 지금 문제 그대로예요';}
+  finally{btn.disabled=false;}
+ });
+}
 export function headTip(root,text){const h=root?.querySelector?.('.page-head h1');if(!h||!text||h.querySelector?.('.calm-tip'))return;h.insertAdjacentHTML('beforeend',tipHtml(text,'이 화면 설명'));wireCalm(h);}
 // 저장 줄(바꿨을 때만 보인다): bar = .cg-savebar, 글은 [data-status]. 저장한 뒤 "저장했어요"는 3초 보이고 숨는다.
 export function saveBarStatus(bar,text,{dirty=false,busy=false}={}){
@@ -222,7 +246,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
  // stored: 마지막으로 저장(또는 불러온) 값. 켜기·끄기는 이 값에 그 칸만 바꿔 저장한다.
  let stored=structuredClone(draft);const edits=unsavedEdits(changed,saved);
  let tab='chosung';try{const t=localStorage.getItem('jun-games-tab');if([...GAME_TABS,['auto']].some(([k])=>k===t))tab=t;}catch{}
- const packs=state.packs||[];
+ let packs=state.packs||[];
  // 설정 칸의 작은 탭: 게임 셋 + 자동 미니게임
  const SET_TABS=[...GAME_TABS,['auto','자동 미니게임']];
  if(!SET_TABS.some(([k])=>k===tab))tab='chosung';
@@ -234,6 +258,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
    <div class="cg-line gm-starts"><button type="button" class="gm-big" data-start="chosung">초성퀴즈 시작</button><button type="button" class="gm-big" data-start="updown">업다운 시작</button><span class="cg-meta">아래 "게임 설정"에 저장한 문제 수·보상으로 시작해요.</span></div>
    <div class="cg-line gm-auto">${headSwitchHtml('자동으로 돌리기',false,{attrs:'data-switch="auto.enabled"',hint:'누르면 바로 저장돼요.'})}${tipHtml('플리처럼 자리를 비울 때 켜 두세요. 게임이 끝나면 정한 시간 뒤에 고른 게임 가운데 하나를 봇이 알아서 시작해요. 아무도 안 맞혀도 계속 돌아요. 쉬는 시간·돌릴 게임은 "게임 설정 › 자동 미니게임"에서, 문제 수·보상은 그 게임 설정과 같아요.','자동 미니게임 설명')}<span class="cg-meta gm-auto-now" data-auto-now aria-live="polite"></span></div>
    <div class="cg-line gm-rpsline">${headSwitchHtml('가위바위보 쓰기',false,{attrs:'data-switch="rps.enabled"',hint:'누르면 바로 저장돼요.'})}${tipHtml('청취자가 봇과 한 판 해요. 포인트를 걸지 않고 재미로만 해요. 켜 두면 청취자가 언제든 할 수 있어요.','가위바위보 설명')}<span class="cg-meta gm-stats" data-rps-stats></span></div>
+   ${quizSetLineHtml(escape)}
   </section>
   ${foldHtml('⚙ 게임 설정',`<div class="calm-tabs" role="tablist" aria-label="설정할 게임">${SET_TABS.map(([k,name])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${k===tab}">${name}</button>`).join('')}</div>
    <div class="gm-pane" role="tabpanel" data-panel="chosung">
@@ -317,6 +342,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
  const packBox=$('[data-packs]');
  const paintPacks=()=>{const on=new Set(get('chosung.packs')||[]);packBox.innerHTML=packs.map(p=>`<button type="button" data-pack="${escape(p.key)}" aria-pressed="${on.has(p.key)}">${escape(p.name)} <span class="gm-help">${Number(p.count)||0}</span></button>`).join('');};
  paintPacks();
+ wireQuizSet(root,{api,onChanged:async()=>{const next=await api('f/games/state');if(stopped||!isCurrent())return;state=next;packs=next.packs||[];paintPacks();}});
  packBox.addEventListener('click',e=>{const b=e.target.closest('[data-pack]');if(!b)return;const list=new Set(get('chosung.packs')||[]);if(list.has(b.dataset.pack))list.delete(b.dataset.pack);else list.add(b.dataset.pack);set('chosung.packs',packs.map(p=>p.key).filter(k=>list.has(k)));paintPacks();touch();});
  // 자동 미니게임으로 돌릴 게임(하나는 남긴다)
  // 밸런스 게임(2026-11-14)은 따로 된 화면의 기능 — 그 화면에서 켜 둔 때만 자동으로 나온다(처음엔 고르지 않은 상태)

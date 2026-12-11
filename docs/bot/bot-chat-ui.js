@@ -10,6 +10,8 @@ import {focusStore,starButton,FocusModel,refreshStars,dotColor,clock,badgeText,n
 // 사람마다 같은 이름 색·같은 사람이 잇달아 쓴 줄 묶기(2026-10-10, 송출 창 DJ 채팅 칸과 같은 규칙 — 모양은 chat-view.css)
 import {nameColor,continuesGroup} from './chat-view.js';
 import {showId} from './listener-id.js';
+// 방 상태 sync(기록 자동 잇기가 기다리게 함)의 짧은 말(2026-12-09)
+import {syncRoomTitle,SYNC_ROOM_STATE} from './sync-ui.js';
 
 export const CHAT_MAX=300,SEND_MAX=200;
 // 받기 간격: 줄이 오는 동안 POLL_FAST_MS, QUIET_AFTER_MS 넘게 새 줄이 없으면 POLL_SLOW_MS
@@ -63,6 +65,8 @@ export class ChatFeed{
 export function roomText(room){
  if(room?.state==='owner'||room?.ownerMismatch===true)return'기록 주인 확인 필요';
  if(room?.linked===false)return'스푼 연결 안 됨';
+ // PC·휴대폰 기록 자동 잇기가 기다리게 함(방 상태 sync — 휴대폰 봇이 맡음 등, sync-ui.js)
+ if(room?.state===SYNC_ROOM_STATE)return syncRoomTitle(room.error);
  return{live:'방송 중',waiting:'방송 대기',reconnecting:'다시 연결하는 중',relink:'다시 연결 필요',scope:'권한 확인 필요',blocked:'봇 계정 차단됨',error:'확인 필요',off:'봇 꺼짐',unavailable:'봇 꺼짐'}[room?.state]||'연결 확인 중';
 }
 // 채팅 칸이 비었을 때의 글

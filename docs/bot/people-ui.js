@@ -3,9 +3,12 @@
 // ctx = {root,api,escape,num,head,toast,isCurrent,navigate,openListenerCard}
 // 방문 기록(온 날짜·온 날 수·연속·처음·오랜만·단골)·지난 방송 목록·머문 시간은 두지 않는다(2026-10-08 스푼 다섯 번째 답변). 메모·생일 칸도 없다. 지우기는 "지우기"를 적어야 된다.
 import {starButton, forgetPerson} from './focused-chat.js';
+import {attendOld} from './attend-mode.js';
 import {lidHtml, jlOf} from './listener-id.js';
 // 차분한 화면(2026-11-07): 긴 안내는 ⓘ, 자주 안 여는 "기록 지키기"는 접는 칸(열고 닫은 것을 기억) — calm-ui.js, 모양은 calm.css + calm-onair.css
 import {tipHtml, wireCalm} from './calm-ui.js';
+// PC·휴대폰 기록 자동 잇기(2026-12-09 — sync-ui.js): 맞추면서 번호가 바뀌어 다시 지울 목록에서 뺀 청취자(계획 1 — eraseRetry 번호 갈린 줄)
+import {retryMovedText} from './sync-ui.js';
 const STYLE_ID = 'pp-style';
 const CSS = `
 .pp-scope{--pp-new:#fff3d6;--pp-new-ink:#7a4b00;--pp-long:#dff5ea;--pp-long-ink:#0f5e3d;--pp-reg:#e6efff;--pp-reg-ink:#1d4ea8;--pp-back:#ffeadf;--pp-back-ink:#93360f;--pp-alert:#ffe4e4;--pp-alert-ink:#a11d1d;--pp-on-alert:#fff;--pp-live:#e3f6ea;--pp-live-ink:#1f6b43;--pp-backdrop:#151c3359}
@@ -165,7 +168,7 @@ export function cardHtml(c, {now = Date.now(), backups = null, note = '', tools 
       <div><b>${a ? 'Lv.' + n(a.level) : '—'}</b><span>애청지수${a?.nextExp ? ` · 경험치 ${n(a.exp)}/${n(a.nextExp)}` : a ? ` · 경험치 ${n(a.exp)}` : ''}</span></div>
       <div><b>${c.bank ? n(c.bank.points) : '0'}<small>스푼</small></b><span>통장 잔액</span></div>
       <div><b>${c.bank ? n(c.bank.rewardPoints) : '0'}</b><span>포인트</span></div>
-      <div><b>${a ? n(a.lotto) : '0'}</b><span>복권</span></div><div><b>${a ? n(a.attend) : '0'}</b><span>출석</span></div></div>`;
+      <div><b>${a ? n(a.lotto) : '0'}</b><span>복권</span></div><div><b>${attendOld() ? (a ? n(a.attend) : '0') : a ? (typeof a.attend === 'number' ? n(a.attend) : a.attendedToday ? '오늘 완료' : '오늘 아직') : '—'}</b><span>출석</span></div></div>`;
 
   // 기록 잇기: 신청이 와 있으면 그 화면으로, 새 번호만 있는 사람이면 빠르게 잇는 도우미로(닉네임으로 찾아 둔다)
   const link = c.link?.request ? `<p class="pp-link">이 청취자가 예전 기록 <b>@${esc(c.link.request.tag)}</b>와 이어 달라고 신청했어요. <button type="button" data-pp-links>기록 잇기에서 보기</button></p>`
@@ -318,8 +321,11 @@ export async function render({root, api, head, toast, isCurrent, navigate, chang
   // 맨 위 알림: 다 지우지 못한 청취자(단추 하나로 마저 지운다), 백업 복원 뒤 다시 지운 일
   const paintNotice = () => {
     const box = $('[data-pp-notice]'), last = (status?.erasures || []).find((x) => x.kind === 'reapply' && Date.now() - x.at < DAY), left = Number(status?.unfinished || 0);
+    // 휴대폰 기록으로 맞춘 지 하루 안이면(window.junSync — 자동 잇기 상태) 다시 지울 목록에서 뺀 번호를 한 줄로
+    const sync = typeof window === 'undefined' ? null : window.junSync?.status?.() ?? null, moved = sync && Date.now() - Number(sync.adopted?.at) < DAY ? retryMovedText(sync) : '';
     box.innerHTML = (left ? `<div class="pp-banner" role="status">다 지우지 못한 청취자가 ${n(left)}명 있어요. <button type="button" data-pp-retry>남은 기록 다시 지우기</button></div>` : '')
-      + (last ? '<p class="pp-notice">백업을 복원해서, 전에 지운 청취자의 기록을 다시 지웠어요.</p>' : '');
+      + (last ? '<p class="pp-notice">백업을 복원해서, 전에 지운 청취자의 기록을 다시 지웠어요.</p>' : '')
+      + (moved ? `<p class="pp-notice">${esc(moved)}</p>` : '');
     const retry = box.querySelector('[data-pp-retry]');
     if (retry) retry.onclick = async () => {
       retry.disabled = true; retry.textContent = '지우고 있어요';

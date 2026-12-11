@@ -91,7 +91,7 @@ body.manager-app :is(.st-count,.rl-pill,.wait-tag){font-size:12px;opacity:1}
 body.manager-app .st-list button{font-size:13px}
 body.studio-app :is(.badge,.dock-tools button,.viewer-chat-size span){font-size:12px!important}
 body.studio-app :is(.chat-empty,.chat-panel summary,.dock-head summary){color:var(--muted)}
-body.studio-app[data-theme=on] #connectButton{background:var(--accent);color:var(--design-on-accent)}
+body.studio-app[data-theme=on] #connectButton{background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--design-on-accent))}
 body.manager-app:not([data-theme=on]) :is(.jb-ok,.jb-up){color:#176d45}
 @media(max-width:1200px){
  body.manager-app.bot-chat-on{grid-template-columns:186px minmax(0,1fr) 300px}
@@ -125,7 +125,7 @@ body.manager-app .nav-caption{font-size:12px;color:var(--muted);padding:0 14px 8
 body.manager-app #navigation{gap:3px;padding:0 0 16px;border-bottom:1px solid var(--line)}
 body.manager-app #navigation button{padding:9px 14px 9px 18px;min-height:38px;font-size:13px;color:var(--muted)!important;border-radius:8px}
 body.manager-app #navigation button.active{background:var(--blue-soft)!important;color:var(--accent)!important;box-shadow:inset 3px 0 0 var(--accent)}
-body.manager-app #navigation button::before{background:var(--accent)}
+body.manager-app #navigation button::before{background:var(--accent-fill,var(--accent))}
 body.manager-app .sidebar-help{color:var(--muted);background:transparent;border-color:var(--line);border-radius:10px;padding:10px;font-size:12px}
 body.manager-app .sidebar-bottom{border-color:var(--line);color:var(--muted)}
 body.manager-app .sidebar-bottom button{background:var(--surface)!important;color:var(--ink)!important}
@@ -147,8 +147,8 @@ body.manager-app #live-overview .dash-live{background:var(--surface);color:var(-
 body.manager-app #live-overview .dash-live .panel-head{margin-bottom:24px;align-items:flex-start}
 body.manager-app #live-overview .dash-live h2{color:var(--ink);font-size:23px;letter-spacing:-.6px}
 body.manager-app #live-overview .dash-live .muted{color:var(--muted);font-size:13px}
-body.manager-app #live-overview .dash-live .primary{background:var(--accent);color:var(--design-on-accent)!important;border-color:var(--accent);border-radius:10px;padding:9px 14px}
-body.manager-app #live-overview .dash-live .primary:hover{background:var(--accent)!important;color:var(--design-on-accent)!important}
+body.manager-app #live-overview .dash-live .primary{background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--design-on-accent))!important;border-color:var(--accent-fill,var(--accent));border-radius:10px;padding:9px 14px}
+body.manager-app #live-overview .dash-live .primary:hover{background:var(--accent-fill,var(--accent))!important;color:var(--on-accent-fill,var(--design-on-accent))!important}
 body.manager-app #live-overview .dash-live .live-stats{gap:0;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0}
 body.manager-app #live-overview .dash-live .stat{background:transparent;border-radius:0;padding:18px 20px;border-right:1px solid var(--line);color:var(--ink)}
 body.manager-app #live-overview .dash-live .stat:last-child{border-right:0}
@@ -206,7 +206,7 @@ body.studio-app .dock-top .command-state{font-size:14px}
 body.studio-app .dock-top .command-state:not(.live){color:var(--ink)}
 body.studio-app .dock-top .command-bar p{color:var(--muted)}
 body.studio-app :where(.dock-top button){background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:8px}
-body.studio-app .dock-top .command-actions .primary{background:var(--accent);color:var(--design-on-accent)!important;border-color:var(--accent)}
+body.studio-app .dock-top .command-actions .primary{background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--design-on-accent))!important;border-color:var(--accent-fill,var(--accent))}
 body.studio-app .dock-top :is(.badge:not(.hot),.muted){color:var(--muted)}
 body.studio-app .dock-body{padding:14px;gap:0;background:var(--canvas)}
 

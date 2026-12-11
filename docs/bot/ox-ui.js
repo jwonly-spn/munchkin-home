@@ -6,7 +6,7 @@
 // render(ctx)는 방송 관리 페이지, boardWidget(el,data,ctx)는 방송 상황판의 "진행 중" 칸, boardStarts(data,scope)는 상황판의 바로 시작 단추.
 import {rewardPicker} from './reward-picker.js';
 import {morph,switchHtml as headSwitchHtml,paintSwitch as paintHeadSwitch,dockSwitch,restNote,RESUME_HTML,bindResume} from './board-kit.js';
-import {mergeSettings,unsavedEdits,setPath,pickerReward,clock,headTip,saveBarStatus} from './games-ui.js';
+import {mergeSettings,unsavedEdits,setPath,pickerReward,clock,headTip,saveBarStatus,quizSetLineHtml,wireQuizSet} from './games-ui.js';
 import {foldHtml,tipHtml,wireCalm} from './calm-ui.js';
 // 2026-11-07 화면 정리: 위 = 진행 중 카드·[시작]과 이번 판 한 줄 → 내 문제(한 줄에 한 문제) → "⚙ 진행 방법" 접는 칸 → 명령어 접는 칸. 저장 줄은 바꿨을 때만.
 
@@ -170,6 +170,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   <div id="ox-live"></div>
   <section class="ox-card ox-now" aria-label="지금 하기">
    <div class="cg-line"><button type="button" class="primary ox-big" data-start>OX 서바이벌 시작</button><span class="cg-meta" data-plan></span></div>
+   ${quizSetLineHtml(escape)}
   </section>
   <section class="ox-card">
    <div class="ox-head"><div><h2>내 문제 <span class="ox-help" data-qcount></span> ${tipHtml('위에서부터 차례로 내요(기본 문제와 섞으면 내 문제를 먼저 내요). 정답이 O 인지 X 인지 꼭 골라 주세요. 해설은 결과 때 한 줄로 나가요(없어도 돼요). 내 문제가 없어도 기본 문제로 할 수 있어요.','내 문제 설명')}</h2></div><button type="button" data-add>+ 문제 더하기</button></div>
@@ -220,11 +221,12 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   });
  }
  // 낼 문제 · 기본 문제 묶음 · 끝내는 방법(라디오·체크는 바로 draft 에, 저장은 [저장]·[시작])
- const PACKS=Array.isArray(state.packs)?state.packs:[];
+ let PACKS=Array.isArray(state.packs)?state.packs:[];
  if(!Array.isArray(draft.packs))draft.packs=PACKS.map(p=>p.id);
  if(!['mix','bank','mine'].includes(draft.pool))draft.pool='mix';
  if(!['count','last'].includes(draft.endMode))draft.endMode='count';
- $('[data-packs]').innerHTML=PACKS.map(p=>`<label><input type="checkbox" value="${escape(p.id)}"${draft.packs.includes(p.id)?' checked':''}> ${escape(p.label)} <span class="n">${p.count}</span></label>`).join('');
+ const paintPackBoxes=()=>{$('[data-packs]').innerHTML=PACKS.map(p=>`<label><input type="checkbox" value="${escape(p.id)}"${draft.packs.includes(p.id)?' checked':''}> ${escape(p.label)} <span class="n">${p.count}</span></label>`).join('');};
+ paintPackBoxes();
  function paintPool(){
   for(const r of $$('[name="ox-pool"]'))r.checked=r.value===draft.pool;
   for(const r of $$('[name="ox-end"]'))r.checked=r.value===draft.endMode;
@@ -241,6 +243,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   el.textContent=`${pool} · ${draft.endMode==='last'?'한 명 남을 때까지':`${draft.count??10}문제 내고 끝`}`;
  }
  paintPool();
+ wireQuizSet(root,{api,onChanged:async()=>{const next=await api('f/ox/state');if(stopped||!isCurrent())return;PACKS=Array.isArray(next.packs)?next.packs:[];paintPackBoxes();paintPool();}});
  for(const r of $$('[name="ox-pool"]'))r.addEventListener('change',()=>{draft.pool=r.value;paintPool();touch();});
  for(const r of $$('[name="ox-end"]'))r.addEventListener('change',()=>{draft.endMode=r.value;paintPool();touch();});
  $('[data-count]').addEventListener('input',e=>{const v=e.target.value;draft.count=v===''?undefined:Number(v);if(draft.endMode!=='count'){draft.endMode='count';paintPool();}touch();});

@@ -9,7 +9,10 @@ body.web-gate { min-height: 100dvh; background: var(--wg-paper); color: var(--wg
 /* 맨 위: 로고 · 로그인한 계정 */
 .g-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
 .g-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--wg-ink); font-weight: 700; font-size: var(--wg-t-md); text-decoration: none; }
-.g-brand img { width: 32px; height: 32px; border-radius: 50%; box-shadow: 0 0 0 1px var(--wg-hair); }
+/* 2026-12-12 새 로고(고양이 + 먼치킨 + BOT — app/public/brand/): 밝게 = 검은 로고 · 어둡게 = 흰 로고 */
+.g-brand img { display: block; height: 32px; width: auto; }
+.g-brand .g-logo-d, body[data-theme=on] .g-brand .g-logo-l { display: none; }
+body[data-theme=on] .g-brand .g-logo-d { display: block; }
 .g-who { display: flex; align-items: center; gap: 4px; min-width: 0; color: var(--wg-ink-2); font-size: var(--wg-t-xs); }
 .g-who > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

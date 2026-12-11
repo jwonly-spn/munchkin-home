@@ -8,6 +8,8 @@
 // 엔진·본체에 새로 묻는 것은 없다: studioWindow.spoonLink('status'|'connect'|'check') 와 GET /api/open-room 만 쓴다.
 import {linkCard, missingText} from './spoon-link-ui.js';
 import {wrongAccountText, josa} from './bot-shell.js';
+// PC·휴대폰 기록 자동 잇기 상태 한 줄(2026-12-09 — sync-ui.js · 사진 후-3): 지금 상태 칸 바로 아래. 스위치가 꺼져 있으면 비운다.
+import {syncLine, syncLineHtml, syncRoomNeedsAdopt} from './sync-ui.js';
 
 const COUNT_SEC = 4;
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -38,7 +40,8 @@ export function connectHealth(s, r = {}) {
   let tone = 'ok';
   if (s.connecting) tone = 'busy';
   else if (needsLink || ['owner', 'duplicate', 'blocked', 'error'].includes(card.state)) tone = 'bad';
-  else if (card.state === 'off') tone = 'warn';
+  // 자동 잇기가 맞추지 못해 봇이 방송에 들어가지 않고 기다림(방 상태 sync + needAdopt 글 — 검토 I3)
+  else if (card.state === 'off' || syncRoomNeedsAdopt(r)) tone = 'warn';
   const title = s.connecting ? '인터넷 창에서 허용을 기다리는 중' : ask ? ask.title : missing.length && card.state !== 'relink' && card.state !== 'unlinked' ? '새 권한에 동의가 필요해요' : card.title;
   const next = s.connecting ? '인터넷 창에서 방송하는 스푼 계정으로 로그인하고 "허용"을 눌러 주세요.' : missing.length && s.linked ? '스푼에 새 기능(권한)이 생겼어요. [스푼 다시 연결]을 눌러 한 번 더 "허용"해 주세요.' : card.next;
   return {show: true, tone, needsLink, title, next, extra, state: card.state, ask};
@@ -119,6 +122,7 @@ function build() {
   dialog = document.createElement('dialog'); dialog.className = 'ch-dialog'; dialog.setAttribute('aria-labelledby', 'ch-title');
   dialog.innerHTML = `<div class="ch-head"><h2 id="ch-title">봇 연결</h2><button type="button" id="ch-close">닫기</button></div>
     <section class="ch-status" id="ch-status" aria-live="polite"></section>
+    <div class="ch-sync" id="ch-sync"></div>
     <section class="ch-warn" id="ch-warn" role="alert" hidden>${WARN_HTML}<div class="ch-count" id="ch-count"></div></section>
     <div class="ch-actions"><button type="button" class="primary ch-big" id="ch-connect">스푼 다시 연결</button><button type="button" id="ch-guide-toggle" aria-expanded="false">하는 방법 보기</button><button type="button" id="ch-check">상태 다시 확인</button></div>
     <p class="ch-when"><b>이럴 때 눌러요</b> · 방송을 켰는데 봇이 안 들어와요 · "스푼 다시 연결" 띠가 떠요 · 업데이트 뒤 "새 권한" 안내가 떠요 · 스푼 계정을 바꿨어요</p>
@@ -157,6 +161,9 @@ function paintDialog() {
     st.querySelector('[data-ask=relink]')?.addEventListener('click', () => void connect());
     st.querySelector('[data-ask=ok]')?.addEventListener('click', (e) => void confirmAccount(e.currentTarget));
   }
+  // 위 칸에 이미 보이는 글(방 상태 sync 이면 엔진의 기다리는 글)은 상태 한 줄에서 다시 적지 않는다(검토 M4)
+  const sy = dialog.querySelector('#ch-sync'), syHtml = syncLineHtml(syncLine(typeof window === 'undefined' ? null : window.junSync?.status?.() ?? null, {shown: ask || done ? '' : h.next || ''}), esc);
+  if (sy.__html !== syHtml) { sy.__html = syHtml; sy.innerHTML = syHtml; }
   const c = dialog.querySelector('#ch-connect');
   c.textContent = s.connecting ? '허용을 기다리는 중…' : s.linked || s.relink ? '스푼 다시 연결' : '스푼 연결';
   c.disabled = Boolean(s.connecting) || countLeft > 0;

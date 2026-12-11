@@ -13,6 +13,7 @@ import {bindMenuReorder} from './menu-reorder.js';
 import {operationsUI} from './operations-ui.js';
 import {helpUI,helpAutoReady} from './help-ui.js';
 import {attachDashboard} from './manager-dashboard.js';
+import {mountHomeSide} from './home-side.js';
 import {mountStudioTogether} from './studio-together-ui.js';
 import {renderRoulette} from './roulette-editor.js';
 // 이준 산책 설정 화면은 통합판에서만 쓴다(봇 프로그램은 산책 메뉴를 숨기고 설치본에 그 파일이 없다, 2026-11-05) → 그 화면을 열 때만 불러온다.
@@ -230,6 +231,27 @@ const HISTORY_FOLD_KEY='jun-dash-history-open';
 const DASH_ICONS={"operate": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 17V9m5 8V5m6 12v-6m5 6V3\"/></svg>", "fun": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z\"/></svg>", "content": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 7h16M4 17h16M8 4v6m8 4v6\"/></svg>", "listeners": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m8-7a4 4 0 0 1 0 8\"/></svg>", "settings": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4h16v12H4ZM8 21h8m-4-5v5\"/></svg>"};
 const DASH_SHORTCUTS='<nav class="dash-shortcuts" aria-label="자주 쓰는 화면"><span>방송 도구</span>'+[['people','청취자 찾기','방문과 활동을 살펴봐요','listeners'],['bank','통장 보기','잔액과 메뉴를 관리해요','content'],['games','게임·이벤트','청취자와 함께 즐겨요','fun'],['sound','효과음·TTS','방송에 소리를 더해요','operate']].map(([key,label,desc,kind])=>'<button type="button" data-dash-page="'+key+'"><span class="dash-tool-icon">'+DASH_ICONS[kind]+'</span><span class="dash-tool-copy"><b>'+label+'</b><small>'+desc+'</small></span><span class="dash-tool-arrow" aria-hidden="true">↗</span></button>').join('')+'</nav>';
 const BOT_DASH='<div id="live-overview"><section class="panel"><p class="muted">방송 상태를 확인하고 있어요.</p></section></div><div id="studio-together" hidden></div><div class="split bot-ops" id="operations-priority"><section class="panel" id="recent-panel"><h2>봇이 방금 한 일</h2><div id="recent-logs"></div></section><section class="panel" id="pending-panel" hidden><div class="panel-head"><h2>확인이 필요한 처리</h2></div><div id="pending-body"></div></section></div><div id="bot-records"></div><div id="manager-stats" class="stats"></div><details id="history-fold" class="history-fold"><summary><b>지난 기록 보기</b><span class="muted">이달의 스푼 · 후원·하트 순위 · 달력</span></summary><div id="history-overview"></div></details><div id="migration-panel"></div>';
+const HOME_LIVE='<div id="live-overview"><section class="panel"><p class="muted">방송 상태를 확인하고 있어요.</p></section></div>';
+const HOME_GRID='<div class="home-mk"><div class="home-main">'+HOME_LIVE+'<div class="home-chat" id="home-chat"></div></div><div class="home-side" id="home-side" role="complementary" aria-label="방송 중 바로 하기"></div></div>';
+// 홈에서는 오른쪽 채팅 칸(bot-shell.js 의 #bot-chat)을 가운데 칸으로 옮겨 보인다(같은 칸 — 새로 받지 않는다). 다른 화면으로 가면 제자리(오른쪽)로, 열림·접힘도 예전대로.
+// 휴대폰 웹봇·송출 안(끼워 넣기)·좁은 창(1000px 미만)은 옮기지 않는다.
+function homeChat(slot){
+ let gone=false,undo=()=>{};
+ const off=()=>{slot?.closest('.home-mk')?.classList.add('home-nochat');slot?.remove();};
+ if(isEmbed()){off();return()=>{};}
+ if(!slot||document.documentElement.hasAttribute('data-web')||(window.innerWidth||0)<1000){off();return()=>{};}
+ const attach=()=>{const c=window.junBotChat,col=c.column;slot.append(col);col.hidden=false;document.body.classList.remove('bot-chat-on');document.body.classList.add('mk-home-chat');c.wake();return()=>{document.body.classList.remove('mk-home-chat');document.body.append(col);c.restore();};};
+ const tryIt=n=>{if(gone||!slot.isConnected)return;if(window.junBotChat?.column){undo=attach();return;}if(n<40)setTimeout(()=>tryIt(n+1),150);else off();};
+ tryIt(0);
+ return()=>{gone=true;undo();undo=()=>{};};
+}
+// 휴대폰 웹봇 홈(시안6): 머리 아래 이용권 띠(#bot-notices — bot-shell.js 가 그린다)를 홈 맨 아래로 옮겨 보이고, 다른 화면으로 가면 제자리로(같은 칸 — 글은 그대로).
+function homeBand(){
+ const band=document.getElementById('bot-notices'),content=$('#content');
+ if(!band||!content||!document.documentElement.hasAttribute('data-web'))return()=>{};
+ const home={parent:band.parentElement,next:band.nextSibling};content.append(band);band.classList.add('home-band');
+ return()=>{band.classList.remove('home-band');if(home.parent?.isConnected)home.parent.insertBefore(band,home.next?.parentElement===home.parent?home.next:null);};
+}
 async function botHome(){
  // 처음 켜기 쉽게(2026-11-14): 기록이 없는 새 PC 면 "새로 시작"을 저절로 해 둔다(autoFresh — 아래). 만드는 동안은 준비 중 한 줄.
  if(!status.imported&&autoFreshState!=='no'){
@@ -240,12 +262,14 @@ async function botHome(){
   if(made&&status.imported)return botHome();
  }
  const ready=Boolean(status.imported);
- $('#content').innerHTML=head('홈',ready?'봇이 하는 일을 한눈에 봐요.':'처음이라면 아래 순서대로 준비해 주세요.')+'<div id="bot-setup"></div>'+(ready?DASH_SHORTCUTS+BOT_DASH:FRESH_PANEL+importArea(false)+'<div id="bot-records"></div>');
+ $('#content').innerHTML=head('홈',ready?'봇이 하는 일을 한눈에 봐요.':'처음이라면 아래 순서대로 준비해 주세요.')+(ready?HOME_GRID+'<div id="bot-setup"></div>'+DASH_SHORTCUTS+BOT_DASH.replace(HOME_LIVE,''):'<div id="bot-setup"></div>'+FRESH_PANEL+importArea(false)+'<div id="bot-records"></div>');
  // 아직 청취자 기록이 없는 새 기록이면(저절로 만든 기록 포함) PC 옮기기 칸을 다른 봇 가져오기 칸 바로 위에 접어 둔다(MOVE_FOLD)
  if(ready&&newRecord())$('#migration-panel')?.insertAdjacentHTML('beforebegin',MOVE_FOLD);
  const fold=$('#history-fold');
  if(fold){let open=false;try{open=localStorage.getItem(HISTORY_FOLD_KEY)==='1';}catch{}fold.open=open;fold.addEventListener('toggle',()=>{try{localStorage.setItem(HISTORY_FOLD_KEY,fold.open?'1':'0');}catch{}});}
  if(ready)stopDashboard=attachDashboard({inspectLedger:tag=>tools.show('ledger',tag),root:$('#content'),api,escape,num,stat,toast,isCurrent:()=>page==='home',openBot:true,navigate});
+ // 시안6(2026-12-11): 홈 = 가운데 방송 요약 + 방송 채팅 · 오른쪽 후원 감사·바로 시작·신청곡·켜 둔 기능(home-side.js). 시작하기 칸은 그 아래(다 하면 비어 있음).
+ if(ready){const visit=navigationId,stopDash=stopDashboard,stopSide=mountHomeSide({root:$('#home-side'),api,escape,num,toast,navigate,isCurrent:()=>page==='home'&&navigationId===visit,pages:FEATURE_PAGES,people:document.documentElement.hasAttribute('data-web')}),stopChat=homeChat($('#home-chat')),stopBand=homeBand();stopDashboard=()=>{stopDash();stopSide();stopChat();stopBand();};}
  // 송출과 같이 쓰기(송출 프로그램과 잇는 판만 — 봇만 쓰는 DJ 에게는 칸이 비어 있다). 대시보드를 멈출 때 함께 멈춘다.
  if(ready&&window.junApp?.build?.features?.studioLink===true){const stopDash=stopDashboard,stopTogether=mountStudioTogether({root:$('#studio-together'),toast,escape,isCurrent:()=>page==='home'});stopDashboard=()=>{stopDash();stopTogether();};}
  bindHome();
@@ -375,7 +399,7 @@ function renderBankSettings(){
  const basic=item('enabled')+item('donationNotice'),tierSwitches=item('vipEnabled')+item('interestEnabled')+item('dailyWipe'),admin=item('djTags');
  let tiers=tierRows(loaded.config);
  const extra=loaded.schema.filter(s=>!used.has(s.key)&&!/Port$|^bridgePort$|^donationInputMode$/.test(s.key)).map(s=>field(s,loaded.config[s.key])).join('');
- $('#bank-body').innerHTML=directPanelHtml({config:loaded.config,roulette:bankDirect.roulette,view:bankDirect.view})+'<section class="panel bank-settings"><h2>기본 동작</h2><p class="muted">후원 스푼은 통장에 저절로 들어가요. 청취자는 !메뉴판으로 보고 !메뉴 번호 [개수]로 사요. 예: !메뉴 1 10</p><div class="bank-switches">'+basic+'</div></section><section class="panel bank-settings"><h2>멤버 등급 · 주간 이자</h2><div class="bank-switches">'+tierSwitches+'</div><p class="muted">줄마다 등급의 이모지·이름, 시작 잔액, 주간 이율을 정해요. 이모지와 이름은 채팅에 그대로 나와요. "멤버 등급 쓰기"를 끄면 채팅에 등급 이름이 나오지 않아요(이자는 아래 잔액대로 계속). "주간 이자 쓰기"를 끄면 !이자받기도 쉬어요. 줄의 "사용"을 끄면 그 등급을 건너뛰어요. "당일에 안 쓴 스푼 지우기"를 켜면 채팅에 등급·이자가 나오지 않고 이자도 쉬어요. 저장하면 시작 잔액이 낮은 등급부터 차례로 정리돼요. 이모지는 Windows 키 + . 로 넣어요.</p><div id="bank-tiers"></div><div class="bank-tier-add"><button type="button" id="add-tier">+ 등급 추가</button></div></section><section class="panel bank-settings"><h2>관리자 설정</h2><div class="form-grid">'+admin+'</div>'+(isBot()?'<p class="muted">'+escape(OPEN_TAG_NOTE)+'</p>':'')+(extra?'<details><summary>세부 설정</summary><div class="form-grid">'+extra+'</div></details>':'')+'</section>'+saveBar();
+ $('#bank-body').innerHTML=directPanelHtml({config:loaded.config,roulette:bankDirect.roulette,view:bankDirect.view})+'<section class="panel bank-settings"><h2>기본 동작</h2><p class="muted">후원 스푼은 통장에 저절로 들어가요. 청취자는 !메뉴판으로 보고 !메뉴 번호 [개수]로 사요. 예: !메뉴 1 10</p><div class="bank-switches">'+basic+'</div></section><section class="panel bank-settings"><h2>멤버 등급 · 주간 이자</h2><div class="bank-switches">'+tierSwitches+'</div><p class="muted">줄마다 등급의 이모지·이름, 시작 잔액, 주간 이율을 정해요. 이모지와 이름은 채팅에 그대로 나와요. "멤버 등급 쓰기"를 끄면 채팅에 등급 이름이 나오지 않아요(이자는 아래 잔액대로 계속). "주간 이자 쓰기"를 켜 두면 청취자는 통장에 스푼이 있을 때 한 주(월요일 0시부터)에 한 번 !이자받기로 잔액 × 이율만큼 받아요. 끄면 !이자받기도 쉬어요. 줄의 "사용"을 끄면 그 등급을 건너뛰어요. "당일에 안 쓴 스푼 지우기"를 켜면 채팅에 등급·이자가 나오지 않고 이자도 쉬어요. 저장하면 시작 잔액이 낮은 등급부터 차례로 정리돼요. 이모지는 Windows 키 + . 로 넣어요.</p><div id="bank-tiers"></div><div class="bank-tier-add"><button type="button" id="add-tier">+ 등급 추가</button></div></section><section class="panel bank-settings"><h2>관리자 설정</h2><div class="form-grid">'+admin+'</div>'+(isBot()?'<p class="muted">'+escape(OPEN_TAG_NOTE)+'</p>':'')+(extra?'<details><summary>세부 설정</summary><div class="form-grid">'+extra+'</div></details>':'')+'</section>'+saveBar();
  wireDirectPanel($('#bank-body'),bankDirect.view);
  // 등급 표: 줄을 더하거나 지우기 전에 지금 적은 칸을 모은다(collectTiers). 지운 줄은 알림의 [되돌리기]로 제자리에 돌아온다(메뉴판과 같다).
  //  지운 뒤 키보드 초점은 다음 줄의 [지우기](없으면 [+ 등급 추가]). 이름을 고치면 그 줄 [지우기]의 이름표("새싹 등급 지우기")도 따라간다.
@@ -651,7 +675,8 @@ document.addEventListener('click',event=>{if(!moreMenu.hidden&&!event.target.clo
 function paintWindowItem(){const item=$('#open-window');if(!item)return;if(isEmbed()){item.textContent=EMBED_TEXT.openWindow;return;}const target=MANAGER_WINDOWS.includes(page)&&Object.hasOwn(names,page)?page:'home';item.dataset.openManager=target;item.textContent=names[target]+' 새 창으로 ↗';}
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>tools.show(b.dataset.tool));
 for(const [key,id,label]of [['density','density-toggle',['촘촘하게','편하게']],['theme','theme-toggle',['어두운 화면','밝은 화면']]]){
- const storageKey='jun-'+key,paint=()=>{const enabled=localStorage.getItem(storageKey)==='1';document.body.dataset[key]=enabled?'on':'off';$('#'+id).textContent=label[enabled?1:0];};
+ // 끼워 넣은 화면(송출 창 가운데)은 밝게/어둡게를 송출이 정한다(html[data-theme-host] — theme-quick.js) → 저장 값으로 다시 칠하지 않는다
+ const storageKey='jun-'+key,paint=()=>{const enabled=localStorage.getItem(storageKey)==='1',host=key==='theme'?document.documentElement?.dataset?.themeHost:'';document.body.dataset[key]=host||(enabled?'on':'off');$('#'+id).textContent=label[enabled?1:0];};
  paint();$('#'+id).onclick=()=>{localStorage.setItem(storageKey,localStorage.getItem(storageKey)==='1'?'0':'1');paint();};
  window.addEventListener('storage',event=>{if(event.key===storageKey||event.key===null)paint();});
 }

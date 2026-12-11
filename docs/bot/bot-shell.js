@@ -22,6 +22,9 @@ import {installPcModeUi} from './pc-mode-ui.js';
 // 화이트 갤러리 틀(2026-11-19 — 윗줄 작은 등·⋯ 메뉴 차례): wg-frame.js
 import {installFrame,installSeat,ICONS as WG_ICONS} from './wg-frame.js';
 import {passAlert,passPill,passBlocked,passCarrying,passNotice,passNoticeBand,passSoonHidden,hidePassSoon,passFirstShow,passView,openPassDialog,runPassStep,PASS_VIEW_MS} from './pass-ui.js';
+// PC·휴대폰 기록 자동 잇기(2026-12-09 웹 봇 계획 2 과제 8 — sync-ui.js): 띠는 #bot-notices 맨 앞 · 자동 잇기가 방송을 맡아 기다리는 동안 "확인 필요" 띠를 겹쳐 띄우지 않는다
+import {syncBands,syncBandEl,syncHoldsRoom,syncRoomNeedsAdopt} from './sync-ui.js';
+const syncNow=()=>{try{return typeof window==='undefined'?null:window.junSync?.status?.()??null;}catch{return null;}};
 
 const esc0=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=key=>{try{return localStorage.getItem(key);}catch{return null;}},write=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
@@ -200,7 +203,7 @@ export function recordsHtml(sum,{escape=esc0,num=v=>Number(v||0).toLocaleString(
 // how: 띠 안에 접어 둔 "하는 법" 줄들(단추 go:'how' 가 펴고 접는다 — 띠를 다시 그리지 않는 동안 그대로).
 // pass = 본체의 이용권 상태(pass-ui.js passView — 없으면 엔진의 room.pass 로 본다. 배포용 봇 프로그램만 막는다).
 // managerDone(2026-11-15): DJ 가 "매니저로 지정했어요"를 눌렀는가(이 PC 의 봇 창 — 엔진·송출 창에서는 모른다 → 입장 알림을 한 번이라도 받을 때까지 띠가 남는다).
-export function alertFor({spoon=null,room=null,later=false,status=null,down=false,home=false,board=false,soundDown=false,canRestartSound=false,kiugi=null,pass=null,managerDone=read(MANAGER_KEY)==='1'}={}){
+export function alertFor({spoon=null,room=null,later=false,status=null,down=false,home=false,board=false,soundDown=false,canRestartSound=false,kiugi=null,pass=null,managerDone=read(MANAGER_KEY)==='1',sync=undefined}={}){
  if(down)return board?null:{key:'down',tone:'bad',text:ENGINE_DOWN_TEXT,action:null};
  // 저장 공간이 모자람(2026-10-20): 방송·상황판·스푼 승인과 상관없이 띄운다(기록을 잃지 않게 — PC 에서 직접 해결할 일이라 단추는 없다).
  if(status?.disk?.low)return{key:'disk',tone:'bad',text:status.disk.full?DISK_FULL_TEXT:diskLowText(status.disk),action:null};
@@ -252,7 +255,11 @@ export function alertFor({spoon=null,room=null,later=false,status=null,down=fals
  if(!s.linked&&!s.connecting&&!quiet)return{key:'unlinked',tone:'warn',text:s.relink?'스푼 연결이 끊겼어요. 다시 연결해야 봇이 일해요.':'스푼과 연결하면 봇이 방송에서 일해요.',action:{label:'스푼 연결',go:'connect'},later:true};
  const st=roomState(s,room,{bot:true});
  // 다시 연결·권한이 필요하면 단추가 곧바로 "스푼 다시 연결"(2026-10-09 — 예전에는 화면을 한 번 더 거쳤다)
- if(s.enabled&&['relink','scope','blocked','error'].includes(st.key))return{key:st.key,tone:'warn',text:`스푼 API 봇: ${st.title}${room?.error?' · '+String(room.error):''}`,action:st.key==='relink'||st.key==='scope'?{label:'스푼 다시 연결',go:'connect'}:{label:'확인하기',go:'open'}};
+ // 자동 잇기가 방송에 들어가지 않고 기다리게 하는 중이면(휴대폰 봇이 맡음 등 — sync = 자동 잇기 상태) 그 글은 자동 잇기 띠가 알린다(겹쳐 띄우지 않는다)
+ // 자동 잇기가 맞추지 못해 봇이 방송에 들어가지 않고 기다림(방 상태 sync + needAdopt 글): sync 를 넘기지 않는 곳(엔진이 만드는 송출 창 맨 위 띠)에서만 알린다.
+ //  봇 창(sync 를 넘김 — 없으면 null)은 자동 잇기 띠가 같은 글과 [다시 해 보기]를 보여 겹쳐 띄우지 않는다. 휴대폰 봇이 맡음 등 나머지 기다림은 조용히(검토 I3).
+ if(s.enabled&&sync===undefined&&syncRoomNeedsAdopt(room))return{key:'sync-need-adopt',tone:'warn',text:String(room.error),action:{label:'확인하기',go:'open'}};
+ if(s.enabled&&['relink','scope','blocked','error'].includes(st.key)&&!syncHoldsRoom(sync,room))return{key:st.key,tone:'warn',text:`스푼 API 봇: ${st.title}${room?.error?' · '+String(room.error):''}`,action:st.key==='relink'||st.key==='scope'?{label:'스푼 다시 연결',go:'connect'}:{label:'확인하기',go:'open'}};
  // 방송 전 매니저(2026-11-15 사용자 "매니저를 줘야 정상 작동된다고 제대로 알려줘 · 볼 수밖에 없게"): 스푼 연결·봇 켜기를 끝냈는데 봇 계정이 매니저였던 적이 없으면
  //  (입장 알림을 한 번도 못 받음 — 스푼은 매니저일 때만 보낸다) 그리고 "지정했어요"도 누르지 않았으면 빨간 띠를 늘(나중에 없음 — 대시보드·상황판 모두).
  //  방송 중이면 위의 'join'(매니저 아님 — 엔진이 알아챈다)이 맡는다. [하는 법]은 지금 바로·방송이 끝나면·팔로우 상태, [지정했어요]로 이 PC 에서 띠를 내린다.
@@ -277,7 +284,7 @@ export function statePill(spoon,room,{status=null,down=false,pass=null}={}){
   if(status?.running===false)return status.connection?.mode==='paused'?{key:'paused',text:'방송 중 · 봇 멈춤'}:{key:'starting',text:'방송 중 · 봇 준비 중'};
   return{key:'live',text:'방송 중 · 봇 켜짐'};
  }
- const text={waiting:'방송 기다리는 중',off:'스푼 API 봇 꺼짐',unlinked:'스푼 연결 안 됨','waiting-approval':st.title,reconnecting:st.title,owner:st.title}[st.key]||`스푼 API 봇 · ${st.title}`;
+ const text={waiting:'방송 기다리는 중',off:'스푼 API 봇 꺼짐',unlinked:'스푼 연결 안 됨','waiting-approval':st.title,reconnecting:st.title,owner:st.title,sync:st.title}[st.key]||`스푼 API 봇 · ${st.title}`;
  return{key:st.key,text};
 }
 // 머리줄 첫 칸의 작은 둘째 줄(2026-11-07 완전형 5번 — DJ 5명이 "다시 연결"을 15번 눌렀다: 봇이 제대로 일하는지 화면으로 확신하지 못함).
@@ -485,6 +492,8 @@ export function installBotShell({api,toast,navigate,features={},openCard=null,op
   function setChat(open,save=true){column.hidden=!open;body.classList.toggle('bot-chat-on',open);toggle.hidden=open;if(save)write(chatKey,open?'1':'0');if(open)chat.wake();}
   const saved=read(chatKey);setChat(saved===null?!popoutWindow&&(window.innerWidth||0)>=1200:saved==='1',false);
   toggle.onclick=()=>setChat(true);
+  // 홈(시안6 2026-12-11 — manager.js homeChat)이 이 칸을 가운데로 옮겨 보이고, 다른 화면으로 가면 열림·접힘을 예전대로 되돌린다
+  window.junBotChat={column,wake:()=>chat.wake(),restore:()=>{const s=read(chatKey);setChat(s===null?!popoutWindow&&(window.innerWidth||0)>=1200:s==='1',false);}};
   return chat;
  }
  // 이용권이 없어 쉬는 중이면 머리줄을 눌렀을 때 "이용권이 필요해요" 창(그 밖에는 스푼 API 봇 화면)
@@ -555,15 +564,17 @@ export function installBotShell({api,toast,navigate,features={},openCard=null,op
   if(studioOpen){const label=studioInsideLabel(st);if(studioOpen.textContent!==label)studioOpen.textContent=label;studioOpen.dataset.state=st?.key||'off';const off=!window.studioWindow?.openStudio;if(studioOpen.hidden!==off)studioOpen.hidden=off;}
   paintSetup();
   const live=Boolean(spoon?.enabled)&&room?.state==='live';
-  const a=alertFor({spoon,room,later:later(),status,down,home:body.dataset.workspacePage==='home'&&Boolean(document.querySelector('#bot-setup .bot-setup')),board:body.dataset.workspacePage==='board',soundDown:live&&soundDownSince!==null&&Date.now()-soundDownSince>30000,canRestartSound:Boolean(window.studioWindow?.restartEffects),kiugi:body.dataset.workspacePage==='kiugi'?null:kiugiSite,pass});
+  const a=alertFor({spoon,room,later:later(),status,down,home:body.dataset.workspacePage==='home'&&Boolean(document.querySelector('#bot-setup .bot-setup')),board:body.dataset.workspacePage==='board',soundDown:live&&soundDownSince!==null&&Date.now()-soundDownSince>30000,canRestartSound:Boolean(window.studioWindow?.restartEffects),kiugi:body.dataset.workspacePage==='kiugi'?null:kiugiSite,pass,sync:syncNow()});
   paintNotices();passFirst();managerPopFor(a);
   // 같은 알림이면 그대로 둔다(두 번 눌러 확인하는 단추가 5초마다 처음으로 돌아가지 않게).
   const key=a?JSON.stringify(a):'';if(key===alertKey&&(a?alerts.firstElementChild:!alerts.firstElementChild))return;
   alertKey=key;alerts.replaceChildren();if(a)alerts.append(strip(a));
  }
- // 작은 안내 띠들: [{desc, draw(desc)}] — 지금은 이용권 유료화 안내 띠 하나(pass-ui.js). 다른 띠도 같은 모양으로 더하면 한 줄 자리를 같이 쓴다.
+ // 작은 안내 띠들: [{desc, draw(desc)}] — 자동 잇기 띠(sync-ui.js — 휴대폰 봇이 맡음·고르기·맞춤 알림 등) · 이용권 유료화 안내 띠(pass-ui.js). 다른 띠도 같은 모양으로 더하면 한 줄 자리를 같이 쓴다.
  function noticeBands(){
-  return[{desc:passNotice(pass,{hiddenDay:passSoonHidden()}),draw:desc=>passNoticeBand(desc,{onAction:(go,b)=>{b.disabled=true;void runStep(go,{toast,navigate,after:()=>{b.disabled=false;}});},onClose:()=>{hidePassSoon();noticeKey='';paint();}})}].filter(b=>b.desc);
+  // 자동 잇기 띠는 둘까지: 상태 띠(맞추지 못함·휴대폰 봇이 맡음·고르기 등)가 위, 남은 알림 띠(휴대폰 기록으로 맞췄어요 등)가 그 아래(검토 I1)
+  return[...syncBands(syncNow(),{hidden:window.junSync?.hidden}).map(desc=>({desc,draw:d=>syncBandEl(d,{client:window.junSync,toast,after:()=>{noticeKey='';paint();}})})),
+   {desc:passNotice(pass,{hiddenDay:passSoonHidden()}),draw:desc=>passNoticeBand(desc,{onAction:(go,b)=>{b.disabled=true;void runStep(go,{toast,navigate,after:()=>{b.disabled=false;}});},onClose:()=>{hidePassSoon();noticeKey='';paint();}})}].filter(b=>b.desc);
  }
  function paintNotices(){
   const bands=noticeBands(),key=JSON.stringify(bands.map(b=>b.desc));
@@ -611,16 +622,18 @@ export function installBotShell({api,toast,navigate,features={},openCard=null,op
  const onStatus=e=>{statusEvents=true;status=e?.detail||window.junApp?.status?.()||status;paint();};
  const onStatusError=()=>paint();
  const onPage=()=>paint();
+ // 자동 잇기 상태가 바뀜(sync-ui.js 가 알린다): 띠·알림 띠를 다시 그린다
+ const onSync=()=>paint();
  const onVisible=()=>{if(visible()&&!stopped){void refresh();void refreshSlow();}};
  // 로그인·로그아웃(album-ui.js 가 알린다): 본체가 이용권을 다시 묻는 동안 잠깐 뒤에 다시 본다
  const onAccount=()=>{if(!stopped)setTimeout(()=>void refreshSlow(),1500);};
- window.addEventListener('jun-status',onStatus);window.addEventListener('jun-status-error',onStatusError);window.addEventListener('jun-page',onPage);window.addEventListener('jun-account',onAccount);
+ window.addEventListener('jun-status',onStatus);window.addEventListener('jun-status-error',onStatusError);window.addEventListener('jun-page',onPage);window.addEventListener('jun-account',onAccount);window.addEventListener('jun-sync',onSync);
  document.addEventListener('visibilitychange',onVisible);
  void refresh();void refreshSlow();
  fast=setInterval(()=>{if(visible())void refresh();},5000);slow=setInterval(()=>{if(visible())void refreshSlow();},PASS_VIEW_MS);
  // 머리줄 둘째 줄의 "봇 채팅 n초 전"만 1초마다(방송 중일 때만 글자가 있다 — 그 글자 하나만 고친다)
  lineTimer=setInterval(()=>{if(!visible()||!room)return;const el=bar.querySelector('#bot-state .bot-pill-said');if(!el)return;const l=liveLine(spoon,room,{status});if(l&&el.textContent!==l.said)el.textContent=l.said;},1000);
- return{chat,refresh,pcMode,get spoon(){return spoon;},get room(){return room;},stop(){stopped=true;pcMode.stop();quotaChoice.stop();clearInterval(fast);clearInterval(slow);clearInterval(lineTimer);window.removeEventListener('jun-status',onStatus);window.removeEventListener('jun-status-error',onStatusError);window.removeEventListener('jun-page',onPage);window.removeEventListener('jun-account',onAccount);document.removeEventListener('visibilitychange',onVisible);chat.stop();}};
+ return{chat,refresh,pcMode,get spoon(){return spoon;},get room(){return room;},stop(){stopped=true;pcMode.stop();quotaChoice.stop();clearInterval(fast);clearInterval(slow);clearInterval(lineTimer);window.removeEventListener('jun-status',onStatus);window.removeEventListener('jun-status-error',onStatusError);window.removeEventListener('jun-page',onPage);window.removeEventListener('jun-account',onAccount);window.removeEventListener('jun-sync',onSync);document.removeEventListener('visibilitychange',onVisible);chat.stop();}};
 }
 // 따로 띄운 채팅 창(manager.html?page=chat): 채팅 칸만 창 가득.
 export function mountChatPage({openCard=null}={}){

@@ -323,7 +323,7 @@ body.studio-app .dock-body{padding:0;background:var(--surface)}
 body.studio-app .dock-panel{border:0;border-radius:0;box-shadow:none}
 body.studio-app .dock-head{min-height:50px;padding:9px 12px 9px 18px}
 body.studio-app .dock-gutter{position:relative}
-body.studio-app .dock-gutter:hover::after{content:'';position:absolute;width:2px;background:var(--accent);left:3px;top:40%;bottom:40%;border-radius:4px}
+body.studio-app .dock-gutter:hover::after{content:'';position:absolute;width:2px;background:var(--accent-fill,var(--accent));left:3px;top:40%;bottom:40%;border-radius:4px}
 body.studio-app .dock-panel .studio-settings-content{display:flex;flex-direction:column;overflow:hidden!important}
 body.studio-app .dock-panel .studio-settings-content>.dock-tabs{flex-direction:row;flex-shrink:0}
 body.studio-app .dock-panel .studio-settings-content>.dock-tabs button{flex-direction:row;gap:6px;flex-shrink:0}
@@ -473,9 +473,9 @@ body.studio-app .desk-prep h2{font-size:20px;letter-spacing:-.6px;margin:0 0 4px
 body.studio-app .dock-grip{cursor:grab;user-select:none}
 body.studio-app .dock-grip:hover{color:var(--accent)}
 body.dock-dragging,body.dock-dragging *{cursor:grabbing!important;user-select:none!important}
-.dock-ghost{position:fixed;z-index:2147483000;pointer-events:none;padding:6px 12px;border-radius:8px;background:var(--accent);color:var(--design-on-accent,#fff);font-size:13px;font-weight:700;box-shadow:none}
+.dock-ghost{position:fixed;z-index:2147483000;pointer-events:none;padding:6px 12px;border-radius:8px;background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--design-on-accent,#fff));font-size:13px;font-weight:700;box-shadow:none}
 .dock-drop{position:fixed;z-index:2147482999;pointer-events:none;display:flex;align-items:center;justify-content:center;border:2px solid var(--accent);border-radius:12px;background:color-mix(in srgb,var(--accent) 20%,transparent);box-sizing:border-box}
-.dock-drop span{padding:7px 16px;border-radius:999px;background:var(--accent);color:var(--design-on-accent,#fff);font-size:14px;font-weight:800;box-shadow:none;white-space:nowrap}
+.dock-drop span{padding:7px 16px;border-radius:999px;background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--design-on-accent,#fff));font-size:14px;font-weight:800;box-shadow:none;white-space:nowrap}
 .dock-stash{display:none!important}
 /* 따로 띄운 봇 칸 창(bot-window.html): 창 가득 봇 칸 하나 */
 body.bot-window{margin:0;height:100vh;overflow:hidden;background:var(--canvas)}
@@ -778,7 +778,7 @@ body.studio-app.dock-ready #backgroundList .background-thumb{position:relative;d
 body.studio-app.dock-ready #backgroundList .background-card img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:var(--radius-ctl);outline:1px solid var(--rule-soft);outline-offset:-1px;background:var(--soft)}
 body.studio-app.dock-ready #backgroundList .background-card:is(.selected,.on-air) img{outline:2px solid var(--accent);outline-offset:2px}
 /* 방송에 나가고 있는 사진: 사진 위 쿠키색 "방송 중" 표(글 — 색을 못 봐도 알 수 있게) */
-body.studio-app.dock-ready #backgroundList .background-onair{position:absolute;top:5px;left:5px;display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:4px;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:620;line-height:1;pointer-events:none}
+body.studio-app.dock-ready #backgroundList .background-onair{position:absolute;top:5px;left:5px;display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:4px;background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--on-accent));font-size:12px;font-weight:620;line-height:1;pointer-events:none}
 /* 이름은 두 줄까지(좁은 칸 — 200% 확대 — 에서도 잘리지 않게, 아주 긴 이름만 두 줄 끝에서 줄임표 · 전체 이름은 툴팁·칸 이름) */
 body.studio-app.dock-ready #backgroundList .background-name{display:flex;align-items:flex-start;gap:5px;min-width:0;font-size:12px;line-height:18px;color:var(--muted)}
 body.studio-app.dock-ready #backgroundList .background-name strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-width:0;overflow:hidden;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:12px;font-weight:420;color:inherit}

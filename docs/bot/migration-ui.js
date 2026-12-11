@@ -1,3 +1,5 @@
+// 출석 규칙 날짜 갈래(attend-mode.js): 정한 날 전에는 옛 글
+import {attendOld} from './attend-mode.js';
 // Dashboard panel: import 애청지수 and roulette records from EdiBot or ZIZI (found on this PC),
 // or from 에디냥 (a web bot — the DJ picks its settings export file, which also carries greetings, commands and settings).
 // compact: records already exist, so the panel folds into one line at the bottom.
@@ -78,7 +80,7 @@ export async function installMigration({root,compact=false,lazy=false,api,escape
  const upload=`<div class="migration-file"><p><b>에디냥</b> <span class="muted">에디냥에서 내려받은 설정 파일(에디냥_설정_….json)을 골라 주세요. 애청지수·룰렛·실드와 인사·단축 명령어·애청지수 설정·펀딩을 옮겨요.</span></p>
   <div class="toolbar"><input type="file" id="edinyang-file" accept=".json,application/json" aria-label="에디냥 설정 파일"><button id="edinyang-preview" type="button" disabled>가져올 내용 확인</button></div><div id="edinyang-body" aria-live="polite"></div></div>`;
  root.innerHTML=(compact?`<details class="panel migration-compact">${LAZY_SUMMARY}`:`<section class="panel"><h2>다른 봇 기록 가져오기</h2>`)+`
-  <p class="calm-note" title="누르면 다 보여요">에디봇·ZIZI·에디냥에서 쓰던 애청지수(경험치·복권·출석·채팅·하트)와 룰렛(룰렛·룰렛권·보관함)을 먼치킨으로 옮겨요. 원래 프로그램의 기록은 바뀌지 않아요. 이미 있는 청취자는 기록을 더하고, 레벨은 먼치킨 방식으로 다시 계산해요. 한 번 가져온 뒤에도 다른 봇이나 새로 받은 파일의 기록을 또 가져올 수 있어요. 이미 가져온 것과 똑같은 기록만 두 번 더해지지 않게 막아요.</p>
+  <p class="calm-note" title="누르면 다 보여요">에디봇·ZIZI·에디냥에서 쓰던 애청지수(경험치·복권${attendOld()?'·출석':''}·채팅·하트)와 룰렛(룰렛·룰렛권·보관함)을 먼치킨으로 옮겨요. 원래 프로그램의 기록은 바뀌지 않아요. 이미 있는 청취자는 기록을 더하고, 레벨은 먼치킨 방식으로 다시 계산해요. 한 번 가져온 뒤에도 다른 봇이나 새로 받은 파일의 기록을 또 가져올 수 있어요. 이미 가져온 것과 똑같은 기록만 두 번 더해지지 않게 막아요.</p>
   ${local}${upload}`+(compact?'</details>':'</section>');
  // 긴 안내(2026-11-07 화면 정리): 두 줄만 보이고 누르면 다 보인다(calm.css .calm-note)
  root.querySelectorAll?.('.calm-note').forEach(p=>p.addEventListener('click',()=>p.classList.toggle('open')));

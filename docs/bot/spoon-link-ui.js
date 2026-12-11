@@ -1,6 +1,10 @@
 // 스푼 API 봇: 스푼이 공개한 Spoon Developers API 로 연결해, 봇 계정 이름으로 채팅에 답한다.
 import {enterKey} from './calm-ui.js';
+// 출석 규칙 날짜 갈래(attend-mode.js): 정한 날 전에는 옛 글
+import {attendOld} from './attend-mode.js';
 import {FOLLOW_SCOPE_TEXT, FOLLOW_BLOCKED_TEXT, DUPLICATE_TEXT, TAKE_OVER_LABEL, TAKE_OVER_TWICE as TAKE_TWICE, managerNote, MANAGER_FIXED_NOTE, blockedNote, blockedHow} from './manager-note.js';
+// PC·휴대폰 기록 자동 잇기 상태 한 줄(2026-12-09 — sync-ui.js): 맨 위 카드 바로 아래. 스위치가 꺼져 있으면 비운다.
+import {syncLine, syncLineHtml, syncHoldsRoom, syncRoomTitle, SYNC_ROOM_STATE} from './sync-ui.js';
 const ROOM = {
   off: ['꺼짐', '스푼 API 봇을 쓰지 않아요. 지금은 예전 방식의 봇이 일해요.'],
   waiting: ['방송 대기 중', '방송을 켜면(PC·휴대폰 모두) 30초 안에 봇 계정이 들어와요. 이 PC와 먼치킨이 켜져 있어야 해요.'],
@@ -12,6 +16,8 @@ const ROOM = {
   pass: ['이용권 필요', '이용권이 있어야 봇이 방송에 들어가요.'],
   owner: ['기록 주인 확인 필요', '스푼에 연결한 계정이 이 기록의 DJ와 달라요. 이 방송에서는 봇이 쉬고 있어요.'],
   unavailable: ['사용할 수 없음', '먼치킨 프로그램에서만 쓸 수 있어요.'],
+  // PC·휴대폰 기록 자동 잇기 때문에 방송에 들어가지 않고 기다림(2026-12-09 — 엔진 open-room.mjs SYNC_STATE). 제목·글은 error 칸의 기다리는 글로 정한다(sync-ui.js syncRoomTitle).
+  [SYNC_ROOM_STATE]: ['기록 맞춰 보는 중', ''],
 };
 const ABOUT = 'Spoon Developers API를 사용해요. 먼치킨은 스푼(스푼랩스)이 만든 공식 프로그램이 아니에요.';
 // 2026-11-07(완전형 10번 — 스푼 문서 live-events: 봇 입장 기록은 처음 들어온 뒤 5시간이 지나면 끝나고, 그 뒤 다시 붙거나 채팅하면 청취자 고지가 한 번 더 올라온다)
@@ -37,6 +43,7 @@ export function roomState(s, r, {bot = false} = {}) {
     return {key: 'off', title: ROOM.off[0], desc: bot ? '꺼져 있으면 봇이 일하지 않아요.' : ROOM.off[1]};
   }
   const key = ownerMismatch(r) ? 'owner' : r?.state || 'error', [title, desc] = ROOM[key] || ROOM.error;
+  if (key === SYNC_ROOM_STATE) return {key, title: syncRoomTitle(r?.error), desc: typeof r?.error === 'string' ? r.error : ''};
   // 봇 프로그램의 봇은 하나뿐이라 "스푼 API 봇"이라고 부르지 않는다(통합판·심사용은 그대로)
   return {key: ROOM[key] ? key : 'error', title, desc: bot && key === 'live' ? '지금 방송에서 봇이 일하고 있어요.' : desc};
 }
@@ -88,6 +95,8 @@ export function linkCard(s, r, {bot = false, review = false} = {}) {
   if (state === 'duplicate') return {state, title: '다른 PC에서 쓰고 있어요', next: DUPLICATE_TEXT, primary: {id: 'sl-take-over', label: TAKE_OVER_LABEL}, off: true};
   // 이용권이 없어 봇이 방송에 들어가지 않는다(2026-11-07): 신청은 머리 아래 빨간 띠의 [이용권 신청]으로
   if (state === 'pass') return {state, title: '이용권이 필요해요', next: r.error || ROOM.pass[1], primary: null, off: true};
+  // 자동 잇기가 기다리게 함(휴대폰 봇이 맡음 등): 문제가 아니라 누가 맡는지 — 글은 엔진의 기다리는 글 그대로
+  if (state === SYNC_ROOM_STATE) return {state, title: syncRoomTitle(r.error, {sentence: true}), next: typeof r.error === 'string' && r.error ? r.error : '잠시 뒤에 다시 확인해 주세요.', primary: null, off: true};
   return {state: 'error', title: r?.state === 'unavailable' ? ROOM.unavailable[0] : '확인이 필요해요', next: r?.error || (r?.state === 'unavailable' ? ROOM.unavailable[1] : '잠시 뒤에 다시 확인해 주세요.'), primary: null, off: true};
 }
 const ensureCss = () => { if (typeof document === 'undefined' || !document.head || document.querySelector?.('link[data-st-css]')) return; const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = '/bot/settings.css'; link.dataset.stCss = '1'; document.head.append(link); };
@@ -143,6 +152,7 @@ export async function renderSpoonLink({root, escape, head, toast, isCurrent, rev
     root.innerHTML = head(TITLE, '채팅·후원을 받고 봇 계정 이름으로 답해요.' + (bot ? '' : ' ' + ABOUT)) + `
       <div id="sl-alerts"></div>
       <section class="panel sl-card" id="sl-status" aria-live="polite"></section>
+      <div id="sl-sync"></div>
       <details class="panel st-pfold sl-fold"${s.linked ? '' : ' open'}><summary>쓰는 방법</summary><ol>
         <li><b>스푼 연결</b>을 누르면 브라우저가 열려요. <b>방송하는 DJ 계정</b>으로 로그인하고 <b>허용</b>을 눌러요.</li>
         <li>허용이 끝나면 봇이 켜져요. 방송을 시작하면 <b>봇 계정</b>이 청취자로 들어와 그 이름으로 답해요. PC 방송과 휴대폰 방송 모두 돼요.</li>
@@ -168,12 +178,12 @@ export async function renderSpoonLink({root, escape, head, toast, isCurrent, rev
         <li>스푼 닉네임·청취자 번호·채팅 내용은 <b>밖으로 보내지 않아요</b>. DJ 키우기를 켜 두면 청취자가 <b>!아이디</b>로 직접 만든 아이디와 몬스터(종류·단계·레벨), 보스전(참전한 몬스터와 결과)만 키우기 사이트에 올라가요.</li>
         <li>청취자마다 온 날짜·머문 시간은 남기지 않아요. 들어오고 나간 시각은 방송 중에만 세요.</li>
         <li>후원 음성은 Azure 음성(키를 넣은 경우)이나 Windows 음성으로 읽어요.</li>
-        <li>받은 채팅 내용은 처리가 끝나면 지우고, 이벤트 기록은 <b>30일</b> 뒤에 지워요. (잔액·출석 같은 기록은 남아요)</li>` : review ? `<li>채팅 순위 안내와 Azure 음성은 스푼에 확인을 요청한 기능이라 <b>심사용에서는 켜 두었어요</b>.</li>
+        <li>받은 채팅 내용은 처리가 끝나면 지우고, 이벤트 기록은 <b>30일</b> 뒤에 지워요. (잔액·${attendOld() ? '출석' : '레벨'} 같은 기록은 남아요)</li>` : review ? `<li>채팅 순위 안내와 Azure 음성은 스푼에 확인을 요청한 기능이라 <b>심사용에서는 켜 두었어요</b>.</li>
         <li>팬페이지 순위와 기록 이어받기(서버 백업)는 스푼 답변에 따라 <b>모든 판에서 껐어요</b>.</li>
-        <li>받은 채팅 내용은 처리가 끝나면 지우고, 이벤트 기록은 <b>30일</b> 뒤에 지워요. (잔액·출석 같은 기록은 남아요)</li>
+        <li>받은 채팅 내용은 처리가 끝나면 지우고, 이벤트 기록은 <b>30일</b> 뒤에 지워요. (잔액·${attendOld() ? '출석' : '레벨'} 같은 기록은 남아요)</li>
         <li>스푼 웹에서 순위를 읽어 오는 <b>{rank} 변수</b>, <b>부계정 방식의 휴대폰 방송 봇</b>, <b>매니저 지정·해제</b>는 심사용에 없어요.</li>` : `<li>청취자 이름·순위는 <b>팬페이지에 올리지 않아요</b>. (봇을 켜지 않아도 팬페이지 랭킹은 늘 비어요. 방송 중 표시는 그대로예요)</li>
         <li>채팅 내용은 <b>밖으로 보내지 않아요</b>. 후원 음성 읽기는 Azure 대신 Windows 음성으로 읽어요.</li>
-        <li>받은 채팅 내용은 처리가 끝나면 지우고, 이벤트 기록은 <b>30일</b> 뒤에 지워요. (잔액·출석 같은 기록은 남아요)</li>
+        <li>받은 채팅 내용은 처리가 끝나면 지우고, 이벤트 기록은 <b>30일</b> 뒤에 지워요. (잔액·${attendOld() ? '출석' : '레벨'} 같은 기록은 남아요)</li>
         <li>스푼 웹에서 순위를 읽어 오는 <b>{rank} 변수</b>와 <b>부계정 방식의 휴대폰 방송 봇</b>은 쉬어요.</li>`}</ul></details>
       ${testProfile?.available ? `<details class="panel st-pfold sl-fold"><summary>부계정으로 시험 방송하기</summary>
         <p class="muted">부계정으로 시험 방송할 때는 시험용 기록으로 따로 켜 주세요. 시험용 먼치킨이 하나 더 켜지고, 사용 승인·스푼 연결을 거기서 따로 해요. 지금 기록(통장·킵·애청지수)에는 아무것도 쌓이지 않아요.</p>
@@ -200,7 +210,9 @@ export async function renderSpoonLink({root, escape, head, toast, isCurrent, rev
     const card = linkCard(s, r, {bot, review});
     // "그래도 이 PC에서 쓰기"는 두 번 눌러 확인한다(다른 PC의 먼치킨을 멈추게 하는 일이라) — 한 번 누른 상태는 다시 그려도 남는다
     if (card.primary?.id === 'sl-take-over') card.primary = {...card.primary, label: label('take', TAKE_OVER_LABEL, TAKE_TWICE)};
-    const warn = [s.error, s.enabled && !card.next.includes(r.error || '\u0000') ? r.error : '', missingText(s.missing), s.follow?.state === 'blocked' ? FOLLOW_BLOCKED_TEXT : '', s.lastResult && !['ok', ''].includes(s.lastResult) && !s.connecting && !s.linked ? '연결을 끝내지 못했어요. "스푼 연결"을 다시 눌러 주세요.' : ''].filter(Boolean);
+    // 자동 잇기가 방송에 들어가지 않고 기다리게 하는 중이면 그 글은 아래 자동 잇기 한 줄이 보인다(같은 글을 두 번 적지 않는다)
+    const sync = typeof window === 'undefined' ? null : window.junSync?.status?.() ?? null, syncHold = syncHoldsRoom(sync, r);
+    const warn = [s.error, s.enabled && !syncHold && !card.next.includes(r.error || '\u0000') ? r.error : '', missingText(s.missing), s.follow?.state === 'blocked' ? FOLLOW_BLOCKED_TEXT : '', s.lastResult && !['ok', ''].includes(s.lastResult) && !s.connecting && !s.linked ? '연결을 끝내지 못했어요. "스푼 연결"을 다시 눌러 주세요.' : ''].filter(Boolean);
     const ids = idWarning(r), offLabel = label('off', '끄기', '한 번 더 누르면 봇이 꺼져요');
     // 기록 주인이 다를 때: 다른 계정으로 연결했으면 그 계정으로 쌓이지 않게 봇이 쉰다. 맞는 계정이면 DJ가 정한다(두 번 눌러 확인).
     // 엔진이 알려 주는 까닭(r.owner.state): confirm(처음 보는 DJ 계정 — 확인해 주세요) · mismatch(기록의 DJ와 다른 계정) · studio(송출 프로그램의 송출 계정이 다름 — 송출에서 바꿔야 한다).
@@ -253,6 +265,9 @@ export async function renderSpoonLink({root, escape, head, toast, isCurrent, rev
       if (connect) connect.onclick = () => void act(connect, connectAsked);
       twice(el.querySelector('#sl-take-over'), 'take', TAKE_TWICE, async () => { const d = await post('/api/open-room/take-over', {}); return d?.ok ? '이 PC에서 다시 연결하고 있어요. 다른 PC의 먼치킨은 멈춰요.' : '지금은 다시 연결할 수 없어요.'; });
     });
+    // 카드 둘째 줄에 이미 보이는 글(방 상태 sync 이면 엔진의 기다리는 글)은 상태 한 줄에서 다시 적지 않는다(검토 M4)
+    const syncHtml = syncLineHtml(syncLine(sync, {shown: card.next}), escape);
+    region('sl-sync', syncHtml, () => syncHtml);
     // 연결 정보(접힌 칸): 숫자는 물어 올 때마다 바뀔 수 있어 따로 그리고, 단추 줄은 상태가 바뀔 때만 다시 그린다.
     const left = r.rate?.dailyRemaining, limit = r.rate?.dailyLimit;
     const linkText = s.connecting ? '브라우저에서 스푼 허용을 기다리는 중…' : s.linked ? '연결됨' : s.relink ? '연결이 끊겼어요' : s.configured === false ? '서버 준비 중' : '연결 안 됨';

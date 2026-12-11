@@ -194,8 +194,8 @@ const title = (text) => h('h1', {class: 'g-h1', tabindex: '-1'}, text);
 const note = () => { const p = para('g-note' + (S.noteBad ? ' bad' : ''), S.note); p.setAttribute('role', S.noteBad ? 'alert' : 'status'); return p; };
 
 // 아이디 회원가입(12/8 밤 — 먼치킨.com 가입 창 album.js signup 과 같은 칸·같은 검사). 다시 그려도 친 것은 draft.su 에 남는다
-const TERMS = '/terms.html';
-const PRIVACY = '/privacy.html';
+const TERMS = 'https://xn--hu5bi2af5y.com/terms.html';
+const PRIVACY = 'https://xn--hu5bi2af5y.com/privacy.html';
 function openSignup(on) { S.signup = on; S.note = ''; S.suBad = ''; paint(); setTimeout(() => document.getElementById(on ? 'g-sid' : 'g-age14')?.focus(), 0); }
 function signupView() {
   const d = draft.su;
@@ -437,7 +437,7 @@ function paint(moved = false) {
   // 다시 그리면 제목이 새로 만들어진다 → 제목에 있던 초점은 새 제목으로 옮긴다(일 끝난 뒤 다시 그릴 때 초점이 페이지 맨 위로 날아가지 않게)
   const titleFocused = Boolean(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('g-h1'));
   root.replaceChildren(...[
-    h('header', {class: 'g-top'}, h('a', {class: 'g-brand', href: web.base}, h('img', {src: '/bot/logo-small.png', alt: ''}), h('span', null, '먼치킨')), who),
+    h('header', {class: 'g-top'}, h('a', {class: 'g-brand', href: web.base, 'aria-label': '먼치킨 BOT'}, h('img', {class: 'g-logo-l', src: '/bot/brand/lockup-bot-light.png', alt: ''}), h('img', {class: 'g-logo-d', src: '/bot/brand/lockup-bot-dark.png', alt: ''})), who),
     stepsBar(),
     h('section', {class: 'g-card', 'aria-busy': S.busy || !view ? 'true' : null}, view ? view() : [h('p', {class: 'g-wait', role: 'status'}, '불러오는 중이에요…')])
   ].filter(Boolean));

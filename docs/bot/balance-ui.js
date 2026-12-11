@@ -4,7 +4,7 @@
 // 진행 상태는 이 화면이 보일 때만 2초마다 다시 읽는다. 청취자 이름은 보이지 않는다(표 수만).
 // render(ctx)는 방송 관리 페이지, boardWidget(el,data,ctx)는 방송 상황판의 "진행 중" 칸, boardStarts(data,scope)는 상황판의 바로 시작 단추.
 import {morph,switchHtml as headSwitchHtml,paintSwitch as paintHeadSwitch,dockSwitch,restNote,RESUME_HTML,bindResume} from './board-kit.js';
-import {mergeSettings,unsavedEdits,setPath,clock,headTip,saveBarStatus} from './games-ui.js';
+import {mergeSettings,unsavedEdits,setPath,clock,headTip,saveBarStatus,quizSetLineHtml,wireQuizSet} from './games-ui.js';
 import {foldHtml,tipHtml,wireCalm} from './calm-ui.js';
 
 const STYLE_ID='bl-style';
@@ -157,6 +157,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   <div id="bl-live"></div>
   <section class="bl-card bl-now" aria-label="지금 하기">
    <div class="cg-line"><button type="button" class="primary bl-big" data-start>밸런스 게임 시작</button><span class="cg-meta" data-plan></span></div>
+   ${quizSetLineHtml(escape)}
   </section>
   <section class="bl-card">
    <div class="bl-head"><div><h2>내 질문 <span class="bl-help" data-qcount></span> ${tipHtml('1번과 2번에 고를 것을 적어요. 위 칸(질문 글)은 없어도 돼요 — 적으면 "❓ 평생 하나만 먹는다면?"처럼 한 줄 더 나가요. 기본 질문과 섞으면 내 질문을 먼저 내요. ▶ 를 누르면 그 질문을 바로 내요.','내 질문 설명')}</h2></div><button type="button" data-add>+ 질문 더하기</button></div>
@@ -197,10 +198,11 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   });
  }
  // 낼 질문 · 기본 질문 묶음(라디오·체크는 바로 draft 에, 저장은 [저장]·[시작])
- const PACKS=Array.isArray(state.packs)?state.packs:[];
+ let PACKS=Array.isArray(state.packs)?state.packs:[];
  if(!Array.isArray(draft.packs))draft.packs=PACKS.map(p=>p.id);
  if(!['mix','bank','mine'].includes(draft.pool))draft.pool='mix';
- $('[data-packs]').innerHTML=PACKS.map(p=>`<label><input type="checkbox" value="${escape(p.id)}"${draft.packs.includes(p.id)?' checked':''}> ${escape(p.label)} <span class="n">${p.count}</span></label>`).join('');
+ const paintPackBoxes=()=>{$('[data-packs]').innerHTML=PACKS.map(p=>`<label><input type="checkbox" value="${escape(p.id)}"${draft.packs.includes(p.id)?' checked':''}> ${escape(p.label)} <span class="n">${p.count}</span></label>`).join('');};
+ paintPackBoxes();
  function paintPool(){
   for(const r of $$('[name="bl-pool"]'))r.checked=r.value===draft.pool;
   const wrap=$('[data-packs-wrap]');if(wrap)wrap.hidden=draft.pool==='mine';
@@ -215,6 +217,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   el.textContent=`${pool} · ${draft.voteSec??30}초 동안 골라요`;
  }
  paintPool();
+ wireQuizSet(root,{api,onChanged:async()=>{const next=await api('f/balance/state');if(stopped||!isCurrent())return;PACKS=Array.isArray(next.packs)?next.packs:[];paintPackBoxes();paintPool();}});
  for(const r of $$('[name="bl-pool"]'))r.addEventListener('change',()=>{draft.pool=r.value;paintPool();touch();});
  $('[data-packs]').addEventListener('change',()=>{const on=new Set($$('[data-packs] input:checked').map(x=>x.value));draft.packs=PACKS.map(p=>p.id).filter(id=>on.has(id));paintPool();touch();});
  // 질문 목록: 줄 모양이 바뀔 때(더하기·지우기·순서·붙여 넣기)만 다시 그리고, 글을 고칠 때는 값만 바꾼다

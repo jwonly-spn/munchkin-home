@@ -36,7 +36,7 @@ body[data-theme=on]{--chat-gift-bg:#3a2e12;--chat-gift-ink:#ffd98a;--chat-gift-l
 .chat-badges{display:inline-flex;flex-wrap:wrap;gap:3px}
 .chat-badges:empty{display:none}
 .chat-badge{padding:0 6px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:12px;font-weight:800;line-height:17px;white-space:nowrap}
-.chat-badge[data-badge=dj]{background:var(--accent);color:var(--surface)}
+.chat-badge[data-badge=dj]{background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--surface))}
 .chat-badge[data-badge=manager]{background:var(--chat-mgr-bg);color:var(--chat-mgr-ink)}
 .chat-badge[data-badge=vip]{background:var(--chat-vip-bg);color:var(--chat-vip-ink)}
 .chat-badge[data-badge=plan]{background:var(--chat-plan-bg);color:var(--chat-plan-ink)}
@@ -82,8 +82,8 @@ body[data-theme=on]{--chat-gift-bg:#3a2e12;--chat-gift-ink:#ffd98a;--chat-gift-l
 .chat-panel .chat-message.chat-cont>button.fc-star[aria-pressed=true]{opacity:.9}
 
 /* 새 채팅 n개 ↓: 위로 올려 읽는 동안 채팅 칸 아래 가운데에 늘 보인다 */
-.chat-panel #chatJump{left:50%;right:auto;transform:translateX(-50%);min-height:34px;padding:5px 16px;border:0;border-radius:999px!important;background:var(--accent);color:var(--chat-jump-ink);font-size:13px;font-weight:800;white-space:nowrap;box-shadow:none}
-.chat-panel #chatJump:hover{background:var(--accent);filter:brightness(1.06)}
+.chat-panel #chatJump{left:50%;right:auto;transform:translateX(-50%);min-height:34px;padding:5px 16px;border:0;border-radius:999px!important;background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--chat-jump-ink));font-size:13px;font-weight:800;white-space:nowrap;box-shadow:none}
+.chat-panel #chatJump:hover{background:var(--accent-fill,var(--accent));filter:brightness(1.06)}
 
 /* ··· 메뉴의 채팅 보기 */
 #chatMenu{width:240px}
@@ -91,7 +91,7 @@ body[data-theme=on]{--chat-gift-bg:#3a2e12;--chat-gift-ink:#ffd98a;--chat-gift-l
 .chat-view-title{margin:0;color:var(--muted);font-size:12px;font-weight:800}
 #chatMenu .chat-size{display:flex;gap:4px}
 #chatMenu .chat-size button{flex:1;width:auto;min-height:30px;padding:2px 6px;text-align:center}
-#chatMenu .chat-size button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--surface)}
+#chatMenu .chat-size button[aria-pressed=true]{border-color:var(--accent-fill,var(--accent));background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--surface))}
 .chat-view-menu label.chat-view-toggle{display:flex;align-items:center;gap:8px;min-height:28px;margin:0;padding:0 2px;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
 .chat-view-menu label.chat-view-toggle input[type=checkbox]{flex:none;width:var(--target-min,16px);height:var(--target-min,16px);min-width:var(--target-min,16px);min-height:var(--target-min,0);margin:0;padding:0}
 .chat-view-note{margin:0;color:var(--muted);font-size:12px;line-height:1.4}

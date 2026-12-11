@@ -11,7 +11,7 @@ import {setupStudioGames} from './studio-games.js';
 import {setupBotPanel,setupBotAlert,setupQuickStrip} from './studio-bot-panel.js';
 import {setupStudioMode,viewerOff} from './studio-mode.js';
 import {createLcd,paintProtect,paintTail,tailModel,protectTitle} from './studio-lcd.js';
-import {arrangeTools,arrangeStudioMore,toolsReady} from './wg-studio-top.js';
+import {arrangeTools,arrangeStudioMore,toolsReady,addSettingsButton} from './wg-studio-top.js';
 import {soundTabMark,botTabMark,arrangePrep,arrangeNotice} from './wg-studio-left.js';
 import {arrangeViewerBar,arrangePre,arrangeMeters,arrangeChat,chatReady} from './wg-studio-mid.js';
 export const LAYOUT_KEY='jun-studio-layout-v2',OLD_LAYOUT_KEY='jun-studio-layout-v1';
@@ -106,6 +106,8 @@ export const STACK_TABS=Object.freeze({events:'bot',chat:'chat',viewer:'viewer'}
 export const QUICK_EDIT_TEXT=Object.freeze({detached:'따로 띄운 봇 창을 앞으로 가져왔어요. 그 창의 방송판 탭에서 "빠른 단추 고르기"로 바꿔요.',off:'봇 칸이 꺼져 있어요. 맨 위 ⋯ 메뉴의 "화면 구성"에서 봇 칸을 켜면 단추를 바꿀 수 있어요.'});
 const STACK_TAB_NAMES=Object.freeze({bot:'봇',chat:'DJ 채팅',viewer:'시청 화면'});
 // 아이콘 아래 짧은 이름(12px). 전체 이름(TABS 의 이름)은 aria-label·툴팁에 — 5-1 #3 "컴퓨터에 익숙하지 않은 DJ도 바로 알아보게"
+// 시안6 묶음 탭(2026-12-11): 배경 + 방제 → 꾸미기(송출 화이트 갤러리 윗줄)
+export const GROUP_TAB=Object.freeze({label:'꾸미기',full:'꾸미기 — 배경 · 방제',items:Object.freeze([['bg','배경'],['notice','방제']])});
 export const TAB_SHORT=Object.freeze({prep:'준비',bg:'배경',notice:'방제',play:'편지함',audio:'소리',mgr:'매니저',cue:'미리설정',bot:'봇',chat:'채팅',viewer:'시청'});
 // 탭 아이콘: 1.5px 단색 선 SVG(시안 a5.html 의 기호와 같은 모양) — 이모지는 쓰지 않는다
 const icon=paths=>`<svg class="dock-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
@@ -486,6 +488,17 @@ function build(){
   const b=tabButton(key,label);
   const page=node('div','dock-page');page.dataset.page=key;for(const id of ids){const s=$(id);if(s)page.append(s);}pages.set(key,{button:b,page});settings.content.append(page);
  }
+ // 시안6(2026-12-11 — 송출 화이트 갤러리만): 윗줄의 [배경]·[방제]를 한 탭 [꾸미기]로 묶는다. 두 화면은 그대로 — 꾸미기 안 맨 위 알약 [배경]·[방제]로 오간다.
+ //  방제 탭 단추는 숨기기만(CSS — 같은 단추·같은 pressTab · 고른 표시도 그대로) · 꾸미기 탭은 둘 중 하나가 골라져 있으면 골라진 모양(CSS :has).
+ if(rail&&pages.has('bg')&&pages.has('notice')){
+  const bgB=pages.get('bg').button;bgB.querySelector('.dock-tab-label').textContent=GROUP_TAB.label;bgB.setAttribute('aria-label',GROUP_TAB.full);bgB.title=GROUP_TAB.full;
+  pages.get('notice').button.classList.add('dock-tab-grouped');
+  for(const key of ['bg','notice']){
+   const row=node('div','dock-subtabs');row.setAttribute('role','group');row.setAttribute('aria-label',GROUP_TAB.full);
+   for(const [k,label] of GROUP_TAB.items){const s=node('button','dock-subtab',label);s.type='button';s.dataset.subtab=k;s.setAttribute('aria-pressed',String(k===key));s.onclick=()=>{if(k!==key)pressTab(k);};row.append(s);}
+   pages.get(key).page.prepend(row);
+  }
+ }
  // 탭으로 겹친 열(A5 왼쪽 열)에서 방송 설정 말고 다른 칸을 고르는 탭 — 그 칸이 같은 열에 있을 때만 보인다(봇 칸을 끌어내거나 끄면 봇 탭은 사라진다)
  const stackButtons=new Map(Object.entries(STACK_TABS).map(([panelKey,tabKey])=>{const b=tabButton(tabKey,STACK_TAB_NAMES[tabKey]);b.dataset.stackPanel=panelKey;b.hidden=true;return[panelKey,b];}));
  // 탭으로 겹친 열: 그 열에 보이는 칸(없으면 null)과 열 요소 · 숫자 배지 상태(새 편지 번호·본 편지·봇 알림 수)
@@ -563,6 +576,7 @@ function build(){
   const toolsTray=document.querySelector('.tools-tray');if(toolsTray&&toolsTray.parentElement!==quick)quick.prepend(toolsTray);
   // 송출 화이트 갤러리 차례: [TTS·효과음 정지] [박제] [자동 박제] [캐치마인드]
   if(separate)arrangeTools(quick,toolsTray&&toolsTray.parentElement===quick?toolsTray:null,stopButton);
+  if(separate&&toolsTray&&toolsTray.parentElement===quick)addSettingsButton(toolsTray);
   // DJ 채팅 칸(빈 화면 글 · 입력 칸 위 한 줄 — 늦게 붙는 "채팅 얼리기"도 여기서 잡는다. 이미 차렸으면 아무것도 하지 않는다)
   if(separate)arrangeChat(document);
   // 다 차렸으면(송출 — 도구 묶음 셋 · 채팅 줄 대리 단추) 문서 전체 지켜보기를 그만둔다(2026-11-21 마지막 고침 — 큰 방에서 채팅 줄마다 위 함수들이 돌던 것).
@@ -762,7 +776,10 @@ function build(){
  //  (송출 좁은 창: 판이 접혀 있으면(folded — CSS 로만 숨는다, hidden 속성은 그대로) 보이지 않는 것 — 크게 보기 창이 열려 있을 때만 보인다)
  const playVisible=()=>!pages.get('play').page.hidden&&(settingsDialog.open||!folded&&!state.hidden.includes('settings')&&!settings.box.hidden);
  function markLettersSeen(){if(playVisible())for(const id of letters.ids)seenLetters.add(id);}
- function paintBadges(){paintBadge(pages.get('play').button,unseenCount(letters.ids,seenLetters),'새 편지');paintBadge(stackButtons.get('events'),botCount,'알림');}
+ // 추억앨범 편지함(2026-12-09 album-letters-ui.js): 새 편지(서버 state new) 수를 jun-album-letters 로 알린다 — 스푼 새 편지에 더한다(DJ 가 편지를 열면 줄어든다)
+ let albumLetters=0;
+ function paintBadges(){paintBadge(pages.get('play').button,unseenCount(letters.ids,seenLetters)+albumLetters,'새 편지');paintBadge(stackButtons.get('events'),botCount,'알림');}
+ addEventListener('jun-album-letters',e=>{const n=Number(e?.detail?.count);albumLetters=Number.isInteger(n)&&n>0?n:0;paintBadges();});
  addEventListener('jun-spoon-letters',e=>{const d=e?.detail||{},id=d.liveId??null;if(id!==letters.liveId)seenLetters=new Set();letters={liveId:id,ids:Array.isArray(d.ids)?d.ids.map(String):[]};markLettersSeen();paintBadges();});
  // 탭 줄 한 줄 칸 수(--itab-cols)·배경판 한 줄 사진 수(--bg-cols): 칸 너비에서(tabColumns · bgGridColumns)
  let tabColsKey='';

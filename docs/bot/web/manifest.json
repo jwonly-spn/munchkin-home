@@ -8,5 +8,5 @@
  "background_color": "#f2f3f5",
  "theme_color": "#f2f3f5",
  "lang": "ko",
- "icons": [{"src": "/munchkin-256.png", "sizes": "256x256", "type": "image/png"}, {"src": "/munchkin-512.png", "sizes": "512x512", "type": "image/png"}]
+ "icons": [{"src": "/bot/web/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/bot/web/icon-512.png", "sizes": "512x512", "type": "image/png"}]
 }

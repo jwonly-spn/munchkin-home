@@ -134,12 +134,12 @@ const CSS = `
 .opm-open{position:relative;display:inline-grid;place-items:center;width:36px;min-width:36px;height:36px;min-height:36px;margin-left:2px;padding:0;border:0;border-radius:var(--wg-r-m,10px)!important;background:none;color:var(--wg-ink-2,var(--muted));box-shadow:none;cursor:pointer}
 .opm-open:hover,.opm-open[aria-expanded=true]{background:var(--wg-wall,var(--soft));color:var(--wg-ink,var(--ink));border:0}
 .opm-open svg{width:20px;height:20px}
-.opm-open:focus-visible{outline:2px solid var(--design-focus,#2347E0);outline-offset:2px}
-.opm-count{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--wg-accent,#2347E0);color:var(--wg-paper,#fff);font-size:12px;font-weight:800;line-height:18px;letter-spacing:0;text-align:center;box-shadow:0 0 0 2px var(--wg-paper,#fff)}
+.opm-open:focus-visible{outline:2px solid var(--design-focus,#6B46E5);outline-offset:2px}
+.opm-count{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--wg-accent,#6B46E5);color:var(--wg-paper,#fff);font-size:12px;font-weight:800;line-height:18px;letter-spacing:0;text-align:center;box-shadow:0 0 0 2px var(--wg-paper,#fff)}
 .opm-count[hidden]{display:none}
 .opm-panel{display:block;position:absolute;top:calc(100% + 6px);right:0;z-index:50;box-sizing:border-box;width:min(380px,calc(100vw / var(--page-zoom,1) - 120px));max-height:calc(100vh / var(--page-zoom,1) - 80px);overflow:hidden auto;overscroll-behavior:contain;padding:6px;border-radius:var(--wg-r-l,14px);background:var(--wg-paper,var(--surface));color:var(--wg-ink,var(--ink));box-shadow:var(--wg-pop,0 12px 32px #10172a24);text-align:left}
 .opm-panel[hidden]{display:none}
-.opm-panel:focus{outline:none}.opm-panel:focus-visible{outline:2px solid var(--design-focus,#2347E0);outline-offset:2px}
+.opm-panel:focus{outline:none}.opm-panel:focus-visible{outline:2px solid var(--design-focus,#6B46E5);outline-offset:2px}
 .opm-head{display:flex;align-items:baseline;gap:8px;padding:10px 12px 8px}
 .opm-head h2{margin:0;font-size:15px;font-weight:750;letter-spacing:-.01em}
 .opm-head span{font-size:13px;color:var(--wg-ink-3,var(--muted))}

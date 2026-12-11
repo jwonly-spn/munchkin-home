@@ -29,6 +29,11 @@ const CSS=`
 .rp-nums em{display:block;font-style:normal;font-size:15px;color:var(--muted);margin-top:2px}
 .rp-up{color:var(--jb-good);font-weight:700}.rp-down{color:var(--jb-alert-ink);font-weight:700}
 .rp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.rp-stk{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding:0;list-style:none}
+.rp-stk li{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:12px;background:var(--soft);font-size:14px}
+.rp-stk img,.rp-stk .rp-stk-ph{width:36px;height:36px;object-fit:contain;border-radius:8px}
+.rp-stk .rp-stk-ph{display:grid;place-items:center;background:var(--surface);font-size:11px;color:var(--muted)}
+.rp-stk b{font-weight:800}.rp-stk em{font-style:normal;font-size:11px;font-weight:800;color:var(--accent)}
 @media(max-width:900px){.rp-grid{grid-template-columns:minmax(0,1fr)}}
 .rp .rp-h{font-size:18px;font-weight:800;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .rp-sub{font-size:15px;color:var(--muted);margin:10px 0 0;line-height:1.6}
@@ -227,10 +232,21 @@ export async function render({root,api,escape,num=comma,head,toast,isCurrent=()=
   box.innerHTML=picker()+`<section class="panel">${head2(v)}<p class="rp-big">${letterHtml(v.report,{live:v.live})}</p>${quality}${numbers(v)}</section>`
    +`<div class="rp-grid rp-pair">${whoCard(v)}${compareCard(v)}</div>`
    +(v.names?thanksCard(v):namesNote(v))
+   +'<div data-stickers></div>'
    +flowDetails(v)+peopleDetails(v)+accuracyDetails(v)
    +`<p class="rp-keep">${e(v.retention||'')}</p>`;
   if(scroller&&Number.isFinite(top))scroller.scrollTop=top;
   bind();
+  void stickers(state.live);
+ }
+ // 받은 스티커(2026-12-09 — features/sticker.mjs live): 그 방송에 받은 것이 있을 때만 칸이 보인다. 스티커 기능이 없는(예전) 엔진이면 조용히 없음.
+ async function stickers(lk){
+  const slot=box.querySelector('[data-stickers]');if(!slot||!lk)return;
+  let s;try{s=await api('f/sticker/live?live='+encodeURIComponent(lk));}catch{return;}
+  if(!current()||state.live!==lk||!slot.isConnected||!s?.items?.length)return;
+  const img=x=>x.thumb?`<img src="${e(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="rp-stk-ph">${e(x.label.slice(0,4))}</span>`;
+  slot.innerHTML=`<section class="panel"><h2 class="rp-h">받은 스티커 ${s.total}종</h2><ul class="rp-stk">${s.items.slice(0,40).map(x=>`<li>${img(x)}<span>${e(x.label)} <b>×${n0(x.count).toLocaleString('ko-KR')}</b>${x.isNew?' <em>NEW</em>':''}</span></li>`).join('')}</ul>${s.items.length>40?`<p class="rp-sub">그 밖에 ${s.items.length-40}종 더 받았어요.</p>`:''}</section>`;
+  slot.querySelectorAll('img').forEach(i=>i.addEventListener('error',()=>i.remove(),{once:true}));
  }
  function bind(){
   box.querySelector('#rp-pick')?.addEventListener('change',ev=>void load(ev.target.value));

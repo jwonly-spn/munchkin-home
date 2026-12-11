@@ -5,41 +5,42 @@
    기준: 글 대비 4.5:1 이상(큰 글 3:1), 입력칸·스위치 테두리 3:1 이상, 누르는 칸 24px 이상(자주 누르는 것 32px), 읽는 글 12px 이상. */
 
 /* ── 1. 기준값 ───────────────────────────────────────────── */
-/* A5 재질(2026-11-17, 사용자 확정 시안 기획\디자인방향-20261117\tokens.css): 흑연 바탕 · 가는 선 · 색은 뜻이 있는 곳(방송 중·고른 것·소리)에만 · 그림자 없음.
-   시안은 oklch 로 적었다. 여기서는 같은 색을 hex 로 적는다(화면 검사 도구·화면 코드가 rgb 값만 읽는다) — 주석 괄호 안이 시안 값(밝기% 채도 색상).
-   이름은 예전 이름 그대로 두고 값만 바꿨다: canvas = 시안 paper(칸 바깥 바탕) · surface/paper = paper-2(칸) · soft = 한 단계 다른 칸(마우스 올림·탭 묶음).
-   tests/split/a5-tokens.test.mjs 가 시안 값과 같은지·대비(글 4.5:1, 입력칸 선 3:1)를 잰다. */
+/* 시안6 색(2026-12-11 — 작업 폴더 기획\편의디자인-20261211\프로그램-디자인-규칙.md 1절 · 시안6\만들기.cjs): 밝게가 처음 화면(차가운 회색 바탕 #F4F5F7 · 흰 칸 · 먹 글),
+   어둡게는 body[data-theme=on](머리줄 해·달 단추 한 번 — jun-theme 저장). 강조색 하나 = 먼치킨 보라 #6B46E5(주 단추·켜진 스위치·고른 것) · 코랄은 뺐다(마스코트 그림은 그대로).
+   --accent 는 글자색으로도 쓰여 어둡게에서는 #B09BFF, 채움은 --accent-fill(두 화면 모두 #6B46E5 + 흰 글). 빨강은 방송 중 점(--live-dot)과 정말 위험한 단추 글만.
+   이름은 예전 그대로(canvas = 칸 바깥 · surface/paper = 칸 · soft = 한 단계 위). wg-theme.css(봇)·wg-studio.css(송출)도 같은 값 — 시험이 견준다.
+   tests/split/a5-tokens.test.mjs 가 시안 값과 같은지·대비(글 4.5:1, 입력칸·스위치 선 3:1)를 잰다. */
 /* 밝은 화면 */
 body:is(.manager-app,.studio-app,.card-window,.cue-window){
-  /* 바탕 — well 88% · paper 92.5% · paper-2 96.5% · paper-3 98.6% · paper-4 89% (색상 260, 채도 .002~.005) */
-  --well:#d6d7da;--bg:#e5e6e9;--canvas:#e5e6e9;--surface:#f2f3f5;--paper:#f2f3f5;--soft:#e5e6e9;--paper-3:#fafafc;--paper-4:#d9dbde;
-  /* 글 — ink 21% · ink-2(muted) 40% · ink-3 50% */
-  --ink:#17181b;--muted:#46484b;--ink-3:#616367;
-  /* 선 — rule 85% · rule-soft 90% */
-  --line:#ccced1;--rule-soft:#dcdee1;
-  /* 꼭 보여야 하는 선(입력칸·고르기 칸 테두리): 시안 62% 는 칸 바깥 바탕(canvas) 위 2.9:1 이라 조금 진하게 — 59%: 칸 3.7:1 · 바탕 3.3:1 */
-  --field-line:#7b7d81;
-  /* 강조(고른 것·지금 단계·주 단추): 화면들이 강조색을 글자색으로도 쓰므로(color:var(--accent)) 밝은 화면은 시안의 진한 쿠키색 선 쪽 oklch(50% .11 65) —
-     글로 써도 칸 5.6:1 · 바탕 4.9:1, 그 위 흰 글 6.2:1. 옅은 칠(accent-wash)은 시안 oklch(80% .13 75 / .22) */
-  --accent:#8d5406;--blue:#8d5406;--accent-wash:#eeb15438;--blue-soft:#f4e6ce;--design-on-accent:#fff;--on-accent:var(--design-on-accent);--design-focus:#a76100;
-  --jb-q:#f4e6ce;--jb-q-ink:#6e4108;--desk-shadow:none;
-  /* 꺼진 스위치 바탕: 칸 4.0:1 */
-  --switch-off:#75777b;--switch-knob:#fff;
-  /* 상태색 — 글(-ink)은 칸·연한 바탕(-soft) 모두 4.5:1 이상, 방송 중 채움(live) 위 흰 글 5.4:1. live-text = 방송 중 글자색(시안 50% .19 27) */
-  --good:#137738;--good-ink:#196632;--good-soft:#dff6e2;
-  --warn:#7d5e07;--warn-ink:#6c4c02;--warn-soft:#fbf0cf;
-  --bad:#db2c2b;--bad-ink:#b7191c;--bad-soft:#ffe9e6;--bad-line:#dc8c85;
-  --live:#cc2827;--live-ink:#b7191c;--live-text:#b7191c;--live-soft:#ffe9e6;--on-live:#fff;
-  /* 소리 막대: ok 초록 → hot 노랑 → clip 빨강(시안 64% .16 150 · 76% .15 85 · 58% .21 27) */
-  --meter-ok:#2aa654;--meter-hot:#dca81c;--meter-clip:#db2c2b;
-  /* 사람 이름 색 6가지(시안 50% .13 25 · 48% .12 145 · 48% .12 240 · 50% .11 65 · 48% .12 300 · 48% .1 195) — 칸·바탕 모두 4.5:1 이상 */
+  /* 시안6(2026-12-11 — 기획\편의디자인-20261211\시안6, 프로그램-디자인-규칙.md 1절): 바탕 #F4F5F7 · 칸 흰색 · 한 단계 위 #F4F5F7 · 두 단계 위 #ECEEF1 */
+  --well:#ECEEF1;--bg:#F4F5F7;--canvas:#F4F5F7;--surface:#FFFFFF;--paper:#FFFFFF;--soft:#F4F5F7;--paper-3:#FFFFFF;--paper-4:#ECEEF1;
+  /* 글 — 먹 · 덧글(시안 ink2) · 흐린 글(시안 muted, 바깥 바탕 5.2:1) */
+  --ink:#15171C;--muted:#4B5160;--ink-3:#5B6170;
+  /* 선 — 가는 선 */
+  --line:#E5E7EB;--rule-soft:#EDEEF1;
+  /* 꼭 보여야 하는 선(입력칸·고르기 칸 테두리·꺼진 스위치) = 시안 진한 선 --line2 #7D8390 — 칸 3.8:1 · 바탕 3.5:1 */
+  --field-line:#7D8390;
+  /* 강조(고른 것·지금 단계·주 단추) = 먹색 채움 + 흰 글. 화면들이 강조색을 글자색으로도 쓴다(color:var(--accent)) — 먹이라 어디서나 읽힌다.
+     상황판 질문 칸(jb-q)은 후원·사연 쪽이라 산호색 옅은 바탕 */
+  --accent:#6B46E5;--blue:#6B46E5;--accent-wash:#6B46E514;--blue-soft:#F1EDFF;--design-on-accent:#fff;--on-accent:var(--design-on-accent);--design-focus:#6B46E5;
+  --jb-q:#F1EDFF;--jb-q-ink:#6B46E5;--desk-shadow:none;
+  /* 꺼진 스위치 바탕: 칸 3.6:1 · 켜진 스위치 = --switch-on 초록 */
+  --switch-off:#7D8390;--switch-knob:#fff;
+  /* 상태색 — 글(-ink)은 칸·연한 바탕(-soft) 모두 4.5:1 이상, 방송 중 채움(live #D2303F) 위 흰 글 5.0:1. live-text = 방송 중 글자색 */
+  --good:#188A56;--good-ink:#13734A;--good-soft:#E7F5EE;
+  --warn:#8A5A00;--warn-ink:#6c4c02;--warn-soft:#fbf0cf;
+  --bad:#D2303F;--bad-ink:#B3261E;--bad-soft:#FDECEC;--bad-line:#dc8c85;
+  --live:#D2303F;--live-ink:#B3261E;--live-text:#B3261E;--live-soft:#FDECEC;--on-live:#fff;
+  /* 소리 막대: ok 초록 → hot 노랑 → clip 빨강 */
+  --meter-ok:#188A56;--meter-hot:#dca81c;--meter-clip:#D2303F;
+  /* 사람 이름 색 6가지(A5 그대로) — 칸·바탕 모두 4.5:1 이상 */
   --name-1:#a03f3c;--name-2:#286f2f;--name-3:#00649a;--name-4:#8d5406;--name-5:#694b96;--name-6:#006e6f;
   /* 채팅 칸 이름 색(chat-view.js 가 사람마다 0~9 중 하나를 고른다) = 위 6색을 차례로. 어두운 화면은 --name-* 값만 바뀐다 */
   --cn0:var(--name-1);--cn1:var(--name-2);--cn2:var(--name-3);--cn3:var(--name-4);--cn4:var(--name-5);--cn5:var(--name-6);--cn6:var(--name-1);--cn7:var(--name-2);--cn8:var(--name-3);--cn9:var(--name-4);
   /* 간격(4px 단위) */
   --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;
-  /* 모서리 — A5 조작 칸 둥글기 6px(--radius-ctl) */
-  --radius-sm:6px;--radius:9px;--radius-md:12px;--radius-lg:16px;--radius-xl:20px;--radius-pill:999px;--radius-ctl:6px;
+  /* 모서리 — 단추 12px(--radius) · 큰 칸 18px(--radius-lg) · 작은 조작 칸 6px(--radius-ctl) */
+  --radius-sm:6px;--radius:12px;--radius-md:12px;--radius-lg:18px;--radius-xl:20px;--radius-pill:999px;--radius-ctl:6px;
   /* 글자 크기 단계 — 읽는 글은 --text-xs(12px)보다 작게 쓰지 않는다. A5 다섯 단계: 작은 글 12 · 조작 13 · 채팅 14 · 칸 제목 15 · 상태 표시창 22 */
   --text-xs:12px;--text-sm:13px;--text-md:14px;--text-lg:16px;--text-xl:20px;--text-2xl:24px;--text-3xl:30px;
   --text-cap:12px;--text-ui:13px;--text-chat:14px;--text-head:15px;--text-lcd:22px;
@@ -49,28 +50,35 @@ body:is(.manager-app,.studio-app,.card-window,.cue-window){
   --control-h:32px;--control-h-sm:24px;--target-min:24px;
   /* 큰 단추(한 화면에 하나뿐인 가장 중요한 일 — 송출 '방송 시작'·미리설정 '다음 단계'). 200% 확대에서도 40px 아래로 줄이지 않는다 */
   --control-h-lg:40px;
+  /* 켜진 스위치 초록 · 산호색(방송 시작 채움 --go + 흰 글 5.0:1 · 후원 옅은 바탕 --go-soft · 그 위 글 --go-ink) */
+  --switch-on:#6B46E5;--go:#6B46E5;--on-go:#fff;--go-soft:#F1EDFF;--go-ink:#6B46E5;
+  /* 시안6(2026-12-11): 주 단추 채움은 두 화면 모두 먼치킨 보라 #6B46E5 + 흰 글(5.78:1). --accent 는 글자색으로도 쓰여 어둡게에서는 #B09BFF(밝은 보라)라 채움은 --accent-fill 로 따로 · 방송 중 점 #F04452 · 급할 때 단추 테 --line2 */
+  --accent-fill:#6B46E5;--on-accent-fill:#fff;--live-dot:#F04452;--line2:#7D8390;--acc-ink:#6B46E5;--acc-soft:#F1EDFF;--off-dot:#7D8390;--sel-bg:#FFFFFF;--sel-ink:#6B46E5;--sel-line:#6B46E5;
   color:var(--ink);background:var(--canvas);color-scheme:light}
 /* 어두운 화면(송출의 처음 화면 — theme.js) */
 body[data-theme=on]:is(.manager-app,.studio-app,.card-window,.cue-window){
-  /* 바탕 — well 14% · paper 17.5% · paper-2 20.5% · paper-3 24% · paper-4 28.5% (색상 260, 채도 .006~.007), 위로 갈수록 밝아짐 */
-  --well:#08090c;--bg:#0f1113;--canvas:#0f1113;--surface:#16171a;--paper:#16171a;--soft:#1d1f23;--paper-3:#1d1f23;--paper-4:#282a2e;
-  /* 글 — ink 93% · ink-2(muted) 77% · ink-3 64%(ink-3 은 paper-3 보다 어두운 바탕에서만) */
-  --ink:#e6e8ea;--muted:#b2b4b7;--ink-3:#8a8c90;
-  /* 선 — rule 30% · rule-soft 25.5% · 입력칸 선: 시안 52% 는 회색 칸(soft) 위 2.99:1 이라 53%(3.1:1) */
-  --line:#2c2e31;--rule-soft:#212326;--field-line:#6a6c6f;
-  /* 강조 쿠키색 oklch(81% .13 75) · 그 위 글 accent-ink oklch(22% .03 70) 9.5:1 · 옅은 칠 / .12 · 초점 oklch(83% .15 75) */
-  --accent:#f2b458;--blue:#f2b458;--accent-wash:#f2b4581f;--blue-soft:#392710;--design-on-accent:#24180a;--design-focus:#ffb846;
-  --jb-q:#392710;--jb-q-ink:#f5cd90;--desk-shadow:none;
-  --switch-off:#727578;--switch-knob:#e6e8ea;
+  /* 바탕 — 칸 바깥 #0F1115 · 칸 #1A1D23 · 한 단계 위 #23272F · 두 단계 위 #2C313A */
+  --well:#0B0D10;--bg:#0F1115;--canvas:#0F1115;--surface:#1A1D23;--paper:#1A1D23;--soft:#23272F;--paper-3:#23272F;--paper-4:#2C313A;
+  /* 글 — 먹(밝은 글) · 덧글 · 흐린 글 */
+  --ink:#F2F3F5;--muted:#C9CCD3;--ink-3:#9A9FAA;
+  /* 선 — 가는 선 #2A2E36 · 입력칸 선: 시안 진한 선 #454B57 은 칸 위 3:1 이 안 돼 꺼짐 점 색 #6B717C(칸 3.4 · 한 단계 위 3.1) */
+  --line:#2A2E36;--rule-soft:#23272F;--field-line:#6B717C;
+  /* 강조 = 밝은 먹 채움 + 어두운 글 · 초점 고리도 밝은 먹 */
+  --accent:#B09BFF;--blue:#B09BFF;--accent-wash:#B09BFF14;--blue-soft:#221E36;--design-on-accent:#0F1115;--design-focus:#B09BFF;
+  --jb-q:#221E36;--jb-q-ink:#B09BFF;--desk-shadow:none;
+  --switch-off:#6B717C;--switch-knob:#F2F3F5;
   /* 상태색 — good·warn·bad = 소리 막대의 ok·hot·clip, 글(-ink)은 칸·-soft 위 4.5:1 이상 */
-  --good:#5fd37f;--good-ink:#5fd37f;--good-soft:#172c1c;
-  --warn:#f0cf4c;--warn-ink:#f0cf4c;--warn-soft:#2f2910;
+  --good:#4CD69A;--good-ink:#4CD69A;--good-soft:#172c1c;
+  --warn:#E8B34B;--warn-ink:#E8B34B;--warn-soft:#2f2910;
   --bad:#f84c45;--bad-ink:#fe6c61;--bad-soft:#391a17;--bad-line:#923b34;
-  /* 방송 중 채움 oklch(55% .2 27) 위 글 oklch(98% .005 27) 5.1:1 · 방송 중 글자색 oklch(71% .18 27) */
-  --live:#cc2827;--live-ink:#fe6c61;--live-text:#fe6c61;--live-soft:#391a17;--on-live:#fcf7f7;
-  --meter-ok:#5fd37f;--meter-hot:#f0cf4c;--meter-clip:#f84c45;
-  /* 사람 이름 색(시안 78% .1 25 · 80% .1 145 · 80% .09 230 · 82% .1 80 · 79% .09 300 · 80% .09 190) */
+  /* 방송 중 채움 #D2303F 위 흰 글 5.0:1 · 방송 중 글자색 */
+  --live:#D2303F;--live-ink:#fe6c61;--live-text:#fe6c61;--live-soft:#391a17;--on-live:#fff;
+  --meter-ok:#4CD69A;--meter-hot:#f0cf4c;--meter-clip:#f84c45;
+  /* 사람 이름 색(A5 그대로) */
   --name-1:#f19e97;--name-2:#95cf96;--name-3:#7ec9ed;--name-4:#e6bd77;--name-5:#c3aeec;--name-6:#73d1ca;
+  /* 켜진 스위치 초록 · 산호색(방송 시작 · 후원) */
+  --switch-on:#7B5AF0;--go:#6B46E5;--on-go:#fff;--go-soft:#221E36;--go-ink:#B09BFF;
+  --accent-fill:#6B46E5;--on-accent-fill:#fff;--live-dot:#F04452;--line2:#454B57;--acc-ink:#B09BFF;--acc-soft:#221E36;--off-dot:#6B717C;--sel-bg:#F2F3F5;--sel-ink:#0F1115;--sel-line:transparent;
   color-scheme:dark}
 
 
@@ -93,8 +101,11 @@ body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn){displ
 body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--sm,button.small,button.jb-sm,button.mgr-small,button.rb-mini,.kg-btn.small,.md-btn.small,.tn-btn.small){min-height:var(--control-h-sm)}
 body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn.ui-btn--sm){padding:2px 10px;font-size:var(--text-xs)}
 /* 주 단추 — 저장 단추는 바꾼 것이 없어도 늘 이 모양(예전에는 흰 단추·파란 단추 두 가지였다). 마우스를 올려도 강조색 그대로(조금 어둡게) */
-body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--primary,button.primary,button.live,.kg-btn.primary,#savePreset,.save-bar #save){background:var(--accent);color:var(--on-accent);border-color:transparent}
-body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--primary,button.primary,button.live,.kg-btn.primary,#savePreset,.save-bar #save):not(:disabled):hover{background:var(--accent);color:var(--on-accent);border-color:transparent;box-shadow:inset 0 0 0 1px var(--on-accent);filter:brightness(.94)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--primary,button.primary,button.live,.kg-btn.primary,#savePreset,.save-bar #save){background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--on-accent));border-color:transparent}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--primary,button.primary,button.live,.kg-btn.primary,#savePreset,.save-bar #save):not(:disabled):hover{background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--on-accent));border-color:transparent;box-shadow:none;filter:brightness(.94)}
+/* 방송 시작(button.live — 송출 '전체 공개 방송 시작')만 산호색 채움 + 흰 글(2026-12-11 새 색: 산호색은 방송 시작·후원 강조에만) */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(button.live),
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(button.live):not(:disabled):hover{background:var(--go);color:var(--on-go);--btn-bg:var(--go);--btn-ink:var(--on-go)}
 /* 조용한 단추 */
 body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--quiet,button.quiet,button.jb-link,button.cg-quiet){background:transparent;border-color:transparent;box-shadow:none}
 body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--quiet,button.quiet,button.jb-link,button.cg-quiet):not(:disabled):hover{background:var(--soft);border-color:transparent}
@@ -111,7 +122,7 @@ body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--dange
   #balance-remove-all,#balance-remove-picked,#rb-remove-all,#activity-remove-all,#show-delete,#confirm-delete,#access-key-remove,#azure-remove,#st-remove):not(:disabled):hover{background:var(--bad-soft);color:var(--bad-ink);border-color:var(--bad-ink)}
 /* 화면이 스스로 붙이는 공통 단추 모양(.jb .jb-ghost · .pk button · .kg-page .kg-btn …)은 tokens 보다 늦게 붙어 같은 무게면 이긴다.
    그래서 그런 규칙은 색을 직접 박지 않고 var(--btn-bg|--btn-ink|--btn-line, 그 화면 값) 를 쓴다 — 주·위험 단추는 여기서 그 세 값을 정해 둔다(무게로 싸우지 않고 값으로 따른다). */
-body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--primary,button.primary,button.live,.kg-btn.primary,#savePreset,.save-bar #save){--btn-bg:var(--accent);--btn-ink:var(--on-accent);--btn-line:transparent}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--primary,button.primary,button.live,.kg-btn.primary,#savePreset,.save-bar #save){--btn-bg:var(--accent-fill,var(--accent));--btn-ink:var(--on-accent-fill,var(--on-accent));--btn-line:transparent}
 body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-btn--danger,button.danger,button.stop,button.pk-danger,button.shop-danger,button.ss-danger,button.pp-warn,button.cg-danger,button.fb-del,button.md-x,
   button[data-delete],button[data-remove],button[data-remove-item],button[data-remove-reward],button[data-remove-board],button[data-clear-all],button[data-slots-clear],button[data-del-slot],button[data-forget],button[data-forget-id],button.tn-btn[data-del],
   #balance-remove-all,#balance-remove-picked,#rb-remove-all,#activity-remove-all,#show-delete,#confirm-delete,#access-key-remove,#azure-remove,#st-remove){
@@ -124,13 +135,13 @@ body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(dialog.calm-co
    봇: 화면 안 탭(.tabs)·묶음 탭(.family-tabs)·상황판 탭(.jb-tabs)·게임 탭(.calm-tabs)·키우기 탭(.kg-tabs) / 송출: 방송 설정 탭(.dock-tabs)·봇 칸 탭(.bp-tabs).
    고른 탭 = .active 또는 aria-selected / aria-pressed / aria-current. 예전에는 테두리 상자·회색 묶음·파란 꽉 찬 알약 세 가지였다.
    줄이 넘치면 두 줄로 꺾이지 않고 옆으로 밀어 본다. */
-body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs){display:flex;flex-wrap:nowrap;gap:2px;width:fit-content;max-width:100%;box-sizing:border-box;padding:3px;background:var(--soft);border:0;border-radius:11px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;box-shadow:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs){display:flex;flex-wrap:nowrap;gap:6px;width:fit-content;max-width:100%;box-sizing:border-box;padding:2px;background:transparent;border:0;border-radius:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;box-shadow:none}
 body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)[hidden]{display:none}
-body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button){flex:none;min-height:var(--control-h);padding:5px 13px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:var(--text-sm);font-weight:600;white-space:nowrap;box-shadow:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button){flex:none;min-height:36px;padding:5px 14px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:var(--text-sm);font-weight:600;white-space:nowrap;box-shadow:none}
 /* 마우스를 올리면 글만 진하게 — 고른 탭은 칸 모양을 그대로 둔다 */
 body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button):not(:disabled):not(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page]):hover{background:transparent;color:var(--ink)}
 body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])),
-body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])):not(:disabled):hover{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])):not(:disabled):hover{background:var(--sel-bg,var(--surface));color:var(--sel-ink,var(--ink));font-weight:700;box-shadow:inset 0 0 0 1.5px var(--sel-line,var(--line))}
 /* 어두운 화면: 고른 탭은 한 단계 밝은 칸(시안 paper-4), 선 없이 */
 body[data-theme=on]:is(.manager-app,.studio-app,.card-window,.cue-window) :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])),
 body[data-theme=on]:is(.manager-app,.studio-app,.card-window,.cue-window) :where(:is(.tabs,.calm-tabs,.family-tabs,.jb-tabs,.kg-tabs,.dock-tabs,.bp-tabs)>button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-current=page])):not(:disabled):hover{background:var(--paper-4);box-shadow:none}
@@ -159,11 +170,11 @@ body.desk-manager .shell-search input{border-color:var(--field-line)}
 /* 채팅 쓰는 칸은 바깥 상자가 칸이다(안쪽 글 칸은 선 없음 그대로) */
 body.studio-app .chat-composer{border-color:var(--field-line)}
 
-/* ── 6. 스위치: 꺼짐도 보이게(카드와 3:1 이상), 켜짐은 강조색 + 손잡이 오른쪽 ── */
+/* ── 6. 스위치: 꺼짐도 보이게(카드와 3:1 이상), 켜짐은 초록(--switch-on) + 손잡이 오른쪽 ── */
 /* 송출 창 켜고 끄는 줄(방송 준비 등) — 예전에는 입력칸 공통 규칙이 꺼진 바탕을 흰색으로 덮어 카드 위에서 사라졌다 */
 body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.toggle-row input){background:var(--switch-off);border:0;border-radius:var(--radius);box-shadow:none}
 body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.toggle-row input)::before{background:var(--switch-knob);box-shadow:none}
-body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.toggle-row input:checked){background:var(--accent)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.toggle-row input:checked){background:var(--switch-on)}
 body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.toggle-row input:disabled){opacity:.45;cursor:default}
 
 /* ── 7. 고르기 칸(체크 상자): 보이는 상자 18px, 누르는 칸 24px ──
@@ -172,9 +183,9 @@ body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.toggle-row in
 body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(input[type=checkbox]:not(.toggle-row input,.bd-switch,#content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input)){
   appearance:none;-webkit-appearance:none;position:relative;flex:none;box-sizing:border-box;width:var(--target-min);height:var(--target-min);min-width:var(--target-min);min-height:var(--target-min);margin:0;padding:0;
   border:3px solid transparent;border-radius:7px;background:var(--surface);background-clip:padding-box;box-shadow:inset 0 0 0 2px var(--field-line);cursor:pointer;vertical-align:middle}
-body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(input[type=checkbox]:not(.toggle-row input,.bd-switch,#content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input):is(:checked,:indeterminate)){background:var(--accent);background-clip:padding-box;box-shadow:none}
-body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(input[type=checkbox]:not(.toggle-row input,.bd-switch,#content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input):checked)::after{content:"";position:absolute;left:6px;top:2px;width:4px;height:9px;border:solid var(--on-accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
-body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(input[type=checkbox]:not(.toggle-row input,.bd-switch,#content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input):indeterminate)::after{content:"";position:absolute;left:3px;right:3px;top:7px;height:2px;background:var(--on-accent);border-radius:1px}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(input[type=checkbox]:not(.toggle-row input,.bd-switch,#content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input):is(:checked,:indeterminate)){background:var(--accent-fill,var(--accent));background-clip:padding-box;box-shadow:none}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(input[type=checkbox]:not(.toggle-row input,.bd-switch,#content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input):checked)::after{content:"";position:absolute;left:6px;top:2px;width:4px;height:9px;border:solid var(--on-accent-fill,var(--on-accent));border-width:0 2px 2px 0;transform:rotate(45deg)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(input[type=checkbox]:not(.toggle-row input,.bd-switch,#content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input):indeterminate)::after{content:"";position:absolute;left:3px;right:3px;top:7px;height:2px;background:var(--on-accent-fill,var(--on-accent));border-radius:1px}
 body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(input[type=checkbox]:not(.toggle-row input,.bd-switch,#content :is(.form-grid>.field,.bank-switches .field,.bank-tier-table .field.check,.core-table td.ct-use,.roulette-table td.ct-use,.st-inline-check)>input):disabled){opacity:.45;cursor:default}
 
 /* ── 8. 누르는 칸 바닥값(24px) ──────────────────────────────── */
@@ -237,3 +248,21 @@ body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(details[open]:
 body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-gear){display:inline-block;flex:none;width:15px;height:15px;margin-right:6px;vertical-align:-2px;background:currentColor;opacity:.75;
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* ── 시안6: 밝게/어둡게 한 번 누르기(theme-quick.js — 봇·휴대폰 머리줄 ⋯ 왼쪽 · 송출 윗줄 ⋯ 왼쪽) ──
+   회색 동그라미 단추 40px(휴대폰 44px) · 선 아이콘 20px · 마우스 올리면 "밝게/어둡게" */
+body:is(.manager-app,.studio-app) :where(.mk-theme-quick){display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;margin:0;border:0;border-radius:999px;background:var(--soft);color:var(--muted);cursor:pointer;box-shadow:none}
+body:is(.manager-app,.studio-app) :where(.mk-theme-quick):not(:disabled):hover{background:var(--paper-4);color:var(--ink);border:0}
+body:is(.manager-app,.studio-app) :where(.mk-theme-quick svg){width:20px;height:20px;display:block}
+html[data-web] body :where(.mk-theme-quick){width:44px;min-width:44px;height:44px;min-height:44px}
+
+/* ── 새 로고(2026-12-12 사용자 "봇 송출 사운드덱 로고도 같이 해" · "로고 밑에 BOT, 송출이면 LIVE") ──
+   빵떡 얼굴 고양이 + 먼치킨 + 아래 BOT/LIVE(원본 기획\먼치킨-캐릭터-다시-20261211\07_프로그램로고 · 여백을 잘라 public/brand/ 에).
+   <span class="brand-lockup" data-brand="bot|live">: 밝게 = 검은 로고 · 어둡게(body[data-theme=on]) = 흰 로고 — CSS 만으로 바뀌어 다시 불러오지 않는다.
+   좁은 자리는 --bl-now:var(--bl-mark) + aspect-ratio:1 로 고양이만(32px 이하 아이콘과 같은 규칙). 높이만 정하면 너비는 비율대로. */
+.brand-lockup{--bl-full:var(--bl-full-l);--bl-mark:url(/bot/brand/mark-light.png);--bl-now:var(--bl-full);display:block;flex:none;height:32px;aspect-ratio:556/189;background:var(--bl-now) center/contain no-repeat}
+.brand-lockup[data-brand=bot]{--bl-full-l:url(/bot/brand/lockup-bot-light.png);--bl-full-d:url(/bot/brand/lockup-bot-dark.png)}
+.brand-lockup[data-brand=live]{--bl-full-l:url(/bot/brand/lockup-live-light.png);--bl-full-d:url(/bot/brand/lockup-live-dark.png)}
+body[data-theme=on] .brand-lockup{--bl-full:var(--bl-full-d);--bl-mark:url(/bot/brand/mark-dark.png)}
+/* 송출 창 머리(index.html): 로고 옆 이름 글(h1)은 로고에 들어 있으니 화면에서는 빼고 읽어 주는 프로그램에만 남긴다 */
+main>header>.brand-lockup+div>h1,.dock-top header>.brand-lockup+div>h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

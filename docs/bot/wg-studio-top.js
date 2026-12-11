@@ -108,6 +108,33 @@ export function arrangeTools(quick, tray, stop) {
   return changed;
 }
 
+// 시안6(2026-12-11): 아래 줄 맨 왼쪽 [⚙ 설정] — 누르면 ⋯ 메뉴(연결 다시 잇기 · 팝업 알림 · 화면 구성 · 어두운 화면 …)를 아래 줄 바로 위에 연다(같은 메뉴 · 같은 항목).
+//  송출에는 따로 된 설정 화면이 없다 — 설정은 탭(준비·꾸미기·소리…)과 이 메뉴에 있다. 한 번만 만든다.
+const GEAR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>';
+export function addSettingsButton(tray, doc = globalThis.document) {
+  if (!tray || !doc || tray.querySelector('.tools-settings')) return false;
+  const more = doc.querySelector('.dock-more'), toggle = more?.querySelector('.wg-more-toggle');
+  if (!toggle) return false;
+  const b = doc.createElement('button');
+  b.type = 'button'; b.className = 'secondary tools-settings';
+  b.innerHTML = GEAR_SVG + '<span>설정</span>'; b.title = '설정 메뉴 열기'; b.setAttribute('aria-label', '설정');
+  b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false');
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (toggle.getAttribute('aria-expanded') !== 'true') more.classList.add('from-bar');
+    toggle.click();
+  });
+  if (typeof MutationObserver === 'function') {
+    new MutationObserver(() => {
+      const on = toggle.getAttribute('aria-expanded') === 'true';
+      if (!on) more.classList.remove('from-bar');
+      b.setAttribute('aria-expanded', on && more.classList.contains('from-bar') ? 'true' : 'false');
+    }).observe(toggle, {attributes: true, attributeFilter: ['aria-expanded']});
+  }
+  tray.prepend(b);
+  return true;
+}
+
 const put = (el, key, value) => { if (el.getAttribute(key) !== value) el.setAttribute(key, value); };
 const text = (el, value) => { if (el && el.textContent !== value) el.textContent = value; };
 const hide = (el, on) => { if (el.hidden !== on) el.hidden = on; };

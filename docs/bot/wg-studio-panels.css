@@ -23,9 +23,9 @@ body[data-program=studio][data-theme=on] :is(.wg-stack,.wg-has-rail)>.dock-tabs>
    글 대비를 4.5 로 벌리면 안 고른 글이 바탕과 4.5 밑이 된다 → 글 아닌 표시를 더한다: 왼쪽 끝 먹색 막대 3px(막대 / 고른 탭 12.7 · 막대 / 탭 줄 14.5). 채팅 탭의 먹색 밑줄과 같은 말. 밝게는 그대로 */
 body[data-program=studio][data-theme=on] :is(.wg-stack,.wg-has-rail)>.dock-tabs>.dock-tab[aria-pressed=true]::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 2px 2px 0;background:var(--wg-ink);pointer-events:none}
 body[data-program=studio][data-theme=on] .wg-rail-only>.dock-tabs>.dock-tab[aria-pressed=true]::before{top:8px;bottom:8px}
-body[data-program=studio] :is(.wg-stack,.wg-has-rail)>.dock-tabs>.dock-tab:focus-visible{outline:3px solid var(--wg-accent);outline-offset:-3px}
+body[data-program=studio] :is(.wg-stack,.wg-has-rail)>.dock-tabs>.dock-tab:focus-visible{outline:3px solid var(--wg-focus);outline-offset:-3px}
 /* 딱지: 새 편지 · 봇 알림 수(코발트) · 소리 일 "!"(빨강 네모) · 봇 켜짐(초록 점)/꺼짐(빈 고리). 뜻은 읽는 이름(aria-label)에도 있다 */
-body[data-program=studio] .dock-tab-badge{top:5px;left:auto;right:7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--wg-accent);color:var(--wg-on-ink);font-size:12px;font-weight:700;line-height:18px;letter-spacing:0;outline:0;box-shadow:0 0 0 2px var(--wg-wall)}
+body[data-program=studio] .dock-tab-badge{top:5px;left:auto;right:7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--wg-ink);color:var(--wg-on-ink);font-size:12px;font-weight:700;line-height:18px;letter-spacing:0;outline:0;box-shadow:0 0 0 2px var(--wg-wall)}
 body[data-program=studio] .dock-tab[aria-pressed=true] .dock-tab-badge{box-shadow:0 0 0 2px var(--wg-paper)}
 body[data-program=studio] .wg-tab-mark{position:absolute;pointer-events:none}
 body[data-program=studio] .wg-tab-mark[hidden]{display:none}
@@ -141,7 +141,7 @@ body[data-program=studio] #topicOptions .topic-grid input{position:absolute;inse
 body[data-program=studio] #topicOptions .topic-grid span{display:inline-flex;align-items:center;height:32px;padding:0 12px;border:0;border-radius:var(--wg-r-pill);background:var(--wg-wall);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:550;white-space:nowrap;transition:background-color .12s var(--wg-ease)}
 body[data-program=studio] #topicOptions .topic-grid label:hover span{background:var(--wg-wall-2)}
 body[data-program=studio] #topicOptions .topic-grid input:checked+span{background:var(--wg-ink);color:var(--wg-on-ink);font-weight:650}
-body[data-program=studio] #topicOptions .topic-grid input:focus-visible+span{outline:3px solid var(--wg-accent);outline-offset:2px}
+body[data-program=studio] #topicOptions .topic-grid input:focus-visible+span{outline:3px solid var(--wg-focus);outline-offset:2px}
 body[data-program=studio] #topicOptions #topicMessage{margin:8px 0 0}
 /* 아직 안 골랐으면: 호박 테 + 호박 글(그림 + 글 — 색만으로 말하지 않는다) */
 body[data-program=studio] #topicOptions:not(:has(input:checked)){margin:1px;padding:10px;border-radius:var(--wg-r-l);box-shadow:0 0 0 1px var(--wg-warn-edge)}
@@ -158,7 +158,7 @@ body[data-program=studio] #visibilityOptions .choice strong{font-size:var(--wg-t
 body[data-program=studio] #visibilityOptions .choice small{display:none}
 body[data-program=studio] #visibilityOptions .choice input:checked+span{background:var(--wg-paper);color:var(--wg-ink);box-shadow:var(--wg-tile)}
 body[data-program=studio] #visibilityOptions .choice input:checked+span strong{font-weight:650}
-body[data-program=studio] #visibilityOptions .choice input:focus-visible+span{outline:3px solid var(--wg-accent);outline-offset:1px}
+body[data-program=studio] #visibilityOptions .choice input:focus-visible+span{outline:3px solid var(--wg-focus);outline-offset:1px}
 body[data-program=studio] #broadcastSetupSection .access-panel{margin:0;padding:12px;border:0;border-radius:var(--wg-r-l);background:var(--wg-wall)}
 /* 더 정하기(접힘 — 지금 값이 한 줄로 보인다) */
 body[data-program=studio] .wg-more-sum b{flex:none;white-space:nowrap}
@@ -194,7 +194,7 @@ body[data-program=studio].studio-app.dock-ready #backgroundList .background-thum
 body[data-program=studio].studio-app.dock-ready #backgroundList .background-card img{border-radius:var(--wg-r-m);outline:0;box-shadow:inset 0 0 0 1px rgba(27,27,29,.08);background:var(--wg-wall)}
 body[data-program=studio].studio-app.dock-ready #backgroundList .background-card:is(.selected,.on-air) img{outline:0}
 body[data-program=studio].studio-app.dock-ready #backgroundList .background-card:not(.selected,.on-air):hover .background-thumb{transform:translateY(-2px);box-shadow:0 10px 18px -10px rgba(27,27,29,.45)}
-body[data-program=studio].studio-app.dock-ready #backgroundList .background-card:focus-visible .background-thumb{outline:3px solid var(--wg-accent);outline-offset:2px}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-card:focus-visible .background-thumb{outline:3px solid var(--wg-focus);outline-offset:2px}
 /* 다음 방송으로 고른 사진 = 먹 고리 · 지금 방송에 나가는 사진 = 빨간 고리(글 "방송 중"도) */
 body[data-program=studio].studio-app.dock-ready #backgroundList .background-card.selected .background-thumb{box-shadow:0 0 0 2px var(--wg-paper),0 0 0 4px var(--wg-ink)}
 body[data-program=studio].studio-app.dock-ready #backgroundList .background-card.on-air .background-thumb{box-shadow:0 0 0 2px var(--wg-paper),0 0 0 4px var(--wg-air-fill)}
@@ -205,9 +205,9 @@ body[data-program=studio].studio-app.dock-ready #backgroundList .background-name
 body[data-program=studio].studio-app.dock-ready #backgroundList .background-name strong{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body[data-program=studio].studio-app.dock-ready #backgroundList .background-card:is(.selected,.on-air) .background-name strong{font-weight:650;color:var(--wg-ink)}
 /* 숫자 딱지(1~9): 사진 위 왼쪽 아래 — 좁은 칸에서 이름이 잘려도 번호는 늘 보인다(사진 3:4 — 아래 끝은 이름 줄 18px + 틈 6px 위) */
-body[data-program=studio].studio-app.dock-ready #backgroundList .background-key{position:absolute;left:6px;top:calc((100% - 24px) - 28px);z-index:1;display:inline-grid;place-items:center;min-width:22px;height:22px;box-sizing:border-box;padding:0 5px;border:0;border-radius:6px;background:#fff;color:#1B1B1D;font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1px rgba(27,27,29,.12),0 1.5px 0 0 rgba(27,27,29,.18)}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-key{position:absolute;left:6px;top:calc((100% - 24px) - 28px);z-index:1;display:inline-grid;place-items:center;min-width:22px;height:22px;box-sizing:border-box;padding:0 5px;border:0;border-radius:6px;background:#fff;color:#1E1B19;font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1px rgba(27,27,29,.12),0 1.5px 0 0 rgba(27,27,29,.18)}
 body[data-program=studio].studio-app.dock-ready #backgroundList .background-detail{font-size:var(--wg-t-xs);color:var(--wg-ink-2)}
-body[data-program=studio].studio-app.dock-ready #backgroundList .background-more-button{top:4px;right:4px;width:32px;min-width:32px;height:32px;min-height:32px;border-radius:var(--wg-r-s);background:rgba(255,255,255,.92);color:#1B1B1D;box-shadow:0 0 0 1px rgba(27,27,29,.1);opacity:0}
+body[data-program=studio].studio-app.dock-ready #backgroundList .background-more-button{top:4px;right:4px;width:32px;min-width:32px;height:32px;min-height:32px;border-radius:var(--wg-r-s);background:rgba(255,255,255,.92);color:#1E1B19;box-shadow:0 0 0 1px rgba(27,27,29,.1);opacity:0}
 /* 사진 고치기(⋯)는 그 사진에 마우스를 올리거나 초점이 갈 때만 보인다(오른쪽 클릭으로도 열린다 — bg-board.js) */
 body[data-program=studio].studio-app.dock-ready #backgroundList .background-card:is(:hover,:focus-within) .background-more-button,body[data-program=studio].studio-app.dock-ready #backgroundList .background-more-button[aria-expanded=true]{opacity:1}
 body[data-program=studio].studio-app.dock-ready #backgroundList .background-add-tile{border:0;border-radius:var(--wg-r-m);background:var(--wg-wall);color:var(--wg-ink-2);font-size:var(--wg-t-xs);font-weight:550;box-shadow:none}
@@ -257,7 +257,7 @@ body[data-program=studio] .bp .bp-tabs{display:flex;gap:16px;margin:0 0 10px;pad
 body[data-program=studio] .bp .bp-tabs>.bp-tab{position:relative;height:36px;min-height:0;padding:0;border:0;border-radius:0;background:none;color:var(--wg-ink-2);font-size:var(--wg-t-sm);font-weight:500;box-shadow:none}
 body[data-program=studio] .bp .bp-tabs>.bp-tab:is(.on,[aria-selected=true]),body[data-program=studio] .bp .bp-tabs>.bp-tab:is(.on,[aria-selected=true]):not(:disabled):hover{background:none;color:var(--wg-ink);font-weight:650;box-shadow:none}
 body[data-program=studio] .bp .bp-tabs>.bp-tab:is(.on,[aria-selected=true])::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:1px;background:var(--wg-ink)}
-body[data-program=studio] .bp .bp-badge{background:var(--wg-accent);color:var(--wg-on-ink)}
+body[data-program=studio] .bp .bp-badge{background:var(--wg-ink);color:var(--wg-on-ink)}
 /* 꺼져 있을 때: 벽 색 상자에 글 + [봇 프로그램 켜기] */
 body[data-program=studio] .bp .bp-note{flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border:0;border-radius:var(--wg-r-l);background:var(--wg-wall);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:400;line-height:1.5}
 body[data-program=studio] .bp .bp-note span{flex:none}
@@ -281,7 +281,7 @@ body[data-program=studio] .bp .bp-quick{display:grid;grid-template-columns:1fr 1
 body[data-program=studio] .bp button.bp-q{justify-content:flex-start;gap:8px;min-width:0;min-height:36px;padding:0 8px;border-radius:var(--wg-r-m);font-size:var(--wg-t-sm);font-weight:550;overflow:hidden;white-space:nowrap}
 body[data-program=studio] :is(.bp,.bp-strip) kbd{display:inline-grid;place-items:center;flex:none;min-width:20px;height:20px;padding:0 5px;border:0;border-radius:6px;background:var(--wg-paper);color:var(--wg-ink);font-family:inherit;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1px var(--wg-hair-2),0 1.5px 0 0 var(--wg-hair-2)}
 body[data-program=studio] .bp .bp-card{padding:10px 12px;border:0;border-radius:var(--wg-r-m);background:var(--wg-wall)}
-body[data-program=studio] .bp .bp-card[data-state=live]{background:var(--wg-accent-soft);box-shadow:inset 0 0 0 1px var(--wg-accent)}
+body[data-program=studio] .bp .bp-card[data-state=live]{background:var(--wg-wall);box-shadow:inset 0 0 0 1px var(--wg-ink)}
 body[data-program=studio] .bp .bp-card button.secondary{background:var(--wg-paper);box-shadow:inset 0 0 0 1px var(--wg-hair-2)}
 /* 누르는 곳 32px: 칸 열기(↗ · ›) · 글 단추 */
 body[data-program=studio] .bp .bp-go{min-width:32px;min-height:32px}
@@ -331,7 +331,7 @@ body[data-program=studio] .studio-dialog>form[method=dialog]:has(>input)>button{
 body[data-program=studio] .studio-dialog>form[method=dialog]:has(>input)>button:hover{background:var(--wg-wall-2)}
 body[data-program=studio] .studio-dialog>form[method=dialog]:has(>input)>button[value=ok]{background:var(--wg-ink);color:var(--wg-on-ink)}
 body[data-program=studio] .studio-dialog>form[method=dialog]:has(>input)>button[value=ok]:hover{background:var(--wg-ink);filter:var(--wg-btn-primary-hover)}
-body[data-program=studio] .studio-dialog>form[method=dialog]:has(>input)>button:focus-visible{outline:3px solid var(--wg-accent);outline-offset:2px}
+body[data-program=studio] .studio-dialog>form[method=dialog]:has(>input)>button:focus-visible{outline:3px solid var(--wg-focus);outline-offset:2px}
 /* 박제 · 캐치마인드 큰 창: 머리는 좁은 창에서도 한 줄(제목 … [닫기]) — 닫기가 한 줄을 다 차지하지 않게 */
 body[data-program=studio] .tools-dialog{border:0;border-radius:22px}
 body[data-program=studio] .tools-dialog :is(.cap-head,.section-heading){flex-direction:row;align-items:center;text-align:left}
@@ -351,7 +351,7 @@ body[data-program=studio] .cue-banner[data-tone=live] .cue-chip,body[data-progra
 /* 미리설정 빈 화면 그림(카드 석 장 — 예전 보라색): 그림은 그대로 두고 색 · 테두리만 화이트 갤러리 값으로(마지막 장 = 지금 단계라 코발트 테) */
 body[data-program=studio] .cue-empty-art span{opacity:1;background:var(--wg-wall-2);border:1px solid var(--wg-hair-2);box-sizing:border-box}
 body[data-program=studio] .cue-empty-art span:nth-child(2){background:var(--wg-paper)}
-body[data-program=studio] .cue-empty-art span:nth-child(3){background:var(--wg-paper);border:2px solid var(--wg-accent)}
+body[data-program=studio] .cue-empty-art span:nth-child(3){background:var(--wg-paper);border:2px solid var(--wg-ink)}
 /* 매니저 · 팬 검색 칸 안내 글("팔로워의 닉네임을 입력하세요")이 칸 끝에서 잘리던 것: 글은 그대로, 안내 글만 덧글 크기 · 칸 안쪽 여백을 조금 줄인다(입력한 글은 15px 그대로) */
 body[data-program=studio] .dock-page :is(#managerSearchInput,#fanSearchInput){padding:0 8px}
 body[data-program=studio] .dock-page :is(#managerSearchInput,#fanSearchInput)::placeholder{font-size:var(--wg-t-xs);letter-spacing:-.03em}

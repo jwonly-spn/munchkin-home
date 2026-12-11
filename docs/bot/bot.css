@@ -115,7 +115,7 @@ body.manager-app.bot-chat-on{grid-template-columns:218px minmax(0,1fr) var(--bot
 .bot-step-n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue-soft);color:var(--accent);font-weight:800;font-size:15px}
 /* 끝난 단계는 한 줄로 줄인다(남은 일이 먼저 보이게) */
 .bot-step[data-done=true]{padding:7px 4px}
-.bot-step[data-done=true] .bot-step-n{width:24px;height:24px;font-size:13px;margin:0 4px;background:var(--accent);color:var(--surface)}
+.bot-step[data-done=true] .bot-step-n{width:24px;height:24px;font-size:13px;margin:0 4px;background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--surface))}
 .bot-step[data-done=true] b{font-size:15px;font-weight:600;opacity:.7}
 .bot-step[data-done=true] p{display:none}
 .bot-step-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
@@ -197,7 +197,7 @@ body[data-live=on].manager-app .bot-records{padding-top:14px;padding-bottom:14px
 .bc-icon{min-height:36px;min-width:36px;padding:4px 8px;font-size:15px;background:transparent;border-color:transparent;color:var(--muted)}
 .bc-tabs{display:flex;gap:6px;padding:0 16px 8px}
 .bc-tab{min-height:38px;font-size:15px;padding:6px 14px;border:0;background:var(--soft);color:var(--muted)}
-.bc-tab[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.bc-tab[aria-pressed=true]{background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--surface))}
 .bc-badge{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--live,#c62828);color:var(--on-live,#fff);font-size:12px;line-height:20px;text-align:center}
 .bc-badge[hidden]{display:none}
 .bc-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 8px}
@@ -214,7 +214,7 @@ body[data-live=on].manager-app .bot-records{padding-top:14px;padding-bottom:14px
 .bc-who{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .bc-name{font-size:15px;font-weight:700;color:var(--ink);background:none;border:0;padding:0;min-height:0;text-align:left}
 button.bc-name:hover{color:var(--accent);background:none;text-decoration:underline}
-.bc-kind{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--accent);color:var(--surface)}
+.bc-kind{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--surface))}
 .bc-line[data-kind=bot] .bc-kind{background:var(--soft);color:var(--muted)}
 .bc-who .fc-star{min-height:28px;padding:0 6px;font-size:16px;border:0;background:transparent;color:var(--muted)}
 .bc-who .fc-star[aria-pressed=true]{color:#e0a100}

@@ -57,7 +57,8 @@ function manager(){
  const openMenu=()=>{void paintAll();if(!menu.open)menu.showModal();const search=menu.querySelector('#shell-search');search?.focus();search?.select();};
  const nav=node('nav','desk-nav');nav.setAttribute('aria-label','주요 화면');
  const brand=button('먼치킨',()=>window.junApp.navigate('home'),'desk-brand');
- const mark=node('img');mark.src='/bot/logo-small.png';mark.alt='';brand.prepend(mark);nav.append(brand);
+ // 2026-12-12 새 로고(빵떡 얼굴 고양이 + 먼치킨 + BOT): 그림은 CSS 배경(<i> — 단추 안 span 은 좁은 창에서 글로 숨겨지므로 · tokens.css .brand-lockup — 밝게/어둡게에 따라 바로 바뀐다 · 좁은 자리는 고양이만). 이름 글 '먼치킨'은 읽어 주는 프로그램에만 남긴다.
+ const mark=node('i','brand-lockup');mark.dataset.brand='bot';mark.setAttribute('aria-hidden','true');brand.textContent='';brand.append(mark,node('span','desk-brand-name','먼치킨'));brand.setAttribute('aria-label','먼치킨 BOT 홈');nav.append(brand);
  // 2026-11-05 사용자 "소리에 마우스를 올리면 룰렛·운세·펀딩이 나와" → 아이콘 하나 = 메뉴 묶음 하나(shell-search.js MENU_GROUPS). 누르면 그 묶음의 대표 화면, 마우스를 올리면 그 묶음 전체.
  // [아이콘 열쇠, 이름, 누르면 열 화면, 불이 들어오는 묶음(없으면 그 화면일 때만)]
  // 2026-11-19: 봇 프로그램은 다른 줄(RAIL_BOT)이고 판은 켠 뒤에 알 수도 있어서(첫 실행) drawRail 이 다시 그린다 — 아래에서 body[data-program] 을 지켜본다.
@@ -71,9 +72,14 @@ function manager(){
   });
   // 찾기(봇) = 전체 메뉴 창(찾기 칸 + 묶음별 모든 화면). 봇에서는 로고 바로 아래, 통합판은 예전처럼 묶음 아이콘 다음 [전체 메뉴].
   all.innerHTML=bot?icon('search')+'<span>찾기</span>':icon('menu')+'<span>전체 메뉴</span>';all.title='모든 화면과 설정 찾기 · Ctrl+K';all.classList.toggle('desk-nav-find',bot);if(bot)brand.title='홈';else brand.removeAttribute('title');
+  // 시안6(2026-12-11): 봇 줄 맨 위에 [홈](로고와 같은 일 — 휴대폰 웹봇은 탭 줄 첫 칸)
+  const find=document.querySelector('.mk-find');if(find)find.hidden=!bot;
+  if(bot){const h=button('',()=>window.junApp.navigate('home'),'desk-nav-item desk-nav-home');h.innerHTML=icon('home')+'<span>홈</span>';h.dataset.deskKey='home';h.dataset.deskPage='home';items.unshift(h);}
   brand.after(...(bot?[all,...items]:[...items,all]));
  };
  drawRail();
+ // 시안6(2026-12-11): 머리줄 왼쪽 [기능 찾기 Ctrl K] 칸 — 누르면 왼쪽 줄 [찾기]와 같은 창(봇 프로그램만 보임 · 휴대폰은 머리줄 돋보기)
+ if(!embed){const find=document.createElement('button');find.type='button';find.className='mk-find';find.innerHTML=icon('search')+'<span>기능 찾기</span><kbd>Ctrl K</kbd>';find.setAttribute('aria-label','기능 찾기 (Ctrl+K)');find.hidden=!isBot();find.addEventListener('click',openMenu);const head=document.querySelector('.workspace > header');head?.prepend(find);}
  let shell=null;import('./shell-search.js').then(m=>{shell=m;update();}).catch(()=>{});
  bindFly=installFlyouts(nav);
  // 키우기·추억앨범(2026-11-05 사용자 결정): 아래쪽(봇 연결·찾기·도움말 위)에 두 칸. 이 판에 없는 화면(#navigation 에 단추가 없는 것 — 추억앨범은 봇 프로그램만)은 숨긴다.

@@ -29,7 +29,7 @@ export function stepText(steps){
 
 // ---------- 명령어 찾기 ----------
 // 명령어가 속한 기능(엔진 이름) → 방송 관리 화면 이름. 열 화면이 없으면 null.
-const COMMAND_PAGES={thanks:'thanklist',guard:'people'},BOT_HIDDEN=new Set(['sync','phonebot']);
+const COMMAND_PAGES={thanks:'thanklist',guard:'people',letters:'album'},BOT_HIDDEN=new Set(['sync','phonebot']);
 export function commandPage(page,{program}={}){
  if(typeof page!=='string'||!page||page==='catchmind')return null;
  const key=COMMAND_PAGES[page]||page;

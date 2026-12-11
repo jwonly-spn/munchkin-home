@@ -5,10 +5,12 @@
 //   아래 탭 [인사·소리] 이름을 [인사]로(소리 화면은 휴대폰에 없음)
 //   머리줄 바로 아래 띠 — PC 먼치킨이 맡음·봇 자리 가득(web-band.js)
 //   ⋯ 메뉴에 [PC 기록 옮겨 오기] — PC 옮기기 파일을 휴대폰 봇 기록으로(web-import.js 창 · API.md v0.6-초안). PC [백업]은 휴대폰에서 숨김(web.css)
+//   아래 단추 줄·빠른 설정 창(web-dock.js — 2026-12-11 시안6)
 //  얇은 층(web-shim.js)이 없으면(PC) 아무것도 하지 않는다.
 import {startBand} from './web-band.js';
 import {openImportDialog} from './web-import.js';
 import {RECORDS_MENU} from './gate-flow.js';
+import {startDock} from './web-dock.js';
 // [도움] 메뉴와 같은 두 줄(control-desk.js HELP_MENU·installHelpMenu 가 부르는 것과 같은 일). ⋯ 메뉴 단추라 누르면 메뉴는 닫힌다(manager.js).
 export const HELP_ITEMS = Object.freeze([['guide', '사용 안내'], ['ask', '물어보기']]);
 export function addHelpItems(menu, doc = document, win = globalThis) {
@@ -109,6 +111,7 @@ function start() {
   watchRail();
   watchToast();
   startBand();
+  startDock();
 }
 
 if (typeof document !== 'undefined') start();

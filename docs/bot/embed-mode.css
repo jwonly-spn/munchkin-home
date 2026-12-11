@@ -20,8 +20,8 @@ body[data-embed="1"] .embed-gap{flex:1}
 body[data-embed="1"] .embed-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;height:30px;min-height:30px;padding:0 10px;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--radius-sm,8px);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
 body[data-embed="1"] .embed-btn:not(:disabled):hover{background:var(--soft)}
 body[data-embed="1"] .embed-btn:disabled{cursor:default;color:var(--muted)}
-body[data-embed="1"] .embed-btn.embed-primary{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
-body[data-embed="1"] .embed-btn.embed-primary:not(:disabled):hover{background:var(--accent);filter:var(--wg-btn-primary-hover,none)}
+body[data-embed="1"] .embed-btn.embed-primary{border-color:var(--accent-fill,var(--accent));background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--on-accent))}
+body[data-embed="1"] .embed-btn.embed-primary:not(:disabled):hover{background:var(--accent-fill,var(--accent));filter:var(--wg-btn-primary-hover,none)}
 
 /* 화면 이름 줄: 그 묶음의 화면(넘치면 옆으로 밀어 본다) · 지금 화면은 칠한 칸 */
 body[data-embed="1"] .embed-chips{flex:none;display:flex;align-items:center;gap:6px;padding:8px 12px;overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid var(--line);background:var(--surface)}

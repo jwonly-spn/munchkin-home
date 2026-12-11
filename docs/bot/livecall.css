@@ -32,7 +32,7 @@ body[data-program=studio] .dock-panel[data-panel=call][data-stacked] .l3-stagewr
 body[data-program=studio] .l3-n{margin-left:8px;font-size:13px;font-weight:600;letter-spacing:0;color:var(--wg-ink-2);font-variant-numeric:tabular-nums}
 body[data-program=studio] .l3-more{all:unset;box-sizing:border-box;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--wg-r-s);color:var(--wg-ink-2);cursor:pointer}
 body[data-program=studio] .l3-more:is(:hover,[aria-expanded=true]){background:var(--wg-wall)}
-body[data-program=studio] .l3-more:focus-visible{outline:2px solid var(--wg-accent);outline-offset:1px}
+body[data-program=studio] .l3-more:focus-visible{outline:2px solid var(--wg-focus);outline-offset:1px}
 body[data-program=studio] .l3-more svg{width:18px;height:18px;fill:currentColor}
 
 body[data-program=studio] .l3{--a1:68px;--a2:44px;--a3:52px;--g1:20px;--slot:66px;--ring:color-mix(in srgb,var(--wg-ink) 8%,transparent);
@@ -48,7 +48,7 @@ body[data-program=studio] .l3[data-fault] :is(.l3-stagewrap,.l3-off,.l3-ask){opa
 /* 사람 한 명 = 그림 + 이름 */
 body[data-program=studio] .l3-p{display:flex;flex-direction:column;align-items:center;min-width:0}
 body[data-program=studio] .l3-who{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;max-width:100%;border-radius:12px;cursor:grab;touch-action:none}
-body[data-program=studio] .l3-who:focus-visible{outline:2px solid var(--wg-accent);outline-offset:3px}
+body[data-program=studio] .l3-who:focus-visible{outline:2px solid var(--wg-focus);outline-offset:3px}
 body[data-program=studio] .l3-av{position:relative;flex:none;width:var(--av);height:var(--av);border-radius:50%;background:var(--wg-wall);transition:box-shadow .18s var(--wg-ease)}
 body[data-program=studio] .l3-av img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;-webkit-user-drag:none;transition:opacity .25s var(--wg-ease),filter .25s var(--wg-ease)}
 body[data-program=studio] .l3-av::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px var(--ring);pointer-events:none}
@@ -73,8 +73,8 @@ body[data-program=studio] .l3-p[data-wait] .l3-av :is(img,.l3-ini){opacity:.38}
 body[data-program=studio] .l3-me .l3-who{cursor:pointer}
 body[data-program=studio] .l3-empty .l3-av{background:none}
 body[data-program=studio] .l3-empty .l3-av::after{box-shadow:none;border:1.5px dashed var(--wg-hair-2)}
-body[data-program=studio] .l3-empty[data-hot] .l3-av{background:var(--wg-accent-soft)}
-body[data-program=studio] .l3-empty[data-hot] .l3-av::after{border-color:var(--wg-accent)}
+body[data-program=studio] .l3-empty[data-hot] .l3-av{background:var(--wg-wall-2)}
+body[data-program=studio] .l3-empty[data-hot] .l3-av::after{border-color:var(--wg-ink)}
 body[data-program=studio] .l3-empty .l3-nm{visibility:hidden}
 
 /* 마이크 꺼짐 — 옅은 선으로만 두른 칸. 끄는 동안에만 파랗게 또렷해진다 */
@@ -114,9 +114,9 @@ body[data-program=studio] .l3-toast button:hover{background:color-mix(in srgb,va
 body[data-program=studio] .l3-toast button:focus-visible{outline:2px solid var(--wg-on-ink);outline-offset:2px}
 
 /* 끄는 동안만: 놓을 수 있는 자리가 빛난다 */
-body[data-program=studio] .l3[data-drag=stage] .l3-off{background:var(--wg-accent-soft);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--wg-accent) 45%,transparent)}
-body[data-program=studio] .l3[data-drag=stage] .l3-off[data-hot]{box-shadow:inset 0 0 0 2px var(--wg-accent)}
-body[data-program=studio] .l3[data-drag=stage] .l3-off h2{color:var(--wg-accent-ink)}
+body[data-program=studio] .l3[data-drag=stage] .l3-off{background:var(--wg-wall);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--wg-ink) 45%,transparent)}
+body[data-program=studio] .l3[data-drag=stage] .l3-off[data-hot]{box-shadow:inset 0 0 0 2px var(--wg-ink)}
+body[data-program=studio] .l3[data-drag=stage] .l3-off h2{color:var(--wg-ink)}
 body[data-program=studio] .l3-p[data-held] .l3-av :is(img,.l3-ini){opacity:.18;filter:saturate(.3)}
 body[data-program=studio] .l3-p[data-held] .l3-av{box-shadow:none}
 body[data-program=studio] .l3-p[data-held] :is(.l3-nm,.l3-mute){opacity:.3}
@@ -127,10 +127,10 @@ body[data-program=studio] .l3-ghost[data-v=out]{box-shadow:0 0 0 3px var(--wg-ai
 body[data-program=studio] .l3-ghost[data-v=no] :is(img,.l3-ini){opacity:.6}
 body[data-program=studio] .l3-gone{position:fixed;z-index:69;border-radius:50%;pointer-events:none}
 /* 바꾸기: 꽉 찼을 때 신청 그림을 무대 사람 위에 올리면 그 사람에게 표시 */
-body[data-program=studio] .l3-swapmark{position:absolute;inset:0;display:none;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--wg-accent) 78%,transparent);color:#fff}
+body[data-program=studio] .l3-swapmark{position:absolute;inset:0;display:none;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--wg-ink) 78%,transparent);color:var(--wg-on-ink)}
 body[data-program=studio] .l3-swapmark svg{width:42%;height:42%}
 body[data-program=studio] .l3-p[data-swap] .l3-swapmark{display:grid}
-body[data-program=studio] .l3-p[data-swap] .l3-av{box-shadow:0 0 0 3px var(--wg-paper),0 0 0 6px var(--wg-accent)}
+body[data-program=studio] .l3-p[data-swap] .l3-av{box-shadow:0 0 0 3px var(--wg-paper),0 0 0 6px var(--wg-ink)}
 body[data-program=studio] .l3-ghost .l3-swapmark{display:none}
 body[data-program=studio] .l3-bubble{position:fixed;z-index:72;max-width:280px;padding:7px 11px;border-radius:10px;background:var(--wg-ink);color:var(--wg-on-ink);font:600 13px/1.35 var(--wg-font);letter-spacing:-.01em;pointer-events:none;box-shadow:0 8px 18px -8px rgba(0,0,0,.4)}
 
@@ -140,7 +140,7 @@ body[data-program=studio][data-theme=on] .l3-menu{background:var(--wg-wall)}
 body[data-program=studio] .l3-menu button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px;height:36px;padding:0 10px;border-radius:var(--wg-r-s);font-size:14px;font-weight:500;letter-spacing:-.01em;color:var(--wg-ink);cursor:pointer;white-space:nowrap}
 body[data-program=studio] .l3-menu button:is(:hover,:focus-visible){background:var(--wg-wall)}
 body[data-program=studio][data-theme=on] .l3-menu button:is(:hover,:focus-visible){background:var(--wg-wall-2)}
-body[data-program=studio] .l3-menu button:focus-visible{outline:2px solid var(--wg-accent);outline-offset:-2px}
+body[data-program=studio] .l3-menu button:focus-visible{outline:2px solid var(--wg-focus);outline-offset:-2px}
 body[data-program=studio] .l3-menu button[disabled]{color:var(--wg-ink-2);cursor:default;background:none}
 body[data-program=studio] .l3-menu button[data-danger]{color:var(--wg-danger)}
 body[data-program=studio] .l3-menu small{font-size:12.5px;font-weight:500;color:var(--wg-ink-2)}
@@ -182,11 +182,11 @@ body[data-program=studio] .l3-mode strong{font-size:var(--wg-t-xs);font-weight:5
 body[data-program=studio] .l3-mode input:checked+span{background:var(--wg-paper);color:var(--wg-ink);box-shadow:var(--wg-tile)}
 body[data-program=studio][data-theme=on] .l3-mode input:checked+span{background:var(--wg-wall-2)}
 body[data-program=studio] .l3-mode input:checked+span strong{font-weight:700}
-body[data-program=studio] .l3-mode input:focus-visible+span{outline:3px solid var(--wg-accent);outline-offset:1px}
+body[data-program=studio] .l3-mode input:focus-visible+span{outline:3px solid var(--wg-focus);outline-offset:1px}
 /* 방송 중에는 바꿀 수 없다(잠금): 고른 쪽은 그대로 또렷하고 안 고른 쪽만 옅게 */
 body[data-program=studio] .l3-mode label:has(input:disabled),body[data-program=studio] .l3-mode input:disabled{cursor:default}
 body[data-program=studio] .l3-mode input:disabled:not(:checked)+span{opacity:.5}
-body[data-program=studio] .l3-beta{display:inline-grid;place-items:center;flex:none;height:18px;padding:0 6px;border-radius:var(--wg-r-pill);background:var(--wg-accent-soft);color:var(--wg-accent-ink);font-size:12px;font-weight:700;line-height:1}
+body[data-program=studio] .l3-beta{display:inline-grid;place-items:center;flex:none;height:18px;padding:0 6px;border-radius:var(--wg-r-pill);background:var(--wg-wall-2);color:var(--wg-ink);font-size:12px;font-weight:700;line-height:1}
 body[data-program=studio] .l3-mode-note{display:flex;flex-direction:column;gap:6px;padding:0 4px}
 body[data-program=studio] .l3-mode-note[hidden]{display:none}
 /* (둘째 줄은 길어서 두세 줄로 접힌다 — 그림은 첫 줄 높이에 맞춘다) */
@@ -199,7 +199,7 @@ body[data-program=studio] .l3-mode-band[hidden]{display:none}
 body[data-program=studio] .l3-mode-band>span{flex:1 1 auto;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 body[data-program=studio] .l3-mode-band-x{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:28px;height:28px;margin:-4px 0;border-radius:var(--wg-r-s);color:inherit;cursor:pointer}
 body[data-program=studio] .l3-mode-band-x:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
-body[data-program=studio] .l3-mode-band-x:focus-visible{outline:2px solid var(--wg-accent);outline-offset:1px}
+body[data-program=studio] .l3-mode-band-x:focus-visible{outline:2px solid var(--wg-focus);outline-offset:1px}
 body[data-program=studio] .l3-mode-band-x svg{width:14px;height:14px}
 /* 라콜 마이크 칸(소리 탭 맨 위 — 라콜 모드에서만): 고르기 + 음량 막대 둘(마이크 · PC 소리) + 한 줄. 기존 소리 확인·장치·분리 입력 칸은 라콜 모드에서 접어 둔다(지우지 않는다 — 일반 방송으로 돌아오면 그대로) */
 body[data-program=studio] .l3-micbox[hidden]{display:none}

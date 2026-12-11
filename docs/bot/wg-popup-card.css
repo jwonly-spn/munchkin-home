@@ -68,7 +68,7 @@ body[data-program=studio] .popup-card.wg .popup-more-label{white-space:pre}
 body[data-program=studio] .popup-card.wg .popup-more{display:inline-flex;align-items:center;min-height:28px;margin:0;padding:0 6px;border:0;border-radius:8px;background:transparent;font-family:inherit;line-height:1;text-align:left;box-shadow:none;cursor:pointer}
 body[data-program=studio] .popup-card.wg .popup-more[hidden]{display:none}
 body[data-program=studio] .popup-card.wg .popup-more:hover{background:var(--wg-wall)}
-body[data-program=studio] .popup-card.wg .popup-more:focus-visible{outline:3px solid var(--wg-accent);outline-offset:1px}
+body[data-program=studio] .popup-card.wg .popup-more:focus-visible{outline:3px solid var(--wg-focus);outline-offset:1px}
 /* 채팅 입력 칸에 글을 쓰는 동안(정할 것 8 — 송출 창이 시간을 멈춤): 시간 선을 세운다 */
 body[data-program=studio] .popup-card.wg[data-paused] .popup-timer{animation-play-state:paused}
 body[data-program=studio] .popup-card.wg .popup-more-n{font-weight:700;font-variant-numeric:tabular-nums;color:var(--wg-ink)}

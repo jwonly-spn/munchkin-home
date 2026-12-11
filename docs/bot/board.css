@@ -71,12 +71,12 @@ body[data-theme=on]{--jb-new:#3d3216;--jb-new-ink:#ffd98a;--jb-long:#173a2b;--jb
 .jb-run-v{font-size:16px;font-weight:800;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .jb-run-in>.jb-run-v{flex:0 0 auto}
 .jb-bar{flex:1 1 80px;height:10px;border-radius:999px;background:var(--soft);overflow:hidden;min-width:48px}
-.jb-bar>span{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.jb-bar>span{display:block;height:100%;border-radius:999px;background:var(--accent-fill,var(--accent))}
 .jb .jb-go{flex:none;min-width:30px;min-height:34px;padding:0 8px;border:0;background:transparent;color:var(--muted);font-size:20px;font-weight:700;line-height:1;border-radius:9px!important}
 .jb .jb-go:hover{background:var(--soft);color:var(--accent)}
 /* 진행 중 칸 안의 작은 단추(정답·힌트·넘기기·끝내기·다음 곡) */
 .jb .jb-run-in .jb-mini{flex:none;min-height:32px;padding:3px 11px;font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:9px!important;background:var(--soft);color:var(--ink);white-space:nowrap}
-.jb .jb-run-in .jb-mini.primary{background:var(--accent);border-color:var(--accent);color:var(--jb-on-accent)}
+.jb .jb-run-in .jb-mini.primary{background:var(--accent-fill,var(--accent));border-color:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--jb-on-accent))}
 .jb .jb-run-in .jb-mini[data-armed]{background:var(--jb-alert);border-color:var(--jb-alert-ink);color:var(--jb-alert-ink)}
 
 /* 바로 시작: 켜 두었지만 지금은 하고 있지 않은 것의 시작 단추 한 줄 */
@@ -131,7 +131,7 @@ body[data-theme=on]{--jb-new:#3d3216;--jb-new-ink:#ffd98a;--jb-long:#173a2b;--jb
 .jb-ce-name{font-size:13px;font-weight:800;color:var(--ink);cursor:grab;user-select:none;white-space:nowrap}
 .jb-ce-acts{display:flex;flex-wrap:wrap;gap:4px}
 .jb .jb-ce-acts button{min-height:28px;padding:2px 9px;font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:8px!important;background:var(--surface);color:var(--ink)}
-.jb .jb-ce-acts button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--jb-on-accent)}
+.jb .jb-ce-acts button[aria-pressed=true]{background:var(--accent-fill,var(--accent));border-color:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--jb-on-accent))}
 .jb .jb-ce-acts button:disabled{opacity:.4}
 .jb-editing>.jb-cell.jb-empty::after{content:"지금은 비어 있어요 · 일이 생기면 여기에 보여요";display:block;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:13px}
 .jb-picker{margin:0 0 8px;display:grid;gap:8px}
@@ -185,7 +185,7 @@ body[data-theme=on]{--jb-new:#3d3216;--jb-new-ink:#ffd98a;--jb-long:#173a2b;--jb
 .jb-chips{display:flex;flex-wrap:wrap;gap:5px}
 .jb-sec-head .jb-chips{margin-left:auto}
 .jb .jb-chips button{border:1px solid var(--line);background:var(--surface);border-radius:999px!important;padding:3px 12px;min-height:32px;font-size:14px;font-weight:600;color:var(--muted)}
-.jb .jb-chips button[aria-pressed=true],.jb .jb-chips button[aria-pressed=true]:hover{background:var(--accent);border-color:var(--accent);color:var(--jb-on-accent)}
+.jb .jb-chips button[aria-pressed=true],.jb .jb-chips button[aria-pressed=true]:hover{background:var(--accent-fill,var(--accent));border-color:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--jb-on-accent))}
 .jb-rows{list-style:none;margin:4px 0 0;padding:0;max-height:560px;overflow:auto;overscroll-behavior:contain}
 .jb-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
 .jb-row:last-child{border-bottom:0}
@@ -211,8 +211,8 @@ body[data-theme=on]{--jb-new:#3d3216;--jb-new-ink:#ffd98a;--jb-long:#173a2b;--jb
 .jb-foot{margin-top:10px}
 
 /* 단추 */
-.jb .jb-btn{border:0;border-radius:11px!important;padding:10px 18px;min-height:44px;font-size:16px;font-weight:700;background:var(--accent);color:var(--jb-on-accent);white-space:nowrap}
-.jb .jb-btn:not(:disabled):hover{background:var(--accent);filter:brightness(1.07)}
+.jb .jb-btn{border:0;border-radius:11px!important;padding:10px 18px;min-height:44px;font-size:16px;font-weight:700;background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--jb-on-accent));white-space:nowrap}
+.jb .jb-btn:not(:disabled):hover{background:var(--accent-fill,var(--accent));filter:brightness(1.07)}
 .jb .jb-btn.jb-btn-sm{min-height:36px;padding:6px 14px;font-size:14px;border-radius:10px!important}
 .jb .jb-ghost{border:1px solid var(--btn-line,var(--line));background:var(--btn-bg,var(--surface,#fff));color:var(--btn-ink,var(--ink));border-radius:10px!important;padding:6px 12px;min-height:38px;font-size:14px;font-weight:600;white-space:nowrap}
 .jb .jb-ghost.jb-sm{min-height:var(--control-h-sm,24px);padding:5px 11px;font-size:14px}
@@ -328,7 +328,7 @@ body[data-density=on] .jb .jb-chk,body[data-density=on] .jb .jb-ghost.jb-sm,body
 .jb-rz{position:absolute;z-index:3;touch-action:none}
 .jb-rz-e{top:16px;bottom:22px;right:-8px;width:11px;cursor:ew-resize}
 .jb-rz-s{left:16px;right:22px;bottom:-8px;height:11px;cursor:ns-resize}
-.jb-rz::after{content:"";position:absolute;border-radius:3px;background:var(--accent);opacity:0;transition:opacity .12s}
+.jb-rz::after{content:"";position:absolute;border-radius:3px;background:var(--accent-fill,var(--accent));opacity:0;transition:opacity .12s}
 .jb-rz-e::after{top:0;bottom:0;left:4px;width:3px}
 .jb-rz-s::after{left:0;right:0;top:4px;height:3px}
 .jb-rz:hover::after{opacity:.6}
@@ -340,7 +340,7 @@ body[data-density=on] .jb .jb-chk,body[data-density=on] .jb .jb-ghost.jb-sm,body
 @media (hover:none){.jb .jb-rz-se,.jb .jb-mv{opacity:1}}
 /* 끄는 동안: 점선 테두리 + "6칸 × 320px" · 커서는 끄는 방향 그대로 · 글자가 잡히지 않게 */
 .jb-grid>.jb-cell.jb-resizing{outline:2px dashed var(--accent);outline-offset:3px;border-radius:14px;z-index:5}
-.jb-size-tag{position:absolute;right:32px;bottom:6px;z-index:6;padding:3px 11px;border-radius:999px;background:var(--accent);color:var(--jb-on-accent);font-size:13px;font-weight:800;line-height:1.5;white-space:nowrap;pointer-events:none;box-shadow:none;font-variant-numeric:tabular-nums}
+.jb-size-tag{position:absolute;right:32px;bottom:6px;z-index:6;padding:3px 11px;border-radius:999px;background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--jb-on-accent));font-size:13px;font-weight:800;line-height:1.5;white-space:nowrap;pointer-events:none;box-shadow:none;font-variant-numeric:tabular-nums}
 .jb[data-rzdir]{user-select:none}
 .jb[data-rzdir=se],.jb[data-rzdir=se] *{cursor:nwse-resize!important}
 .jb[data-rzdir=e],.jb[data-rzdir=e] *{cursor:ew-resize!important}
@@ -348,7 +348,7 @@ body[data-density=on] .jb .jb-chk,body[data-density=on] .jb .jb-ghost.jb-sm,body
 /* 끌어 옮기는 동안: 옮기는 칸은 흐리게, 놓일 자리는 놓을 칸 테두리 + 앞(왼쪽·위)·뒤(오른쪽·아래)에 파란 막대 */
 .jb-grid>.jb-cell.jb-dragging{opacity:.4}
 .jb-grid>.jb-cell[data-drop]{outline:2px solid var(--accent);outline-offset:3px;border-radius:14px}
-.jb-grid>.jb-cell[data-drop]::before{content:"";position:absolute;z-index:6;background:var(--accent);border-radius:4px;pointer-events:none;box-shadow:0 0 0 2px var(--surface)}
+.jb-grid>.jb-cell[data-drop]::before{content:"";position:absolute;z-index:6;background:var(--accent-fill,var(--accent));border-radius:4px;pointer-events:none;box-shadow:0 0 0 2px var(--surface)}
 .jb-grid>.jb-cell[data-drop=left]::before{left:-9px;top:-4px;bottom:-4px;width:5px}
 .jb-grid>.jb-cell[data-drop=right]::before{right:-9px;top:-4px;bottom:-4px;width:5px}
 .jb-grid>.jb-cell[data-drop=top]::before{top:-9px;left:-4px;right:-4px;height:5px}
@@ -672,7 +672,7 @@ body[data-program=bot] .jb[data-view=list] .jb-flow line{stroke:var(--wg-hair)}
 body[data-program=bot] .jb[data-view=list] .jb-more-note{margin-top:20px}
 body[data-program=bot] .jb[data-view=list] [data-panel=settings]>.jb-card{margin-bottom:28px}
 body[data-program=bot] .jb[data-view=list] .jb-layout{padding-bottom:24px;border-bottom:1px solid var(--wg-hair)}
-body[data-program=bot] .jb[data-view=list] .jb-newpill{background:var(--wg-accent-soft)!important;color:var(--wg-accent-ink)!important}
+body[data-program=bot] .jb[data-view=list] .jb-newpill{background:var(--wg-wall-2)!important;color:var(--wg-ink)!important}
 /* ── 11. 같은 묶음 화면(신청곡 · 후원 감사 · 메뉴판 신청): 위 탭 줄(#family-tabs)도 조용한 글 탭 · 후원 감사 목록 화면(thanks-ui.js — 같은 .jb[data-view=list])의 제목·거르기·문구 줄 ── */
 body[data-program=bot]:is([data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop]) .family-tabs{gap:2px;width:auto;margin:10px 40px 0 30px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 body[data-program=bot]:is([data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop]) .family-tabs>button{position:relative;height:32px;min-height:0;padding:0 10px;border:0;border-radius:var(--wg-r-s)!important;background:transparent;box-shadow:none;color:var(--wg-ink-2);font-size:var(--wg-t-sm);font-weight:500;white-space:nowrap}

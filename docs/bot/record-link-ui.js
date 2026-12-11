@@ -22,7 +22,7 @@ export function mergeParts(got) {
   const g = got || {}, parts = [], act = [];
   if (g.chat) act.push(`채팅 ${num(g.chat)}`);
   if (g.heart) act.push(`하트 ${num(g.heart)}`);
-  if (g.attend) act.push(`출석 ${num(g.attend)}`);
+  if (g.attend) act.push(`출석 ${num(g.attend)}`); // 정한 날 전의 PC(출석 규칙 날짜 갈래)만 출석 횟수가 온다
   if (g.lotto) act.push(`복권 ${num(g.lotto)}장`);
   if (g.lp) act.push(`복권 게이지 ${num(g.lp)}`);
   if (act.length) { act[0] = '애청지수 ' + act[0]; parts.push(...act); } else if (g.activity || g.exp) parts.push('애청지수 기록');

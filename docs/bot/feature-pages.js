@@ -27,6 +27,7 @@ import * as life from './life-ui.js';
 import * as kiugi from './kiugi-ui.js';
 import * as mood from './mood-ui.js';
 import * as firstboard from './firstboard-ui.js';
+import * as sticker from './sticker-ui.js';
 import * as pick from './pick-ui.js';
 import * as battle from './battle-ui.js';
 import * as subscriber from './subscriber-ui.js';
@@ -61,6 +62,8 @@ export const FEATURE_PAGES=Object.freeze([
  {key:'kiugi',feature:'kiugi',name:'키우기',group:'kiugi',module:kiugi},
  // 최초 박제판(2026-10-27): 콘텐츠 묶음 — 시즌마다 박제판을 만들고 방송 중에 이름을 적는다
  {key:'firstboard',feature:'firstboard',name:'최초 박제판',group:'fun',module:firstboard},
+ // 2026-12-09 스티커 도감·스티커별 보상(sticker-ui.js) — 최초 박제판 옆
+ {key:'sticker',feature:'sticker',name:'스티커',group:'fun',module:sticker},
  // 뽑기판(2026-11-10): 콘텐츠 묶음 — 9~100칸 판을 만들어 청취자가 !뽑기 번호로 연다(추억앨범이 이어진 먼치킨은 앨범에도 실시간으로)
  {key:'pick',feature:'pick',name:'뽑기판',group:'fun',module:pick},
  // 방 대항전(2026-11-06): 콘텐츠 묶음 — 다른 먼치킨 방과 가위바위보(봇 프로그램만 — manager.js BOT_ONLY_PAGES)

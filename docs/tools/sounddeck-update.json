@@ -1,15 +1,15 @@
 {
   "app": "SoundDeck",
-  "version": "2.1.0",
-  "created": "2026-11-28T12:33:13Z",
-  "url": "https://xn--s22bu18a0ub.com/tools/SoundDeck-2.1.0.zip",
-  "sha256": "f30aebd2ab3ad2e77f4f951bf0d3b7e8882919e39805f47c25f5faba69c6eb50",
-  "size": 215052,
+  "version": "2.2.0",
+  "created": "2026-12-11T16:11:18Z",
+  "url": "https://xn--s22bu18a0ub.com/tools/SoundDeck-2.2.0.zip",
+  "sha256": "a4fa6e41d5f2ff27673b456154354207af7b5c7d7388bdb918b0c036b2417c12",
+  "size": 214700,
   "files": [
     {
       "name": "SoundDeck.exe",
-      "sha256": "aac975378ee8900c88c861b7dfbdcfa9d385c52022f6058734d9955d3d965580",
-      "size": 300032
+      "sha256": "485f50e550f0e5d9e43e094886b72608bf055ea5bd26a12b769ed2cc5bd72b46",
+      "size": 338944
     },
     {
       "name": "SoundDeck.exe.config",
@@ -18,19 +18,19 @@
     },
     {
       "name": "SoundDeck.ico",
-      "sha256": "c4aa3b203721b5e146a7f358953b40e046035ef33b9747ab6d8ff9af4afef44c",
-      "size": 47436
+      "sha256": "923b1011d6a6d649da89ae1ec3c2853aecf351f5fb8bc8ff0de3781aab248f35",
+      "size": 31026
     },
     {
       "name": "SoundDeck-icon.png",
-      "sha256": "0d744344a3e820bfafc254c843ba98eb6acb06ee78e9fd86d475d74f6de58464",
-      "size": 22180
+      "sha256": "cdc10f4f99f34d7f5cc2c8f3da783241c8fa5cbf23cdaaa9cd55965dfe4af79c",
+      "size": 15183
     },
     {
       "name": "사용안내.txt",
-      "sha256": "47758e5b4d61dc9eee91062eb41eb15da2af5d69416493ae25a85411552ffb63",
-      "size": 5582
+      "sha256": "c7cd06b645f8cbef1d955f9cab2e7667789dac68535f06096e0c71dd544a3774",
+      "size": 6301
     }
   ],
-  "notes": "자동 업데이트가 들어갔어요. 새 판이 나오면 SoundDeck 이 받아 두었다가 다음에 켤 때 바꿔요."
+  "notes": "새 디자인이에요. 밝게/어둡게를 위 단추 한 번으로 바꾸고, 새 고양이 로고가 들어갔어요."
 }

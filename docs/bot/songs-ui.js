@@ -233,7 +233,7 @@ const CSS=`.sg{display:grid;gap:14px;max-width:980px;font-size:15px;line-height:
 .sg-note{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:15px}
 .sg-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .sg-btn{min-height:44px;padding:10px 18px;font-size:16px;font-weight:700;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap}
-.sg-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.sg-btn.primary{background:var(--accent-fill,var(--accent));border-color:var(--accent-fill,var(--accent));color:var(--on-accent-fill,var(--surface))}
 .sg-btn:disabled{opacity:.5;cursor:default}
 .sg-btn.sm{min-height:40px;padding:6px 14px;font-size:15px}.sg-btn.arrow{min-width:40px;padding:6px 0}
 .sg-ic{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -248,7 +248,7 @@ const CSS=`.sg{display:grid;gap:14px;max-width:980px;font-size:15px;line-height:
 .sg-yt-title{min-width:0;font-size:16px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sg-yt-sub{font-size:14px;color:var(--muted)}.sg-yt-what .sg-yt-sub{flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sg-yt-what .sg-tag{align-self:center}
 .sg-yt-prog{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
-.sg-yt-bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden}.sg-yt-bar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.sg-yt-bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden}.sg-yt-bar i{display:block;height:100%;border-radius:999px;background:var(--accent-fill,var(--accent))}
 .sg-yt-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sg-yt-pp{display:inline-flex;align-items:center;gap:6px}
 .sg-yt-right{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 14px;margin-left:auto}
 .sg-yt-vol{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--ink)}.sg-yt-vol input{width:120px}.sg-yt-vol b{min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
