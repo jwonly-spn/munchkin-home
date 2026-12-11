@@ -481,3 +481,8 @@ body.rn .free-strip:focus-visible{outline-color:#fff}
 .rn-live-pts span{font-size:15px;color:var(--mid)}
 #p-live{min-height:0}
 @media (max-width:900px){.rn-live-pts{grid-template-columns:repeat(2,minmax(0,1fr))}.rn-live-pts li{padding:14px}.rn-live-pts b{font-size:16px}.rn-live-pts span{font-size:14px}}
+/* 큰 문구 오른쪽이 비어 보였다(12/11 사용자): 어느 화면이든 두 줄("스푼 방송의 끝판왕," / "먼치킨.")로, 첫 줄이 글 칸 폭을 거의 채우게 크기를 폭에 맞춤 */
+.rn-hero h1 .h1-br{display:none}
+.rn-hero h1{white-space:nowrap;font-size:min(82px,6.3vw)}
+@media (max-width:900px){.rn-hero h1{font-size:min(86px,10.6vw)}}
+@media (max-width:720px){.rn-hero h1{font-size:12vw;line-height:1.12}}
