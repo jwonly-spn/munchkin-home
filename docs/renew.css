@@ -608,3 +608,24 @@ body.rn-past-hero .rn-top .header-get{background:var(--live-btn);color:#fff;box-
   #p-live{grid-template-columns:minmax(0,1fr) minmax(0,280px)}
   #p-live .rn-live-peek{max-height:420px;width:100%;justify-self:end}
 }
+@media (max-width:720px){
+  .rn-drag-win .rn-win-bar{align-items:center}
+  .rn-drag-win .rn-pause{margin-left:auto;min-height:32px;min-width:52px;font-size:12px}
+  .rn-drag-win .rn-pause::after{inset:-8px -6px}
+}
+/* 태블릿·PC: 탭을 바꿔도 아래 글이 덜 들썩이게 */
+@media (min-width:721px){
+  .rn-stage>.rn-panel{min-height:600px;align-content:start}
+  .rn-stage .rn-album-view{max-height:560px;overflow:hidden}
+}
+@media (min-width:721px) and (max-width:1100px){
+  .rn-stage .rn-view{max-height:420px}
+  .rn-stage .rn-album-view{max-height:440px}
+}
+@media (min-width:721px){.rn-stage>#p-live{min-height:600px;align-items:start}}
+@media (max-width:720px){.rn-stage>#p-live{min-height:640px}}
+@media (min-width:1101px){
+  .rn-stage>#album{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center}
+  .rn-stage>#album .rn-album-view{grid-template-columns:minmax(0,1fr) minmax(0,200px);gap:20px;max-height:520px}
+}
+.free-cta *{text-wrap:balance}
