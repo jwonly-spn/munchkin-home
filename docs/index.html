@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>먼치킨 · 스푼 DJ를 위한 PC 채팅 봇</title><meta name="description" content="스푼 DJ를 위한 Windows PC 채팅 봇, 먼치킨. 스푼 방송에 매니저로 들어와 입장 인사, 후원 감사, 채팅 게임을 대신해 줘요.">
+<title>먼치킨 · 스푼 DJ를 위한 올인원 방송 프로그램</title><meta name="description" content="스푼 DJ를 위한 올인원 방송 프로그램, 먼치킨. 채팅 봇부터 PC 송출·라이브콜, 휴대폰 웹봇까지 먼치킨 하나로 돼요.">
 <meta property="og:title" content="스푼 방송을 도와줄 공식 API 봇, 먼치킨!"><meta property="og:description" content="스푼 DJ를 위한 Windows PC 채팅 봇. 입장 인사, 후원 감사, 채팅 게임을 대신해 줘요."><meta property="og:image" content="https://xn--s22bu18a0ub.com/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="헤드폰을 쓰고 라디오 책상에서 손을 흔드는 먼치킨 고양이. 스푼 DJ를 위한 PC 채팅 봇, 먼치킨."><meta property="og:url" content="https://xn--s22bu18a0ub.com/"><meta property="og:type" content="website"><meta property="og:site_name" content="먼치킨"><meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="스푼 방송을 도와줄 공식 API 봇, 먼치킨!">
 <link rel="canonical" href="https://xn--s22bu18a0ub.com/"><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="munchkin-256.png">
 <meta name="theme-color" content="#1C1E22">
 <link rel="preload" href="fonts/mk-text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=11"><link rel="stylesheet" href="pay.css?v=4"><link rel="stylesheet" href="renew.css?v=5"><script src="renew.js?v=3" defer></script><script src="fonts/rest.js?v=1" defer></script><script type="module" src="album/album.js?v=41"></script>
+<link rel="stylesheet" href="site.css?v=11"><link rel="stylesheet" href="pay.css?v=4"><link rel="stylesheet" href="renew.css?v=6"><script src="renew.js?v=3" defer></script><script src="fonts/rest.js?v=1" defer></script><script type="module" src="album/album.js?v=41"></script>
 </head>
 <body class="rn"><a class="skip" href="#main">본문으로 바로 가기</a><svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
@@ -28,7 +28,7 @@
 <symbol id="f-phone" viewBox="0 0 32 32"><rect x="9" y="3" width="14" height="26"/><path d="M14 25h4"/></symbol>
 <symbol id="f-help" viewBox="0 0 32 32"><path d="M4 5h24v17H15l-6 5v-5H4z"/><path d="M10 13.5h.01M16 13.5h.01M22 13.5h.01" stroke-width="3" stroke-linecap="square"/></symbol>
 </defs></svg>
-<header class="rn-top"><div class="rn-wrap rn-top-in"><a class="rn-logo" href="./"><img src="munchkin-64.png" width="30" height="30" alt="">먼치킨</a><nav class="rn-menu" aria-label="주 메뉴"><a href="#pay">이용권</a><a href="tools/">도구</a><a href="album/">추억앨범</a><a href="https://www.xn--ok0bp87bn6g.com/" target="_blank" rel="noopener">키우기<span class="sr">(새 창)</span></a></nav><a class="rn-webbot" href="bot/"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>웹봇<span> 바로가기</span></a><div class="mk-auth" id="mk-auth"><a class="btn line sm" href="album/">로그인</a><a class="btn line sm join" href="album/">회원가입</a></div><a class="btn main sm header-get" data-dl href="https://github.com/jwonly-spn/jun-live/releases/download/v0.24.18/Munchkin-Setup-0.24.18.exe">무료 받기</a></div></header>
+<header class="rn-top"><div class="rn-wrap rn-top-in"><a class="rn-logo" href="./"><img src="munchkin-64.png" width="30" height="30" alt="">먼치킨</a><nav class="rn-menu" aria-label="주 메뉴"><a href="#pay">이용권</a><a href="tools/">도구</a><a href="album/">추억앨범</a><a href="https://www.xn--ok0bp87bn6g.com/" target="_blank" rel="noopener">키우기<span class="sr">(새 창)</span></a></nav><a class="rn-webbot" href="bot/"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>웹봇<span> 바로가기</span></a><div class="mk-auth" id="mk-auth"><a class="btn line sm" href="album/">로그인</a><a class="btn line sm join" href="album/">회원가입</a></div><a class="btn main sm header-get" data-dl href="https://github.com/jwonly-spn/jun-live/releases/download/v0.24.18/Munchkin-Setup-0.24.18.exe">PC 먼치킨 받기</a></div></header>
 <main id="main"><div id="mk-free"></div>
 
 <!-- 1. 첫 화면 -->
@@ -95,7 +95,6 @@
 
 <div class="rn-panel rn-panel-wide" role="tabpanel" id="p-live" aria-labelledby="t-live" tabindex="0">
 <div class="rn-say"><h3>송출 프로그램까지, 먼치킨 하나로</h3><p>소통 방송도, 게스트와 함께하는 라이브콜도 먼치킨으로 송출해요.<br class="br-s">자동 신청곡 재생과 자동 박제 기능도 있어요.</p><a class="rn-more" href="#live">먼치킨 LIVE 자세히 보기<svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></a></div>
-<ul class="rn-live-pts"><li><b>일반 소통 방송</b><span>혼자 진행하는 방송</span></li><li><b>라이브콜 방송</b><span>게스트 최대 8명</span></li><li><b>자동 신청곡 재생</b><span>볼륨도 알아서 맞춰요</span></li><li><b>자동 박제</b><span>큰 후원 순간을 저절로</span></li></ul>
 </div>
 
 <div class="rn-panel" role="tabpanel" id="p-bank" aria-labelledby="t-bank" tabindex="0">
@@ -230,7 +229,6 @@
 <div class="rn-drag-copy">
 <h3>신청한 청취자를<br>마우스로 끌어 올리면 게스트예요</h3>
 <ul class="rn-points">
-<li><b>끌어 올리기</b><span>신청한 청취자를 위 칸으로 끌어 올리면 게스트가 돼요.</span></li>
 <li><b>내리기</b><span>게스트를 아래 칸에 놓으면 내려가요.</span></li>
 <li><b>마이크 꺼짐 칸</b><span>마이크를 끈 게스트는 따로 모여 보여요.</span></li>
 <li><b>최대 8명</b><span>게스트는 8명까지 함께해요.</span></li>
@@ -239,8 +237,8 @@
 </div>
 </div>
 <div class="rn-ways">
-<article class="rn-way"><div><h3>일반 소통 방송</h3><p>혼자 진행하는 방송이에요.<br class="br-s">준비 목록만 따라가면 누구나 바로 시작해요.</p><ul><li>먼치킨 봇 화면을 같은 창에서</li><li>자동 신청곡 재생</li><li>큰 후원 순간 자동 박제</li></ul></div><figure class="rn-crop rn-crop-a"><img src="media/studio-talk.webp" width="1366" height="768" alt="먼치킨 LIVE 방송 준비 화면. 왼쪽에 준비 목록, 가운데에 먼치킨 봇 화면, 오른쪽에 DJ 채팅이 있어요." loading="lazy"></figure></article>
-<article class="rn-way"><div><h3>라이브콜 방송<span class="rn-beta">베타</span></h3><p>게스트 최대 8명과 함께하는 방송이에요.<br class="br-s">신청 받기부터 올리기, 마이크 끄기까지 끌어다 놓으면 끝나요.</p><ul><li>게스트 최대 8명</li><li>신청한 청취자 한눈에</li><li>끌어서 올리고 내리기</li></ul></div><figure class="rn-crop rn-crop-b"><img src="media/livecall-onair.webp" width="1366" height="768" alt="라이브콜 방송 화면. DJ 먼치와 게스트가 위 칸에, 신청한 청취자가 아래 칸에 있어요." loading="lazy"></figure></article>
+<article class="rn-way"><div><h3>일반 소통 방송</h3><p>혼자 진행하는 방송이에요.<br class="br-s">준비 목록만 따라가면 누구나 바로 시작해요.</p></div><figure class="rn-crop rn-crop-a"><img src="media/studio-talk.webp" width="1366" height="768" alt="먼치킨 LIVE 방송 준비 화면. 왼쪽에 준비 목록, 가운데에 먼치킨 봇 화면, 오른쪽에 DJ 채팅이 있어요." loading="lazy"></figure></article>
+<article class="rn-way"><div><h3>라이브콜 방송<span class="rn-beta">베타</span></h3><p>게스트 최대 8명과 함께하는 방송이에요.<br class="br-s">신청 받기부터 올리기, 마이크 끄기까지 끌어다 놓으면 끝나요.</p></div><figure class="rn-crop rn-crop-b"><img src="media/livecall-onair.webp" width="1366" height="768" alt="라이브콜 방송 화면. DJ 먼치와 게스트가 위 칸에, 신청한 청취자가 아래 칸에 있어요." loading="lazy"></figure></article>
 </div>
 <div class="rn-shots">
 <figure class="rn-shot rn-shot-song"><div class="rn-player" role="img" aria-label="재생 바 그림. 청취자A가 신청한 곡이 재생 중이고, 볼륨은 먼치킨이 맞춰요."><div class="rn-pl-top"><span class="rn-pl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><div class="rn-pl-name"><b>지금 재생 중</b><span>청취자A 님의 신청곡</span></div><span class="rn-pl-auto">자동</span></div><div class="rn-pl-bar" aria-hidden="true"><i></i></div><div class="rn-pl-ctl" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M19 20 9 12l10-8zM5 19V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rn-pl-play"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><svg viewBox="0 0 24 24" width="20" height="20"><path d="m5 4 10 8-10 8zM19 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rn-pl-vol"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>볼륨 자동</span></div></div><figcaption><b>자동 신청곡 재생</b><span>청취자가 채팅으로 신청하면 먼치킨이 알아서 틀어요.<br class="br-s">곡마다 소리 크기가 달라도 먼치킨이 알아서 맞춰요.</span></figcaption></figure>
