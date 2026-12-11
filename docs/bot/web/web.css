@@ -112,6 +112,8 @@ html[data-web] .bot-alert-strip[data-key="join"] > button:not(.primary) { displa
     height: var(--web-head) !important; min-height: var(--web-head) !important; padding: 0 4px 0 50px !important; gap: 4px !important;
   }
   html[data-web] body.desk-manager .workspace > header > .header-actions { margin-left: 44px !important; }
+  /* [사용 안내 ?] 는 보통 ⋯ 메뉴 안으로 옮겨지는데, 서버 답이 늦어 처음 그리기가 덜 끝나면 머리줄에 남아 찾기(돋보기)와 겹쳤다(12/11) → 휴대폰 머리줄에선 숨김(⋯ 메뉴·도움 탭에 그대로) */
+  html[data-web] body.desk-manager .workspace > header > .header-actions > .tour-open { display: none !important; }
   html[data-web] body.desk-manager .workspace > header #more-toggle { width: 44px !important; height: 44px !important; min-height: 44px !important; margin-left: 0 !important; }
   html[data-web] body.desk-manager #bar-slot .bot-bar #bot-chat-toggle { width: 44px !important; height: 44px !important; min-height: 44px !important; }
   /* 소리 정지: 휴대폰 방송에선 소리가 안 나서 멈출 것이 없다 */
@@ -218,3 +220,19 @@ html[data-web] .web-import-btn.danger { background: var(--wg-danger); color: var
 
 /* 같은 글이 저장 줄에 이미 보이면 검은 알림은 숨긴다(web-mode.js markDupToast — 두 번 뜨고 [저장] 단추를 가리던 것) */
 html[data-web] .manager-app #toast[data-web-dup] { display: none !important; }
+
+/* 관리 화면이 다 그려지기 전(control-desk.js 가 body.desk-manager 를 붙이기 전)엔 덜 꾸민 뼈대(겹친 아이콘·Ctrl K·"연결 확인 중")를 숨기고
+   "불러오는 중" 한 줄만(2026-12-11 사용자 "웹봇 화면 왜 이러냐" — 아이폰에서 서버 답이 늦으면 뼈대가 그대로 보였다). 40초 넘으면 web-shim.js 가 [다시 불러오기] 칸을 붙인다. */
+html[data-web] body.manager-app:not(.desk-manager):not(.chat-only) > :not(.web-stuck) { visibility: hidden !important; }
+html[data-web] body.manager-app:not(.desk-manager):not(.chat-only)::before {
+  content: '먼치킨을 불러오는 중…'; position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+  background: #f6f5f2; color: #55534e; font: 600 15px/1.5 system-ui, -apple-system, sans-serif; letter-spacing: -.01em;
+}
+html[data-web] body[data-web-stuck]::before { content: none !important; }
+html[data-web] .web-stuck {
+  position: fixed; inset: 0; z-index: 51; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding: 24px; background: #f6f5f2; color: #1c1b19; text-align: center; word-break: keep-all; font: 15px/1.6 system-ui, -apple-system, sans-serif;
+}
+html[data-web] .web-stuck strong { font-size: 18px; font-weight: 750; }
+html[data-web] .web-stuck span { color: #55534e; }
+html[data-web] .web-stuck button { min-height: 48px; margin-top: 8px; padding: 0 22px; border: 0; border-radius: 999px; background: #1c1b19; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }

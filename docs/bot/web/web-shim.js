@@ -28,6 +28,8 @@
   var START_TRIES = 4, START_WAIT_MAX = 5000, SLOW_WAIT = 1000, SLOW_TRIES = 3;
   // 세션마다 1초 10번(API.md 0절 429) — PC 관리 화면은 처음 열 때 한꺼번에 17번쯤 부른다 → 이 탭은 1초에 8번까지만 보내고 나머지는 다음 1초로 줄 세운다
   var PACE_LIMIT = 8, PACE_MS = 1000, PACE_KEY = 'mk_bot_pace';
+  // 한 부름이 기다리는 끝(읽기 20초 · 저장·올리기 60초). 넘으면 끊고 "서버가 잠깐 쉬는 중" 글로(12/11 아이폰 "연결 확인 중"에서 멈춤)
+  var REQ_MS = 20000, REQ_SLOW_MS = 60000;
   var READ_ONLY_TEXT = 'PC 먼치킨이 켜져 있어서 휴대폰에서는 볼 수만 있어요. 설정은 PC 에서 바꿔 주세요.';   // 서버 409 pc-owner · /web/me stateText 와 같은 한 문장(API.md v0.9)
   var LOGIN_TEXT = '먼치킨 로그인이 끝났어요. 다시 로그인해 주세요.';
   var NET_TEXT = '먼치킨 서버가 잠깐 쉬는 중이거나 인터넷이 끊겼어요. 잠시 뒤 다시 해 주세요.';
@@ -161,6 +163,24 @@
     return function slot() { return new Promise(function (resolve) { queue.push(resolve); pump(); }); };
   }
   // 차례를 받아 보내고, 답이 오거나 실패하면 차례를 돌려준다
+  // 답이 오지도 끊기지도 않는 부름(휴대폰 망이 바뀜·서버를 다시 켜는 순간)은 시간 안에 끊는다.
+  //  끊지 않으면 줄(PACE_LIMIT 칸)이 매달린 부름으로 꽉 차 다음 부름이 영영 못 나가 화면이 뼈대에서 멈췄다(2026-12-11 사용자 "웹봇 화면 왜 이러냐").
+  //  부른 곳이 스스로 끊은 것(signal)은 그대로 AbortError — 시간 넘김만 TypeError(NET_TEXT) · code 'timeout'.
+  function timed(fetchFn, target, init, setT, clearT) {
+    var method = String((init && init.method) || 'GET').toUpperCase();
+    var ms = method === 'GET' || method === 'HEAD' ? REQ_MS : REQ_SLOW_MS;
+    if (typeof AbortController !== 'function' || !setT) return fetchFn(target, init);
+    var ctl = new AbortController(), outer = init && init.signal, late = false;
+    if (outer) { if (outer.aborted) ctl.abort(); else outer.addEventListener('abort', function () { ctl.abort(); }, {once: true}); }
+    var next = {}; for (var k in (init || {})) next[k] = init[k];
+    next.signal = ctl.signal;
+    var timer = setT(function () { late = true; ctl.abort(); }, ms);
+    return Promise.resolve().then(function () { return fetchFn(target, next); }).then(function (res) { clearT(timer); return res; }, function (e) {
+      clearT(timer);
+      if (late) { var n = new TypeError(NET_TEXT); n.status = 0; n.code = 'timeout'; throw n; }
+      throw e;
+    });
+  }
   function paced(slot, go) {
     return Promise.resolve(slot ? slot() : null).then(function (end) {
       return Promise.resolve().then(go).then(function (res) { if (end) end(); return res; }, function (e) { if (end) end(); throw e; });
@@ -173,7 +193,7 @@
       var tries = 0, slowed = 0;
       function attempt() {
         // 동기로 던지는 fetch(이상한 주소 등)도 거부된 약속으로 — 화면 쪽 .catch 갈래로 가게
-        return paced(env.slot, function () { return nativeFetch(target, decorate(init, token)); }).then(function (res) {
+        return paced(env.slot, function () { return timed(nativeFetch, target, decorate(init, token), env.setT, env.clearT); }).then(function (res) {
           if (res.ok) return res;
           if (res.status === 401) { env.toGate('login'); return res; }
           return peek(res).then(function (body) {
@@ -260,7 +280,7 @@
     return me;
   }
 
-  var exportsForTest = {apiPath: apiPath, session: session, decorate: decorate, makeFetch: makeFetch, makePacer: makePacer, PACE_LIMIT: PACE_LIMIT, makeMe: makeMe, makeAfter: makeAfter, dashboardFrom: dashboardFrom, LOCAL: LOCAL, PC_ONLY: PC_ONLY, PC_ONLY_TEXT: PC_ONLY_TEXT, pcOnly: pcOnly, READ_ONLY_TEXT: READ_ONLY_TEXT, LOGIN_TEXT: LOGIN_TEXT, ME_PATH: ME_PATH, AFTER_PATH: AFTER_PATH, AFTER_KEYS: AFTER_KEYS};
+  var exportsForTest = {apiPath: apiPath, session: session, decorate: decorate, makeFetch: makeFetch, makePacer: makePacer, timed: timed, REQ_MS: REQ_MS, REQ_SLOW_MS: REQ_SLOW_MS, PACE_LIMIT: PACE_LIMIT, makeMe: makeMe, makeAfter: makeAfter, dashboardFrom: dashboardFrom, LOCAL: LOCAL, PC_ONLY: PC_ONLY, PC_ONLY_TEXT: PC_ONLY_TEXT, pcOnly: pcOnly, READ_ONLY_TEXT: READ_ONLY_TEXT, LOGIN_TEXT: LOGIN_TEXT, ME_PATH: ME_PATH, AFTER_PATH: AFTER_PATH, AFTER_KEYS: AFTER_KEYS};
   if (root.__WEB_SHIM_TEST__) { root.__WEB_SHIM_TEST__.exports = exportsForTest; return; }
 
   var store = null;
@@ -271,6 +291,7 @@
   var nativeFetch = root.fetch.bind(root);
   var now = function () { return root.Date.now(); };
   var wait = function (ms) { return new Promise(function (r) { root.setTimeout(r, ms); }); };
+  var setT = function (f, ms) { return root.setTimeout(f, ms); }, clearT = function (id) { root.clearTimeout(id); };
   // 이 탭이 VM 에 보내는 모든 부름(/api/… · /web/… · /api/bridge/…)이 같은 줄을 선다
   var pace = makePacer(now, wait, {
     load: function () { return JSON.parse(root.sessionStorage.getItem(PACE_KEY) || 'null'); },
@@ -283,7 +304,7 @@
     if (next.body != null && !(next.headers && new Headers(next.headers).has('content-type'))) {
       var h = new Headers(next.headers || {}); h.set('content-type', 'application/json'); next.headers = h;
     }
-    return paced(pace, function () { return nativeFetch(apiBase() + path, decorate(next, web.token())); }).then(function (res) {
+    return paced(pace, function () { return timed(nativeFetch, apiBase() + path, decorate(next, web.token()), setT, clearT); }).then(function (res) {
       if (res.status === 401) web.gate('login');
       return res;
     }, function (e) {
@@ -322,8 +343,28 @@
     after: function () { return getAfter(); },
     toGate: function (reason) { web.gate(reason); },
     wait: wait,
+    setT: setT, clearT: clearT,
     slot: pace
   });
   try { root.document.documentElement.setAttribute('data-web', '1'); } catch (e) { /* 그대로 */ }
   if (!web.token() && !onGate) web.gate('login');
+  // 휴대폰 먼치킨은 늘 봇 판 — 처음 여는 휴대폰에서 서버 답(build-info)이 늦거나 못 오면 manager.js 가 PC 통합판(아이콘 10칸)으로 그렸다.
+  //  manager.js earlyProgram() 이 읽는 'jun-program' 을 미리 'bot' 으로(2026-12-11 아이폰 화면 깨짐)
+  try { if (store && !onGate && store.getItem('jun-program') !== 'bot') store.setItem('jun-program', 'bot'); } catch (e) { /* 그대로 */ }
+  // 관리 화면이 40초가 지나도 다 그려지지 않으면(파일을 못 받음 등) "불러오는 중"(web.css) 대신 까닭 한 줄 + [다시 불러오기]
+  if (!onGate && root.document && typeof root.document.readyState === 'string') {
+    root.setTimeout(function () {
+      try {
+        var doc = root.document, b = doc.body;
+        if (!b || !b.classList.contains('manager-app') || b.classList.contains('desk-manager') || b.classList.contains('chat-only')) return;
+        var box = doc.createElement('div'); box.className = 'web-stuck'; box.setAttribute('role', 'alert');
+        var t = doc.createElement('strong'); t.textContent = '먼치킨을 여는 데 오래 걸려요';
+        var why = doc.createElement('span'); why.textContent = '인터넷이 잠깐 끊겼거나 서버가 다시 켜지는 중일 수 있어요.';
+        var btn = doc.createElement('button'); btn.type = 'button'; btn.textContent = '다시 불러오기';
+        btn.addEventListener('click', function () { root.location.reload(); });
+        box.appendChild(t); box.appendChild(why); box.appendChild(btn); b.appendChild(box);
+        b.setAttribute('data-web-stuck', '1');
+      } catch (e) { /* 그대로 */ }
+    }, 40000);
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
