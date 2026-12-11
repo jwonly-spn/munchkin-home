@@ -40,7 +40,7 @@ body.rn .free-strip{border-radius:0}
 /* ── 단추 ── */
 .rn-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 24px;font-size:17px;font-weight:700;border-radius:var(--r);border:1px solid transparent;white-space:nowrap;text-decoration:none;cursor:pointer}
 .rn-btn .ico{width:19px;height:19px}
-.rn-btn small{font-weight:500;font-size:14px;opacity:.85}
+.rn-btn small{font-weight:600;font-size:14px;color:#fff}
 .rn-btn-pc{background:var(--live-btn);color:#fff}
 .rn-btn-pc:hover{background:#e8463c}
 .rn-btn-ph{background:var(--dock);border-color:#5a5f69;color:var(--text)}
