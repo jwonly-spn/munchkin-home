@@ -648,3 +648,22 @@ body.rn p,body.rn figcaption,body.rn li{text-wrap:pretty}
   .rn-live .rn-shots figure{display:flex;flex-direction:column}
   .rn-live .rn-shots figcaption{order:-1;margin:0 0 12px}
 }
+/* 다시 검토 4차 */
+@media (min-width:721px){
+  #p-live{grid-template-columns:minmax(0,1fr) minmax(0,252px)}
+  #p-live .rn-live-peek{max-height:none;height:auto;aspect-ratio:576/960;width:min(100%,252px)}
+  .rn-live .rn-shots{align-items:start}
+  .rn-live .rn-shots-cap{margin-left:calc(50% + 14px)}
+}
+@media (min-width:721px) and (max-width:1100px){
+  .rn-stage>.rn-panel,.rn-stage>#p-live{min-height:780px;align-content:start;align-items:start}
+  .rn-stage .rn-album-view{max-height:360px}
+}
+/* 태블릿: 탭 칸도 PC 처럼 글 왼쪽·그림 오른쪽 — 탭마다 높이가 들쭉날쭉·빈칸 생기지 않게 */
+@media (min-width:721px) and (max-width:1100px){
+  .rn-stage>.rn-panel,.rn-stage>.rn-panel.rn-panel-wide,.rn-stage>#p-live,.rn-stage>#album{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:36px 32px;min-height:560px;align-items:center;align-content:center}
+  .rn-stage>#p-live{grid-template-columns:minmax(0,1fr) minmax(0,240px)}
+  .rn-stage .rn-album-view{grid-template-columns:1fr;max-height:460px}
+  .rn-stage .rn-album-view .rn-browser{display:none}
+  .rn-stage .rn-album-view .rn-phone{max-width:230px;margin:0 auto}
+}
