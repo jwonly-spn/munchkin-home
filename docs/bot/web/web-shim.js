@@ -5,7 +5,7 @@
 //  - 로그인 표가 없거나 VM 이 401 이면 처음 흐름(/bot/#login)으로. 표를 지우는 것은 처음 흐름이 bakje 에 물어본 뒤에만(여기서는 안 지운다).
 //    휴대폰 봇이 아직 없으면(404 no-bot) /bot/#spoon.
 //  - VM 에 보내는 부름은 1초에 8번까지(넘으면 줄 세움 — 세션마다 1초 10번) · 같은 때 같은 GET 은 한 번만 보내고 답을 나눠 준다.
-//  - 봇을 띄우는 중(503 starting)이면 retryMs(최대 5초) 뒤 다시(4번까지) · 너무 자주(429 — 로그인 직후 한꺼번에 부를 때)면 retryMs(없으면 1초) 뒤 다시(3번까지).
+//  - 봇을 띄우는 중(503 starting)이면 retryMs(최대 5초) 뒤 다시(2분 반까지) · 너무 자주(429 — 로그인 직후 한꺼번에 부를 때)면 retryMs(없으면 1초) 뒤 다시(3번까지).
 //  - 오류 답은 VM 이 이미 화면이 읽는 모양({ok:false, error:<한국어>, code})으로 준다 — 그대로 넘긴다.
 //  - 휴대폰은 PC "본 창"이 아니다: 큰 창 차례(startup-owner)·박제판 일꾼(firstboard/job)·소리 창(effect-monitor)은 VM 에 묻지 않고 여기서 답한다.
 //    VM 이 막는 길(API.md v0.5a 3절 23개 — 봇 켜기·끄기·방 다시 연결·송출 길 등)도 묻지 않고 같은 404 pc-only 답을 만든다.
@@ -25,8 +25,8 @@
   var AFTER_RETRY_MS = 10000;
   var TOKEN_RE = /^[-_A-Za-z0-9]{43}$/;
   var ME_MS = 10000, ME_FORCE_MS = 3000;
-  // 띄우는 중(503 starting)은 1분 남짓까지 기다린다(4번 → 14번 — 12/11 아이폰 "휴대폰 봇을 띄우는 중이에요"에서 멈춤)
-  var START_TRIES = 14, START_WAIT_MAX = 5000, SLOW_WAIT = 1000, SLOW_TRIES = 3;
+  // 띄우는 중(503 starting)은 2분 반까지 기다린다(12/11 아이폰 "휴대폰 봇을 띄우는 중이에요"에서 멈춤 — 4번은 20초 남짓이라 짧았다 · 서버가 한 번에 8초까지 붙잡기도 해 횟수 대신 시간으로)
+  var START_BUDGET_MS = 150000, START_TRIES = 60, START_WAIT_MAX = 5000, SLOW_WAIT = 1000, SLOW_TRIES = 3;
   // 세션마다 1초 10번(API.md 0절 429) — PC 관리 화면은 처음 열 때 한꺼번에 17번쯤 부른다 → 이 탭은 1초에 8번까지만 보내고 나머지는 다음 1초로 줄 세운다
   var PACE_LIMIT = 8, PACE_MS = 1000, PACE_KEY = 'mk_bot_pace';
   // 한 부름이 기다리는 끝(읽기 20초 · 저장·올리기 60초). 넘으면 끊고 "서버가 잠깐 쉬는 중" 글로(12/11 아이폰 "연결 확인 중"에서 멈춤)
@@ -191,16 +191,17 @@
   // 같은 출처 fetch 를 VM 으로. env: api() · origin() · token() · readOnly() · toGate(reason) · wait(ms) → Promise · slot()(없으면 바로)
   function makeFetch(nativeFetch, env) {
     function send(target, init, token) {
-      var tries = 0, slowed = 0;
+      var tries = 0, slowed = 0, began = Date.now();
       function attempt() {
         // 동기로 던지는 fetch(이상한 주소 등)도 거부된 약속으로 — 화면 쪽 .catch 갈래로 가게
         return paced(env.slot, function () { return timed(nativeFetch, target, decorate(init, token), env.setT, env.clearT); }).then(function (res) {
-          if (res.ok) return res;
+          if (res.ok) { if (env.step) env.step('screen'); return res; }
           if (res.status === 401) { env.toGate('login'); return res; }
           return peek(res).then(function (body) {
             var code = codeOf(body);
-            if (res.status === 503 && code === 'starting' && tries < START_TRIES) {
+            if (res.status === 503 && code === 'starting' && tries < START_TRIES && Date.now() - began < START_BUDGET_MS) {
               tries++;
+              if (env.step) env.step('bot');
               var ms = Math.min(Math.max(Number(body.retryMs) || 1500, 0), START_WAIT_MAX);
               return env.wait(ms).then(attempt);
             }
@@ -347,6 +348,8 @@
     toGate: function (reason) { web.gate(reason); },
     wait: wait,
     setT: setT, clearT: clearT,
+    // 불러오는 화면의 단계(아래 — 띄우는 중이면 'bot', 답을 받으면 'screen')
+    step: function (k) { if (web.step) web.step(k); },
     slot: pace
   });
   try { root.document.documentElement.setAttribute('data-web', '1'); } catch (e) { /* 그대로 */ }
@@ -354,20 +357,59 @@
   // 휴대폰 먼치킨은 늘 봇 판 — 처음 여는 휴대폰에서 서버 답(build-info)이 늦거나 못 오면 manager.js 가 PC 통합판(아이콘 10칸)으로 그렸다.
   //  manager.js earlyProgram() 이 읽는 'jun-program' 을 미리 'bot' 으로(2026-12-11 아이폰 화면 깨짐)
   try { if (store && !onGate && store.getItem('jun-program') !== 'bot') store.setItem('jun-program', 'bot'); } catch (e) { /* 그대로 */ }
-  // 관리 화면이 75초가 지나도(봇 띄우기를 1분 남짓 기다리므로 그 뒤) 다 그려지지 않으면(파일을 못 받음 등) "불러오는 중"(web.css) 대신 까닭 한 줄 + [다시 불러오기]
+  // 관리 화면이 다 그려지기 전(control-desk.js 가 body.desk-manager 를 붙이기 전)엔 덜 꾸민 뼈대 대신 불러오는 화면(web.css .web-loading):
+  //  지금 하는 일(서버 연결 → 휴대폰 봇 켜기 → 화면 준비) · 움직이는 막대 · 지난 시간 · "처음엔 최대 2분" 안내(12/11 사용자 "그냥 멈춘거 처럼 느껴져 … 최대 몇분 걸릴 수 있다는 안내문구").
+  //  2분 40초가 지나도 안 그려지면 까닭 한 줄 + [다시 불러오기]. 다 그려지면 치운다.
   if (!onGate && root.document && typeof root.document.readyState === 'string') {
-    root.setTimeout(function () {
+    var STEP_TEXT = {connect: '서버에 연결하는 중이에요', bot: '휴대폰 봇을 켜는 중이에요', screen: '화면을 준비하는 중이에요'};
+    var STEP_FLOOR = {connect: 4, bot: 18, screen: 88};
+    var loadStep = 'connect', loadAt = Date.now(), loadBox = null, loadTimer = 0, LOAD_GIVE_UP = 160000;
+    var setStep = function (k) { if (STEP_FLOOR[k] > STEP_FLOOR[loadStep]) { loadStep = k; tick(); } };
+    web.step = setStep;
+    var el = function (tag, cls, text) { var n = root.document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+    var tick = function () {
       try {
         var doc = root.document, b = doc.body;
-        if (!b || !b.classList.contains('manager-app') || b.classList.contains('desk-manager') || b.classList.contains('chat-only')) return;
-        var box = doc.createElement('div'); box.className = 'web-stuck'; box.setAttribute('role', 'alert');
-        var t = doc.createElement('strong'); t.textContent = '먼치킨을 여는 데 오래 걸려요';
-        var why = doc.createElement('span'); why.textContent = '인터넷이 잠깐 끊겼거나 서버가 다시 켜지는 중일 수 있어요.';
-        var btn = doc.createElement('button'); btn.type = 'button'; btn.textContent = '다시 불러오기';
-        btn.addEventListener('click', function () { root.location.reload(); });
-        box.appendChild(t); box.appendChild(why); box.appendChild(btn); b.appendChild(box);
-        b.setAttribute('data-web-stuck', '1');
+        if (!b) return;
+        if (!b.classList.contains('manager-app') || b.classList.contains('desk-manager') || b.classList.contains('chat-only')) {
+          if (loadBox && loadBox.parentNode) loadBox.parentNode.removeChild(loadBox);
+          b.removeAttribute('data-web-loading'); root.clearInterval(loadTimer); return;
+        }
+        var sec = Math.floor((Date.now() - loadAt) / 1000);
+        if (!loadBox) {
+          loadBox = el('div', 'web-loading'); loadBox.setAttribute('role', 'status'); loadBox.setAttribute('aria-live', 'polite');
+          var logo = el('img', 'web-loading-logo'); logo.src = BASE + 'logo.png'; logo.alt = ''; logo.width = 64; logo.height = 64;
+          loadBox.appendChild(logo);
+          loadBox.appendChild(el('strong', 'web-loading-title', '먼치킨을 불러오는 중이에요'));
+          loadBox.appendChild(el('span', 'web-loading-step'));
+          var bar = el('div', 'web-loading-bar'); bar.appendChild(el('i')); loadBox.appendChild(bar);
+          loadBox.appendChild(el('span', 'web-loading-time'));
+          var note = el('p', 'web-loading-note');
+          note.appendChild(doc.createTextNode('처음 열 때는 봇을 켜느라 최대 2분쯤 걸려요.')); note.appendChild(el('br'));
+          note.appendChild(doc.createTextNode('이 화면을 그대로 두고 잠시만 기다려 주세요.'));
+          loadBox.appendChild(note);
+          b.appendChild(loadBox); b.setAttribute('data-web-loading', '1');
+        }
+        if (Date.now() - loadAt >= LOAD_GIVE_UP) {
+          if (loadBox.getAttribute('data-stuck')) return;
+          loadBox.setAttribute('data-stuck', '1'); loadBox.setAttribute('role', 'alert');
+          loadBox.querySelector('.web-loading-title').textContent = '먼치킨을 여는 데 오래 걸려요';
+          loadBox.querySelector('.web-loading-step').textContent = '';
+          var n2 = loadBox.querySelector('.web-loading-note'); n2.textContent = '';
+          n2.appendChild(doc.createTextNode('인터넷이 잠깐 끊겼거나 서버가 바쁜 것 같아요.')); n2.appendChild(el('br'));
+          n2.appendChild(doc.createTextNode('아래 단추를 눌러 다시 열어 주세요.'));
+          var btn = el('button', '', '다시 불러오기'); btn.type = 'button';
+          btn.addEventListener('click', function () { root.location.reload(); });
+          loadBox.appendChild(btn); root.clearInterval(loadTimer); return;
+        }
+        // 막대: 지금 단계의 바닥에서 시작해 시간이 갈수록 천천히 95% 쪽으로(끝나기 전엔 다 차지 않게)
+        var floor = STEP_FLOOR[loadStep], pct = floor + (95 - floor) * (1 - Math.exp(-sec / 45));
+        loadBox.querySelector('.web-loading-bar i').style.width = pct.toFixed(1) + '%';
+        loadBox.querySelector('.web-loading-step').textContent = STEP_TEXT[loadStep] + '…';
+        loadBox.querySelector('.web-loading-time').textContent = sec < 3 ? '' : (sec >= 60 ? Math.floor(sec / 60) + '분 ' + (sec % 60) + '초' : sec + '초') + ' 지났어요';
       } catch (e) { /* 그대로 */ }
-    }, 75000);
+    };
+    loadTimer = root.setInterval(tick, 1000);
+    if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', tick); else tick();
   }
 })(typeof window !== 'undefined' ? window : globalThis);

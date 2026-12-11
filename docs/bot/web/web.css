@@ -222,19 +222,22 @@ html[data-web] .web-import-btn.danger { background: var(--wg-danger); color: var
 html[data-web] .manager-app #toast[data-web-dup] { display: none !important; }
 
 /* 관리 화면이 다 그려지기 전(control-desk.js 가 body.desk-manager 를 붙이기 전)엔 덜 꾸민 뼈대(겹친 아이콘·Ctrl K·"연결 확인 중")를 숨기고
-   "불러오는 중" 한 줄만(2026-12-11 사용자 "웹봇 화면 왜 이러냐" — 아이폰에서 서버 답이 늦으면 뼈대가 그대로 보였다). 75초 넘으면 web-shim.js 가 [다시 불러오기] 칸을 붙인다. */
-html[data-web] body.manager-app:not(.desk-manager):not(.chat-only) > :not(.web-stuck) { visibility: hidden !important; }
-html[data-web] body.manager-app:not(.desk-manager):not(.chat-only)::before {
-  content: '먼치킨을 불러오는 중…'; position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
-  background: #f6f5f2; color: #55534e; font: 600 15px/1.5 system-ui, -apple-system, sans-serif; letter-spacing: -.01em;
-}
-html[data-web] body[data-web-stuck]::before { content: none !important; }
-/* 늦게라도 다 그려지면 [다시 불러오기] 칸은 치운다 */
-html[data-web] body.desk-manager .web-stuck { display: none !important; }
-html[data-web] .web-stuck {
+   web-shim.js 의 불러오는 화면(.web-loading — 지금 하는 일·막대·지난 시간·"최대 2분" 안내 · 늦으면 [다시 불러오기])만(2026-12-11 사용자 "웹봇 화면 왜 이러냐" · "그냥 멈춘거 처럼 느껴져"). */
+html[data-web] body.manager-app:not(.desk-manager):not(.chat-only) > :not(.web-loading) { visibility: hidden !important; }
+html[data-web] body.desk-manager .web-loading { display: none !important; }
+html[data-web] .web-loading {
   position: fixed; inset: 0; z-index: 51; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
   padding: 24px; background: #f6f5f2; color: #1c1b19; text-align: center; word-break: keep-all; font: 15px/1.6 system-ui, -apple-system, sans-serif;
 }
-html[data-web] .web-stuck strong { font-size: 18px; font-weight: 750; }
-html[data-web] .web-stuck span { color: #55534e; }
-html[data-web] .web-stuck button { min-height: 48px; margin-top: 8px; padding: 0 22px; border: 0; border-radius: 999px; background: #1c1b19; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+html[data-web] .web-loading-logo { width: 64px; height: 64px; border-radius: 50%; margin-bottom: 6px; animation: web-loading-bob 1.6s ease-in-out infinite; }
+html[data-web] .web-loading-title { font-size: 18px; font-weight: 750; letter-spacing: -.01em; }
+html[data-web] .web-loading-step { color: #55534e; font-weight: 600; min-height: 1.6em; }
+html[data-web] .web-loading-bar { width: min(260px, 72vw); height: 8px; border-radius: 999px; background: #e6e3dc; overflow: hidden; margin: 4px 0; }
+html[data-web] .web-loading-bar i { display: block; height: 100%; width: 4%; border-radius: inherit; background: #1c1b19; transition: width 1s linear; }
+html[data-web] .web-loading-time { color: #8a877f; font-size: 13px; min-height: 1.6em; font-variant-numeric: tabular-nums; }
+html[data-web] .web-loading-note { margin: 6px 0 0; color: #55534e; font-size: 14px; }
+html[data-web] .web-loading[data-stuck] .web-loading-bar, html[data-web] .web-loading[data-stuck] .web-loading-time { display: none; }
+html[data-web] .web-loading[data-stuck] .web-loading-logo { animation: none; }
+html[data-web] .web-loading button { min-height: 48px; margin-top: 8px; padding: 0 22px; border: 0; border-radius: 999px; background: #1c1b19; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+@keyframes web-loading-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { html[data-web] .web-loading-logo { animation: none; } html[data-web] .web-loading-bar i { transition: none; } }
