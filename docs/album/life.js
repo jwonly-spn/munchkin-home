@@ -17,7 +17,7 @@
 //  제목(h1·h2)은 글꼴 조각(mk-title.woff2)에 있는 글자만 쓴다("캐릭터"의 '릭', "칭호"의 '칭'은 없어서 제목에 안 씀 — 본문은 괜찮음).
 const SB = 'https://aksegkhhugqvvaidgvro.supabase.co';
 const LIFE = SB + '/functions/v1/life/me';
-const PRIVACY = 'https://xn--hu5bi2af5y.com/privacy.html';
+const PRIVACY = '/privacy.html';
 const TTL = 180000;                 // 번호가 사는 시간(봇 contract CODE_TTL_MS 와 같음)
 const CODE_RE = /^\d{6}$/;          // contract CODE_RE
 const LINK_CMD = '!연결';           // 봇 기본 연결 명령(lifeSettings.linkCmd)

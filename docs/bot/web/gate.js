@@ -194,8 +194,8 @@ const title = (text) => h('h1', {class: 'g-h1', tabindex: '-1'}, text);
 const note = () => { const p = para('g-note' + (S.noteBad ? ' bad' : ''), S.note); p.setAttribute('role', S.noteBad ? 'alert' : 'status'); return p; };
 
 // 아이디 회원가입(12/8 밤 — 먼치킨.com 가입 창 album.js signup 과 같은 칸·같은 검사). 다시 그려도 친 것은 draft.su 에 남는다
-const TERMS = 'https://xn--hu5bi2af5y.com/terms.html';
-const PRIVACY = 'https://xn--hu5bi2af5y.com/privacy.html';
+const TERMS = '/terms.html';
+const PRIVACY = '/privacy.html';
 function openSignup(on) { S.signup = on; S.note = ''; S.suBad = ''; paint(); setTimeout(() => document.getElementById(on ? 'g-sid' : 'g-age14')?.focus(), 0); }
 function signupView() {
   const d = draft.su;

@@ -19,8 +19,8 @@ const SB = 'https://aksegkhhugqvvaidgvro.supabase.co';
 const KEY = 'sb_publishable_45cIqG4dGLSlev-rmNiVDg_uG8szVzD';
 const API = SB + '/functions/v1/bakje/';
 const BILL = SB + '/functions/v1/bakje-billing';
-const TERMS = 'https://xn--hu5bi2af5y.com/terms.html';
-const PRIVACY = 'https://xn--hu5bi2af5y.com/privacy.html';
+const TERMS = '/terms.html';
+const PRIVACY = '/privacy.html';
 const SUFFIX = '먼치킨.com';
 const APP_RE = /^app-[a-z2-9]{20}$/;
 const TICKET_RE = /^[-_A-Za-z0-9]{43}$/;
@@ -731,7 +731,7 @@ let lifeMod = null, lifeJob = null, lifeFail = false;
 function lifeBody() {
   if (lifeMod) return lifeMod.lifeView({ h, icon, call, S, go, toast, paint, openSheet, dropSession, busy, say, statusEl,
     login: () => { S.next = 'life'; openSheet('login'); }, kakao: (age14) => { S.next = 'life'; kakaoLogin(age14 === true); }, kakaoButton, ageBox, age14Need: AGE14_NEED });
-  if (!lifeJob && !lifeFail) lifeJob = import('./life.js?v=2').then((m) => { lifeMod = m; }, () => { lifeFail = true; }).finally(() => { lifeJob = null; paint(); });
+  if (!lifeJob && !lifeFail) lifeJob = import('./life.js?v=3').then((m) => { lifeMod = m; }, () => { lifeFail = true; }).finally(() => { lifeJob = null; paint(); });
   return h('section', { class: 'sect narrow' }, h('p', { class: lifeFail ? 'status bad' : 'muted', text: lifeFail ? '화면을 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고침해 주세요.' : '불러오는 중이에요…' }));
 }
 // 12월 무료 추억앨범(2026-12-09 사용자 "12월 31일까지 모두가 무료로 사용할 수 있게 · 베타테스터 신청도 전부 없애고"):
@@ -1480,6 +1480,10 @@ function checkLabel(v, out) {
 // 할인 표시(사용자 "n% sale"): 서버 가격으로 계산하고 내림(부풀리지 않기). 0 이하이거나 값이 없으면 안 보임
 const pct = (whole, val) => (whole > 0 && val > 0 && val < whole ? Math.floor(((whole - val) * 100) / whole) : 0);
 const sale = (n) => (n > 0 ? [' ', h('span', { class: 'chip sale', text: `${n}% 할인` })] : null);   // 앞 빈칸: 화면 읽기가 "1년 16% 할인"으로 띄어 읽게
+// 1회 결제 안내(2026-12-11 KG 카드 심사 — 「1년 이용권은 정기결제되지 않는 1회 단건결제임을 명시」 · 1개월도 1회 결제와 정기결제를 나눠 보이게): 기간 고르기 바로 아래
+const onceNote = (months) => h('p', { class: 'once-note' }, brLines(months === 12
+  ? '1년 이용권은 한 번만 결제하는 1회 결제예요. 12개월(360일) 동안 쓰고, 자동으로 연장되거나 다시 결제되지 않아요.'
+  : '1개월 이용권은 한 번만 결제하는 1회 결제예요. 30일 뒤 끝나고, 자동으로 다시 결제되지 않아요.'));
 const munchkinOpen = (info) => info.prices?.munchkin > 0 && Date.now() >= (Number(info.munchkinFrom) || 0);
 // 고를 수 있는 이용권과 금액. info = 서버 info(로그인) 또는 prices(로그인 전) · d = S.draft(고른 것 — 고를 수 없으면 plan·months 를 고친다)
 function planModel(info, d, { owner = false, albumOk = true, addons = {} } = {}) {
@@ -1516,6 +1520,7 @@ function planBlock(m, d, anchor) {
     m.quote ? h('p', { class: 'small', text: `${d.plan === 'add-album' ? '쓰고 있는 먼치킨' : '추억앨범'}이 끝나는 ${dayText(m.quote.until)}까지 함께 써요(${m.quote.days}일 · 한 달 ${won(m.quote.perMonth)} 기준).` })
       : segOf([[1, '1개월'], [12, ['1년', sale(m.yearSale)]]], d.months, pickKeep(anchor, '기간', (v) => { d.months = v; }), '기간'),
     h('p', { class: 'amount', text: won(m.amount) }),
+    m.quote ? null : onceNote(d.months),
     // 아낀 돈: 1년 할인 표시와 같은 기준 — 먼치킨 + 추억앨범은 따로 한 달씩 낼 때((먼치킨 + 추억앨범 월값) × 12)와 비교(2026-11-23)
     !m.quote && d.months === 12 && m.sepYear > m.amount ? h('p', { class: 'small good', text: `먼치킨·추억앨범을 따로 한 달씩 내는 것보다 ${won(m.sepYear - m.amount)} 아껴요 (한 달 ${won(Math.round(m.amount / 12))}꼴)` })
       : !m.quote && d.months === 12 && !m.sepYear && m.full > m.amount ? h('p', { class: 'small good', text: `한 달씩보다 ${won(m.full - m.amount)} 아껴요 (한 달 ${won(Math.round(m.amount / 12))}꼴)` }) : null,
@@ -1629,7 +1634,7 @@ function payBox() {
   };
   const c = src.card;
   const munchkinOk = okOf(at('munchkin', d.months), 'munchkin');
-  out.push(h('div', { class: 'pt-top' }, toggle), h('div', { class: 'pt-grid two' }, ALBUM_PLANS.map(cardOf)),
+  out.push(h('div', { class: 'pt-top' }, toggle), onceNote(d.months), h('div', { class: 'pt-grid two' }, ALBUM_PLANS.map(cardOf)),
     munchkinOk ? h('p', { class: 'pt-more' }, '먼치킨 봇만 필요하신가요?', h('br', { class: 'br-s' }), linkBtn('먼치킨 PLUS 봇 신청하기', () => albumApply('munchkin'))) : null,
     h('p', { class: 'hint pt-how', text: c?.show ? (c.mode === 'live' ? '결제는 카드나 계좌이체로 해요.' : CARD_CLOSED) : '결제는 계좌이체로 해요.' }),
     join());
@@ -2029,7 +2034,7 @@ function priceTable(src) {
     if (bankWait.length) out.push(h('div', { class: 'stack pt-wait' }, h('h3', { text: '확인을 기다리는 신청' }), bankWait.map((o) => orderCard(o, S.info))));
     if (cardWait) out.push(h('p', { class: 'notice' }, h('span', { text: `카드 결제를 기다리는 신청이 ${cardWait}개 있어요.` }), linkBtn('신청 화면에서 보기', () => go('apply'))));
   }
-  out.push(h('div', { class: 'pt-top' }, toggle), h('div', { class: 'pt-grid' }, PT_PLANS.map(cardOf)));
+  out.push(h('div', { class: 'pt-top' }, toggle), onceNote(d.months), h('div', { class: 'pt-grid' }, PT_PLANS.map(cardOf)));
   // 먼치킨만 [신청하기]를 누른 뒤(로그인함): 이 자리에서 결제 — 카드/계좌이체 규칙은 신청 화면과 같은 payActions
   if (S.session && S.ptPick === 'munchkin' && S.draft.plan === 'munchkin') {
     const m = at('munchkin', d.months);

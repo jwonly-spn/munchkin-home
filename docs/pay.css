@@ -109,6 +109,8 @@
 .pt{display:grid;gap:16px}
 .pt-top{display:flex}
 .pt-top .seg{flex:0 1 460px}
+.once-note{margin:0;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.amount + .once-note{margin:-4px 0 4px}
 .pt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch;padding-top:14px}
 .pt-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:28px 24px 24px}
 .pt-card h3{font-size:22px}
