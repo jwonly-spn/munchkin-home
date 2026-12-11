@@ -25,7 +25,8 @@
   var AFTER_RETRY_MS = 10000;
   var TOKEN_RE = /^[-_A-Za-z0-9]{43}$/;
   var ME_MS = 10000, ME_FORCE_MS = 3000;
-  var START_TRIES = 4, START_WAIT_MAX = 5000, SLOW_WAIT = 1000, SLOW_TRIES = 3;
+  // 띄우는 중(503 starting)은 1분 남짓까지 기다린다(4번 → 14번 — 12/11 아이폰 "휴대폰 봇을 띄우는 중이에요"에서 멈춤)
+  var START_TRIES = 14, START_WAIT_MAX = 5000, SLOW_WAIT = 1000, SLOW_TRIES = 3;
   // 세션마다 1초 10번(API.md 0절 429) — PC 관리 화면은 처음 열 때 한꺼번에 17번쯤 부른다 → 이 탭은 1초에 8번까지만 보내고 나머지는 다음 1초로 줄 세운다
   var PACE_LIMIT = 8, PACE_MS = 1000, PACE_KEY = 'mk_bot_pace';
   // 한 부름이 기다리는 끝(읽기 20초 · 저장·올리기 60초). 넘으면 끊고 "서버가 잠깐 쉬는 중" 글로(12/11 아이폰 "연결 확인 중"에서 멈춤)
@@ -208,6 +209,8 @@
               return env.wait(Math.min(Math.max(Number(body.retryMs) || SLOW_WAIT, 0), START_WAIT_MAX)).then(attempt);
             }
             if (res.status === 404 && code === 'no-bot') env.toGate('spoon');
+            // 판 정보(build-info)가 오류 답이면 그 몸통을 판 정보로 읽어 PC 통합판으로 그렸다(12/11 아이폰) → 못 받은 것으로(manager.js 는 기억한 봇 판 그대로)
+            if (target.split('?')[0].slice(-15) === '/api/build-info') { var bad = new TypeError(NET_TEXT); bad.status = res.status; bad.code = code || 'build-info'; throw bad; }
             return res;
           });
         });
@@ -351,7 +354,7 @@
   // 휴대폰 먼치킨은 늘 봇 판 — 처음 여는 휴대폰에서 서버 답(build-info)이 늦거나 못 오면 manager.js 가 PC 통합판(아이콘 10칸)으로 그렸다.
   //  manager.js earlyProgram() 이 읽는 'jun-program' 을 미리 'bot' 으로(2026-12-11 아이폰 화면 깨짐)
   try { if (store && !onGate && store.getItem('jun-program') !== 'bot') store.setItem('jun-program', 'bot'); } catch (e) { /* 그대로 */ }
-  // 관리 화면이 40초가 지나도 다 그려지지 않으면(파일을 못 받음 등) "불러오는 중"(web.css) 대신 까닭 한 줄 + [다시 불러오기]
+  // 관리 화면이 75초가 지나도(봇 띄우기를 1분 남짓 기다리므로 그 뒤) 다 그려지지 않으면(파일을 못 받음 등) "불러오는 중"(web.css) 대신 까닭 한 줄 + [다시 불러오기]
   if (!onGate && root.document && typeof root.document.readyState === 'string') {
     root.setTimeout(function () {
       try {
@@ -365,6 +368,6 @@
         box.appendChild(t); box.appendChild(why); box.appendChild(btn); b.appendChild(box);
         b.setAttribute('data-web-stuck', '1');
       } catch (e) { /* 그대로 */ }
-    }, 40000);
+    }, 75000);
   }
 })(typeof window !== 'undefined' ? window : globalThis);

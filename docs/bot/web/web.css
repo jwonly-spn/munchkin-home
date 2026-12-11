@@ -222,13 +222,15 @@ html[data-web] .web-import-btn.danger { background: var(--wg-danger); color: var
 html[data-web] .manager-app #toast[data-web-dup] { display: none !important; }
 
 /* 관리 화면이 다 그려지기 전(control-desk.js 가 body.desk-manager 를 붙이기 전)엔 덜 꾸민 뼈대(겹친 아이콘·Ctrl K·"연결 확인 중")를 숨기고
-   "불러오는 중" 한 줄만(2026-12-11 사용자 "웹봇 화면 왜 이러냐" — 아이폰에서 서버 답이 늦으면 뼈대가 그대로 보였다). 40초 넘으면 web-shim.js 가 [다시 불러오기] 칸을 붙인다. */
+   "불러오는 중" 한 줄만(2026-12-11 사용자 "웹봇 화면 왜 이러냐" — 아이폰에서 서버 답이 늦으면 뼈대가 그대로 보였다). 75초 넘으면 web-shim.js 가 [다시 불러오기] 칸을 붙인다. */
 html[data-web] body.manager-app:not(.desk-manager):not(.chat-only) > :not(.web-stuck) { visibility: hidden !important; }
 html[data-web] body.manager-app:not(.desk-manager):not(.chat-only)::before {
   content: '먼치킨을 불러오는 중…'; position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
   background: #f6f5f2; color: #55534e; font: 600 15px/1.5 system-ui, -apple-system, sans-serif; letter-spacing: -.01em;
 }
 html[data-web] body[data-web-stuck]::before { content: none !important; }
+/* 늦게라도 다 그려지면 [다시 불러오기] 칸은 치운다 */
+html[data-web] body.desk-manager .web-stuck { display: none !important; }
 html[data-web] .web-stuck {
   position: fixed; inset: 0; z-index: 51; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
   padding: 24px; background: #f6f5f2; color: #1c1b19; text-align: center; word-break: keep-all; font: 15px/1.6 system-ui, -apple-system, sans-serif;
