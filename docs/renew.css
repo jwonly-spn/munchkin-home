@@ -667,3 +667,18 @@ body.rn p,body.rn figcaption,body.rn li{text-wrap:pretty}
   .rn-stage .rn-album-view .rn-browser{display:none}
   .rn-stage .rn-album-view .rn-phone{max-width:230px;margin:0 auto}
 }
+
+/* 12/11 밤 — 예시 그림 하나로: 휴대폰 틀·창 틀 통일 */
+.rn-phone-in{border:7px solid #0b0c0e;outline:1px solid #4a4f58;border-radius:30px;overflow:hidden;background:#0b0c0e;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.rn-phone-in img{display:block;width:100%;height:auto}
+.rn-live-peek{background:none!important;border:0!important;display:flex;align-items:center;justify-content:center;padding:0}
+.rn-live-peek .rn-phone-in{height:100%;aspect-ratio:576/960}
+.rn-live-peek .rn-phone-in img{height:100%;object-fit:cover;object-position:top}
+.rn-mobile-view{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 0}
+.rn-mobile-view .rn-phone-in{width:min(100%,232px)}
+.rn-mobile-view .rn-st{margin:0}
+.rn-deck-view{display:flex;align-items:center;padding:0;background:none!important;border:0!important}
+.rn-deck-view .rn-win{width:100%}
+.rn-way{grid-template-columns:1fr}
+.rn-mobile-view{background:none!important;border:0!important;overflow:visible}
+@media (min-width:721px){.rn-mobile-view .rn-phone-in{width:min(100%,250px)}}

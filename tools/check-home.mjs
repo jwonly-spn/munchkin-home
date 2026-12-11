@@ -130,7 +130,7 @@ for (const [rel, s] of [['index.html', html], ['renew.js', read('renew.js')], ['
   ok(/<header[\s\S]*?<a class="rn-webbot" href="bot\/">[\s\S]*?<span>먼치킨 <\/span>모바일<\/a>[\s\S]*?<\/header>/.test(html), '머리줄에 [먼치킨 모바일] 단추(bot/)가 있어야 해요');
   for (const [rel, t] of [['index.html', html], ['renew.js', read('renew.js')]]) for (const old of ['밤톨', '달무리', '별사탕', '구름빵', '모카', '어느 DJ']) ok(!t.includes(old), `${rel}: 예시 이름 "${old}" 대신 청취자A~ · DJ A 를 써요`);
   ok(html.includes('rn-player') && html.includes('곡마다 소리 크기가 달라도 먼치킨이 알아서 맞춰요.'), '자동 신청곡은 재생 바 그림과 볼륨 자동 글이 있어야 해요');
-  for (const m of ['media/capture-pick.webp', 'media/album-pc.webp', 'media/album-phone.webp', 'media/livecall.mp4', 'media/livecall-poster.webp']) ok(html.includes(m) && fs.existsSync(path.join(DOCS, m)), `${m} 이 페이지와 폴더에 있어야 해요`);
+  for (const m of ['media/capture-pick-dark.webp', 'media/mobile-home.webp', 'media/sounddeck-home.webp', 'media/album-pc.webp', 'media/album-phone.webp', 'media/livecall.mp4', 'media/livecall-poster.webp']) ok(html.includes(m) && fs.existsSync(path.join(DOCS, m)), `${m} 이 페이지와 폴더에 있어야 해요`);
   const bankTab = (html.match(/id="p-bank"[\s\S]*?id="p-deck"/) || [''])[0];
   for (const c of ['!실드', '!룰렛', '!뽑기', '!펀딩', '!메뉴']) ok(bankTab.split(c).length > 2, `통장 시스템 탭에 ${c} 예시가 있어야 해요`);
   ok(html.includes('자동 신청곡 재생과 자동 박제 기능도 있어요.') && html.includes('먼치킨 봇을 완벽히 아는 AI 챗봇이 언제든 문의에 답해 드려요.'), '사용자가 정한 글(LIVE · AI 챗봇)이 있어야 해요');
