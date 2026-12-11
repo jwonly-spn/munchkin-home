@@ -922,3 +922,15 @@ body.rn .sheet-head{--focus:#16171a}body.rn .sheet-head h2,body.rn .sheet-head b
 .rn-top .rn-webbot .ico{color:var(--text)}
 .site-footer .brand{display:inline-flex;align-items:center;gap:8px}
 .site-footer .brand img{border-radius:0}
+/* 먼치킨 LIVE 칸: 휴대폰 옆 작은 알림 두 개(신청곡 자동 재생 · 자동 박제) — 12/12 지원 님 "예시사진이 너무 빈약" */
+.rn-live-peek{position:relative}
+.rn-lc-chip{position:absolute;z-index:2;display:flex;align-items:center;gap:10px;margin:0;padding:10px 14px 10px 10px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 24px rgba(0,0,0,.10);font-size:12px;line-height:1.35;color:var(--dim);text-align:left;white-space:nowrap}
+.rn-lc-chip b{display:block;font-size:13px;color:var(--text)}
+.rn-lc-chip i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px}
+.rn-lc-song{top:61%;right:-24px}
+.rn-lc-song i{background:#e7f5ec;color:#146c3e}
+.rn-lc-snap{bottom:-14px;right:-24px}
+.rn-lc-snap i{background:#fdebea;color:#c42b22}
+@media (max-width:720px){.rn-lc-song,.rn-lc-snap{right:0}.rn-lc-chip{padding:8px 12px 8px 8px}}
+@media (min-width:901px){.rn-live-peek .rn-phone-in{width:min(100%,250px)}}
+@media (min-width:721px) and (max-width:900px){.rn-lc-chip{gap:8px;padding:7px 10px 7px 7px;font-size:11px}.rn-lc-chip b{font-size:12px}.rn-lc-chip i{width:26px;height:26px;border-radius:8px}.rn-lc-song,.rn-lc-snap{right:-10px}}
