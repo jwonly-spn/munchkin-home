@@ -142,6 +142,43 @@ for (const f of ['bank', 'lottery', 'tax', 'chatbot', 'tools', 'moving']) {
   ok(missing.length === 0, `문장 끝 뒤에 줄바꿈(<br class="br-s">)이 없어요: ${missing.join(' | ')}`);
 }
 
+// 약관·개인정보처리방침(2026-12-11 박제관에서 옮겨 옴 — 박제관 시험 readable·terms-renew·bakje-letter-site·bakje-beta 가 보던 글을 여기서)
+{
+  const terms = read('terms.html'), privacy = read('privacy.html');
+  ok(terms.length > 0 && privacy.length > 0, 'docs/terms.html · docs/privacy.html 을 읽지 못했어요');
+  // 한 항목(li·td·doc-lead)에 붙은 문장은 줄로 나눠요
+  for (const [f, doc] of [['terms.html', terms], ['privacy.html', privacy]]) {
+    const items = [...doc.matchAll(/<(li|td|p class="doc-lead")[^>]*>([\s\S]*?)<\/(li|td|p)>/g)].map((m) => m[2]);
+    ok(items.length > 10, `${f}: 항목이 10개보다 많아야 해요 — 지금 ${items.length}개`);
+    const glued = items.filter((t) => /[가-힣)"][.?!](<\/b>)? [가-힣(<"]/.test(t));
+    ok(glued.length === 0, `${f}: 한 항목에 문장이 붙어 있어요(줄을 나눠요): ${glued.map((t) => t.slice(0, 40)).join(' | ')}`);
+  }
+  const itemOf = (doc, tag, needle) => [...doc.matchAll(new RegExp(`<${tag}(?:\\s[^>]*)?>[\\s\\S]*?</${tag}>`, 'g'))].map((m) => m[0]).find((x) => x.includes(needle)) || '';
+  // 약관: 화면 이름은 "정기결제"(옛 "자동 갱신" 없음) · 끄는 단추 이름 · 1년·계좌이체·할부
+  ok(!terms.includes('자동 갱신') && !privacy.includes('자동 갱신'), '약관·방침에 옛 이름 "자동 갱신" 이 남아 있어요(화면 이름은 "정기결제")');
+  ok(terms.includes('내 정보 › 이용권 › [정기결제 끄기]'), '약관 14번에 "내 정보 › 이용권 › [정기결제 끄기]" 가 있어야 해요(화면 단추 이름과 같게)');
+  ok(terms.includes('1년 이용권과 계좌이체에는 정기결제가 없어요.'), '약관 14번: "1년 이용권과 계좌이체에는 정기결제가 없어요."');
+  ok(terms.includes('<li>정기결제는 할부로 결제할 수 없어요.</li>'), '약관 14번: "정기결제는 할부로 결제할 수 없어요."');
+  ok(/<b>1개월 이용권\(1회 결제\)<\/b>[\s\S]*<b>1개월 정기결제\(매월 자동결제\)<\/b>[\s\S]*<b>1년 이용권/.test(itemOf(terms, 'li', '결제 방법은 세 가지예요.')), '약관 3번: 결제 방법 세 가지(1개월 이용권(1회 결제) · 1개월 정기결제(매월 자동결제) · 1년 이용권) 순서');
+  ok(/카드 번호 대신 결제 회사\(포트원\)가 만든 결제용 번호\(빌링키\)를 암호화해서 보관해요/.test(terms) && /먼치킨은 받지 않아요/.test(itemOf(terms, 'li', '빌링키)를 암호화')), '약관 14번: 빌링키 줄(카드 번호 대신 · 암호화 · 카드 번호는 먼치킨이 받지 않음)');
+  ok(/사이트와 먼치킨 프로그램 알림/.test(itemOf(terms, 'li', '결제 7일 전')) && !/메일/.test(itemOf(terms, 'li', '결제 7일 전')), '약관 14번: 결제 7일 전 알림은 사이트·먼치킨 프로그램 알림(메일 아님)');
+  ok(terms.includes('유용한 도구(먼치킨 송출·SoundDeck 등 — 먼치킨.com/tools 에 안내)는 먼치킨 이용권에 함께 드리는 무료 덤이에요.'), '약관 3번: 유용한 도구 무료 덤 줄');
+  // 방침: 정기결제 줄 · 보관(끄거나 멈추거나 탈퇴하면 지움) · 포트원 맡김 · 편지함 · 베타테스터
+  const subRow = itemOf(privacy, 'tr', '정기결제(매월 자동결제)를 켤 때');
+  ok(subRow && ['빌링키', '암호화', '가려진 끝 4자리', '다음 결제일', '회차', '결제가 안 된 횟수'].every((t) => subRow.includes(t)) && subRow.includes('먼치킨 서버가 결제 회사로 넘기기만 하고 저장하지 않아요'),
+    '방침 1번: "정기결제(매월 자동결제)를 켤 때" 줄(빌링키·암호화·가려진 끝 4자리·다음 결제일·회차·결제가 안 된 횟수 · 이름·휴대폰·이메일은 넘기기만)');
+  ok(/먼치킨 서버에는 저장하지 않아요/.test(itemOf(privacy, 'tr', '카드로 결제할 때')), '방침 1번: 카드로 결제할 때 — "먼치킨 서버에는 저장하지 않아요"');
+  ok(/끄거나, 정기결제가 멈추거나, 탈퇴하면/.test(itemOf(privacy, 'li', '빌링키')), '방침 3번: 빌링키는 끄거나·멈추거나·탈퇴하면 지움');
+  ok(/카드 결제창·본인인증 창 연결과 결과 확인, 정기결제\(빌링키 보관·결제\)/.test(itemOf(privacy, 'tr', '포트원(코리아포트원')), '방침 6번: 포트원 — 카드 결제창·본인인증 창 · 정기결제(빌링키 보관·결제)');
+  const letter = privacy.match(/<tr><th scope="row">추억앨범 편지함으로 편지를 보낼 때<\/th><td>([\s\S]*?)<\/td><\/tr>/)?.[1] || '';
+  ok(letter && ['보내는 이름', '글', '사진', '회원 번호', '다시 풀 수 없게 바꾼 값', '그 앨범의 DJ', '방송이 끝나면', '늦어도 받은 뒤 하루'].every((t) => letter.includes(t)) && !/7일/.test(letter), '방침 1번: 편지함 줄(모으는 것·누가 보나·방송이 끝나면 지움·늦어도 하루)');
+  const keep = privacy.slice(privacy.indexOf('<h2>3. 보관하는 기간</h2>'), privacy.indexOf('<h2>4.'));
+  ok(keep.includes('추억앨범 편지함') && keep.includes('방송이 끝나면') && keep.includes('모두 풀기'), '방침 3번: 편지함 보관(방송이 끝나면 · 막은 사람 모두 풀기)');
+  ok(privacy.slice(privacy.indexOf('<h2>2. 쓰는 곳</h2>'), privacy.indexOf('<h2>3.')).includes('추억앨범 편지함'), '방침 2번: 쓰는 곳에 추억앨범 편지함');
+  ok(privacy.includes('<th scope="row">베타테스터를 신청할 때</th><td>스푼 닉네임, (뽑힌 뒤) 주소 이름·앨범 이름, 하고 싶은 말(선택),') && !privacy.includes('원하는 주소 이름·앨범 이름'), '방침 1번: 베타테스터 줄(뽑힌 뒤 주소 이름·앨범 이름)');
+  for (const [f, doc] of [['terms.html', terms], ['privacy.html', privacy]]) ok(/<p class="doc-date">20\d\d년 \d+월 \d+일부터 적용해요/.test(doc), `${f}: 적용 날짜 줄(doc-date)이 있어야 해요`);
+}
+
 // 페이지가 부르는 그림·영상 파일이 다 있어야 해요
 const assets = [...new Set([...html.matchAll(/\b(?:src|poster|srcset)="([^"#:]+?)"/g)].map((m) => m[1].split('?')[0]))];
 const gone = assets.filter((a) => !fs.existsSync(path.join(DOCS, a)));
