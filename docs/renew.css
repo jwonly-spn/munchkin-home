@@ -667,3 +667,258 @@ body.rn p,body.rn figcaption,body.rn li{text-wrap:pretty}
   .rn-stage .rn-album-view .rn-browser{display:none}
   .rn-stage .rn-album-view .rn-phone{max-width:230px;margin:0 auto}
 }
+
+/* 12/11 밤 — 예시 그림 하나로: 휴대폰 틀·창 틀 통일 */
+.rn-phone-in{border:7px solid #0b0c0e;outline:1px solid #4a4f58;border-radius:30px;overflow:hidden;background:#0b0c0e;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.rn-phone-in img{display:block;width:100%;height:auto}
+.rn-live-peek{background:none!important;border:0!important;display:flex;align-items:center;justify-content:center;padding:0}
+.rn-live-peek .rn-phone-in{height:100%;aspect-ratio:576/960}
+.rn-live-peek .rn-phone-in img{height:100%;object-fit:cover;object-position:top}
+.rn-mobile-view{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 0}
+.rn-mobile-view .rn-phone-in{width:min(100%,232px)}
+.rn-mobile-view .rn-st{margin:0}
+.rn-deck-view{display:flex;align-items:center;padding:0;background:none!important;border:0!important}
+.rn-deck-view .rn-win{width:100%}
+.rn-way{grid-template-columns:1fr}
+.rn-mobile-view{background:none!important;border:0!important;overflow:visible}
+@media (min-width:721px){.rn-mobile-view .rn-phone-in{width:min(100%,250px)}}
+
+/* ════ 12/11 밤 — 밝은 옷(DESIGN.md: 기획\디자인기준-20261211 — Cal.com·Spark Plugin·Tirus 느낌) ════
+   흰 바탕 · 거의 검정 글 · 검정 둥근 단추 하나 · 빨강은 LIVE 점·추천 표만 · 실제 화면은 연회색 판 위에.
+   제품 화면(먼치킨·송출·추억앨범·사운드덱)이 원래 밝아서 사이트를 밝게 하면 예시 그림이 그대로 어울려요. */
+:root{
+  --bench:#ffffff;--dock:#ffffff;--dock-hi:#f4f3ef;--pit:#f1f1ef;--rail:#f7f6f2;
+  --text:#16171a;--dim:#5c6068;--mid:#3d4148;--live:#e8392f;--live-btn:#16171a;--live-soft:#c8322a;--sig:#146c3e;--r:12px;
+  --bg:#ffffff;--card:#ffffff;--ink:#16171a;--ink-2:#5c6068;--line:#e6e5e1;--soft:#f7f6f2;--chip:rgba(0,0,0,.05);
+  --night:#16171a;--night-2:#2c2e33;--coral:#e8392f;
+  --link:#16171a;--focus:#16171a;--ok:#146c3e;--ok-soft:#e7f5ec;--warn:#9a6a12;--warn-soft:#fbf1dc;--bad:#c8322a;--bad-soft:#fdecea;
+  --field-line:#8b8e95;--btn-bg:#16171a;--btn-ink:#ffffff;--memo-ink:#16171a;
+  --foot-bg:#f7f6f2;--foot-ink:#16171a;--foot-ink-2:#5c6068;--sky:#eef4fb;--sky-ink:#1d4f86;--muted:#5c6068;--accent:#16171a;--accent-ink:#ffffff;
+  --frame:#d9d8d3;
+  color-scheme:light;
+}
+body.rn :focus-visible{outline-color:#16171a}
+body.rn .skip{background:#16171a;color:#fff}
+/* 머리줄 */
+.rn-top{background:rgba(255,255,255,.88);border-bottom-color:var(--line)}
+.rn-menu a:hover{background:var(--dock-hi)}
+.rn-top .mk-auth .btn.line,#pay .btn.line,.rn-webbot,.rn-top .header-get{box-shadow:inset 0 0 0 1px var(--frame)}
+.rn-top .mk-auth .btn.line:hover,.rn-webbot:hover,#pay .btn.line:hover{background:var(--dock-hi)}
+body.rn .btn.main:hover,.rn-btn-pc:hover{background:#2c2e33}
+body.rn-past-hero .rn-top .header-get{background:#16171a;color:#fff;box-shadow:none}
+/* 단추: 주 단추 검정 하나, 둘째는 흰 바탕+선 */
+.rn-btn{border-radius:12px}
+.rn-btn small{color:inherit;opacity:.72}
+.rn-btn-ph{background:#fff;border-color:var(--frame);color:var(--text)}
+.rn-btn-ph:hover{background:var(--dock-hi)}
+@media (max-width:600px){
+  .rn-cta .rn-btn-ph{background:#16171a;color:#fff;border-color:transparent}
+  .rn-cta .rn-btn-pc{background:#fff;border-color:var(--frame);color:var(--text)}
+}
+/* 첫 화면: 무늬·어두운 띠 없이 흰 바탕 */
+.rn-hero{background:#fff;border-bottom:0}
+.rn-onair{background:var(--rail);border-color:var(--line);border-radius:999px}
+.rn-last{background:var(--rail)}
+/* 창 틀(채팅 데모·박제·사운드덱·라이브콜 영상) = 흰 카드 + 옅은 그림자 */
+.rn-win{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.08)}
+.rn-win-bar{background:#fbfaf8;border-bottom:1px solid var(--line)}
+.rn-live-tag{color:var(--text)}
+.rn-pause{border-color:var(--frame);border-radius:999px}
+.rn-pause:hover{background:var(--dock-hi);color:var(--text)}
+.rn-room-foot{border-top-color:var(--line)}
+.rn-bot .rn-bub{background:var(--rail);border-color:var(--line);border-radius:10px}
+.rn-who span{color:#fff;border-radius:4px}
+.rn-who span.rn-dj{color:#3b2a00}
+/* 상태 줄 */
+.rn-status{background:#fff;border-top:1px solid var(--line)}
+/* 칸 바탕: 흰 칸과 미색 칸을 번갈아 */
+.rn-more{text-decoration-color:rgba(22,23,26,.3)}
+/* 핵심 기능 판: 둥근 판 하나, 고른 탭은 검정 밑줄(빨강 아님) */
+.rn-board{border-radius:20px;background:var(--line)}
+.rn-tabs button{background:#fff;color:var(--dim)}
+.rn-tabs button svg{color:#9a9ea6}
+.rn-tabs button:hover{background:var(--dock-hi);color:var(--text)}
+.rn-tabs button[aria-selected="true"]{background:#fff;color:var(--text)}
+.rn-tabs button[aria-selected="true"] svg{color:var(--text)}
+.rn-tabs button[aria-selected="true"]::before{top:auto;bottom:0;height:3px;background:var(--text)}
+.rn-stage{background:#fff}
+/* 그림 판: 연회색, 둥글게, 테두리 없이 */
+.rn-view{background:var(--pit);border:0;border-radius:20px}
+.rn-chips li{color:var(--mid)}
+.rn-photo{background:#e6e5e1;color:#9a9ea6;border-radius:10px}
+.rn-letter{border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06)}
+.rn-letter-btns b,.rn-letter-btns span{border-radius:999px;border-color:var(--frame)}
+.rn-letter-btns b{background:#16171a;border-color:#16171a;color:#fff}
+/* 먼치킨 LIVE */
+.rn-note{border-left-color:var(--frame);background:#fff;border-radius:0 10px 10px 0}
+.rn-ways{border-radius:20px}
+.rn-beta{color:#1d4f86;border-color:#b9d1ee;border-radius:999px}
+.rn-cmd{background:#fff;border-radius:12px}
+.rn-cmd b,.rn-folds a,.rn-live-pts b,.g-fold>summary{color:var(--text)}
+.rn-strong{background:var(--rail);color:var(--text)}
+.rn-checks,.rn-bots,.rn-folds{border-radius:20px}
+.rn-live-pts li{border-radius:14px}
+.rn-steps li::before{background:#fff;border-color:var(--frame);color:var(--text);border-radius:999px}
+.rn-ih .ih-part{background:#fff}
+/* 이용권(글 그대로 · 모양만) */
+#pay .card{border-radius:20px}
+#pay .pt-best{border-color:#16171a;box-shadow:none}
+#pay .pt-badge{background:var(--live-soft);border-radius:999px}
+#pay .chip{border-color:var(--frame);border-radius:999px}
+#pay .seg button{border-radius:12px}
+#pay .seg button.on{background:#16171a;border-color:#16171a;color:#fff}
+#pay .input{background:#fff}
+#pay .notice{background:var(--rail)}
+.g-fold>summary{border-radius:12px;background:#fff}
+.g-fold>summary:focus-visible{outline-color:#16171a}
+/* 신청곡 재생 바 그림 */
+.rn-player{border-radius:14px}
+.rn-pl-ico{background:var(--rail);color:var(--sig)}
+.rn-pl-auto,.rn-pl-vol{color:#146c3e}
+.rn-pl-auto{background:#e7f5ec}
+.rn-pl-play{color:var(--text);box-shadow:inset 0 0 0 1px var(--frame)}
+/* 12월 무료 띠·추억앨범 무료 칸: 미색 판 + 검정 글 */
+body.rn .free-strip{background:var(--rail);color:var(--text);border-bottom:1px solid var(--line)}
+body.rn .free-strip:hover{background:#efede6}
+body.rn .free-strip .bs-tag{background:var(--sig);color:#fff}
+body.rn .free-strip:focus-visible{outline-color:#16171a}
+body.rn .free-cta{background:var(--rail);color:var(--text);box-shadow:inset 0 0 0 1px var(--line);border-radius:20px}
+body.rn .free-cta .bc-tag i{background:var(--sig);color:#fff}
+body.rn .free-cta .bc-go{background:#16171a;color:#fff;border-radius:12px}
+body.rn .free-cta:hover .bc-go{background:#2c2e33}
+/* 추억앨범 PC·휴대폰 틀 */
+.rn-duo img{border-color:var(--line);border-radius:14px;background:#fff}
+.rn-browser{border-color:var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.08);overflow:hidden}
+.rn-browser-bar{background:#f4f3ef;border-radius:0}
+.rn-browser-bar i{background:#d0cfca}
+.rn-browser-bar span{background:#fff;color:var(--dim);border:1px solid var(--line)}
+.rn-browser figcaption{background:#fff;border-top-color:var(--line)}
+.rn-chat-long{scrollbar-color:var(--frame) transparent}
+/* 휴대폰 틀 한 가지(LIVE·먼치킨 모바일·추억앨범): 검정 8px · 반지름 36 · 옅은 그림자 · 가운데 */
+.rn-phone-in{border:8px solid #16171a;outline:0;border-radius:36px;background:#16171a;box-shadow:0 1px 2px rgba(0,0,0,.06),0 16px 40px rgba(0,0,0,.14)}
+.rn-live-peek,.rn-mobile-view,.rn-deck-view{overflow:visible;max-height:none!important}
+.rn-live-peek{background:var(--pit)!important;border-radius:20px;padding:28px 0}
+.rn-live-peek .rn-phone-in{height:auto;width:min(100%,220px);aspect-ratio:auto}
+.rn-live-peek .rn-phone-in img{height:auto}
+.rn-mobile-view{background:var(--pit)!important;border-radius:20px;padding:28px 16px}
+.rn-mobile-view .rn-phone-in{width:min(100%,230px)}
+.rn-deck-view{background:var(--pit)!important;border-radius:20px;padding:32px 28px}
+@media (min-width:721px){
+  #p-live{grid-template-columns:minmax(0,1fr) minmax(0,320px)}
+  #p-live .rn-live-peek{width:100%;aspect-ratio:auto;max-height:none}
+}
+@media (max-width:720px){
+  .rn-stage>.rn-panel,.rn-stage>#p-live{min-height:0}
+  .rn-stage .rn-view{max-height:none}
+  .rn-live-peek{height:auto;width:100%;aspect-ratio:auto}
+  .rn-live-peek .rn-phone-in{width:min(100%,200px)}
+  .rn-mobile-view .rn-phone-in{width:min(100%,210px)}
+  .rn-deck-view{padding:20px 14px}
+  .rn-stage .rn-album-view{max-height:none;overflow:visible}
+}
+/* 박제 사진: 원래 밝은 박제 창 그대로 */
+.rn-shot .rn-win{background:#fff}
+/* 게임 수 꼬리표: 줄바꿈 때 점이 줄 맨 앞에 남지 않게 */
+.rn-chips li{white-space:nowrap}
+/* 검토 1차 고침: 글자 대비 4.5 넘게 · 창 머리·알림도 검정 */
+.rn-who time{color:var(--dim)}
+body.rn .sheet-head{background:#16171a;color:#fff}
+body.rn #toast{background:#16171a;color:#fff}
+/* 검토 1차 고침(화면) */
+/* 빨강은 진짜 방송 표시만: 첫 화면 칩·탭의 점 지움 · LIVE 머리글은 회색 */
+.rn-onair .rn-dot,.rn-tabs button .rn-dot{display:none}
+.rn-tag{color:var(--dim)}
+.rn-tag .rn-dot{animation:none}
+/* 초록은 켜짐·성공만: 장식 줄·네모·할인 칩은 회색 */
+#pay .notice{border-left:0}
+.rn-points b::before,.rn-duo figcaption::before,.rn-album-view figcaption::before{background:#868a92}
+.rn-pl-bar i{background:var(--text)}
+#pay .chip.sale{border-color:var(--frame);color:var(--text)}
+.rn-beta{color:var(--dim);border-color:var(--frame)}
+/* 채팅 예시는 흰 창 카드로 */
+.rn-view.rn-chat{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.07)}
+.rn-chat-long{scrollbar-width:none;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent)}
+.rn-chat-long::-webkit-scrollbar{display:none}
+/* 추억앨범 탭도 연회색 판 · 잘리지 않게 */
+.rn-stage .rn-album-view{background:var(--pit);border-radius:20px;padding:28px;max-height:none!important;overflow:visible!important}
+/* 탭 바꿔도 아래가 덜 튀게: 그림 판 높이 묶기 */
+@media (min-width:721px){
+  .rn-stage>.rn-panel,.rn-stage>#p-live,.rn-stage>#album{min-height:640px}
+  .rn-stage .rn-view.rn-chat{max-height:480px}
+}
+@media (max-width:720px){
+  .rn-stage>.rn-panel,.rn-stage>#p-live{min-height:760px;align-content:start}
+  .rn-stage .rn-view.rn-chat{max-height:440px;overflow:auto}
+  .rn-chat-long{max-height:440px}
+  .rn-stage .rn-album-view{padding:20px}
+}
+@media (max-width:600px){.rn-board{border-radius:0}}
+/* 멈춤 단추: 창 머리 띠 안에 작게 */
+.rn-win-bar .rn-pause{min-height:28px;height:28px;align-self:center}
+.rn-win-bar .rn-pause::after{content:"";position:absolute;inset:-8px -4px}
+/* 검정 단추는 한 화면에 하나: 머리줄 받기 단추는 늘 선 단추 */
+body.rn-past-hero .rn-top .header-get{background:#fff;color:var(--text);box-shadow:inset 0 0 0 1px var(--frame)}
+/* 게임 꼬리표: 점 없이 줄바꿈 */
+.rn-chips{display:flex;flex-wrap:wrap;gap:4px 14px}
+.rn-chips li+li::before{content:none}
+/* 태블릿 첫 화면 채팅 창 폭 */
+@media (min-width:721px) and (max-width:900px){.rn-hero-demo{max-width:none;width:100%}}
+/* 바닥 쪽 흰 칸·미색 칸 번갈아 */
+.rn-last{background:#fff}
+/* 로그인 창: 흰 머리 · 둥근 입력칸·단추 */
+body.rn .sheet-head{background:#fff;color:var(--text);border-bottom:1px solid var(--line)}
+body.rn .btn{border-radius:12px}
+body.rn .sheet .input,body.rn #pay .input{border-radius:10px}
+body.rn .sheet .input:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(22,23,26,.14)}
+body.rn .sheet-head{--focus:#16171a}body.rn .sheet-head h2,body.rn .sheet-head button{color:var(--text)}
+/* 검토 2차 고침 */
+.rn-top{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+.rn-chat-long{-webkit-mask-image:none;mask-image:none}
+#pay .seg button.on{background:#fff;color:var(--text);border-color:#16171a;box-shadow:inset 0 0 0 1px #16171a}
+#pay .seg button.on .chip.sale{color:var(--text);border-color:var(--frame)}
+/* 깔끔함 우선(지원 님 "깔끔한 맛이 사라졌어 · 먼치킨 특성은 조금만") — 편지함 예시만 사진 */
+.rn-photo{background:#fff;overflow:hidden}
+.rn-photo img{display:block;width:100%;height:100%;object-fit:cover}
+/* 12/11 밤 — 새 고양이 세 마리(지원 님 "그림은 전부 다 쓰고") · 새 로고 D(빼꼼 인사) — 깔끔하게, 작게 한 칸에 하나씩 */
+
+.rn-cat{display:block;height:auto;pointer-events:none;user-select:none}
+/* 첫 화면: 엎드린 고양이(B)가 방송 창 위에 살짝 기대요 — 창 머리 글·멈춤 단추는 안 가리게 왼쪽 */
+.rn-hero-demo{position:relative}
+.rn-cat-hero{position:absolute;z-index:2;width:150px;left:18px;top:-86px}
+.rn-hero-demo .rn-win{position:relative;z-index:1}
+.rn-hero-demo .rn-win-bar{padding-left:150px}
+/* 자주 묻는 질문: 제목 아래 리본 고양이(C) */
+.rn-faq-in>.rn-faq-head{grid-row:1/3}
+.rn-cat-faq{width:150px;margin-top:28px}
+/* 마지막 칸: 인사하는 고양이(A) */
+.rn-last .rn-wrap{text-align:center}
+.rn-cat-last{width:140px;margin:0 auto 20px}
+@media (max-width:900px){
+  .rn-cat-faq{display:none}
+  .rn-hero-in{padding-top:96px}
+}
+@media (max-width:720px){
+  .rn-cat-hero{width:120px;top:-68px;left:12px}
+  .rn-hero-demo .rn-win-bar{padding-left:122px}
+  .rn-hero-demo{margin-top:56px}
+  .rn-cat-last{width:120px}
+}
+/* 고양이는 창 위에 올라앉기만 — 창 머리 글은 원래 자리 */
+.rn-hero-demo .rn-win-bar{padding-left:14px}
+.rn-cat-hero{top:-100px;left:24px}
+.rn-hero-demo{margin-top:100px}
+@media (max-width:720px){
+  .rn-hero-demo .rn-win-bar{padding-left:12px}
+  .rn-cat-hero{width:120px;top:-80px;left:16px}
+  .rn-hero-demo{margin-top:80px}
+}
+.rn-logo img{border-radius:0}
+/* 12/12 검토 고침 — 태블릿 박제 설명 줄 왼쪽 맞춤 · 휴대폰 첫 채팅 맨 위가 잘려 보이지 않게 더 길게 흐림 · 머리줄 모바일 단추 그림 검정 · 바닥글 로고 · 휴대폰 영상 아래 제목 간격 */
+@media (min-width:721px) and (max-width:900px){.rn-live .rn-shots-cap{margin-left:0}}
+@media (max-width:720px){
+  .rn-feed{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 70px,#000 200px);mask-image:linear-gradient(to bottom,transparent 0,transparent 70px,#000 200px)}
+  .rn-drag-copy{margin-top:28px}
+}
+.rn-top .rn-webbot .ico{color:var(--text)}
+.site-footer .brand{display:inline-flex;align-items:center;gap:8px}
+.site-footer .brand img{border-radius:0}
