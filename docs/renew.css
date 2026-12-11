@@ -926,3 +926,4 @@ body.rn .sheet-head{--focus:#16171a}body.rn .sheet-head h2,body.rn .sheet-head b
 .rn-live-flow{margin:0;border-radius:20px;overflow:hidden;background:#f1f0ec}
 .rn-live-flow img{display:block;width:100%;height:auto}
 @media (min-width:721px){#p-live,.rn-stage>#p-live{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center}}
+@media (min-width:721px) and (max-width:1100px){#p-live,.rn-stage>#p-live{grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr)}}
