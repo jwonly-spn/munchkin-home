@@ -688,11 +688,11 @@ body.rn p,body.rn figcaption,body.rn li{text-wrap:pretty}
    제품 화면(먼치킨·송출·추억앨범·사운드덱)이 원래 밝아서 사이트를 밝게 하면 예시 그림이 그대로 어울려요. */
 :root{
   --bench:#ffffff;--dock:#ffffff;--dock-hi:#f4f3ef;--pit:#f1f1ef;--rail:#f7f6f2;
-  --text:#16171a;--dim:#5c6068;--mid:#3d4148;--live:#e8392f;--live-btn:#16171a;--live-soft:#c8322a;--sig:#1f9d55;--r:12px;
+  --text:#16171a;--dim:#5c6068;--mid:#3d4148;--live:#e8392f;--live-btn:#16171a;--live-soft:#c8322a;--sig:#146c3e;--r:12px;
   --bg:#ffffff;--card:#ffffff;--ink:#16171a;--ink-2:#5c6068;--line:#e6e5e1;--soft:#f7f6f2;--chip:rgba(0,0,0,.05);
   --night:#16171a;--night-2:#2c2e33;--coral:#e8392f;
-  --link:#16171a;--focus:#16171a;--ok:#1f9d55;--ok-soft:#e7f5ec;--warn:#9a6a12;--warn-soft:#fbf1dc;--bad:#c8322a;--bad-soft:#fdecea;
-  --field-line:#c9c8c3;--btn-bg:#16171a;--btn-ink:#ffffff;--memo-ink:#16171a;
+  --link:#16171a;--focus:#16171a;--ok:#146c3e;--ok-soft:#e7f5ec;--warn:#9a6a12;--warn-soft:#fbf1dc;--bad:#c8322a;--bad-soft:#fdecea;
+  --field-line:#8b8e95;--btn-bg:#16171a;--btn-ink:#ffffff;--memo-ink:#16171a;
   --foot-bg:#f7f6f2;--foot-ink:#16171a;--foot-ink-2:#5c6068;--sky:#eef4fb;--sky-ink:#1d4f86;--muted:#5c6068;--accent:#16171a;--accent-ink:#ffffff;
   --frame:#d9d8d3;
   color-scheme:light;
@@ -763,7 +763,7 @@ body.rn-past-hero .rn-top .header-get{background:#16171a;color:#fff;box-shadow:n
 /* 이용권(글 그대로 · 모양만) */
 #pay .card{border-radius:20px}
 #pay .pt-best{border-color:#16171a;box-shadow:none}
-#pay .pt-badge{background:var(--live);border-radius:999px}
+#pay .pt-badge{background:var(--live-soft);border-radius:999px}
 #pay .chip{border-color:var(--frame);border-radius:999px}
 #pay .seg button{border-radius:12px}
 #pay .seg button.on{background:#16171a;border-color:#16171a;color:#fff}
@@ -774,7 +774,7 @@ body.rn-past-hero .rn-top .header-get{background:#16171a;color:#fff;box-shadow:n
 /* 신청곡 재생 바 그림 */
 .rn-player{border-radius:14px}
 .rn-pl-ico{background:var(--rail);color:var(--sig)}
-.rn-pl-auto,.rn-pl-vol{color:#17804a}
+.rn-pl-auto,.rn-pl-vol{color:#146c3e}
 .rn-pl-auto{background:#e7f5ec}
 .rn-pl-play{color:var(--text);box-shadow:inset 0 0 0 1px var(--frame)}
 /* 12월 무료 띠·추억앨범 무료 칸: 미색 판 + 검정 글 */
@@ -820,3 +820,54 @@ body.rn .free-cta:hover .bc-go{background:#2c2e33}
 .rn-shot .rn-win{background:#fff}
 /* 게임 수 꼬리표: 줄바꿈 때 점이 줄 맨 앞에 남지 않게 */
 .rn-chips li{white-space:nowrap}
+/* 검토 1차 고침: 글자 대비 4.5 넘게 · 창 머리·알림도 검정 */
+.rn-who time{color:var(--dim)}
+body.rn .sheet-head{background:#16171a;color:#fff}
+body.rn #toast{background:#16171a;color:#fff}
+/* 검토 1차 고침(화면) */
+/* 빨강은 진짜 방송 표시만: 첫 화면 칩·탭의 점 지움 · LIVE 머리글은 회색 */
+.rn-onair .rn-dot,.rn-tabs button .rn-dot{display:none}
+.rn-tag{color:var(--dim)}
+.rn-tag .rn-dot{animation:none}
+/* 초록은 켜짐·성공만: 장식 줄·네모·할인 칩은 회색 */
+#pay .notice{border-left:0}
+.rn-points b::before,.rn-duo figcaption::before,.rn-album-view figcaption::before{background:#868a92}
+.rn-pl-bar i{background:var(--text)}
+#pay .chip.sale{border-color:var(--frame);color:var(--text)}
+.rn-beta{color:var(--dim);border-color:var(--frame)}
+/* 채팅 예시는 흰 창 카드로 */
+.rn-view.rn-chat{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.07)}
+.rn-chat-long{scrollbar-width:none;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent)}
+.rn-chat-long::-webkit-scrollbar{display:none}
+/* 추억앨범 탭도 연회색 판 · 잘리지 않게 */
+.rn-stage .rn-album-view{background:var(--pit);border-radius:20px;padding:28px;max-height:none!important;overflow:visible!important}
+/* 탭 바꿔도 아래가 덜 튀게: 그림 판 높이 묶기 */
+@media (min-width:721px){
+  .rn-stage>.rn-panel,.rn-stage>#p-live,.rn-stage>#album{min-height:640px}
+  .rn-stage .rn-view.rn-chat{max-height:480px}
+}
+@media (max-width:720px){
+  .rn-stage>.rn-panel,.rn-stage>#p-live{min-height:760px;align-content:start}
+  .rn-stage .rn-view.rn-chat{max-height:440px;overflow:auto}
+  .rn-chat-long{max-height:440px}
+  .rn-stage .rn-album-view{padding:20px}
+}
+@media (max-width:600px){.rn-board{border-radius:0}}
+/* 멈춤 단추: 창 머리 띠 안에 작게 */
+.rn-win-bar .rn-pause{min-height:28px;height:28px;align-self:center}
+.rn-win-bar .rn-pause::after{content:"";position:absolute;inset:-8px -4px}
+/* 검정 단추는 한 화면에 하나: 머리줄 받기 단추는 늘 선 단추 */
+body.rn-past-hero .rn-top .header-get{background:#fff;color:var(--text);box-shadow:inset 0 0 0 1px var(--frame)}
+/* 게임 꼬리표: 점 없이 줄바꿈 */
+.rn-chips{display:flex;flex-wrap:wrap;gap:4px 14px}
+.rn-chips li+li::before{content:none}
+/* 태블릿 첫 화면 채팅 창 폭 */
+@media (min-width:721px) and (max-width:900px){.rn-hero-demo{max-width:none;width:100%}}
+/* 바닥 쪽 흰 칸·미색 칸 번갈아 */
+.rn-last{background:#fff}
+/* 로그인 창: 흰 머리 · 둥근 입력칸·단추 */
+body.rn .sheet-head{background:#fff;color:var(--text);border-bottom:1px solid var(--line)}
+body.rn .btn{border-radius:12px}
+body.rn .sheet .input,body.rn #pay .input{border-radius:10px}
+body.rn .sheet .input:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(22,23,26,.14)}
+body.rn .sheet-head{--focus:#16171a}body.rn .sheet-head h2,body.rn .sheet-head button{color:var(--text)}
