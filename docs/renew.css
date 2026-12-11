@@ -524,3 +524,19 @@ body.rn .free-cta .bc-go{border-radius:var(--r);background:#111214}
 body.rn .free-cta:hover .bc-go{background:#000}
 /* 5. 휴대폰: 기능 탭 판 아래와 LIVE 칸 사이의 빈 띠 없애기(판이 화면 끝까지라 바로 이어 붙임) */
 @media (max-width:720px){#features{padding-bottom:0}.rn-board{border-bottom:0}}
+/* 10. 빨강 줄이기(지원 님 "빨간색이 많아서 들어오면 안 될 곳 같아") — 12월 무료 띠는 차분한 회색 판 + 초록 표 · 빨강은 첫 화면 큰 단추 하나만 */
+body.rn .free-strip{background:#24272c;color:#eceded;border-bottom:1px solid #33373e}
+body.rn .free-strip:hover{background:#2c3036}
+body.rn .free-strip .bs-tag{background:var(--sig);color:#0e1a12}
+body.rn .free-strip:focus-visible{outline-color:#eceded}
+body.rn .free-cta{background:#24272c;color:#eceded;box-shadow:inset 0 0 0 1px #3a3e46}
+body.rn .free-cta .bc-tag i{background:var(--sig);color:#0e1a12}
+body.rn .free-cta .bc-go{background:#eceded;color:#16181b}
+body.rn .free-cta:hover .bc-go{background:#fff}
+/* 11. 휴대폰 첫 화면 글 줄이기: 머리 표·설명 둘째 셋째 문장·머리줄 웹봇(아래 큰 단추와 같음) 숨김 */
+@media (max-width:720px){
+  .rn-onair{display:none}
+  .rn-lead-more{display:none}
+  .rn-webbot{display:none}
+  .rn-hero h1{margin-top:0}
+}
