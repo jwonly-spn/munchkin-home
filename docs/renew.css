@@ -544,3 +544,15 @@ body.rn .free-cta:hover .bc-go{background:#fff}
 @font-face{font-family:"MK Head";src:url("fonts/mk-head.woff2") format("woff2");font-weight:900;font-display:swap}
 body.rn h1,body.rn h2,body.rn h3{font-family:"MK Head",var(--body);font-weight:900}
 .rn-hero h1{letter-spacing:-.04em}
+/* 13. 다시 검토(12/11) 고침 */
+/* PC 머리줄 받기 단추: 첫 화면에선 테두리, 지나면 빨강 */
+.rn-top .header-get{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px #5a5f69;transition:background-color .2s,box-shadow .2s,transform .1s}
+body.rn-past-hero .rn-top .header-get{background:var(--live-btn);color:#fff;box-shadow:none}
+/* 신청곡 재생 바는 그림 — 누르는 단추처럼 안 보이게, 빨강은 빼고 */
+.rn-pl-ico{background:#2c3036;color:var(--sig)}
+.rn-pl-bar i{background:var(--sig)}
+.rn-pl-play{background:transparent;color:var(--mid);box-shadow:inset 0 0 0 1px #4a4f58}
+/* 기본 기능 설명 줄바꿈 */
+.rn-basic .rn-sub{text-wrap:balance}
+/* 휴대폰: 라이브콜 화면 사진은 위 영상과 같은 내용이라 숨김(LIVE 칸 줄이기) */
+@media (max-width:720px){.rn-way .rn-crop-b{display:none}}

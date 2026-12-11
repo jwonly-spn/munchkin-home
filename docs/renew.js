@@ -128,3 +128,11 @@
   if (wide.matches || want()) fold.open = true;
   window.addEventListener('hashchange', () => { if (want()) fold.open = true; });
 })();
+
+// 머리줄 [PC 먼치킨 받기]: 첫 화면에 같은 큰 단추가 보이는 동안은 테두리, 지나 내리면 빨강(빨간 주 단추는 한 화면에 하나만)
+(() => {
+  const hero = document.querySelector('.rn-hero');
+  if (!hero || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(([e]) => document.body.classList.toggle('rn-past-hero', !e.isIntersecting), { rootMargin: '-120px 0px 0px 0px' });
+  io.observe(hero);
+})();
