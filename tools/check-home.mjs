@@ -160,7 +160,7 @@ for (const f of ['bank', 'lottery', 'tax', 'chatbot', 'tools', 'moving']) {
   ok(terms.includes('1년 이용권과 계좌이체에는 정기결제가 없어요.'), '약관 14번: "1년 이용권과 계좌이체에는 정기결제가 없어요."');
   ok(terms.includes('<li>정기결제는 할부로 결제할 수 없어요.</li>'), '약관 14번: "정기결제는 할부로 결제할 수 없어요."');
   // 정기결제는 시작할 때 첫 달 값을 바로 결제(서버 sub-start start 'pay' — 동의 글 sub-2, 2026-12-11 검토) · 1/1 전이면 1/1 부터 30일
-  const FIRST = '정기결제를 시작할 때 첫 달 값', JAN = '1월 1일 전에 시작하면 이용 기간은 1월 1일부터 30일이에요.';
+  const FIRST = '정기결제를 시작할 때 첫 달 값', JAN = '2027년 1월 1일 전에 시작하면 이용 기간은 2027년 1월 1일부터 30일이에요.';
   ok(itemOf(terms, 'li', '결제 방법은 세 가지예요.').includes(FIRST) && itemOf(terms, 'li', '결제 방법은 세 가지예요.').includes(JAN), '약관 3번: 정기결제 첫 달은 시작할 때 바로 결제 · 1/1 전이면 1/1 부터 30일');
   ok(itemOf(terms, 'li', '오전 10시(한국 시각)').includes(FIRST) && itemOf(terms, 'li', '오전 10시(한국 시각)').includes(JAN), '약관 14번: 정기결제 첫 달은 시작할 때 바로 결제 · 1/1 전이면 1/1 부터 30일');
   ok(block(html, 'goods').includes(FIRST) && block(html, 'goods').includes(JAN), '첫 페이지 상품 안내(#goods) 정기결제 줄: 첫 달은 시작할 때 바로 결제 · 1/1 전이면 1/1 부터 30일');
