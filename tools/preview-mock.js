@@ -82,16 +82,16 @@ const legacy = kind === 'legacy';
 const card = legacy ? undefined : kind === 'cardoff' ? { show: false, canPay: false, mode: 'test', storeId: '', channelKey: '' }
   : { show: true, canPay: tester, mode: 'test', storeId: 'store-mock', channelKey: 'channel-key-mock' };
 // 자동 갱신 단추(서버 subFor): sub-off·그 밖의 종류는 subOn off 처럼 show 거짓
-const subCard = subKind ? { show: true, canPay: true, channelKey: 'channel-key-bill-mock', agreeVer: 'sub-1', months: [1] } : { show: false, canPay: false, channelKey: '', agreeVer: 'sub-1', months: [1] };
+const subCard = subKind ? { show: true, canPay: true, channelKey: 'channel-key-bill-mock', agreeVer: 'sub-2', months: [1] } : { show: false, canPay: false, channelKey: '', agreeVer: 'sub-2', months: [1] };
 const PRICE = { munchkin: 3000, album: 3000, bundle: 5000 }, YEAR = { munchkin: 30000, album: 30000, bundle: 50000 };
 const PRODUCTS = { munchkin: ['munchkin'], album: ['album'], bundle: ['munchkin', 'album'] };
-const SUB_ON = '자동 갱신이 이미 켜져 있어요. 내 정보 › 이용권에서 바꿀 수 있어요.';
-const SUB_CHECKING = '앞에서 켠 자동 갱신의 결제를 확인하고 있어요. 잠시 뒤 다시 해 주세요.';
+const SUB_ON = '정기결제가 이미 켜져 있어요. 내 정보 › 이용권에서 바꿀 수 있어요.';
+const SUB_CHECKING = '앞에서 시작한 정기결제의 결제를 확인하고 있어요. 잠시 뒤 다시 해 주세요.';
 const SUB_NO_PERIOD = '지금 쓰는 이용권이 없어요. 결제하면서 켜 주세요.';
 const SUB_KEY_BAD = '카드 등록을 확인하지 못했어요. 다시 등록해 주세요.';
-const SUB_ENDED = '이미 끝난 자동 갱신이에요. 새로 켜 주세요.';
+const SUB_ENDED = '이미 끝난 정기결제예요. 새로 켜 주세요.';
 const SUB_FIRST_FAIL = '카드 결제가 되지 않았어요. 다른 카드로 다시 켜 주세요.';
-const SUB_NOT_FOUND = '자동 갱신을 찾을 수 없어요.';
+const SUB_NOT_FOUND = '정기결제를 찾을 수 없어요.';
 const SUB_BUSY = '지금 자동 결제 중이에요. 1분 뒤 다시 해 주세요.';
 // 서버 subOut 과 같은 칸(비밀 칸 없음)
 const subOut = (s) => ({ id: s.id, plan: s.plan, months: s.months, amount: s.amount, charge: Math.min(s.amount, s.months === 12 ? YEAR[s.plan] : PRICE[s.plan] * s.months), state: s.state,
@@ -100,9 +100,9 @@ const subOut = (s) => ({ id: s.id, plan: s.plan, months: s.months, amount: s.amo
 const entsNow = () => ({ ...st.ents, ...(st.albums[0] ? { album: st.albums[0].paidUntil } : {}) });
 // 서버 subPick 과 같은 셈: pay = 결제 뒤 가장 먼저 끝나는 날의 3일 전 10시 · key = 지금 끝나는 날의 3일 전 10시(지났으면 지금)
 function subPick(b) {
-  if (!PRODUCTS[b.plan]) return { error: '자동 갱신할 이용권을 골라 주세요.' };
+  if (!PRODUCTS[b.plan]) return { error: '정기결제할 이용권을 골라 주세요.' };
   if (![1, 12].includes(Number(b.months))) return { error: '기간을 골라 주세요.' };
-  if (Number(b.months) !== 1) return { error: '자동 갱신은 1개월 이용권에서만 켤 수 있어요. 1년 이용권은 한 번만 결제해요.' };   // 2026-12-09 KG 검수 — 서버 SUB_MONTHS [1]
+  if (Number(b.months) !== 1) return { error: '정기결제는 1개월 이용권에서만 할 수 있어요. 1년 이용권은 한 번만 결제해요.' };   // 2026-12-09 KG 검수 — 서버 SUB_MONTHS [1]
   if (b.start !== 'pay' && b.start !== 'key') return { error: '요청 모양이 올바르지 않아요.' };
   const months = Number(b.months), ents = entsNow(), products = PRODUCTS[b.plan];
   const amount = months === 12 ? YEAR[b.plan] : PRICE[b.plan] * months, t = Date.now();
@@ -115,7 +115,7 @@ function subPick(b) {
   return { plan: b.plan, months, amount, start: 'key', end, nextAt, soon: nextAt <= t, none: end <= t || (withAlbum && !st.albums.length), album: withAlbum ? st.albums[0]?.id || null : null };
 }
 // 카드 등록 창 값(서버 subIssue 와 같은 모양 — customerId 는 화면이 customer 안에 넣는다)
-const issueOf = (s, amount) => ({ storeId: 'store-mock', channelKey: subCard.channelKey, billingKeyMethod: 'CARD', issueId: s.issueId, issueName: `${PLAN[s.plan]} 이용권 ${s.months === 12 ? '1년' : s.months + '개월'} 자동 갱신`,
+const issueOf = (s, amount) => ({ storeId: 'store-mock', channelKey: subCard.channelKey, billingKeyMethod: 'CARD', issueId: s.issueId, issueName: `${PLAN[s.plan]} 이용권 ${s.months === 12 ? '1년' : s.months + '개월'} 정기결제`,
   displayAmount: amount, currency: 'KRW', redirectUrl: location.origin + '/album/?sub=' + s.id, offerPeriod: { interval: s.months === 12 ? '1y' : '1m' }, customerId: st.me.id });
 const PAID_FROM = Date.parse('2027-01-01T00:00:00+09:00');
 // 12월 무료 추억앨범(2026-12-09 서버 v22 freeAlbum): 1/1 전이면 누구나 amb-album 으로 돈 없이 하나 · ?mock=nofree 는 1/1 뒤처럼(무료 칸 없음)
@@ -157,7 +157,7 @@ window.fetch = async (url, init = {}) => {
       bank: { bank: '토스뱅크', number: '1000-0000-0000', holder: '뉴비랩' }, prices: { munchkin: 3000, album: 3000, bundle: 5000 }, year: { munchkin: 30000, album: 30000, bundle: 50000 }, months: [1, 12],
       addons: {}, ents: { munchkin: FAR, album: FAR }, owns: st.albums.map((a) => a.id), albums: st.albums, orders: st.orders, admin: false, ambassador: true,
       // 엠베서더는 자동 갱신을 켜는 단추가 없다(서버 info 와 같은 모양 — 2026-12-07 main 합침)
-      card: card && { ...card, sub: { show: false, canPay: false, channelKey: '', agreeVer: 'sub-1', months: [1] } }, subs: st.subs.map(subOut) });
+      card: card && { ...card, sub: { show: false, canPay: false, channelKey: '', agreeVer: 'sub-2', months: [1] } }, subs: st.subs.map(subOut) });
     if (b.action === 'amb-album') {
       if (!amb && !freeAlbum) return reply({ ok: false, error: '추억앨범 무료 만들기는 12월 31일까지였어요. 이용권을 신청하면 앨범을 만들 수 있어요.' }, 403);
       if (st.albums.length) return reply({ ok: false, error: '이미 추억앨범이 있어요. 내 정보에서 볼 수 있어요.' }, 400);
@@ -223,11 +223,11 @@ window.fetch = async (url, init = {}) => {
         return reply({ ok: true, amount: r.amount, nextAt: r.nextAt, end: r.end, soon: r.soon });
       }
       case 'sub-start': {
-        if (amb) return reply({ ok: false, error: '엠베서더는 이용권이 무료라 자동 갱신을 켤 필요가 없어요.' }, 400);   // 서버와 같음(2026-12-07 main 합침)
+        if (amb) return reply({ ok: false, error: '엠베서더는 이용권이 무료라 정기결제가 필요 없어요.' }, 400);   // 서버와 같음(2026-12-07 main 합침)
         if (!subCard.canPay) return reply({ ok: false, error: '카드 결제는 KG이니시스 심사가 끝나면 열려요. 지금은 계좌이체로 결제할 수 있어요.' }, 403);
-        if (b.agree !== true) return reply({ ok: false, error: '자동 갱신 안내를 읽고 동의해 주세요.' }, 400);
+        if (b.agree !== true) return reply({ ok: false, error: '정기결제 안내를 읽고 동의해 주세요.' }, 400);
         if (typeof b.agreeVer !== 'string' || !b.agreeVer) return reply({ ok: false, error: '화면을 새로 고친 뒤 다시 해 주세요.' }, 409);
-        if (b.agreeVer !== 'sub-1') return reply({ ok: false, error: '안내 글이 바뀌었어요. 다시 읽고 켜 주세요.' }, 409);
+        if (b.agreeVer !== 'sub-2') return reply({ ok: false, error: '안내 글이 바뀌었어요. 다시 읽고 켜 주세요.' }, 409);
         const r = subPick(b);
         if (r.error) return reply({ ok: false, error: r.error }, 400);
         if (st.subs.some((x) => x.state === 'active' || x.state === 'failing')) return reply({ ok: false, error: SUB_ON }, 409);
@@ -281,7 +281,7 @@ window.fetch = async (url, init = {}) => {
       case 'sub-card': {
         const s = st.subs.find((x) => x.id === b.id);
         if (!s) return reply({ ok: false, error: SUB_NOT_FOUND }, 404);
-        if (amb) return reply({ ok: false, error: '엠베서더는 이용권이 무료라 자동 갱신을 켤 필요가 없어요.' }, 400);   // 서버와 같음(2026-12-07 main 합침)
+        if (amb) return reply({ ok: false, error: '엠베서더는 이용권이 무료라 정기결제가 필요 없어요.' }, 400);   // 서버와 같음(2026-12-07 main 합침)
         if (s.state === 'ready') return reply({ ok: false, error: SUB_CHECKING }, 409);
         if (s.state !== 'active' && s.state !== 'failing') return reply({ ok: false, error: SUB_ENDED }, 409);
         s.issueId = 'mk-i' + rid(); save();

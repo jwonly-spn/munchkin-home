@@ -51,7 +51,7 @@ const SUB_PLANS = ['munchkin', 'album', 'bundle'];   // 정기결제(코드 이�
 //  코드·서버 이름(sub·renew·자동 갱신)은 그대로 둔다.
 // 동의 글 판(전체 검토 고침 8): 이 화면이 보여 주는 동의 글(subConsent) 판 — 서버 bakje-billing SUB_AGREE_VER 와 같은 글자. 동의 글을 고치면 같이 올린다
 //  (서버 판과 다르면 sub-start 가 409 — 이 화면이 본 글을 기록하게, info 값을 되돌려 보내지 않음)
-const SUB_AGREE_VER = 'sub-1';
+const SUB_AGREE_VER = 'sub-2';   // sub-2(2026-12-11 KG 2단계): 결제하며 시작하면 "첫 달 ○원이 지금 바로 결제돼요"·이용 기간을 밝힌 글
 const DAY = 86400000;
 const SUB_SOON = 7 * DAY;                            // 결제 7일 전 알림(설계안 — 그 안이면 "곧"·띠)
 const SUB_STOP = '카드 등록을 마치지 못했어요. 다시 해 주세요.';
@@ -739,7 +739,7 @@ const STEPS = {
     if (!x.seg) S.subAgree = false;   // 창을 새로 열면 동의 체크는 꺼짐(이용권 종류만 바꿔 다시 그릴 때는 그대로)
     const agree = subAgreeBox('sub-agree-r', 'renew-terms', qKey);
     const btn = h('button', { class: 'btn main block big', type: 'submit', text: '정기결제 켜기', disabled: true, 'aria-describedby': 'renew-terms' });
-    const draw = () => { const q = S.subQ[qKey]; terms.replaceChildren(subQuoteView(q, months)); if (!btn.dataset.busy) btn.disabled = !q?.amount || !S.subAgree; };
+    const draw = () => { const q = S.subQ[qKey]; terms.replaceChildren(subQuoteView(q)); if (!btn.dataset.busy) btn.disabled = !q?.amount || !S.subAgree; };
     agree.box.addEventListener('change', () => { S.subAgree = agree.box.checked; say(st, ''); draw(); });
     const again = (patch, seg) => openSheet('renew-on', { plan, months, album, ...patch, seg });
     const segs = [
@@ -1536,15 +1536,35 @@ async function payReturn(p) {
 }
 
 // ---------- 카드 정기결제(코드 이름 자동 갱신·sub — 포트원 V2 빌링키 → KG이니시스 카드 등록 창) ----------
-// 정기결제 동의 글(설계안 9-2 — 금액·다음 결제일은 서버 sub-quote 값). 다음 결제가 7일 안이면(미리 알릴 수 없음) "곧(○월 ○일)"
-//  2026-12-11: 화면 이름만 "자동 갱신" → "정기결제"(뜻·금액·주기·끄는 법은 그대로 — 동의 글 판 SUB_AGREE_VER 'sub-1' 그대로, 서버 판과 같아야 함)
-function subConsent(q, months) {
+// 정기결제 동의 글(설계안 9-2 — 금액·다음 결제일·끝은 서버 sub-quote 값). 다음 결제가 7일 안이면(미리 알릴 수 없음) "곧(○월 ○일)"
+//  판 sub-2(2026-12-11 KG 2단계 — 서버 SUB_AGREE_VER 와 같아야 함): q.start 가
+//   pay(결제하며 시작 — sub-start 가 카드 등록 직후 첫 달을 바로 결제) → "첫 달 ○원이 지금 바로 결제돼요" · 이용 기간 · 그 뒤 매월 자동 결제
+//   key(내 정보 [정기결제 켜기] — 지금 결제 없음) → "지금은 결제하지 않아요." + 예전 글
+function subConsent(q) {
   const soon = q.soon === true || q.nextAt - serverNow() < SUB_SOON;
+  const next = h('li', null, '다음 결제: ', soon ? h('b', { text: `곧(${monthDay(q.nextAt)})` }) : [h('b', { text: monthDay(q.nextAt, true) }), ' · 결제 7일 전에 알려 드려요.']);
+  const tail = [h('li', { text: '내 정보 › 이용권 › [정기결제 끄기]로 언제든 끌 수 있고, 끄면 남은 기간은 그대로 써요.' }),
+    h('li', { text: '가격이 오르면 30일 전에 알려 드리고, 동의하지 않으면 정기결제가 멈춰요.' })];
+  if (q.start === 'pay') return h('ul', { class: 'hint stack sub-consent' },
+    h('li', null, '카드를 등록하면 첫 달 ', h('b', { text: won(q.amount) }), '이 지금 바로 결제돼요.'),
+    h('li', null, '이용 기간: ', h('b', { text: subPeriodText(q, S.info?.ents) })),
+    h('li', null, '그 뒤로는 이용 기간이 끝나기 3일 전에 이 카드로 ', h('b', { text: won(q.amount) }), '을 1개월(30일)마다 자동 결제해요.'),
+    next, ...tail);
   return h('ul', { class: 'hint stack sub-consent' },
+    h('li', { text: '지금은 결제하지 않아요.' }),
     h('li', null, '정기결제를 시작하면 이용 기간이 끝나기 3일 전에 이 카드로 ', h('b', { text: won(q.amount) }), '을 1개월(30일)마다 저절로 결제해요.'),
-    h('li', null, '다음 결제: ', soon ? h('b', { text: `곧(${monthDay(q.nextAt)})` }) : [h('b', { text: monthDay(q.nextAt, true) }), ' · 결제 7일 전에 알려 드려요.']),
-    h('li', { text: '내 정보 › 이용권 › [정기결제 끄기]로 언제든 끌 수 있고, 끄면 남은 기간은 그대로 써요.' }),
-    h('li', { text: '가격이 오르면 30일 전에 알려 드리고, 동의하지 않으면 정기결제가 멈춰요.' }));
+    next, ...tail);
+}
+// 첫 달 이용 기간(동의 글 sub-2): 서버 sub-quote 의 end(첫 달을 결제한 뒤 가장 먼저 끝나는 때)에서 30일 앞이 시작 — 서버 셈
+//  (제품마다 max(지금, 지금 끝, 1/1) + 30일)과 같다. 묶음(PRO)처럼 제품마다 지금 끝나는 날이 달라 시작을 확실히 모르면 끝날만("~ ○월 ○일까지").
+const SUB_PRODUCTS = { munchkin: ['munchkin'], album: ['album'], bundle: ['munchkin', 'album'] };
+const kstDayNo = (ms) => Math.floor((Number(ms) + 9 * 3600000) / DAY);
+function subPeriodText(q, ents) {
+  const last = Number(q.end) - 1, start = Number(q.end) - 30 * DAY;
+  const sure = (SUB_PRODUCTS[q.plan] || []).every((p) => kstDayNo(Math.max(start, Number(ents?.[p]) || 0)) === kstDayNo(start));
+  if (!sure) return `~ ${monthDay(last, true)}까지`;
+  const sameYear = new Date(start + 9 * 3600000).getUTCFullYear() === new Date(last + 9 * 3600000).getUTCFullYear();
+  return `${monthDay(start, true)} ~ ${monthDay(last, !sameYear)} (30일)`;
 }
 // sub-quote(값 보기 — 아무것도 바꾸지 않음)를 한 번 묻고 답을 S.subQ 에 둔다 → 그린 칸(subDraw)을 다시 그림
 const subQuoting = new Set();
@@ -1553,11 +1573,11 @@ function loadQuote(k, body) {
   if (subQuoting.has(k)) return;
   subQuoting.add(k); S.subQ[k] = null;
   billCall('sub-quote', body)
-    .then((r) => { S.subQ[k] = { amount: r.amount, nextAt: r.nextAt, soon: r.soon === true, start: body.start }; })
+    .then((r) => { S.subQ[k] = { amount: r.amount, nextAt: r.nextAt, end: r.end, soon: r.soon === true, start: body.start, plan: body.plan }; })
     .catch((e) => { S.subQ[k] = { error: e.message }; })
     .finally(() => { subQuoting.delete(k); subDraw?.(); });
 }
-const subQuoteView = (q, months) => (q?.amount ? subConsent(q, months) : q?.error ? h('p', { class: 'status bad', text: q.error }) : h('p', { class: 'status', text: '불러오는 중이에요…' }));
+const subQuoteView = (q) => (q?.amount ? subConsent(q) : q?.error ? h('p', { class: 'status bad', text: q.error }) : h('p', { class: 'status', text: '불러오는 중이에요…' }));
 // 정기결제 (필수) 동의 체크 글(2026-12-11 KG 카드 심사) — 결제 칸(subActions)과 내 정보 [정기결제 켜기] 창이 같이 쓴다
 const SUB_AGREE_TEXT = '결제 금액, 결제 주기, 해지 방법을 확인했으며 매월 자동결제에 동의합니다.';
 const SUB_CLOSED = '정기결제는 KG이니시스 카드 심사가 끝나면 열려요.';
@@ -1569,19 +1589,20 @@ function subAgreeBox(id, terms, qKey) {
   return { box, el: h('label', { class: 'check sub-agree', for: id }, box, h('span', null, SUB_AGREE_TEXT + ' ', h('em', { text: '(필수)' }))) };
 }
 // 결제 방법 "1개월 정기결제"의 결제 칸(2026-12-11 KG 카드 심사 — 1회 결제와 길을 나눔, 예전 결제 칸 안 자동 갱신 체크 상자 subChoice 를 대신함):
-//  카드만(계좌이체 없음) · 금액 + "매월 자동결제" · 결제하는 분 · 동의 글(서버 sub-quote 값) · (필수) 동의 체크 → [카드 등록하고 정기결제 시작]
+//  카드만(계좌이체 없음) · 금액 + "매월 자동결제 (첫 달은 오늘 결제)" · 결제하는 분 · 동의 글(서버 sub-quote 값 — 판 sub-2) · (필수) 동의 체크 → [카드 등록하고 ○원 결제 · 정기결제 시작]
 //  (체크하고 동의 글을 받은 뒤에만 눌림) → subWithCard(sub-start start 'pay'·agree·agreeVer → KG 카드 등록 창 → sub-key 첫 결제).
 //  엠베서더 · 이미 정기결제 중 · 단추가 닫힘(subCanPay 아님 — 심사 전·보통 계정)이면 안내만(닫힘이면 꺼진 단추도 보임).
 //  body = 서버에 보낼 신청 내용(months 1) · ready = 지금 신청할 수 있나 · key = 칸 이름을 나누는 글자
 function subActions({ amount, body, ready, notReady, key }) {
   orderReady = ready; orderBtnRef = null; payBtnRef = null; subReady = () => true; subDraw = null;
-  const lead = h('p', { class: 'sub-lead' }, h('b', { text: won(amount) }), h('span', { text: ' · 매월 자동결제' }));
+  const lead = h('p', { class: 'sub-lead' }, h('b', { text: won(amount) }), h('span', { text: ' · 매월 자동결제 (첫 달은 오늘 결제)' }));
+  const btnText = `카드 등록하고 ${won(amount)} 결제 · 정기결제 시작`;
   if (isAmb()) return [lead, h('p', { class: 'notice', text: '엠베서더는 무료라 정기결제가 필요 없어요.' })];
   if (subNow(S.info)) return [lead, h('p', { class: 'notice' }, brLines('정기결제 중이에요. 내 정보에서 끌 수 있어요.')),
     h('button', { class: 'btn line block', type: 'button', text: '내 정보 보기', onclick: () => go('me') })];
   const how = h('p', { class: 'hint' }, brLines('정기결제는 카드로만 해요. 계좌이체는 1회 결제(1개월 이용권·1년 이용권)에서 할 수 있어요.'));
   if (!subCanPay()) return [lead,
-    h('button', { class: 'btn line block', type: 'button', text: '카드 등록하고 정기결제 시작', disabled: true, 'aria-describedby': 'sub-closed-' + key }),
+    h('button', { class: 'btn line block', type: 'button', text: btnText, disabled: true, 'aria-describedby': 'sub-closed-' + key }),
     h('p', { class: 'hint', id: 'sub-closed-' + key, text: SUB_CLOSED }), how];
   const st = statusEl();
   const payer = payerBox(key, st, true);
@@ -1591,10 +1612,10 @@ function subActions({ amount, body, ready, notReady, key }) {
   const tid = 'sub-terms-' + key;
   const terms = h('div', { id: tid, 'aria-live': 'polite' });
   const agree = subAgreeBox('sub-agree-' + key, tid, qKey);
-  const btn = h('button', { class: 'btn main block big', type: 'submit', text: '카드 등록하고 정기결제 시작', disabled: true });
+  const btn = h('button', { class: 'btn main block big', type: 'submit', text: btnText, disabled: true });
   payBtnRef = btn;
   subReady = () => S.subAgree && Boolean(S.subQ[qKey]?.amount);
-  const draw = () => { terms.replaceChildren(subQuoteView(S.subQ[qKey], 1)); if (terms.isConnected) refreshOrderBtn(); };
+  const draw = () => { terms.replaceChildren(subQuoteView(S.subQ[qKey])); if (terms.isConnected) refreshOrderBtn(); };
   agree.box.addEventListener('change', () => { S.subAgree = agree.box.checked; S.subNote = null; say(st, ''); refreshOrderBtn(); });
   subDraw = draw;
   if (!S.subQ[qKey] && !subQuoting.has(qKey)) loadQuote(qKey, qBody);
@@ -1897,7 +1918,10 @@ const sale = (n) => (n > 0 ? [' ', h('span', { class: 'chip sale', text: `${n}% 
 const WAYS = [['once', '1개월 이용권', '1회 결제'], ['sub', '1개월 정기결제', '매월 자동결제'], ['year', '1년 이용권', '1회 결제']];
 const WAY_NAME = Object.fromEntries(WAYS.map(([v, name]) => [v, name]));
 const wayOf = (d) => (d.months === 12 ? 'year' : d.sub ? 'sub' : 'once');
-const setWay = (d, w) => { d.months = w === 'year' ? 12 : 1; d.sub = w === 'sub'; };
+// 결제 방법을 바꾸면 정기결제 (필수) 동의 체크는 꺼진다(다시 고르면 다시 읽고 체크 — 2026-12-11 검토)
+const setWay = (d, w) => { if (wayOf(d) !== w) S.subAgree = false; d.months = w === 'year' ? 12 : 1; d.sub = w === 'sub'; };
+// "1개월 정기결제" 안내(첫 달은 시작할 때 바로 결제 — 동의 글 sub-2 와 같은 뜻 · 약관 3번·14번 · 첫 페이지 상품 안내와 같은 글)
+const SUB_WAY_NOTE = '1개월 정기결제는 카드로 매월 자동결제돼요. 정기결제를 시작할 때 첫 달 값이 바로 결제되고, 그 뒤로는 이용 기간이 끝나기 3일 전에 다음 한 달 값이 결제돼요. 1월 1일 전에 시작하면 이용 기간은 1월 1일부터 30일이에요. 내 정보 › 이용권 › [정기결제 끄기]로 언제든 끌 수 있어요.';
 // 고르기 단추 셋(1년 단추 옆 할인 표시는 yearChip) — 고르면 그 칸(anchor)이 제자리에 있게(pickKeep)
 function waySeg(d, anchor, yearChip) {
   const seg = segOf(WAYS.map(([v, name, how]) => [v, [h('span', { class: 'way-name' }, name, v === 'year' ? yearChip : null), ' ', h('span', { class: 'way-how', text: how })]]),
@@ -1908,7 +1932,7 @@ function waySeg(d, anchor, yearChip) {
 // 고른 결제 방법 안내(고르기 바로 아래)
 const wayNote = (way) => h('p', { class: 'once-note' }, brLines(way === 'year'
   ? '1년 이용권은 한 번만 결제하는 1회 결제예요. 12개월(360일) 동안 쓰고, 자동으로 연장되거나 다시 결제되지 않아요.'
-  : way === 'sub' ? '1개월 정기결제는 카드로 매월 자동결제돼요. 이용 기간이 끝나기 3일 전에 다음 한 달 값이 결제돼요. 내 정보 › 이용권 › [정기결제 끄기]로 언제든 끌 수 있어요.'
+  : way === 'sub' ? SUB_WAY_NOTE
     : '1개월 이용권은 한 번만 결제하는 1회 결제예요. 30일 뒤 끝나고, 자동으로 다시 결제되지 않아요.'));
 // 지금 고른 것이 정기결제 길인가: 결제 방법 "1개월 정기결제" · 정기결제 이용권(더하기 add-* 는 1회 결제만)
 const subPicked = (d, m) => !m.quote && d.months === 1 && d.sub === true && SUB_PLANS.includes(d.plan);
@@ -2489,7 +2513,7 @@ function priceTable(src) {
     const sub = subPicked(d, m);
     const args = { amount: m.amount, body: () => ({ plan: 'munchkin', months: d.months }), ready: () => m.amount > 0, notReady: () => Error('신청 내용을 다시 봐 주세요.'), wantAlbum: false, key: 'h' };
     out.push(h('article', { class: 'card pt-pay', id: 'pt-pay' },
-      h('h3', { tabindex: '-1', text: `${PLAN_NAME.munchkin} · ${WAY_NAME[way]} ${won(m.amount)}` }),
+      h('h3', { tabindex: '-1', text: `${PLAN_NAME.munchkin} · ${WAY_NAME[way]}${sub ? '' : ' ' + won(m.amount)}` }),   // 정기결제면 금액은 아래 한 줄(subActions)에만
       S.payNote ? h('p', { class: 'status' + (S.payNote.bad ? ' bad' : ''), role: 'status', text: S.payNote.text }) : null,
       sub ? subActions(args) : payActions(args)));
     setTimeout(refreshOrderBtn, 0);
