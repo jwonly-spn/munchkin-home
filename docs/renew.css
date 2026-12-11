@@ -913,3 +913,12 @@ body.rn .sheet-head{--focus:#16171a}body.rn .sheet-head h2,body.rn .sheet-head b
   .rn-hero-demo{margin-top:80px}
 }
 .rn-logo img{border-radius:0}
+/* 12/12 검토 고침 — 태블릿 박제 설명 줄 왼쪽 맞춤 · 휴대폰 첫 채팅 맨 위가 잘려 보이지 않게 더 길게 흐림 · 머리줄 모바일 단추 그림 검정 · 바닥글 로고 · 휴대폰 영상 아래 제목 간격 */
+@media (min-width:721px) and (max-width:900px){.rn-live .rn-shots-cap{margin-left:0}}
+@media (max-width:720px){
+  .rn-feed{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 70px,#000 200px);mask-image:linear-gradient(to bottom,transparent 0,transparent 70px,#000 200px)}
+  .rn-drag-copy{margin-top:28px}
+}
+.rn-top .rn-webbot .ico{color:var(--text)}
+.site-footer .brand{display:inline-flex;align-items:center;gap:8px}
+.site-footer .brand img{border-radius:0}
