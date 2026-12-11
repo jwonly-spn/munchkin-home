@@ -1,3 +1,4 @@
+import {canAsk, chooseSupport} from './support-choice.js';
 // 송출 창 › 방송 준비 아래 "문제 보고 파일 만들기"(2026-10-11 송출 안정성 점검): 진단 기록을 zip 한 파일로 바탕화면에 만든다(본체 desktop/problem-report.cjs).
 // 방송 관리 창(먼치킨 봇 프로그램) ⋯ 메뉴의 같은 단추(2026-10-20, 1.0.0 준비 W4): 봇 쪽 진단 기록(엔진·본체 오류·송출 연결)으로 만든다.
 // 청취자 닉네임·채팅·로그인 정보는 넣지 않는다. 먼치킨 프로그램 밖(브라우저)에서는 칸·단추를 숨긴다.
@@ -38,11 +39,9 @@ if (menuButton) {
 }
 
 // 상담원에게 문의(2026-10-26): 방송 관리 머리줄 "문의하기"·송출 문제 보고 칸의 단추. 본체가 상담원 챗봇의 디스코드 프로필을 연다(주소는 본체에 고정).
-const askSupport = typeof window.studioWindow?.openSupport === 'function';
+//  2026-12-12: 누르면 먼저 고르기 창(support-choice.js) — [디스코드로 문의] / [카카오톡으로 문의].
+const askSupport = canAsk(window);
 for (const ask of document.querySelectorAll('[data-support-open]')) {
   ask.hidden = !askSupport;
-  if (askSupport) ask.addEventListener('click', async () => {
-    try { await window.studioWindow.openSupport(); notify('디스코드에서 먼치킨 챗봇 프로필이 열려요. "메시지 보내기"를 눌러 편하게 물어봐 주세요.'); }
-    catch { notify('디스코드를 열지 못했어요. 먼치킨 디스코드에서 "먼치킨 챗봇"에게 메시지를 보내 주세요.'); }
-  });
+  if (askSupport) ask.addEventListener('click', () => chooseSupport({notify}));
 }

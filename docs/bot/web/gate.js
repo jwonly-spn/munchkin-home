@@ -7,6 +7,8 @@
 import * as F from './gate-flow.js';
 import {managerHow, BOT_NAME_DEFAULT} from '../manager-note.js';
 import {makeImport} from './web-import.js';
+// 문의 고르기 창(2026-12-12 — 디스코드 / 카카오톡. 주소는 web-bridge.js 가 쥔다)
+import {chooseSupport} from '../support-choice.js';
 
 // 먼치킨.com 로그인 서버(만들기 도구가 자리표를 바꿈 — 미리 보기는 가짜) · 공개 키(album.js 와 같은 값)
 const BAKJE = 'https://aksegkhhugqvvaidgvro.supabase.co/functions/v1/bakje/';
@@ -18,7 +20,6 @@ const RECORDS_KEY = 'mk_bot_records_skip'; // 이 기기에서 PC 기록 옮기�
 const KAKAO_AT = 'mk_bot_kakao_at';        // [카카오로 로그인]을 누른 때 — 이 표시 없이 온 #bjlogin=… (남이 보낸 링크)은 받지 않는다
 const SPOON_AT = 'mk_bot_spoon_at';        // [스푼 연결하기]로 스푼 동의에 간 때(web-bridge.js 가 적음) — 돌아오면 "연결됨"을 기다린다
 const LOGOUT_AT = 'mk_bot_logout';         // 관리 화면 [로그아웃]을 누른 때(이 탭 — web-bridge.js 가 적음)
-const SUPPORT = 'https://discord.com/users/1564079916385964082';
 const HOME_TIP = '브라우저 메뉴에서 ‘홈 화면에 추가’를 누르면 앱처럼 바로 열 수 있어요.';
 const FAIL = '잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.';
 
@@ -424,7 +425,7 @@ function troubleView() {
     note(),
     relogin ? button('다시 로그인하기', () => void busy(async () => { await logout(); decide(); })) : null,
     button('다시 해 보기', () => void busy(refresh), relogin ? 'g-btn line' : 'g-btn'),
-    h('a', {class: 'g-link', href: SUPPORT, target: '_blank', rel: 'noopener noreferrer'}, '문의하기')
+    button('문의하기', () => void chooseSupport({notify: (m) => say(m)}), 'g-link')
   ];
 }
 

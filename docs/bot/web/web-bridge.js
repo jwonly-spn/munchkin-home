@@ -13,6 +13,11 @@
   var LIGHT = {viewerFps: 5, autoCapture: 'off', captureFps: null, effects: false, supertonic: false, bossAutoplay: false, boardMs: 2000, donationCard: false, suggestSingle: false};
   // 고정 주소(app/desktop/main.cjs FIXED_LINKS 와 같은 3개) — 화면이 다른 주소를 넘기지 못한다
   var LINKS = {'': 'https://discord.gg/XjfyZDfBtW', support: 'https://discord.com/users/1564079916385964082', kiugi: 'https://xn--ok0bp87bn6g.com/'};
+  // 카카오톡 채널 채팅(2026-12-12 문의 고르기 창 — app/public/support-choice.js): 만들기 도구가 app/desktop/support-config.json 에서 "https://pf.kakao.com/_xxxx/chat" 으로 바꿔 넣는다.
+  //  비어 있거나 자리표 그대로(미리 보기)면 카카오톡 칸은 "준비 중". 휴대폰은 카카오 연결 페이지가 카카오톡 앱 채팅방을 바로 연다.
+  var KAKAO = 'https://pf.kakao.com/_hxivxmX/chat';
+  var KAKAO_OK = /^https:\/\/pf\.kakao\.com\/_[A-Za-z0-9]{2,20}\/chat$/.test(KAKAO);
+  var KAKAO_WAIT_TEXT = '카카오톡 문의는 아직 준비 중이에요.';
   var WEB_GO = ['apply', 'me', 'find', 'beta'];
   // 먼치킨.com 로그인 서버(만들기 도구가 자리표를 바꿈 — 미리 보기는 가짜) · 이용권 서버는 그 옆 bakje-billing · 공개 키(album.js 와 같은 값)
   var BAKJE = 'https://aksegkhhugqvvaidgvro.supabase.co/functions/v1/bakje/';
@@ -162,6 +167,8 @@
     windowHidden: function () { return Promise.resolve(Boolean(root.document && root.document.hidden)); },
     openDiscord: function () { return openTab(LINKS['']); },
     openSupport: function () { return openTab(LINKS.support); },
-    openKiugi: function () { return openTab(LINKS.kiugi); }
+    openKiugi: function () { return openTab(LINKS.kiugi); },
+    openKakao: function () { return KAKAO_OK ? openTab(KAKAO) : Promise.reject(Error(KAKAO_WAIT_TEXT)); },
+    kakaoReady: function () { return Promise.resolve(KAKAO_OK); }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

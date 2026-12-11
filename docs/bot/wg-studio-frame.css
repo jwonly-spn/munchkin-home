@@ -428,21 +428,27 @@ body[data-program=studio] .wg-vbar-menu[hidden]{display:none}
 body[data-program=studio] .wg-vbar-item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:36px;margin:0;padding:0 10px;border:0;border-radius:var(--wg-r-s);background:transparent;color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:500;text-align:left;white-space:nowrap;box-shadow:none}
 body[data-program=studio] .wg-vbar-item:hover,body[data-program=studio] .wg-vbar-item:focus-visible{background:var(--wg-wall)}
 body[data-program=studio] .wg-vbar-item-on{display:none}
-/* 계정 묶음: 호박 바탕 한 덩어리 — 세모 그림 + "봇 계정 로그인 금지" + [로그아웃] */
-body[data-program=studio] .viewer-bar .viewer-bar-group.wg-vbar-acct{gap:2px;height:32px;margin-left:auto;padding:0 0 0 8px;border-radius:var(--wg-r-s);background:var(--wg-warn-soft)}
-body[data-program=studio] .viewer-bar .viewer-login-note{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:var(--wg-t-xs);font-weight:650;line-height:1;color:var(--wg-warn)}
-body[data-program=studio] .viewer-bar .viewer-login-note .dock-icon{flex:none;width:16px;height:16px}
+/* 계정 묶음(2026-12-12 A안 — 예전 호박색 "봇 계정 로그인 금지"): 회색 한 덩어리 — 사람 그림 + "시청 계정 이름" + [로그아웃].
+   송출 계정과 같은 계정일 때만 호박색(data-tone=warn — 그때 휴대폰 아래 띠도 뜬다) */
+body[data-program=studio] .viewer-bar .viewer-bar-group.wg-vbar-acct{gap:2px;height:32px;margin-left:auto;padding:0 0 0 10px;border-radius:var(--wg-r-s);background:var(--wg-wall)}
+body[data-program=studio] .viewer-bar .viewer-bar-group.wg-vbar-acct:has(.viewer-acct[data-tone=warn]){background:var(--wg-warn-soft)}
+body[data-program=studio] .viewer-bar .viewer-login-note{display:inline-flex;align-items:center;gap:6px;min-width:0;margin:0;font-size:var(--wg-t-xs);font-weight:500;line-height:1;color:var(--wg-ink);white-space:nowrap}
+body[data-program=studio] .viewer-bar .viewer-login-note .dock-icon{flex:none;width:16px;height:16px;color:var(--wg-ink-2)}
+body[data-program=studio] .viewer-bar .viewer-login-note .wg-vt-note-text{display:inline-flex;align-items:center;min-width:0}
+body[data-program=studio] .viewer-bar .viewer-login-note .wg-vt-note-pre{color:var(--wg-ink-2);white-space:pre}
+body[data-program=studio] .viewer-bar .viewer-login-note .va-name{max-width:11em;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+body[data-program=studio] .viewer-bar .viewer-login-note[data-tone=warn],body[data-program=studio] .viewer-bar .viewer-login-note[data-tone=warn] :is(.dock-icon,.wg-vt-note-pre){color:var(--wg-warn)}
 body[data-program=studio] .viewer-bar .viewer-logout,body[data-program=studio] .viewer-bar .viewer-logout .vt-now{color:var(--wg-ink);font-weight:550}
 body[data-program=studio] .viewer-bar .viewer-logout .dock-icon{color:var(--wg-ink)}
 body[data-program=studio] .viewer-bar .viewer-logout .vt-name{display:none}
-body[data-program=studio] .viewer-bar .viewer-logout:not(:disabled):hover{background:var(--wg-warn-edge);color:var(--wg-ink)}
+body[data-program=studio] .viewer-bar .viewer-logout:not(:disabled):hover{background:var(--wg-hair);color:var(--wg-ink)}
 /* 칸 끄기: 글 붙음 · 가는 테두리(빨간 위험 모양은 쓰지 않는다 — 끄면 알림에서 되돌릴 수 있다) */
 body[data-program=studio] .viewer-bar .viewer-bar-close{margin-left:6px;padding:0 8px 0 6px;border:0;color:var(--wg-ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--wg-hair-2)}
 body[data-program=studio] .viewer-bar .viewer-bar-close .dock-icon{color:var(--wg-ink)}
 body[data-program=studio] .viewer-bar .viewer-bar-close:not(:disabled):hover{background:var(--wg-wall);color:var(--wg-ink)}
 body[data-program=studio] .viewer-bar .viewer-bar-close .vt-label{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
 /* 줄이 넘치면 접는다 — 너비 숫자가 아니라 실제로 넘치는지 재서(wg-studio-mid.js fitViewerBar 가 .viewer-bar 에 data-fit 낱말을 차례로 붙인다. CSS 는 그 낱말만 본다).
-   차례: logout(로그아웃은 그림만) → note("로그인" 낱말을 뺀다) → view(켜고 끄기 셋 대신 [보기 ▾]) → slim(보기는 그림만 · 손잡이 숨김) → tight(봇 계정 주의는 세모 그림만 · 간격 좁게) → min(내 방송 · 새로고침도 [보기 ▾] 안의 대리 항목으로 — 좁은 창에서 따로 띄워 "붙이기" 글이 붙을 때).
+   차례: logout(로그아웃은 그림만) → note(계정 칸의 앞말 "시청 계정"을 뺀다 — 이름은 남는다) → view(켜고 끄기 셋 대신 [보기 ▾]) → slim(보기는 그림만 · 손잡이 숨김) → tight(계정 칸은 사람 그림만 — 이름은 풍선말에 · 간격 좁게) → min(내 방송 · 새로고침도 [보기 ▾] 안의 대리 항목으로 — 좁은 창에서 따로 띄워 "붙이기" 글이 붙을 때).
    상태 글이 길어져도("붙이기" · "아주 크게") 다음 단계로 접혀 "칸 끄기" 글은 늘 남는다. 읽는 이름 · 풍선말은 그대로 */
 body[data-program=studio] .viewer-bar[data-fit~=logout] .viewer-logout .vt-now{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body[data-program=studio] .viewer-bar[data-fit~=logout] .viewer-logout{width:32px;padding:0;justify-content:center}
@@ -459,6 +465,18 @@ body[data-program=studio] .viewer-bar[data-fit~=tight] .viewer-login-note{justif
 body[data-program=studio] .viewer-bar[data-fit~=tight] .wg-vt-note-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body[data-program=studio] .viewer-bar[data-fit~=tight] .viewer-bar-group.wg-vbar-acct{padding-left:0;gap:0}
 body[data-program=studio] .viewer-bar[data-fit~=tight] .viewer-bar-close{margin-left:2px;padding:0 6px 0 4px}
+/* 시청 계정 띠(2026-12-12 A안): 휴대폰 아래 · 도구 줄 위. 로그인 전(안내 — 회색) · 송출 계정과 같은 계정(경고 — 호박색 + [로그아웃])일 때만 보인다 */
+body[data-program=studio] .viewer-acct-strip{flex:none;display:flex;align-items:center;gap:10px;margin:0 12px 8px;padding:10px 12px;border-radius:12px;background:var(--wg-wall);color:var(--wg-ink);font-size:var(--wg-t-sm);line-height:1.45}
+body[data-program=studio] .viewer-acct-strip[hidden]{display:none}
+body[data-program=studio] .viewer-acct-strip .vas-icon{display:inline-flex;flex:none;color:var(--wg-ink-2)}
+body[data-program=studio] .viewer-acct-strip .vas-icon .dock-icon{width:18px;height:18px}
+body[data-program=studio] .viewer-acct-strip .vas-text{flex:1;min-width:0;margin:0;word-break:keep-all}
+body[data-program=studio] .viewer-acct-strip .vas-head{display:block;font-weight:650}
+body[data-program=studio] .viewer-acct-strip .vas-body{display:block;color:var(--wg-ink-2)}
+body[data-program=studio] .viewer-acct-strip[data-kind=same]{background:var(--wg-warn-soft)}
+body[data-program=studio] .viewer-acct-strip[data-kind=same] .vas-icon{color:var(--wg-warn)}
+body[data-program=studio] .viewer-acct-strip .vas-out{flex:none;height:32px;padding:0 12px;border:1px solid var(--wg-hair-2);border-radius:10px;background:var(--wg-paper);color:var(--wg-ink);font-weight:600}
+body[data-program=studio] .viewer-acct-strip .vas-out[hidden]{display:none}
 body[data-program=studio] .wg-vbar-item.wg-vbar-item-min{display:none}
 body[data-program=studio] .viewer-bar[data-fit~=min] .wg-vbar-item.wg-vbar-item-min{display:flex}
 body[data-program=studio] .viewer-bar[data-fit~=min] .viewer-bar-group:first-of-type .viewer-tool:not([data-detached]){display:none}
@@ -791,10 +809,8 @@ body[data-program=studio] #prepProgress li[data-done="0"] .wg-check-val{font-siz
 body[data-program=studio] #prepProgress .wg-check-nm{font-weight:600}
 /* 아이콘 줄이 위 탭 줄로 나갔으니 왼쪽 칸은 칸 하나(예전 72px 줄 자리 없음) */
 body[data-program=studio] #dock .dock-body>.dock-col.dock-stack{grid-template-columns:minmax(0,1fr)!important}
-/* 노란 경고 범벅 없애기(시안6 5절 "경고는 한 화면에 하나"): 준비 줄 · 시청 화면 도구 줄의 "봇 계정 로그인 금지"(꼭 확인하세요 — 회색 글) · 토픽 안내 */
+/* 노란 경고 범벅 없애기(시안6 5절 "경고는 한 화면에 하나"): 준비 줄 · 토픽 안내(시청 화면 계정 칸은 2026-12-12 부터 처음부터 회색 — 위 계정 묶음) */
 body[data-program=studio] #dock #prepProgress .wg-checks li[data-done="0"]{background:transparent}
-body[data-program=studio] #dock .viewer-bar .viewer-bar-group.wg-vbar-acct{background:var(--wg-wall)}
-body[data-program=studio] #dock .viewer-bar .viewer-login-note{color:var(--wg-ink-2)}
 body[data-program=studio] #dock #topicOptions:not(:has(input:checked)) #topicMessage{color:var(--muted)}
 body[data-program=studio] #dock #topicOptions:not(:has(input:checked)) #topicMessage::before{display:none}
 /* 알약 탭 안 점·수 딱지: 글 위에 겹치지 않게 글 앞(점) · 글 뒤(수)에 줄 세운다 */

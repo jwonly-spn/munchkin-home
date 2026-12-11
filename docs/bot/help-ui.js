@@ -2,6 +2,7 @@
 // 글은 모두 이 파일 맨 위 표에 있다(화면 코드와 섞지 않는다 — 글만 고칠 때 한 곳만 보면 된다).
 // 저장하는 것은 이 PC 의 localStorage 한 줄(jun-help: 다시 보지 않기·저절로 연 횟수)뿐. 채팅이나 사람 정보는 저장하지 않는다.
 // 바깥 주소는 열지 않는다: 디스코드는 본체가 정한 한 주소(window.studioWindow.openDiscord)만, 자주 묻는 질문은 글로만 안내한다.
+import {chooseSupport} from './support-choice.js';
 export const HELP_KEY = 'jun-help';
 // 저절로 여는 횟수(보지 않기를 누르거나 "알겠어요"를 누르면 그 뒤로는 열지 않는다)
 export const HELP_AUTO_MAX = 3;
@@ -32,7 +33,7 @@ export const TROUBLE_CHECKS = Object.freeze([
   {title: '봇 계정이 매니저로 지정되어 있나요?', text: '먼치킨이 제대로 일하려면 꼭 매니저여야 해요. 매니저면 들어온 사람에게 바로 인사해요. 매니저가 아니면 입장 인사가 늦거나 빠지고, 팔로우 감사는 나가지 않아요. 위쪽 줄의 ‘입장 알림 ✓ · 매니저 ✓’로 볼 수 있어요.', page: '', go: ''},
   {title: '연결한 계정으로 방송하고 있나요?', text: '다른 계정으로 방송하면 봇이 들어오지 않아요. ‘스푼 연결’ 화면에서 연결된 계정을 확인해요.', page: '', go: ''}
 ]);
-export const TROUBLE_LAST = '그래도 안 되면 맨 위 [문의하기]를 눌러 먼치킨 상담원(디스코드 챗봇)에게 물어봐 주세요. ⋯ 메뉴의 ‘봇이 한 일’ 아래쪽 [문제 신고용 파일 저장]으로 만든 파일을 같이 보내면 더 빨리 찾아요.';
+export const TROUBLE_LAST = '그래도 안 되면 맨 위 [문의하기]를 눌러 디스코드나 카카오톡으로 먼치킨 상담원에게 물어봐 주세요. ⋯ 메뉴의 ‘봇이 한 일’ 아래쪽 [문제 신고용 파일 저장]으로 만든 파일을 디스코드로 같이 보내면 더 빨리 찾아요.';
 
 // 청취자에게 알려 줄 명령어(자세한 목록은 ⋯ 메뉴의 ‘명령어 찾기’)
 export const LISTENER_COMMANDS = Object.freeze([
@@ -77,7 +78,7 @@ export function helpHtml(escape = BASIC, {discord = false, support = false, prog
 <h3>방송 중에는 이렇게 봐요</h3>${list(WATCH_TIPS)}
 <h3>봇이 방송에 안 들어와요</h3><ol class="help-checks">${checks}</ol><p>${escape(TROUBLE_LAST)}</p><p><button type="button" data-help-tool="health">봇이 한 일 열기</button></p>
 <h3>청취자에게 알려 주면 좋은 명령어</h3><ul class="help-commands">${commands}</ul><p><button type="button" data-help-tool="commands">명령어 찾기 열기</button></p>
-<h3>도움이 필요하면</h3><p>${escape(HELP_FAQ_TEXT)}</p>${support ? '<p><button type="button" class="primary" data-help-support>상담원에게 문의</button> 오류든 궁금한 것이든 먼치킨 상담원(디스코드 챗봇)에게 메시지로 물어봐요.</p>' : ''}${discord ? '<p><button type="button" data-help-discord>먼치킨 디스코드 열기</button></p>' : ''}`;
+<h3>도움이 필요하면</h3><p>${escape(HELP_FAQ_TEXT)}</p>${support ? '<p><button type="button" class="primary" data-help-support>상담원에게 문의</button> 오류든 궁금한 것이든 디스코드나 카카오톡으로 먼치킨 상담원에게 물어봐요.</p>' : ''}${discord ? '<p><button type="button" data-help-discord>먼치킨 디스코드 열기</button></p>' : ''}`;
 }
 
 // 창 안 다섯 묶음을 작은 탭으로(2026-11-07 calm — 한 창에 다 펼치면 길어서 스크롤만 했다). 글(helpHtml)은 그대로, 그린 뒤 <h3> 마다 탭 하나.
@@ -137,7 +138,8 @@ export function helpUI({escape = BASIC, navigate = null, openTool = null, progre
       if (t.dataset.helpPage) { close(); void navigate?.(t.dataset.helpPage); }
       else if (t.dataset.helpTool) { close(); void openTool?.(t.dataset.helpTool); }
       else if (t.hasAttribute('data-help-discord')) { void Promise.resolve(win?.studioWindow?.openDiscord?.()).catch(() => {}); }
-      else if (t.hasAttribute('data-help-support')) { void Promise.resolve(win?.studioWindow?.openSupport?.()).catch(() => {}); }
+      // 2026-12-12: 문의 고르기 창(디스코드 / 카카오톡 — support-choice.js)
+      else if (t.hasAttribute('data-help-support')) { void chooseSupport({win, doc}).catch(() => {}); }
     });
     if (typeof current.showModal === 'function') current.showModal();
     return current;

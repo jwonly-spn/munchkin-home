@@ -5,6 +5,7 @@
 // 왼쪽 아래 [도우미] 단추(control-desk.js)·메뉴 찾기(Ctrl+K)의 '먼치킨 도우미'로 연다. window.junHelpBot = {open, ask, close}.
 import {HELP_BOT, HELP_STARTERS, botWords} from './help-bot-data.js';
 import {searchKey, SEARCH_INDEX} from './shell-search.js';
+import {chooseSupport} from './support-choice.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // 물음에서 뜻이 없는 낱말(어떻게·방법·해요…)은 뺀다. 남은 낱말 끝의 조사(은·는·을·를…)도 뗀다.
@@ -186,7 +187,7 @@ export async function ask(text) {
     return;
   }
   const support = typeof window.studioWindow?.openSupport === 'function';
-  bubble('bot', `<p>음… 그건 아직 잘 모르겠어요. 기능 이름으로 짧게 물어봐 주세요.</p>${starterHtml()}${support ? '<p class="hb-tip">그래도 모르겠으면 <button type="button" class="hb-link" data-hb-support>상담원에게 문의</button> 하면 사람이 답해 드려요.</p>' : ''}`);
+  bubble('bot', `<p>음… 그건 아직 잘 모르겠어요. 기능 이름으로 짧게 물어봐 주세요.</p>${starterHtml()}${support ? '<p class="hb-tip">그래도 모르겠으면 <button type="button" class="hb-link" data-hb-support>상담원에게 문의</button> 하면 디스코드나 카카오톡으로 사람이 답해 드려요.</p>' : ''}`);
 }
 export function close() { if (panel) panel.hidden = true; railButton?.setAttribute('aria-expanded', 'false'); }
 export function open({silent = false} = {}) {
@@ -213,7 +214,8 @@ export function open({silent = false} = {}) {
       else if (t.dataset.hbPage) { setFolded(true); void window.junApp?.navigate?.(t.dataset.hbPage); }
       else if (t.dataset.hbTool) { setFolded(true); window.junApp?.tools?.show?.(t.dataset.hbTool); }
       else if (t.dataset.hbCopy) { const text = t.dataset.hbCopy; Promise.resolve(navigator.clipboard?.writeText?.(text)).then(() => window.junApp?.toast?.(`복사했어요: ${text}`)).catch(() => {}); }
-      else if (t.hasAttribute('data-hb-support')) void Promise.resolve(window.studioWindow?.openSupport?.()).catch(() => {});
+      // 2026-12-12: 문의 고르기 창(디스코드 / 카카오톡 — support-choice.js)
+      else if (t.hasAttribute('data-hb-support')) void chooseSupport().catch(() => {});
     });
     greet();
   }

@@ -66,9 +66,20 @@ export const METER_WIDTH_STUDIO=112,METER_WIDE_FROM=600;
 export function meterWidth(studio=false,column=Infinity){return studio&&!(column<METER_WIDE_FROM)?METER_WIDTH_STUDIO:METER_WIDTH;}
 // 시청 화면 채팅 글자 단계 이름(본체 broadcast-viewer.cjs CHAT_SIZES 와 같은 이름)
 export const CHAT_SIZE_LABELS=Object.freeze({normal:'보통',big:'크게',huge:'아주 크게'});
-// 시청 화면 도구 줄 로그아웃 앞 작은 주의 글(2026-11-07 완전형 10번 — 스푼 문서: 봇 계정을 같은 방송에서 웹 세션으로 함께 쓰면 봇이 방에서 나갈 수 있다)
-export const VIEWER_BOT_NOTE='시청 화면은 봇 계정(먼치킨)으로 로그인하지 마세요 — 봇이 방에서 밀려날 수 있어요.';
-export const VIEWER_BOT_SHORT='봇 계정 로그인 금지';
+// 시청 화면 계정 칸(2026-12-12 — 지원 님 "여기에 봇계정 금지 이건 넣을 필요 없지 않아? 오히려 방송용계정 금지가 맞지 않아?" · "그 경고가 저 위치에 있는게 맞아?" → A안):
+//  예전 봇 계정 주의 글(2026-11-07)은 지웠다 — 봇 계정은 스푼 앱을 등록한 운영자 계정 하나뿐이라 DJ 는 로그인할 일이 없고, 늘 떠 있는 노란 글이 "내 방송 계정?" 하고 헷갈리게 했다.
+//  도구 줄에는 지금 시청 화면에 로그인한 계정 이름만(회색). 안내 · 경고는 로그인 전 · 송출 계정과 같은 계정일 때만 휴대폰 아래 띠로(viewerAccountView).
+export const VIEWER_ACCT_TITLE='시청 화면에 로그인한 스푼 계정이에요. 시청 화면은 청취자 눈으로 내 방송을 보는 곳이라 방송하는 계정 말고 다른 스푼 계정으로 로그인해요.';
+export const VIEWER_LOGIN_HEAD='시청 화면은 청취자 눈으로 내 방송을 보는 곳이에요.',VIEWER_LOGIN_BODY='방송하는 계정 말고 다른 스푼 계정(부계정)으로 로그인해 주세요.';
+export const VIEWER_SAME_HEAD='시청 화면이 방송하는 계정으로 로그인돼 있어요.',VIEWER_SAME_BODY='이 계정은 송출이 쓰고 있어요. 다른 스푼 계정으로 바꿔 주세요.';
+// 본체가 2초마다 주는 시청 계정(studio-side.cjs viewerAccountState — {state:'in'|'out'|'unknown', nickname, same}) → 도구 줄 이름 · 띠
+//  in: 이름(같은 계정이면 "이름 · 방송 계정" + 노란 띠) · out: "로그인 전" + 안내 띠 · unknown(아직 못 읽음 · 스푼 밖 화면): "시청 계정"만, 띠 없음
+export function viewerAccountView(a){
+ const nick=typeof a?.nickname==='string'?a.nickname.replace(/\s+/g,' ').trim().slice(0,40):'';
+ if(a?.state==='in'&&nick)return a.same===true?{pre:'시청 계정 ',name:nick+' · 방송 계정',tone:'warn',strip:'same'}:{pre:'시청 계정 ',name:nick,tone:'',strip:''};
+ if(a?.state==='out')return{pre:'시청 계정 ',name:'로그인 전',tone:'',strip:'login'};
+ return{pre:'',name:'시청 계정',tone:'',strip:''};
+}
 // 칸 옮기기 처음 안내(한 번만 — 이 PC 화면 저장소)
 export const MOVE_TIP_KEY='jun-studio-move-tip',MOVE_TIP='칸 제목 앞 점 손잡이를 끌면 칸을 옮길 수 있어요. 처음 모양은 ⋯ › 화면 구성 › 기본 배치로 되돌리기.';
 // 시청 화면 단추가 안 됐을 때 알림 글: 본체가 준 글에서 Electron 이 덧붙인 머리("Error invoking remote method …")를 뗀다
@@ -132,6 +143,9 @@ const VIEWER_ICONS=Object.freeze({
  size:icon('<path d="M2 12.5L5.5 3.5l3.5 9M3.3 9.5h4.4"/><path d="M10 12.5l2-5 2 5M10.6 11h2.8"/>'),
  pop:icon('<path d="M9 2.5h4.5V7M13.5 2.5L8 8M12 9.5v4H2.5V4h4"/>'),
  logout:icon('<path d="M9.5 3H3.5v10h6"/><path d="M7 8h6.5M11 5.5L13.5 8 11 10.5"/>'),
+ user:icon('<circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/>'),
+ info:icon('<circle cx="8" cy="8" r="6"/><path d="M8 7.3v3.7M8 5v.2"/>'),
+ warn:icon('<path d="M8 2.5 14 13H2z"/><path d="M8 6.5v3M8 11.3v.2"/>'),
  close:icon('<path d="M4 4l8 8M12 4l-8 8"/>')
 });
 // 소리 막대 상태 글 앞 기호(잘 나가요 = 체크 · 소리 없음 = 느낌표 · 방송 전 = 빈 동그라미 — CSS 가 [data-state] 에 맞는 하나만 보인다)
@@ -599,6 +613,7 @@ function build(){
  const setText=(el,v)=>{if(el.textContent!==v)el.textContent=v;},setAttr=(el,k,v)=>{if(el.getAttribute(k)!==v)el.setAttribute(k,v);};
  const paintViewer=s=>{
   if(!s)return;
+  if(s.account&&typeof s.account==='object')paintAccount(s.account);
   // 켜고 끄는 단추 셋은 모두 "이름 + 지금 상태"(소리 꺼짐 · 채팅 보임 · 채팅 글자 보통). 처음과 다르게 바꿨으면 눌린 모양(aria-pressed)
   if(typeof s.muted==='boolean'){setText(soundNow,s.muted?'꺼짐':'켜짐');setAttr(soundButton,'aria-pressed',String(!s.muted));}
   if(typeof s.clean==='boolean'){setText(cleanNow,s.clean?'숨김':'보임');setAttr(cleanButton,'aria-pressed',String(s.clean));}
@@ -610,7 +625,7 @@ function build(){
  const act=action=>async()=>{try{const result=await window.studioWindow?.viewerAction?.(action);const refused=viewerRefusedText(result);if(refused)showToast(refused);paintViewer(result);if(action==='detach')schedule();}catch(error){showToast(viewerErrorText(error));}};
  // 시청 화면 아래 도구 줄(2026-11-17 A5-4, 시안 a5.html): 예전 휴대폰 왼쪽 세로 줄(viewer-rail)의 단추를 모두 이 한 줄로 옮겼다 — 같은 단추·같은 처리기(act)·data-hide.
  //  켜고 끄기는 "이름 + 지금 상태"(소리 꺼짐 · 채팅 보임 · 채팅 글자 보통 — 2026-11-17 UI 검토 S7: 상태와 할 일이 섞여 매번 다르게 읽어야 했다).
- //  줄: [끌기 손잡이 "시청 화면"] 보기(내 방송·새로고침) | 켜고 끄기(소리·채팅·채팅 글자) | 창(따로 띄우기) | 계정(봇 계정 주의 · 시청 계정 로그아웃) … 맨 끝 따로 칸 끄기(위험 모양).
+ //  줄: [끌기 손잡이 "시청 화면"] 보기(내 방송·새로고침) | 켜고 끄기(소리·채팅·채팅 글자) | 창(따로 띄우기) | 계정(시청 계정 이름 · 시청 계정 로그아웃) … 맨 끝 따로 칸 끄기(위험 모양).
  //  단추는 32px(자주 누르는 칸) · 1.5px 선 아이콘 + 짧은 이름 · 전체 이름은 title·aria-label. 칸이 좁으면 CSS 가 보이는 이름을 줄인다(읽는 이름은 그대로).
  const tool=(iconKey,label,run,title,cls='')=>{const b=button('',run,'secondary small viewer-tool'+cls),l=node('span','vt-label',label);b.innerHTML=VIEWER_ICONS[iconKey];b.append(l);b.title=title;return[b,l];};
  // name 이 [앞, 이름]이면 앞 낱말은 좁은 칸에서 숨긴다("채팅 글자" → "글자" — 읽는 이름은 aria-label 그대로)
@@ -625,9 +640,23 @@ function build(){
  const [popButton,popLabel]=tool('pop','따로 띄우기',act('detach'),'시청 화면을 따로 띄워요. 크기는 자유롭게 바꿀 수 있고 비율은 휴대폰 화면으로 고정돼요. 따로 띄운 동안 같은 자리의 "붙이기"로 되돌려요.');
  // 계정 → "로그아웃"(2026-11-06): 누르면 시청용 계정 로그아웃을 묻는다(다른 시청용 계정으로 바꿀 때). 예전 이름 "계정"은 무엇을 하는지 알 수 없었다.
  const logoutButton=button('',act('logout'),'secondary small viewer-tool viewer-logout');logoutButton.innerHTML=VIEWER_ICONS.logout;logoutButton.append(node('span','vt-name','시청 계정'),' ',node('b','vt-now','로그아웃'));logoutButton.setAttribute('aria-label','시청 계정 로그아웃');
- logoutButton.title='시청 화면의 시청용 계정에서 로그아웃해요(다른 계정으로 바꿀 때). 누르면 먼저 물어봐요. 송출 계정은 그대로예요. '+VIEWER_BOT_NOTE;
- // 시청 화면 로그인 주의(2026-11-07 — 스푼 문서: 봇 계정을 같은 방송에서 다른 앱이나 웹 세션으로 함께 쓰면 봇이 방에서 나갈 수 있다): 로그아웃 바로 앞 짧은 글(12px) + 마우스를 올리면 전체 글
- const loginNote=node('p','viewer-login-note',VIEWER_BOT_SHORT);loginNote.setAttribute('role','note');loginNote.title=VIEWER_BOT_NOTE;loginNote.setAttribute('aria-label',VIEWER_BOT_NOTE);
+ logoutButton.title='시청 화면의 계정에서 로그아웃해요(다른 계정으로 바꿀 때). 누르면 먼저 물어봐요. 송출 계정은 그대로예요.';
+ // 시청 계정 칸(2026-12-12 A안): 로그아웃 바로 앞 · "시청 계정 이름"(좁은 칸에서는 "시청 계정"을 빼고 — 접기는 wg-studio-mid.js · CSS 몫). 글은 본체 상태로 칠한다(paintAccount)
+ const loginNote=node('p','viewer-login-note viewer-acct'),acctText=node('span','wg-vt-note-text'),acctPre=node('span','wg-vt-note-pre',''),acctName=node('b','va-name','시청 계정');
+ acctText.append(acctPre,acctName);loginNote.append(acctText);loginNote.title=VIEWER_ACCT_TITLE;loginNote.setAttribute('aria-label','시청 계정');
+ // 휴대폰 아래 띠(로그인 전 안내 · 같은 계정 경고 — 그 밖에는 숨김). 같은 계정이면 [로그아웃](도구 줄 로그아웃과 같은 처리기)
+ const acctStrip=node('div','viewer-acct-strip'),acctIcon=node('span','vas-icon'),acctWords=node('p','vas-text'),acctHead=node('b','vas-head'),acctBody=node('span','vas-body'),acctOut=button('로그아웃',act('logout'),'secondary small vas-out');
+ acctStrip.hidden=true;acctStrip.setAttribute('role','status');acctIcon.setAttribute('aria-hidden','true');acctWords.append(acctHead,acctBody);acctStrip.append(acctIcon,acctWords,acctOut);acctOut.title='시청 화면의 계정에서 로그아웃해요. 누르면 먼저 물어봐요. 송출 계정은 그대로예요.';
+ let acctKey='';
+ const paintAccount=a=>{
+  const v=viewerAccountView(a),key=JSON.stringify(v);if(key===acctKey)return;acctKey=key;
+  setText(acctPre,v.pre);setText(acctName,v.name);setAttr(loginNote,'aria-label',(v.pre+v.name).trim());
+  if(v.tone)loginNote.dataset.tone=v.tone;else delete loginNote.dataset.tone;
+  const was=acctStrip.hidden;acctStrip.hidden=!v.strip;acctStrip.dataset.kind=v.strip||'';
+  if(v.strip){acctIcon.innerHTML=VIEWER_ICONS[v.strip==='same'?'warn':'info'];setText(acctHead,v.strip==='same'?VIEWER_SAME_HEAD:VIEWER_LOGIN_HEAD);setText(acctBody,v.strip==='same'?VIEWER_SAME_BODY:VIEWER_LOGIN_BODY);acctOut.hidden=v.strip!=='same';}
+  // 띠가 생기거나 사라지면 휴대폰 칸 높이가 바뀐다 → 시청 화면 자리를 다시 잰다
+  if(was!==acctStrip.hidden)schedule();
+ };
  // 칸 끄기는 다른 칸의 ✕ 와 같은 길(data-hide — 끄면 알림의 "되돌리기"). 위험한 단추라 줄 맨 끝에 떨어뜨려 둔다.
  const [viewerClose]=tool('close','칸 끄기',null,'시청 화면 칸을 꺼요. 맨 위 ⋯ 메뉴의 "화면 구성"에서 다시 켤 수 있어요.',' viewer-bar-close');viewerClose.dataset.hide='viewer';viewerClose.setAttribute('aria-label','시청 화면 칸 끄기');
  const group=(label,...items)=>{const g=node('div','viewer-bar-group');g.setAttribute('role','group');g.setAttribute('aria-label',label);g.append(...items);return g;};
@@ -652,7 +681,7 @@ function build(){
  meters.append(node('h2','vm-title','소리'),meterRow,meterState,meterDbLine);
  if(separate)arrangeMeters(meters);
  // 가벼운 모드 표시(Task 2b — "가벼운 모드 · 시청 화면 느리게 · 자동 박제 꺼짐", 글·숨김은 studio-mode.js 가 칠한다)는 소리 막대 칸 맨 아래(modeSlot — placeModeNote)
- const viewerMain=node('div','viewer-main');stage.append(slot);viewerMain.append(stage,meters);viewer.content.append(viewerMain,bar);
+ const viewerMain=node('div','viewer-main');stage.append(slot);viewerMain.append(stage,meters);viewer.content.append(viewerMain,acctStrip,bar);
  if(window.studioWindow?.viewerAction)setInterval(async()=>{if(document.hidden)return;try{paintViewer(await window.studioWindow.viewerAction('state'));}catch{}},2000);
 
  // DJ 채팅: 탭(채팅·청취자·순위·보관함)은 칸 제목 줄로, 연결 단추는 맨 위 줄로, 연결 상태는 한 줄로 모은다.

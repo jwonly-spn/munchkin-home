@@ -1,5 +1,5 @@
 // 송출 화이트 갤러리 가운데 · 오른쪽(2026-11-20 과제 5) — 송출 프로그램(build-info program 'studio')에서만 불러 쓴다(studio-layout.js 만 import — 봇 설치본에는 이 파일이 없다).
-//  · 시청 화면 도구 줄: 차례 [손잡이] 내 방송 · 새로고침 · 따로 띄우기 | 미리듣기 · 채팅 · 글자 | (작은 창) 보기 ▾ | 봇 계정 로그인 금지 + 로그아웃 … 칸 끄기.
+//  · 시청 화면 도구 줄: 차례 [손잡이] 내 방송 · 새로고침 · 따로 띄우기 | 미리듣기 · 채팅 · 글자 | (작은 창) 보기 ▾ | 시청 계정 이름 + 로그아웃 … 칸 끄기.
 //    단추는 그대로 옮기기만 한다(같은 단추 · 같은 처리기 · data-hide). "소리" 단추는 이름만 "미리듣기"(헤드폰 그림 — 청취자에게 나가는 방송 소리와 헷갈리지 않게).
 //    [보기 ▾](작은 창에서만 보인다 — CSS)의 줄은 모두 "대리 항목": 진짜 단추(줄에 그대로 있다 — 작은 창에서는 CSS 로 숨는다)를 대신 눌러 준다. 요소를 메뉴 안으로 옮기지 않는다.
 //  · 방송 전 시청 화면 자리: 먼치킨(aegyo-1) + "아직 방송 전이에요". 진짜 시청 화면(본체가 얹는 화면)이 뜨기 전 · 없는 화면에만 보인다 — 그 위에는 아무것도 겹치지 않는다.
@@ -15,6 +15,7 @@ export const MID_ICONS = Object.freeze({
   eye: svg('<path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="1.8"/>'),
   down: svg('<path d="M4.5 6.5 8 10l3.5-3.5"/>').replace('dock-icon', 'dock-icon wg-vt-caret'),
   warn: svg('<path d="M8 2.5 14 13H2z"/><path d="M8 6.5v3M8 11.3v.2"/>'),
+  user: svg('<circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/>'),
   micoff: svg('<path d="M6 3.8a2 2 0 0 1 4 0v3.4M10 9.2a2 2 0 0 1-4-.9V6.5"/><path d="M3.8 8a4.2 4.2 0 0 0 6.9 3.2M12.2 8a4.2 4.2 0 0 1-.3 1.6M8 12.2V14"/><path d="M2.5 2.5l11 11"/>').replace('dock-icon', 'dock-icon vm-icon vm-icon-cut'),
   bolt: svg('<path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z"/>')
 });
@@ -41,10 +42,11 @@ export function arrangeViewerBar({bar, grip, home, reload, pop, sound, clean, ch
   const name = sound.querySelector('.vt-name'); if (name) name.textContent = LISTEN_NAME;
   const old = sound.querySelector('svg'); if (old) old.remove(); { const hold = make(doc, 'span'); hold.innerHTML = MID_ICONS.phones; sound.prepend(...[...hold.children]); }
   sound.title = LISTEN_TITLE; sound.classList.add('wg-vt-listen');
-  // 봇 계정 주의: 세모 그림 + 글(좁은 칸에서는 그림만 — 읽는 이름 · 풍선말은 그대로)
-  { const WORD = '로그인 ', label = make(doc, 'span', 'wg-vt-note-text'), pre = make(doc, 'span', 'wg-vt-note-pre', WORD), all = note.textContent; note.textContent = '';
-    const at = all.indexOf(WORD); if (at >= 0) label.append(all.slice(0, at), pre, all.slice(at + WORD.length)); else label.textContent = all;
-    const hold = make(doc, 'span'); hold.innerHTML = MID_ICONS.warn; note.append(...[...hold.children], label); }
+  // 시청 계정 칸(2026-12-12 A안 — 예전 "봇 계정 로그인 금지" 자리): 사람 그림 + "시청 계정 이름"(studio-layout.js 가 .wg-vt-note-text 안에 앞말 · 이름을 만들어 둔다 — 이름은 그쪽이 칠한다).
+  //  좁은 칸에서는 앞말 "시청 계정"을 빼고(data-fit~=note), 더 좁으면 그림만(tight — 읽는 이름 · 풍선말은 그대로)
+  { let label = note.querySelector('.wg-vt-note-text');
+    if (!label) { label = make(doc, 'span', 'wg-vt-note-text', note.textContent); note.textContent = ''; note.append(label); }
+    if (!note.querySelector('svg')) { const hold = make(doc, 'span'); hold.innerHTML = MID_ICONS.user; note.prepend(...[...hold.children]); } }
   // 차례: 보기 묶음(내 방송 · 새로고침 · 따로 띄우기) | 켜고 끄기 | 보기 ▾ | 계정 … 칸 끄기. 빈 "창" 묶음은 지운다
   const groups = bar.querySelectorAll('.viewer-bar-group'), first = home.parentElement, popGroup = pop.parentElement;
   if (first && popGroup && first !== popGroup) { first.append(pop); if (!popGroup.childElementCount) popGroup.remove(); }

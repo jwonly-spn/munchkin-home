@@ -24,7 +24,7 @@ import { mountStudioPass } from "./pass-ui.js";
 import { enterKey } from "./calm-ui.js";
 const $ = (selector) => document.querySelector(selector);
 const EXPECTED_APP_ID = "spoon-personal-studio";
-const EXPECTED_APP_VERSION = "0.24.19";   // 판을 올릴 때 app/package.json 과 같게(시험 tests/split/app-version.test.mjs)
+const EXPECTED_APP_VERSION = "0.24.20";   // 판을 올릴 때 app/package.json 과 같게(시험 tests/split/app-version.test.mjs)
 // 화면 파일과 프로그램 판이 다를 때(2026-11-06 — 예전 글은 이제 없는 "START.cmd"를 다시 실행하라고 했다)
 const OLD_PROGRAM_TEXT = "이 화면이 프로그램과 판이 달라요. 먼치킨 송출을 완전히 끈 뒤 다시 켜 주세요.";
 const ui = {
