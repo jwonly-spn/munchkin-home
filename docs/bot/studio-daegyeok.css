@@ -1,0 +1,140 @@
+@font-face{font-family:JunSans;src:url('/bot/fonts/PretendardVariable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+/* 대격변 묶음 6(2026-12-12) — 송출 전용 새 기능의 모양(송출 프로그램만 · 색은 wg 이름만 써서 밝게/어둡게가 저절로 따라간다).
+   빨강(--wg-danger)은 끊겼을 때만. 움직임은 누른 것에만, 움직임 줄이기면 멈춤. */
+
+/* ── 연결 신호등(studio-signal.js) ── */
+body[data-program=studio] .lcd-signal{position:relative;display:flex;align-items:center}
+body[data-program=studio] .sig-button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 8px;border:0;border-radius:var(--wg-r-pill,999px);background:transparent;color:var(--wg-ink-2);font:inherit;font-size:var(--wg-t-sm);font-weight:700;cursor:pointer}
+body[data-program=studio] .sig-button:hover{background:var(--wg-btn-hover)}
+body[data-program=studio] .sig-button:focus-visible{outline:2px solid var(--wg-focus);outline-offset:2px}
+body[data-program=studio] .sig-dots{display:inline-flex;gap:4px}
+body[data-program=studio] .sig-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--wg-ink-3);flex:none}
+body[data-program=studio] .sig-dot[data-level=ok]{background:var(--wg-ok)}
+body[data-program=studio] .sig-dot[data-level=wait]{background:var(--wg-warn)}
+body[data-program=studio] .sig-dot[data-level=bad]{background:var(--wg-danger)}
+body[data-program=studio] .sig-row[data-level=ok] .sig-dot{background:var(--wg-ok)}
+body[data-program=studio] .sig-row[data-level=wait] .sig-dot{background:var(--wg-warn)}
+body[data-program=studio] .sig-row[data-level=bad] .sig-dot{background:var(--wg-danger)}
+body[data-program=studio] .sig-button::before{content:'연결';color:var(--wg-ink-2);font-size:12px;font-weight:600}
+body[data-program=studio] .sig-dots .sig-dot[data-level=wait]{animation:sig-breathe 1.6s ease-in-out infinite}
+body[data-program=studio] .lcd-signal[data-worst=bad] .sig-note{color:var(--wg-danger)}
+body[data-program=studio] .lcd-signal[data-worst=wait] .sig-note{color:var(--wg-warn)}
+body[data-program=studio] .sig-note[hidden]{display:none}
+body[data-program=studio] .sig-pop{position:absolute;top:calc(100% + 8px);left:-8px;z-index:400;width:320px;padding:12px 14px;border:0;border-radius:var(--wg-r-m,12px);background:var(--wg-paper);box-shadow:var(--wg-pop);color:var(--wg-ink);white-space:normal;text-align:left}
+body[data-program=studio] .sig-pop[hidden]{display:none}
+body[data-program=studio] .sig-pop-title{margin:0 0 8px;font-size:var(--wg-t-sm);font-weight:800}
+body[data-program=studio] .sig-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+body[data-program=studio] .sig-row{display:grid;grid-template-columns:8px 52px 1fr;gap:8px;align-items:baseline;font-size:var(--wg-t-sm);line-height:1.45}
+body[data-program=studio] .sig-row .sig-dot{transform:translateY(-1px)}
+body[data-program=studio] .sig-text{color:var(--wg-ink-2);font-weight:500}
+@keyframes sig-breathe{50%{opacity:.35}}
+/* 움직임 줄이기면 숨쉬기 멈춤(창을 내린 동안은 크로미움이 그리기를 멈춘다 — 공통 규칙 10) */
+html[data-motion=reduce] .sig-dots .sig-dot{animation:none!important}
+@media (prefers-reduced-motion:reduce){body[data-program=studio] .sig-dots .sig-dot{animation:none}}
+@media (max-width:1300px){body[data-program=studio] .sig-note{display:none}}
+
+/* ── 방송 중 메모장 창(memo.html) ── */
+body.memo-window{margin:0;background:var(--wg-paper);color:var(--wg-ink);font-family:var(--wg-font);-webkit-font-smoothing:antialiased}
+.memo{letter-spacing:-.02em;display:flex;flex-direction:column;gap:10px;min-height:100vh;box-sizing:border-box;padding:12px 14px}
+.memo [hidden]{display:none!important}
+.memo-head{display:flex;align-items:center;gap:8px}
+.memo-head h1{flex:1;margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em}
+.memo-tools{display:flex;gap:4px}
+.memo-btn{min-height:30px;padding:0 10px;border:1px solid var(--wg-hair-2);border-radius:8px;background:var(--wg-paper);color:var(--wg-ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.memo-btn:hover:not(:disabled){background:var(--wg-btn-hover)}
+.memo-btn:disabled{opacity:.4;cursor:default}
+.memo-btn.memo-main{background:var(--wg-ink);border-color:var(--wg-ink);color:var(--wg-paper)}
+.memo-list{flex:1;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.memo-item{width:100%;text-align:left;padding:8px 10px;border:0;border-radius:10px;background:var(--wg-wall);color:var(--wg-ink);font:inherit;font-size:var(--memo-size,16px);font-weight:500;line-height:1.45;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
+.memo-item:hover{background:var(--wg-wall-2)}
+.memo-item[aria-pressed=true]{color:var(--wg-ink-3);text-decoration:line-through;font-weight:500}
+.memo-empty{flex:1;display:grid;align-content:center;gap:6px;padding:0 8px;text-align:center;word-break:keep-all;color:var(--wg-ink-2);font-size:14px;line-height:1.6}
+.memo-empty p{margin:0 auto;max-width:26em;text-wrap:balance}
+.memo-edit{flex:1;display:flex;flex-direction:column;gap:6px}
+.memo-edit textarea{flex:1;min-height:160px;resize:none;padding:10px;border:1px solid var(--field-line,var(--wg-hair-2));border-radius:10px;background:var(--wg-paper);color:var(--wg-ink);font:inherit;font-size:var(--memo-size,16px);line-height:1.5}
+.memo-hint{color:var(--wg-ink-2);font-size:12px}
+.memo-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+
+/* ── 송출 장면(studio-scenes.js) — 배경판 위 한 줄 ── */
+.scene-board{display:grid;gap:8px;margin:4px 0 16px;padding-bottom:16px;border-bottom:1px solid var(--wg-hair)}
+.scene-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.scene-head .scene-title{flex:1}
+.scene-title{margin:0;font-size:14px;font-weight:800}
+.scene-hint{order:3;flex-basis:100%;color:var(--wg-ink-2);font-size:12px}
+.scene-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.scene-chip{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;align-items:center;min-width:0;padding:6px 10px;border:1px solid var(--wg-hair-2);border-radius:10px;background:var(--wg-paper);color:var(--wg-ink);font:inherit;text-align:left;cursor:pointer}
+.scene-chip:hover:not(:disabled){background:var(--wg-btn-hover)}
+.scene-chip:disabled{opacity:.5;cursor:default}
+.scene-chip[data-state=empty]{border-style:dashed;color:var(--wg-ink-2)}
+.scene-num{grid-row:span 2;display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--wg-wall);font-size:12px;font-weight:800}
+.scene-chip[data-state=empty] .scene-num{background:none;visibility:hidden}
+.scene-chip[data-state=empty] .scene-name{grid-row:span 2}
+.scene-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene-sub{font-size:12px;line-height:1.35;color:var(--wg-ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.scene-board[data-editing=true] .scene-chip[data-state=on]{border-color:var(--wg-ink)}
+.scene-message:empty{display:none}
+.scene-dialog{max-height:calc(100vh - 48px);overflow:auto;width:min(380px,92vw);padding:0;border:1px solid var(--wg-hair-2);border-radius:14px;background:var(--wg-paper);color:var(--wg-ink);box-shadow:var(--wg-pop)}
+.scene-dialog::backdrop{background:rgb(0 0 0 / .35);backdrop-filter:none}
+.scene-form{display:grid;gap:12px;padding:16px 18px}
+.scene-form h3{margin:0;font-size:16px}
+.scene-form label{display:grid;gap:4px;margin:0;font-size:13px;font-weight:700}
+.scene-form label small{font-weight:500;color:var(--wg-ink-2)}
+.scene-form input,.scene-form select{box-sizing:border-box;min-height:38px;padding:0 8px;border:1px solid var(--field-line,var(--wg-hair-2));border-radius:8px;background:var(--wg-paper);color:var(--wg-ink);font:inherit;font-weight:500}
+.scene-vols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scene-note{color:var(--wg-ink-2);font-size:12px;margin-top:-4px}
+.scene-actions{display:flex;align-items:center;gap:6px}
+.scene-actions span{flex:1}
+.scene-actions [hidden]{display:none}
+
+.scene-del{border-color:transparent!important;background:transparent!important;color:var(--wg-danger)!important}
+label.input-duck{margin-top:0}
+
+/* ── 목소리 바꾸기(대격변 묶음 7 · voice-change-ui.js) ── */
+/* 윗줄 단추: 꺼짐 = 조용한 작은 단추 · 켜짐 = 보라 꽉 찬 큰 표(방송 중 한눈에) · 청취자가 바꾼 동안 = 같은 모양에 숨쉬기 */
+body[data-program=studio] .vc-badge{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;margin:0 6px;padding:0 12px;border:1px solid var(--wg-hair-2);border-radius:var(--wg-r-pill,999px);background:var(--wg-paper);color:var(--wg-ink-2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+body[data-program=studio] .vc-badge:hover{background:var(--wg-btn-hover)}
+body[data-program=studio] .vc-badge:focus-visible{outline:2px solid var(--wg-focus);outline-offset:2px}
+body[data-program=studio] .vc-badge[hidden]{display:none}
+body[data-program=studio] .vc-badge-icon{font-size:15px;line-height:1}
+body[data-program=studio] .vc-badge-key{font:inherit;font-size:11px;font-weight:600;color:var(--wg-ink-3);padding:1px 5px;border-radius:5px;background:var(--wg-wall)}
+body[data-program=studio] .vc-badge[data-on=true]{height:38px;padding:0 16px;border-color:var(--wg-accent);background:var(--wg-accent);color:#fff;font-size:15px;font-weight:800;box-shadow:0 0 0 3px var(--wg-accent-soft)}
+body[data-program=studio] .vc-badge[data-on=true] .vc-badge-icon{font-size:18px}
+body[data-program=studio] .vc-badge[data-on=true] .vc-badge-key{color:#fff;background:rgb(255 255 255 / .2)}
+body[data-program=studio] .vc-badge[data-on=true]:hover{background:var(--wg-accent);filter:brightness(1.08)}
+body[data-program=studio] .vc-badge[data-temp=true]{animation:vc-breathe 1.4s ease-in-out infinite}
+@keyframes vc-breathe{50%{box-shadow:0 0 0 6px var(--wg-accent-soft)}}
+html[data-motion=reduce] body[data-program=studio] .vc-badge{animation:none!important}
+@media (prefers-reduced-motion:reduce){body[data-program=studio] .vc-badge{animation:none}}
+@media (max-width:1450px){body[data-program=studio] .vc-badge-key{display:none}}
+@media (max-width:1280px){body[data-program=studio] .vc-badge:not([data-on=true]) .vc-badge-text{display:none}}
+
+/* 소리 탭 카드 */
+.vc .vc-title{margin:0 0 8px}
+.vc .vc-on{margin-top:0}
+.vc .vc-key{display:block}
+.vc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 4px}
+.vc-voice{position:relative;display:block;margin:0;min-width:0;cursor:pointer}
+.vc-voice input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.vc-face{display:grid;justify-items:center;gap:1px;padding:8px 4px 7px;border:1px solid var(--wg-hair-2);border-radius:10px;background:var(--wg-paper);color:var(--wg-ink);text-align:center;min-width:0}
+.vc-face strong{font-size:13px;font-weight:800;white-space:nowrap}
+.vc-icon{font-size:20px;line-height:1.2}
+.vc-sub{font-size:11px;color:var(--wg-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.vc-sub.vc-fun{color:var(--wg-warn)}
+.vc-voice:hover .vc-face{background:var(--wg-btn-hover)}
+.vc-voice input:focus-visible+.vc-face{outline:2px solid var(--wg-focus);outline-offset:2px}
+.vc-voice input:checked+.vc-face{border-color:var(--wg-accent);box-shadow:inset 0 0 0 1px var(--wg-accent);background:var(--wg-accent-soft)}
+.vc[data-on=false] .vc-voice input:checked+.vc-face{border-color:var(--wg-ink-3);box-shadow:none;background:var(--wg-wall)}
+.vc-lab{grid-column:1/-1;cursor:default}
+.vc-lab .vc-face{grid-template-columns:auto auto 1fr;justify-items:start;align-items:center;gap:8px;padding:7px 10px;border-style:dashed;color:var(--wg-ink-3);background:transparent}
+.vc-lab .vc-icon{font-size:15px;filter:grayscale(1);opacity:.7}
+.vc-lab .vc-sub{justify-self:end}
+.vc-lab:hover .vc-face{background:transparent}
+.vc-note:not([hidden]){color:var(--wg-warn)}
+.vc-preview{display:grid;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--wg-hair)}
+.vc-preview-head{display:flex;flex-wrap:wrap;gap:6px}
+.vc-preview-msg{margin:0}
+.vc-play{display:flex;flex-wrap:wrap;gap:6px}
+.vc-play[hidden]{display:none}
+.vc-play-btn{min-height:32px;padding:0 10px;font-size:13px}
+.vc-play-btn[aria-pressed=true]{border-color:var(--wg-accent);color:var(--wg-accent-ink)}
+.vc-latency[hidden]{display:none}

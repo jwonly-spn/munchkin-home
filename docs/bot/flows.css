@@ -1,0 +1,89 @@
+/* 자동화 화면(flows-ui.js, 2026-12-12 대격변 묶음 5 "블록 조립 자동화").
+   색은 프로그램 색(var(--…))만 → 밝게·어둡게(body[data-theme=on]) 둘 다 맞는다. 강조는 --accent 하나, 빨강(--bad)은 카드 지우기에만.
+   움직임은 끌 때(놓을 자리 빛)와 누를 때만 · html[data-motion=reduce] 면 멈춘다(맨 아래 + mk-feel.css). 글자 12px 이상. */
+.fl{display:grid;gap:16px;max-width:1180px;font-size:15px;word-break:keep-all;overflow-wrap:break-word;min-width:0}
+.fl [hidden]{display:none!important}
+.fl-main{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start;min-width:0}
+@media (max-width:960px){.fl-main{grid-template-columns:minmax(0,1fr)}}
+.fl .fl-sr{position:absolute!important;left:0;top:0;width:1px!important;height:1px!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.fl label.fl-btn{position:relative;overflow:hidden}
+
+/* 왼쪽 블록 상자 */
+.fl .fl-box{position:sticky;top:12px;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-flow:row;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+@media (max-width:960px){.fl .fl-box{position:static}.fl-box .fl-blocks{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+.fl-box h2{margin:0;font-size:14px;font-weight:800;color:var(--muted)}
+.fl-blocks{display:grid;gap:6px}
+.fl .fl-block{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:grab;touch-action:manipulation}
+.fl .fl-block:hover{border-color:var(--field-line,var(--line2,var(--line)));background:var(--soft)}
+.fl-block:active{cursor:grabbing}
+.fl-block:focus-visible,.fl button:focus-visible,.fl input:focus-visible,.fl textarea:focus-visible,.fl select:focus-visible{outline:2px solid var(--design-focus,var(--accent));outline-offset:2px}
+.fl-block i{flex:none;width:8px;height:8px;border-radius:2px;background:var(--muted)}
+.fl-block.when i{border-radius:50%;background:var(--accent)}
+.fl-block[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.fl-box-hint{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+
+/* 카드 줄 */
+.fl-list{display:grid;gap:12px;min-width:0}
+.fl-sec{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:6px 0 0}
+.fl-sec h2{margin:0;font-size:17px;font-weight:800;color:var(--ink)}
+.fl-sec p{margin:0;color:var(--muted);font-size:14px}
+.fl-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0;display:grid;gap:10px}
+.fl-card.is-sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.fl-card.is-over{border-color:var(--accent);background:var(--accent-wash,var(--soft));transition:background-color .15s,border-color .15s}
+.fl-card.off{opacity:.62}
+.fl-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;min-width:0}
+.fl-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,2fr);gap:10px;align-items:start;min-width:0}
+@media (max-width:760px){.fl-flow{grid-template-columns:minmax(0,1fr)}.fl-arrow{transform:rotate(90deg);justify-self:start}}
+.fl-arrow{align-self:center;color:var(--muted);font-weight:800;font-size:18px;padding:0 2px}
+.fl-slot{display:grid;gap:8px;min-width:0}
+.fl-slot-k{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.fl-chip{display:inline-flex;justify-self:start;align-items:center;gap:6px;max-width:100%;min-height:32px;padding:5px 12px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:14px;font-weight:600;line-height:1.35}
+.fl-chip.when{background:var(--blue-soft,var(--soft));color:var(--acc-ink,var(--accent))}
+.fl-chip span{overflow:hidden;text-overflow:ellipsis}
+.fl-where{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;font-size:13px;color:var(--muted);border-top:1px solid var(--rule-soft,var(--line));padding-top:10px}
+.fl-tag{font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.fl-empty{color:var(--muted);font-size:14px;margin:0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--soft)}
+
+/* 새 카드 안의 블록 */
+.fl-piece{display:grid;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);min-width:0}
+.fl-piece.when{border-color:var(--accent)}
+.fl-piece-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--ink)}
+.fl-piece-h b{flex:1;min-width:0}
+.fl-piece-h i{flex:none;width:8px;height:8px;border-radius:2px;background:var(--muted)}
+.fl-piece.when .fl-piece-h i{border-radius:50%;background:var(--accent)}
+.fl-drop{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px dashed var(--field-line,var(--line));border-radius:12px;color:var(--muted);font-size:13px;text-align:center}
+.fl-card.is-over .fl-drop{border-color:var(--accent);color:var(--acc-ink,var(--accent))}
+.fl input:not([type=checkbox]):not([type=file]):not([type=range]),.fl textarea,.fl select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--field-line,var(--line));border-radius:10px;background:var(--surface);color:var(--ink);min-height:40px;width:100%;box-sizing:border-box;min-width:0}
+.fl textarea{resize:vertical;min-height:64px;line-height:1.5}
+.fl-field{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted);min-width:0}
+.fl-inline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:14px;color:var(--ink)}
+.fl .fl-inline input[type=number]:not([type=checkbox]):not([type=file]):not([type=range]){width:96px;flex:none}
+.fl .fl-inline select:not([multiple]){width:auto;flex:none}
+.fl .fl-title{font-weight:800;font-size:15px;border-color:transparent;background:transparent;padding-left:4px;flex:1 1 200px}
+.fl .fl-title:hover,.fl .fl-title:focus{border-color:var(--field-line,var(--line));background:var(--surface)}
+.fl-help{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+
+/* 단추 */
+.fl .fl-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+.fl .fl-btn:hover{background:var(--soft)}
+.fl .fl-btn.primary{background:var(--accent-fill,var(--accent));border-color:var(--accent-fill,var(--accent));color:var(--on-accent-fill,#fff)}
+.fl .fl-btn.ghost{border-color:transparent;background:transparent;color:var(--muted);min-height:32px;padding:4px 10px}
+.fl .fl-btn.ghost:hover{background:var(--soft);color:var(--ink)}
+/* 위험 단추(.fl-btn.danger)의 색은 tokens.css button.danger 한 곳에서 — 여기서 다시 칠하지 않는다 */
+.fl .fl-btn:disabled{opacity:.5;cursor:not-allowed}
+.fl-new{justify-self:start}
+
+/* 시험(이 화면에서만 흉내) */
+.fl-try{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--soft)}
+.fl-try-h{margin:0;font-size:13px;font-weight:700;color:var(--muted)}
+.fl-bubble{justify-self:start;max-width:min(520px,100%);padding:8px 12px;border-radius:4px 14px 14px 14px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:14px;white-space:pre-wrap;line-height:1.5}
+.fl-bubble small{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.fl-try-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:var(--ink)}
+
+/* 저장 줄 */
+.fl-save{position:sticky;bottom:12px;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:flex-end;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);box-shadow:0 6px 24px #0000001f}
+.fl-save span{flex:1;min-width:160px;color:var(--muted);font-size:14px}
+
+html[data-motion=reduce] .fl *{transition:none!important;animation:none!important}
+/* 실험실 꺼짐: 흐린 블록 아래 [실험실에서 켜기](2026-12-12 사용성 점검 8번 — flows-ui.js locked) */
+.fl .fl-labs{width:100%;margin-top:8px}

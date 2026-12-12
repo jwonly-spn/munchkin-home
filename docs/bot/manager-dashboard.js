@@ -5,18 +5,22 @@ const put=(el,html)=>{if(!el||el.__html===html)return false;el.__html=html;el.in
 const clock=at=>new Date(at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 // 봇이 한 일 줄: 봇 기능이 남긴 줄은 맨 앞이 영문 열쇠(auction · …)라 화면 이름으로 바꿔 보여 준다.
 // 2026-11-06: 나중에 생긴 기능(키우기·OX·럭키 드로우·효과음 상점·냥스피·최초 박제판·방 대항전)이 빠져 "kiugi · 트릭 오어 트릿…"처럼 영문 열쇠가 그대로 보였다 → 모두 넣는다.
-const FEATURE_NAMES={letters:'추억앨범 편지함',sticker:'스티커',board:'상황판',thanks:'후원 감사',people:'청취자 카드',guard:'기록 지키기',report:'방송 요약',songs:'신청곡','songs-auto':'신청곡 자동 재생','songs-youtube':'신청곡 유튜브 찾기',games:'미니게임',gauge:'하트 게이지',teams:'팀전',auction:'경매',shop:'상점',managers:'매니저 명령',mood:'방송 분위기',focus:'지정 채팅',ox:'OX 서바이벌',balance:'밸런스 게임',lucky:'럭키 드로우',pick:'뽑기판',soundshop:'효과음 상점',stock:'냥스피',kiugi:'키우기',firstboard:'최초 박제판',battle:'방 대항전',subscriber:'구독자 혜택',care:'오늘 먼치킨이 한 일',tone:'봇 말투',life:'인생게임'};
+const FEATURE_NAMES={flows:'자동화',mkshop:'먼치킨 가게',decor:'꾸미기',pointearn:'채팅·출석·좋아요 포인트',letters:'추억앨범 편지함',sticker:'스티커',board:'상황판',thanks:'후원 감사',people:'청취자 카드',guard:'기록 지키기',report:'방송 요약',songs:'신청곡','songs-auto':'신청곡 자동 재생','songs-youtube':'신청곡 유튜브 찾기',games:'미니게임',gauge:'하트 게이지',teams:'팀전',auction:'경매',shop:'상점',managers:'매니저 명령',mood:'방송 분위기',focus:'지정 채팅',ox:'OX 서바이벌',balance:'밸런스 게임',lucky:'럭키 드로우',pick:'뽑기판',soundshop:'효과음 상점',stock:'냥스피',kiugi:'키우기',firstboard:'최초 박제판',battle:'방 대항전',subscriber:'구독자 혜택',care:'오늘 먼치킨이 한 일',tone:'봇 말투',life:'인생게임',voice:'목소리 변조'};
 export function logText(row){const text=String(row?.text??'');if(row?.module!=='feature')return text;const m=/^([a-z][a-z-]*) · /.exec(text);return m&&FEATURE_NAMES[m[1]]?FEATURE_NAMES[m[1]]+text.slice(m[1].length):text;}
 // 봇 프로그램의 방송 상태 열쇠: 엔진 요약(open-overview)은 예전 요약과 같은 칸(state 'streaming'|'idle')에 스푼 API 봇 상태(openState 'live'|'waiting'|'off')를 더해 준다.
 export const openKey=live=>live?.openState||{streaming:'live',idle:'waiting'}[live?.state]||live?.state||'';
 // 봇 프로그램의 방송 현황 칸. live = 스푼 API 로 받은 방송 요약(title, listeners, totalListeners, startedAt, totalSpoons, totalLikes, effectsConnected).
 // bot = /api/bot/status(봇을 멈췄는지). 송출·마이크·순위 이야기는 없다(이 프로그램에 없는 기능).
 // 봇 상태·소리 상태 말은 바로 위 머리줄(bot-shell.js statePill·soundChip)이 맡는다 — 이 칸에서 또 보이지 않는다(칸의 data-state 에만 남긴다).
+export const DASH_TITLE='방송 상황판';
+export const OFF_TEXT='스푼 계정을 연결하고 봇을 켜면 여기에 방송 현황이 보여요.';
 export function openLiveHtml(live,bot,{escape:e,num}){
  const key=openKey(live),active=key==='live',count=n=>n===null||n===undefined?'미확인':num(n);
  const state=active?(bot?.running===false?(bot.connection?.mode==='paused'?'paused':'starting'):'live'):key==='waiting'?'waiting':key==='off'?'off':'';
- const sub=active?[live?.startedAt?'방송 시작 '+clock(live.startedAt):'',live?.totalListeners!==null&&live?.totalListeners!==undefined?'누적 청취자 '+num(live.totalListeners)+'명':''].filter(Boolean).join(' · ')||'봇이 방송에 들어가 있어요.':key==='off'?'봇을 켜면 방송 통계를 보여 줘요.':'방송을 켜면 청취자·후원·좋아요를 보여 줘요.';
- return `<section class="panel dash-live" data-state="${state}"><div class="panel-head"><div><h2>${e(live?.title||'방송 현황')}</h2><p class="muted">${e(sub)}</p></div><button type="button" class="primary" data-dash-go="board">방송 상황판 보기 →</button></div><div class="stats live-stats">${[['지금 청취자',live?.listeners,'명'],['이번 방송 후원',live?.totalSpoons,'스푼'],['이번 방송 좋아요',live?.totalLikes,'개']].map(([label,value,unit])=>`<div class="stat"><span>${label}</span><strong>${active?count(value):'—'}${active&&value!==null&&value!==undefined?'<small>'+unit+'</small>':''}</strong></div>`).join('')}</div>${live?.error?`<p class="muted error">${e(live.error)}</p>`:''}</section>`;
+ const sub=active?[live?.startedAt?'방송 시작 '+clock(live.startedAt):'',live?.totalListeners!==null&&live?.totalListeners!==undefined?'누적 청취자 '+num(live.totalListeners)+'명':''].filter(Boolean).join(' · ')||'봇이 방송에 들어가 있어요.':key==='off'?OFF_TEXT:'방송을 켜면 청취자·후원·좋아요를 보여 줘요.';
+ // 사용성 점검 36(2026-12-12): 봇이 아직 꺼져 있으면(스푼 연결 전) 빈 숫자 줄(— — —) 대신 안내 한 줄만 · 이름은 탭과 같은 "방송 상황판" 하나로
+ const stats=key==='off'?'':`<div class="stats live-stats">${[['지금 청취자',live?.listeners,'명'],['이번 방송 후원',live?.totalSpoons,'스푼'],['이번 방송 좋아요',live?.totalLikes,'개']].map(([label,value,unit])=>`<div class="stat"><span>${label}</span><strong>${active?count(value):'—'}${active&&value!==null&&value!==undefined?'<small>'+unit+'</small>':''}</strong></div>`).join('')}</div>`;
+ return `<section class="panel dash-live" data-state="${state}"><div class="panel-head"><div><h2>${e(live?.title||DASH_TITLE)}</h2><p class="muted">${e(sub)}</p></div><button type="button" class="primary" data-dash-go="board" aria-label="방송 상황판 크게 보기">크게 보기 →</button></div>${stats}${live?.error?`<p class="muted error">${e(live.error)}</p>`:''}</section>`;
 }
 // 대시보드의 "봇이 방금 한 일"에서 빼는 줄: 봇을 켜고 멈추고 방송 기록을 백업한 줄(방송 중에 볼 까닭이 없다). ⋯ › 봇이 한 일 창에는 그대로 있다.
 // 예전 판이 남긴 같은 줄(…했습니다)도 뺀다.
@@ -57,7 +61,7 @@ export function attachDashboard({root,api,escape:e,num,stat,toast,isCurrent,insp
    overview.querySelectorAll('[data-dash-go]').forEach(b=>b.addEventListener('click',()=>{if(typeof navigate==='function')void navigate(b.dataset.dashGo);}));
   put(root.querySelector('#manager-stats'),bank?stat('통장 이용 청취자',bank.totalUsers,'명')+stat('전체 통장 잔액',bank.totalBalance,'스푼')+stat('애청지수 등록',bot.activityUsers,'명')+stat('확인할 일',bot.pendingCount??bot.pending.length,'건'):'<p class="muted">기록을 시작하면 통장과 청취자 현황을 보여 줘요.</p>');
   pendingRows(bot,true);
-  put(root.querySelector('#recent-logs'),dashLogs(bot.logs).map(x=>`<div class="log-row"><span class="muted">${clock(x.at)}</span> ${e(logText(x))}</div>`).join('')||'<p class="empty">아직 봇이 한 일이 없어요.</p>');
+  put(root.querySelector('#recent-logs'),dashLogs(bot.logs).map(x=>`<div class="log-row"><span class="muted">${clock(x.at)}</span> ${e(logText(x))}</div>`).join('')||'<p class="empty mk-art mk-art-sleep">아직 봇이 한 일이 없어요.</p>');
  }
  // 엔진에 두 번 잇달아 닿지 못함(봇 프로그램): 머리 아래 알림 띠가 이미 알리므로 이 칸은 마지막 숫자를 흐리게만 한다.
  function paintDown(down){

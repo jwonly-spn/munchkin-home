@@ -15,6 +15,12 @@ import {helpUI,helpAutoReady} from './help-ui.js';
 import {attachDashboard} from './manager-dashboard.js';
 import {mountHomeSide} from './home-side.js';
 import {mountStudioTogether} from './studio-together-ui.js';
+// 방송 중 알림 한 줄(UIUX 고침 4 — 2026-12-12): 먼치킨 LIVE 가 방송 중이면 홈 맨 위에 "LIVE 로 방송하고 있어요 [LIVE 로 가기]"
+import {mountLiveNote} from './live-note.js';
+// 설정 한 창(UIUX 고침 3 — 2026-12-12): 설정 화면 왼쪽 목록(내 방송·연결·이 PC) + 이 PC 화면(device — 예전 ⋯ 의 화면·소리·단축키·백업)
+import {installSettingsNav,renderDevice} from './settings-one.js';
+// 콘텐츠 카드판(UIUX 고침 5 — 2026-12-12 지원 님이 카드판을 고름): ★ 내가 쓰는 것 + 게임 카드 + 관리 화면(play)
+import {renderContentBoard} from './content-board.js';
 import {renderRoulette} from './roulette-editor.js';
 // 이준 산책 설정 화면은 통합판에서만 쓴다(봇 프로그램은 산책 메뉴를 숨기고 설치본에 그 파일이 없다, 2026-11-05) → 그 화면을 열 때만 불러온다.
 const lazyWalk=()=>import('./walk-editor.js'),renderWalk=async(...args)=>(await lazyWalk()).renderWalk(...args);
@@ -28,9 +34,14 @@ import {renderRecordLinks} from './record-link-ui.js';
 import {renderAlbum,installAccountMenu,openAccountDialog} from './album-ui.js';
 // 유용한 도구(toolbox, 2026-11-28): 먼치킨 송출·SoundDeck 받기 — 엔진 기능이 아닌 창 화면(추억앨범처럼), 봇 프로그램에만(BOT_ONLY_PAGES)
 import {renderToolbox} from './toolbox-ui.js';
+// 단축키 한 곳(2026-12-12 대격변 묶음 1 — keymap.js · 단축키 화면 keys-ui.js)
+import {onKeyAction,onKeysChange,paintKeyHints} from './keymap.js';
+import {viewSwap} from './mk-feel.js';
 import {FEATURE_PAGES,FEATURE_PAGE_MAP,openListenerCard} from './feature-pages.js';
+import {openGiveMenu,giveSearchRows,loadPeople,loadOptions} from './give-menu.js';
+import {undoLatest} from './undo-band.js';
 import {setFocusScope} from './focused-chat.js';
-import {installBotShell,mountChatPage,setupSteps,setupHtml,setupProgress,linksSummary,recordsHtml,runStep,spoonStatus,autoFreshOk,AUTO_FRESH_TOAST} from './bot-shell.js';
+import {installBotShell,mountChatPage,setupSteps,setupHtml,setupProgress,setupCount,SETUP_AGAIN_KEY,linksSummary,recordsHtml,runStep,spoonStatus,autoFreshOk,AUTO_FRESH_TOAST} from './bot-shell.js';
 import {openManagerWindow,MANAGER_WINDOWS} from './manager-windows.js';
 // 송출 한 창(2026-12-05 사용자 "최종적으론 송출 프로그램 하나만 켜도 다 가능하게" — 설계 5.5): 송출 창 안에 끼워 넣은 먼치킨 화면(?embed=1)의 틀 — embed-mode.js
 import {isEmbed,installEmbedMode,EMBED_TEXT} from './embed-mode.js';
@@ -42,6 +53,11 @@ import {renderManual} from './command-manual.js';
 import {startupGate as windowGate,holdForLive,readLastLive,noteLive,roomLive} from './startup-gate.js';
 // 송출 한 창(2026-12-05 사용자 "최종적으론 송출 프로그램 하나만 켜도 다 가능하게" — 설계 5.13): 큰 창을 누가 띄울지(먼치킨 창 · 송출 안 먼치킨 화면) — big-window-owner.js
 import {ownedGate,prefsFirst,startupRun} from './big-window-owner.js';
+// 대격변 묶음 4(처음 쓰는 사람·운영): 3분 첫 설정 홈 칸(first-setup.js) · 한 번만 말풍선(first-tip.js) — 창은 누를 때 불러온다(고장 찾기 fix-finder.js · 설정 이사·내보내기 settings-move-ui.js)
+import {installFirstSetup} from './first-setup.js';
+// 휴대폰(먼치킨 모바일)에서 못 여는 ⋯ 도구(백업·설정 이사·단축키·PC 모드)는 메뉴 찾기 결과에서도 뺀다(2026-12-12)
+import {webHiddenEntry} from './web-hidden.js';
+import {installFirstTips,resetTips,TIP_TEXT} from './first-tip.js';
 // 휴대폰 방송 봇 화면은 통합판에서만 쓴다(봇 프로그램 설치본에는 그 파일이 없다) → 그 화면을 열 때만 불러온다. 사연함은 2026-10-08 뺐다.
 const lazyPhoneBot=()=>import('./phone-bot-ui.js');
 // 송출 한 창(설계 5.13): 켤 때 큰 창 차례마다(이 창의 문지기를 감싼다) — 화면 설정 맞추기(이미 봤음 표시 · 최대 3초) → 문지기 차례 → 엔진에 "이 화면이 띄울 곳인가"(GET /api/startup-owner).
@@ -50,18 +66,25 @@ const lazyPhoneBot=()=>import('./phone-bot-ui.js');
 const flushPrefs=()=>import('./ui-preferences.js').then(m=>m.flushPreferences());
 //  송출 한 창 9 고치기 2(2026-12-06 — 조정자 판정 R29): 켤 때 차례는 한 실행에 한 번 — 이 화면의 켤 때 표시(startupRun): 같은 실행에 다른 화면이 이미 돌렸으면(송출 안 화면만) 건너뛰고, 띄우면 엔진에 적는다.
 //   "꼭 매니저로" 큰 창(bot-shell.js)도 이 문지기의 claim 으로(판정 R30 — installBotShell bigGate).
-const startupGate=ownedGate(windowGate,{flush:flushPrefs,startup:startupRun});
+// 먼치킨 모바일(html[data-web])은 PC "본 창"이 아니라 주인 물음(startup-owner)에 web-shim.js 가 늘 "송출 안 화면이 이미 돌렸음"으로 답한다(업데이트 소식·포스터 같은 PC 창은 안 띄움).
+//  휴대폰에도 띄우기로 한 두 창(처음 켤 때 고르기 'choice' · 서버 안내 창 'server')은 주인 물음 없이 차례만 지킨다(12/12 합친 판 확인 — 이벤트 안내 창이 휴대폰에 안 떴고, 고르기 창은 15초 늦게 차례 밖에서 떴다).
+const PHONE_BIG=new Set(['choice','server']);
+const startupGate=ownedGate(windowGate,{flush:flushPrefs,startup:startupRun,pass:kind=>PHONE_BIG.has(kind)&&Boolean(document.documentElement?.hasAttribute?.('data-web'))});
 // 켤 때 큰 창마다 띄울지 정하기 전에 한 번(모두 같은 한 번 · 최대 3초): 송출 안 먼치킨 화면은 켤 때마다 빈 localStorage 라 엔진의 봤음 표시를 먼저 받아야 다시 안 띄운다.
 let seenOnce=null;const seenFirst=()=>seenOnce||(seenOnce=prefsFirst(flushPrefs));
 // 켤 때 큰 창·운영자 메시지 창·돌봄 창을 돌리는 화면: 본 창(?page= 없음)과 송출 안 먼치킨 화면(늘 page= 가 있다 — 띄울지는 차례마다 위 물음이 정한다)
 const bigHost=()=>{if(isEmbed())return true;return !/[?&]page=/.test(globalThis.location?.search||'');};
 // 휴대폰 리모컨(2026-11-14, phone-remote-ui.js): 봇 프로그램 개인용·배포용에만(BOT_ONLY_PAGES) — 그 화면을 열 때만 불러온다.
 const lazyPhoneRemote=()=>import('./phone-remote-ui.js');
+// 바로 버튼 판(2026-12-12 대격변 묶음 3, quick-deck.js): 큰 단추 8칸·F1~F8 · 오프닝·클로징 루틴 · 시작 전 점검 — 봇 프로그램 개인용·배포용에만(BOT_ONLY_PAGES)
+const lazyQuickDeck=()=>import('./quick-deck.js');
 // 판을 알기 전에는 지정 채팅 ☆를 막아 둔다(봇 프로그램은 예전 통합판의 목록을 쓰지 않는다). build-info 를 받으면 applyProgram 이 정한다.
 setFocusScope('wait');
 const $=s=>document.querySelector(s),escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=v=>Number(v||0).toLocaleString('ko-KR');
 // 알림: toast('글') 또는 toast('글',{label:'되돌리기',run}) — 단추가 있으면 6초 동안 보인다.
 const toast=createToast(()=>$('#toast'));
+// 추천 설정을 맞춘 뒤(처음 고르기·⋯ 메뉴 다시 적용): 설정을 읽어 둔 조각에 알리고, 고치던 것이 없으면 지금 화면을 다시 그린다
+const afterRecommended=()=>{window.dispatchEvent(new Event('jun-settings-saved'));if(!dirty&&status)void navigate(page);};
 const baseTools=operationsUI({api,fileApi:{send:sendFile,save:saveFile},escape,num,toast});
 // 처음 오셨나요? 도움말(help-ui.js): 위쪽 도구 창과 같은 자리(⋯ 메뉴·메뉴 찾기)에서 'help' 로 연다. 처음 켠 몇 번은 저절로 한 번 열린다(boot).
 // 봇 프로그램이면 "방송 전에 해 둘 것"의 끝낸 단계에 ✓(bot-shell setupProgress — 봇 화면 틀이 받아 둔 상태로, 모르면 표시 없이). 통합판은 표시 없이.
@@ -69,10 +92,10 @@ const help=helpUI({escape,navigate:key=>navigate(key),openTool:kind=>tools.show(
 // 내 계정(2026-11-05, album-ui.js): ⋯ 메뉴·메뉴 찾기의 'account' 도구 = 먼치킨 계정 창(봇 프로그램만 — 찾기는 toolAllowed 로 고른다)
 // 운영자 메시지(2026-11-28, op-messages-ui.js): 메뉴 찾기·도우미의 'opmsgs' 도구 = 윗줄 봉투 단추의 알림칸(최근 7일 운영자 메시지 — 봇 프로그램만, 심사용 빼고)
 // 먼치킨 도우미(2026-11-14, help-bot.js — 왼쪽 아래 [도우미] 단추가 불러온다): 메뉴 찾기의 'helpbot' 도 같은 창을 연다(아직 안 불러왔으면 불러온 뒤)
-const tools={...baseTools,show:(kind,tag)=>kind==='help'?help.show():kind==='account'?openAccountDialog({toast}):kind==='opmsgs'?import('./op-messages-ui.js').then(m=>m.openOpMessages()).catch(()=>{}):kind==='helpbot'?(window.junHelpBot?window.junHelpBot.open():import('./help-bot.js').then(m=>m.open()).catch(()=>{})):baseTools.show(kind,tag)};
+const tools={...baseTools,show:(kind,tag)=>kind==='keys'?import('./keys-ui.js').then(m=>m.openKeysDialog({toast})).catch(()=>{}):kind==='feel'?import('./feel-ui.js').then(m=>m.openFeelDialog({toast})).catch(()=>{}):kind==='setup'?import('./first-setup.js').then(m=>m.openFirstSetup({api,toast})).catch(()=>{}):kind==='fix'?import('./fix-finder.js').then(m=>m.openFixFinder({api,toast,navigate:key=>navigate(key),openTool:k=>tools.show(k),start:tag||null})).catch(()=>{}):kind==='move'?import('./settings-move-ui.js').then(m=>m.openSettingsMove({api,fileApi:{send:sendFile,save:saveFile},toast})).catch(()=>{}):kind==='sets'?import('./starter-sets-ui.js').then(m=>m.openStarterSets({api,toast})).catch(()=>{}):kind==='recommend'?import('./first-choice-ui.js').then(m=>m.confirmRecommended({api,toast,onApplied:afterRecommended})).catch(()=>{}):kind==='labs'?import('./labs-ui.js').then(m=>m.openLabs({toast})).catch(()=>{}):kind==='tips'?(resetTips(),toast(TIP_TEXT.reset)):kind==='help'?help.show():kind==='account'?openAccountDialog({toast}):kind==='opmsgs'?import('./op-messages-ui.js').then(m=>m.openOpMessages()).catch(()=>{}):kind==='helpbot'?(window.junHelpBot?window.junHelpBot.open():import('./help-bot.js').then(m=>m.open()).catch(()=>{})):baseTools.show(kind,tag)};
 // 추억앨범(album, 2026-11-05): 엔진 기능이 아닌 창 화면(album-ui.js) — 봇 프로그램에만 남는다(hiddenPages)
 // 인생게임(life, 2026-11-28): 봇 기능 화면(feature-pages.js·life-ui.js — 이름도 그쪽에서, 다른 기능 화면처럼 names 에는 안 넣음) · 봇 프로그램에만(BOT_ONLY_PAGES — 서버 서명은 봇 프로그램만)
-const names={home:'홈',manual:'명령어 모음',album:'추억앨범',toolbox:'유용한 도구',events:'게임·이벤트',greet:'감사·지정 인사',contents:'방송 종류별 설정',shield:'실드 관리',bank:'통장 · 메뉴판',entry:'입장 설정',thanks:'감사인사',spoonlink:'스푼 API 봇',phonebot:'휴대폰 방송 봇',phoneremote:'휴대폰 리모컨',hotkeys:'단축 명령어',greetings:'지정 인사',activity:'애청지수',openlinks:'기록 잇기',funding:'펀딩 관리',roulette:'룰렛',walk:'산책',fortune:'운세',misc:'기타 기능',sound:'효과음·TTS',sync:'팬페이지 동기화',access:'사용 승인'};
+const names={home:'홈',quickdeck:'바로 버튼 판',manual:'명령어 모음',album:'추억앨범',toolbox:'유용한 도구',events:'게임·이벤트',greet:'감사·지정 인사',contents:'방송 종류별 설정',shield:'실드 관리',bank:'통장 · 메뉴판',entry:'입장 설정',thanks:'감사인사',spoonlink:'스푼 API 봇',phonebot:'휴대폰 방송 봇',phoneremote:'휴대폰 리모컨',hotkeys:'내 명령어 만들기',greetings:'지정 인사',activity:'애청지수',openlinks:'기록 잇기',funding:'펀딩 관리',roulette:'룰렛',walk:'산책',fortune:'운세',misc:'기타 기능',sound:'효과음·TTS',sync:'팬페이지 동기화',access:'사용 승인',device:'화면·소리·백업',play:'모든 콘텐츠'};
 // 봇 기능 화면(feature-pages.js)도 메뉴에 넣는다.
 for(const p of FEATURE_PAGES)if(!Object.hasOwn(names,p.key))names[p.key]=p.name;
 // 2026-12-05 사용자 "창을 계속 띄웠다 내렸다 해야되잖아" / 송출 한 창(설계 5.5): 송출 창 안에 끼워 넣은 먼치킨 화면(manager.html?page=…&embed=1)일 때만 틀을 붙인다.
@@ -108,6 +131,9 @@ window.junApp={
  pauseBot:()=>setBot(false),resumeBot:()=>setBot(true),
  editBalance:list=>editBalances(list),
  prefs:{get:key=>{try{return localStorage.getItem('jun-'+key)==='1';}catch{return false;}},toggle:key=>{if(key==='theme'||key==='density')$('#'+key+'-toggle')?.click();}},
+ // [도움] 창(help-hub.js — UIUX 고침 2): 방송 전에 해 둘 것이 몇 단계 남았나 · 다 끝낸 뒤 다시 보기(홈 맨 위 카드를 다시 연다)
+ setupCount:()=>BOT_PROGRAM?setupCount():null,
+ showSetup:async()=>{try{localStorage.setItem(SETUP_AGAIN_KEY,'1');}catch{}await navigate('home');document.getElementById('bot-setup')?.scrollIntoView({block:'start'});},
  program:null,build:null
 };
 async function api(route,body){
@@ -169,7 +195,9 @@ async function saveAndWait(){
  }
  toast('저장하지 못했어요. 내용을 확인한 뒤 다시 눌러 주세요.');return false;
 }
-async function navigate(key){if(FAMILY_MENUS.includes(key))key=familyTarget(key,familyLast(key),k=>Object.hasOwn(names,k))||'home';if(PAGES_TRIMMED&&!Object.hasOwn(names,key))key='home';if(!status)return;if(dirty&&!(await leaveGuard()))return;stopDashboard();dirty=false;page=key;document.body.dataset.workspacePage=key;selectGroup(Object.keys(groups).find(g=>groups[g].includes(menuOf(key))));rememberFamily(key);loaded=null;++loadSerial;const visit=++navigationId,isCurrent=()=>navigationId===visit&&page===key;$('#content').innerHTML='<section class="panel"><p class="muted">불러오는 중이에요.</p></section>';$('#page-title').textContent=names[key];paintPinned();paintWindowItem();document.querySelectorAll('#navigation [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===menuOf(key)));paintFamily(key);revealNav();try{if(key==='home')await home();else if(key==='access')await renderAccessAdmin({root:$('#content'),api,escape,num,head,toast,isCurrent});else if(key==='phonebot')await (await lazyPhoneBot()).renderPhoneBot({root:$('#content'),escape,head,toast,isCurrent});else if(key==='phoneremote'){const stop=await (await lazyPhoneRemote()).renderPhoneRemote({root:$('#content'),escape,head,toast,isCurrent});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='spoonlink')await renderSpoonLink({root:$('#content'),escape,head,toast,isCurrent,review:REVIEW_BUILD,bot:BOT_PROGRAM,links:LINKS_OPEN});else if(key==='album'){const stop=await renderAlbum({root:$('#content'),api,head,toast,isCurrent,navigate});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='toolbox')renderToolbox($('#content'),{head,toast});else if(key==='manual'&&status.imported)await renderManual({root:$('#content'),api,head,toast,isCurrent,navigate});else if(key==='contents'&&status.imported)await renderContents({root:$('#content'),api,escape,head,toast,isCurrent});else if(key==='openlinks'){const tab=linksTab,filter=linksFilter;linksTab=null;linksFilter='';await renderRecordLinks({root:$('#content'),api,escape,head,toast,isCurrent,tab,filter});}else if(!status.imported)blockedPage(key);else if(Object.hasOwn(FEATURE_PAGE_MAP,key))await featurePage(key,isCurrent);else if(key==='shield')stopDashboard=await renderShield({root:$('#content'),api,escape,num,head,toast,isCurrent});else if(key==='bank')await bank(isCurrent);else if(key==='walk')await renderWalk({root:$('#content'),api,escape,num,head,saveBar,changed,toast,isCurrent,onSaved:()=>{if(isCurrent())dirty=false;}});else if(key==='roulette')await renderRoulette({root:$('#content'),api,escape,num,head,saveBar,changed,toast,isCurrent,ask,onSaved:()=>{if(isCurrent())dirty=false;}});else if(['fortune','sync'].includes(key))await modulePage(key,isCurrent);else if(key==='activity')await activity(isCurrent);else await corePage(key,isCurrent);if(key==='roulette'&&isCurrent()&&status.imported&&!$('#content .blocked-page')){const preview=document.createElement('button');preview.type='button';preview.textContent='저장한 확률로 미리 돌려 보기';preview.onclick=()=>tools.show('probability');$('#content .page-head').append(preview);}}catch(e){if(!isCurrent())return;$('#content').innerHTML=head(names[key])+`<section class="panel error">${escape(e.message)}</section>`;}if(isCurrent())window.dispatchEvent(new CustomEvent('jun-page',{detail:{key}}));}
+async function navigate(key){if(FAMILY_MENUS.includes(key))key=familyTarget(key,familyLast(key),k=>Object.hasOwn(names,k))||'home';if(PAGES_TRIMMED&&!Object.hasOwn(names,key))key='home';if(!status)return;if(dirty&&!(await leaveGuard()))return;return viewSwap(()=>navigateNow(key));}
+// 화면 바꾸기 본문(대격변 묶음 1 — mk-feel.js viewSwap 이 이어지는 화면 전환으로 감싼다 · 움직임 줄이기·못 쓰는 곳은 그냥 바꿈)
+async function navigateNow(key){stopDashboard();dirty=false;page=key;document.body.dataset.workspacePage=key;selectGroup(Object.keys(groups).find(g=>groups[g].includes(menuOf(key))));rememberFamily(key);loaded=null;++loadSerial;const visit=++navigationId,isCurrent=()=>navigationId===visit&&page===key;$('#content').innerHTML='<section class="panel"><p class="muted">불러오는 중이에요.</p></section>';$('#page-title').textContent=names[key];paintPinned();paintWindowItem();document.querySelectorAll('#navigation [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===menuOf(key)));paintFamily(key);revealNav();try{if(key==='home')await home();else if(key==='access')await renderAccessAdmin({root:$('#content'),api,escape,num,head,toast,isCurrent});else if(key==='phonebot')await (await lazyPhoneBot()).renderPhoneBot({root:$('#content'),escape,head,toast,isCurrent});else if(key==='phoneremote'){const stop=await (await lazyPhoneRemote()).renderPhoneRemote({root:$('#content'),escape,head,toast,isCurrent});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='quickdeck'){const stop=await (await lazyQuickDeck()).renderQuickDeck({root:$('#content'),api,escape,head,toast,isCurrent,navigate});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='spoonlink')await renderSpoonLink({root:$('#content'),escape,head,toast,isCurrent,review:REVIEW_BUILD,bot:BOT_PROGRAM,links:LINKS_OPEN});else if(key==='album'){const stop=await renderAlbum({root:$('#content'),api,head,toast,isCurrent,navigate});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='toolbox')renderToolbox($('#content'),{head,toast});else if(key==='device'){const stop=renderDevice($('#content'),{head,tools,navigate});if(isCurrent())stopDashboard=stop;else stop();}else if(key==='play'){const stop=renderContentBoard($('#content'),{names,navigate,toast,api,pages:FEATURE_PAGES,isCurrent});if(isCurrent())stopDashboard=stop;else stop();}else if(key==='manual'&&status.imported)await renderManual({root:$('#content'),api,head,toast,isCurrent,navigate});else if(key==='contents'&&status.imported)await renderContents({root:$('#content'),api,escape,head,toast,isCurrent});else if(key==='openlinks'){const tab=linksTab,filter=linksFilter;linksTab=null;linksFilter='';await renderRecordLinks({root:$('#content'),api,escape,head,toast,isCurrent,tab,filter});}else if(!status.imported)blockedPage(key);else if(Object.hasOwn(FEATURE_PAGE_MAP,key))await featurePage(key,isCurrent);else if(key==='shield')stopDashboard=await renderShield({root:$('#content'),api,escape,num,head,toast,isCurrent});else if(key==='bank')await bank(isCurrent);else if(key==='walk')await renderWalk({root:$('#content'),api,escape,num,head,saveBar,changed,toast,isCurrent,onSaved:()=>{if(isCurrent())dirty=false;}});else if(key==='roulette')await renderRoulette({root:$('#content'),api,escape,num,head,saveBar,changed,toast,isCurrent,ask,onSaved:()=>{if(isCurrent())dirty=false;}});else if(['fortune','sync'].includes(key))await modulePage(key,isCurrent);else if(key==='activity')await activity(isCurrent);else await corePage(key,isCurrent);if(key==='roulette'&&isCurrent()&&status.imported&&!$('#content .blocked-page')){const preview=document.createElement('button');preview.type='button';preview.textContent='저장한 확률로 미리 돌려 보기';preview.onclick=()=>tools.show('probability');$('#content .page-head').append(preview);}}catch(e){if(!isCurrent())return;$('#content').innerHTML=head(names[key])+`<section class="panel error">${escape(e.message)}</section>`;}if(isCurrent())window.dispatchEvent(new CustomEvent('jun-page',{detail:{key}}));}
 // 지금 화면의 메뉴가 메뉴 칸 밖으로 밀려 있으면(찾기·단축키로 옮겼을 때) 메뉴 칸 안에서만 굴려 보이게 한다.
 function revealNav(){const nav=$('#navigation'),active=nav?.querySelector('.active');if(!active||nav.scrollHeight<=nav.clientHeight)return;const top=active.offsetTop-nav.offsetTop;if(top<nav.scrollTop||top+active.offsetHeight>nav.scrollTop+nav.clientHeight)nav.scrollTop=Math.max(0,top-nav.clientHeight/2);}
 // 기록을 준비하기 전에는 열 수 없는 화면: 무엇을 하면 되는지와 그리로 가는 단추 하나.
@@ -210,7 +238,7 @@ async function refreshStatus(){try{status=await api('status');if(typeof firstSee
 // 처음 켰을 때(기록이 없을 때) 대시보드에 보이는 칸: 새로 시작 + 예전 프로그램 기록 가져오기(접힘).
 // PC 옮기기(2026-11-04): 예전 PC 백업 화면의 [옮기기 파일 만들기]로 만든 파일을 고르면 내용을 보여 주고 그 기록으로 시작한다(backups/import → restore).
 const FRESH_PANEL='<section class="panel fresh-panel" id="fresh-panel"><div class="panel-head"><div><h2>처음이라면 새로 시작해요</h2><p class="muted">빈 통장과 기본 설정으로 바로 시작해요. 설정은 언제든 바꿀 수 있어요.</p></div><button id="fresh-setup" type="button" class="primary">새 기록으로 시작</button></div>'+
- '<div class="panel-head move-in"><div><h3>다른 PC에서 쓰던 먼치킨 기록이 있나요?</h3><p class="muted">예전 PC의 오른쪽 위 ⋯ 메뉴 › 백업에서 [옮기기 파일 만들기]로 만든 파일을 고르면 통장·애청지수·키우기·설정이 그대로 이어져요.</p></div><label class="ops-file"><span>옮기기 파일 고르기</span><input id="move-in" type="file" accept=".munchkin,.json,application/json"></label></div><div id="move-in-preview"></div></section>';
+ '<div class="panel-head move-in"><div><h3>다른 PC에서 쓰던 먼치킨 기록이 있나요?</h3><p class="muted">예전 PC의 설정 이사 창([설정] › [백업·설정 이사] — 예전 판은 오른쪽 위 ⋯ 메뉴)에서 [이사 파일 만들기]로 만든 파일을 고르면 통장·애청지수·키우기·설정이 그대로 이어져요.</p></div><label class="ops-file"><span>이사 파일 고르기</span><input id="move-in" type="file" accept=".munchkin,.json,application/json"></label></div><div id="move-in-preview"></div></section>';
 // 봇 프로그램에는 산책이 없다(산책은 키우기 안에 있다) → 에디봇 기록을 옮기는 글에서 산책을 뺀다.
 const walkPart=()=>typeof isBot==='function'&&isBot()?'':'·산책';
 const importArea=open=>`<details id="import-area" class="import-area"${open?' open':''}><summary><b>예전에 다른 봇 프로그램을 쓰셨나요?</b><span class="muted">에디봇·ZIZI·에디냥에서 쓰던 기록을 옮길 수 있어요</span></summary><div id="migration-panel"></div><section class="panel" id="import-full" hidden><h2>에디봇에서 쓰던 통장·룰렛${walkPart()}까지 옮기기</h2><p class="muted">에디봇에서 통장·룰렛${walkPart()} 기능을 쓰셨다면 설정·통장 잔액·애청지수${walkPart()?'·산책 기록':' 기록'}까지 한 번에 복사해요. 에디봇에 있는 원래 기록은 그대로 남아요.</p><div id="import-preview"></div></section><p class="muted" id="import-none" hidden>이 PC에서 에디봇·ZIZI 기록을 찾지 못했어요. 처음이라면 새로 시작하면 돼요.</p></details>`;
@@ -262,16 +290,19 @@ async function botHome(){
   if(made&&status.imported)return botHome();
  }
  const ready=Boolean(status.imported);
- $('#content').innerHTML=head('홈',ready?'봇이 하는 일을 한눈에 봐요.':'처음이라면 아래 순서대로 준비해 주세요.')+(ready?HOME_GRID+'<div id="bot-setup"></div>'+DASH_SHORTCUTS+BOT_DASH.replace(HOME_LIVE,''):'<div id="bot-setup"></div>'+FRESH_PANEL+importArea(false)+'<div id="bot-records"></div>');
+ $('#content').innerHTML=head('홈',ready?'봇이 하는 일을 한눈에 봐요.':'처음이라면 아래 순서대로 준비해 주세요.')+(ready?'<div id="live-note" hidden></div><div id="bot-setup"></div>'+HOME_GRID+DASH_SHORTCUTS+BOT_DASH.replace(HOME_LIVE,''):'<div id="bot-setup"></div>'+FRESH_PANEL+importArea(false)+'<div id="bot-records"></div>');
  // 아직 청취자 기록이 없는 새 기록이면(저절로 만든 기록 포함) PC 옮기기 칸을 다른 봇 가져오기 칸 바로 위에 접어 둔다(MOVE_FOLD)
  if(ready&&newRecord())$('#migration-panel')?.insertAdjacentHTML('beforebegin',MOVE_FOLD);
  const fold=$('#history-fold');
  if(fold){let open=false;try{open=localStorage.getItem(HISTORY_FOLD_KEY)==='1';}catch{}fold.open=open;fold.addEventListener('toggle',()=>{try{localStorage.setItem(HISTORY_FOLD_KEY,fold.open?'1':'0');}catch{}});}
  if(ready)stopDashboard=attachDashboard({inspectLedger:tag=>tools.show('ledger',tag),root:$('#content'),api,escape,num,stat,toast,isCurrent:()=>page==='home',openBot:true,navigate});
- // 시안6(2026-12-11): 홈 = 가운데 방송 요약 + 방송 채팅 · 오른쪽 후원 감사·바로 시작·신청곡·켜 둔 기능(home-side.js). 시작하기 칸은 그 아래(다 하면 비어 있음).
- if(ready){const visit=navigationId,stopDash=stopDashboard,stopSide=mountHomeSide({root:$('#home-side'),api,escape,num,toast,navigate,isCurrent:()=>page==='home'&&navigationId===visit,pages:FEATURE_PAGES,people:document.documentElement.hasAttribute('data-web')}),stopChat=homeChat($('#home-chat')),stopBand=homeBand();stopDashboard=()=>{stopDash();stopSide();stopChat();stopBand();};}
+ // 시안6(2026-12-11): 홈 = 가운데 방송 요약 + 방송 채팅 · 오른쪽 후원 감사·바로 시작·신청곡·켜 둔 기능(home-side.js).
+ // UIUX 고침 2(2026-12-12): "방송 전에 해 둘 것" 칸은 홈 맨 위 카드(다 하면 비어 있음 — [도움] › 첫 방송 준비 다시 보기로 다시 연다).
+ if(ready){const visit=navigationId,stopDash=stopDashboard,stopSide=mountHomeSide({root:$('#home-side'),api,escape,num,toast,navigate,isCurrent:()=>page==='home'&&navigationId===visit,pages:FEATURE_PAGES,people:document.documentElement.hasAttribute('data-web'),one:window.junApp?.program==='bot'}),stopChat=homeChat($('#home-chat')),stopBand=homeBand();stopDashboard=()=>{stopDash();stopSide();stopChat();stopBand();};}
  // 송출과 같이 쓰기(송출 프로그램과 잇는 판만 — 봇만 쓰는 DJ 에게는 칸이 비어 있다). 대시보드를 멈출 때 함께 멈춘다.
  if(ready&&window.junApp?.build?.features?.studioLink===true){const stopDash=stopDashboard,stopTogether=mountStudioTogether({root:$('#studio-together'),toast,escape,isCurrent:()=>page==='home'});stopDashboard=()=>{stopDash();stopTogether();};}
+ // 먼치킨 LIVE 가 방송 중이면 맨 위 한 줄(송출과 잇는 판의 본 창만 — 송출 안에 끼운 화면은 이미 LIVE)
+ if(ready&&window.junApp?.build?.features?.studioLink===true){if(isEmbed()){/* 송출 안 화면엔 띄우지 않는다 */}else{const stopDash=stopDashboard,stopNote=mountLiveNote({root:$('#live-note'),toast,isCurrent:()=>page==='home'});stopDashboard=()=>{stopDash();stopNote();};}}
  bindHome();
  void paintBotSetup();
 }
@@ -317,7 +348,7 @@ function autoFresh(){
 // 아직 청취자 기록이 없는 새 기록인가(엔진 상태의 activityUsers 0 — 저절로 만든 기록·직접 새로 시작한 기록 모두)
 const newRecord=()=>Boolean(status?.imported)&&status.activityUsers===0;
 // 새 기록에서도 PC 옮기기를 대시보드에서 할 수 있게(2026-11-14 — 기록을 저절로 만들어 두기 때문). [이 기록으로 시작]은 지금 새 기록을 안전 백업한 뒤 바꾼다(backups restore).
-const MOVE_FOLD='<details class="panel migration-compact move-fold" id="move-fold"><summary><b>다른 PC에서 쓰던 먼치킨 기록이 있나요?</b> <span class="muted">옮기기 파일을 고르면 그 기록으로 이어서 써요</span></summary><div class="panel-head move-in"><div><p class="muted">예전 PC의 오른쪽 위 ⋯ 메뉴 › 백업에서 [옮기기 파일 만들기]로 만든 파일을 골라 주세요. 통장·애청지수·키우기·설정이 그대로 이어져요. 지금 새 기록은 따로 백업해 두어요.</p></div><label class="ops-file"><span>옮기기 파일 고르기</span><input id="move-in" type="file" accept=".munchkin,.json,application/json"></label></div><div id="move-in-preview"></div></details>';
+const MOVE_FOLD='<details class="panel migration-compact move-fold" id="move-fold"><summary><b>다른 PC에서 쓰던 먼치킨 기록이 있나요?</b> <span class="muted">이사 파일을 고르면 그 기록으로 이어서 써요</span></summary><div class="panel-head move-in"><div><p class="muted">예전 PC의 설정 이사 창([설정] › [백업·설정 이사] — 예전 판은 오른쪽 위 ⋯ 메뉴)에서 [이사 파일 만들기]로 만든 파일을 골라 주세요. 통장·애청지수·키우기·설정이 그대로 이어져요. 지금 새 기록은 따로 백업해 두어요.</p></div><label class="ops-file"><span>이사 파일 고르기</span><input id="move-in" type="file" accept=".munchkin,.json,application/json"></label></div><div id="move-in-preview"></div></details>';
 function bindHome(){
  $('#content').querySelectorAll('[data-dash-page]').forEach(b=>b.onclick=()=>void navigate(b.dataset.dashPage));
  // 송출 한 창 12 고치기 1(2026-12-06): 송출 창 안이면 다른 봇 기록 가져오기는 접힌 줄만(펼칠 때 묻는다 — migration-ui lazy) · 에디봇 통째 옮기기 칸도 묻지 않는다(둘 다 먼치킨 창 전용 길)
@@ -354,7 +385,7 @@ async function moveIn(input){
  try{
   if(f.size>210*1024*1024)throw Error('파일이 너무 커요(210MB까지).');
   // 새 옮기기 파일(.munchkin)도 예전 파일(.json)도 그대로 보낸다 — 엔진이 알아본다(backups/import-file)
-  let got;try{got=await sendFile('backups/import-file',f);}catch(e){throw /먼치킨 전체 백업 파일을 선택|형식 오류/.test(e.message)?Error('먼치킨 옮기기 파일이 아니에요. 예전 PC에서 [옮기기 파일 만들기]로 만든 파일을 골라 주세요.'):e;}
+  let got;try{got=await sendFile('backups/import-file',f);}catch(e){throw /먼치킨 전체 백업 파일을 선택|형식 오류/.test(e.message)?Error('먼치킨 이사 파일이 아니에요. 예전 PC의 [설정 이사·내보내기]에서 [이사 파일 만들기]로 만든 파일을 골라 주세요.'):e;}
   const {id,preview:p}=got;
   box.innerHTML=`<div class="notice"><b>${escape(new Date(p.createdAt).toLocaleString('ko-KR'))}에 만든 기록이에요</b><p>청취자 ${num(p.users)}명 · 통장 잔액 합계 ${num(p.balance)}스푼 · 기록 ${num(p.records)}건</p><p class="muted">시작한 뒤 "스푼 연결"을 다시 눌러 주세요. 키우기 사이트를 쓰셨다면 예전 PC는 더 켜지 말고, 먼치킨 챗봇에 "PC 옮겼어요"라고 알려 주시면 사이트 캐릭터를 새 PC로 넘겨 드려요.</p><button id="move-in-start" type="button" class="primary">이 기록으로 시작</button></div>`;
   $('#move-in-start').onclick=async()=>{const b=$('#move-in-start');b.disabled=true;try{await api('backups/restore',{id,fingerprint:p.fingerprint});await refreshStatus();await home();toast('예전 PC의 기록으로 시작했어요. "스푼 연결"을 다시 눌러 주세요.');}catch(e){toast(e.message);if(b.isConnected)b.disabled=false;}};
@@ -461,7 +492,7 @@ async function loadBalances({auto=false}={}){
   {const wipe=$('#balance-wipe');if(wipe)wipe.hidden=result.dailyWipe!==true;}
   $('#balance-stats').innerHTML=`<span>전체 <b>${num(result.totalUsers)}</b>명</span><span>잔액 합계 <b>${num(result.totalBalance)}</b>스푼</span>${q.trim()||positive?`<span>찾은 사람 <b>${num(result.total)}</b>명 · <b>${num(result.filteredBalance)}</b>스푼</span>`:''}<span>방송 실드 <b>${num(result.shieldCount??0)}</b>개</span>`;
   const who=u=>{const jl=/^jl-\d+$/.test(u.id);return `<button type="button" class="listener-link" data-listener="${escape(u.id)}">${escape(u.nickname||u.id)}</button>${lidHtml(u.id,{escape})}${jl?'<span class="pill">새 기록</span>':''}`;};
-  container.innerHTML=result.rows.length?`<div class="table-wrap bank-table"><table><thead><tr><th class="pick"><input type="checkbox" id="balance-all" aria-label="이 쪽 청취자 모두 고르기"${result.rows.every(u=>balancePicked.has(u.id))?' checked':''}></th><th>청취자</th><th class="numeric">잔액 (스푼)</th><th class="numeric">누적 후원</th><th>등급</th><th>마지막 변경</th><th><span class="sr-only">잔액 수정</span></th></tr></thead><tbody>${result.rows.map((u,i)=>`<tr data-balance-row="${i}"><td class="pick"><input type="checkbox" data-balance-pick="${escape(u.id)}" aria-label="${escape(u.nickname||u.id)} 고르기"${balancePicked.has(u.id)?' checked':''}></td><td class="who">${who(u)}</td><td class="numeric" data-col="balance" data-label="잔액">${num(u.balance)}</td><td class="numeric" data-col="donated" data-label="누적 후원">${num(u.donated)}</td><td data-col="tier" data-label="등급"><span class="pill">${escape(u.tier)}</span></td><td class="muted" data-col="updated" data-label="마지막 변경">${escape(shortDate(u.updatedAt))}</td><td class="edit"><button type="button" class="small" data-balance-edit="${i}">수정</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">찾는 청취자가 없어요.</p>';
+  container.innerHTML=result.rows.length?`<div class="table-wrap bank-table"><table><thead><tr><th class="pick"><input type="checkbox" id="balance-all" aria-label="이 쪽 청취자 모두 고르기"${result.rows.every(u=>balancePicked.has(u.id))?' checked':''}></th><th>청취자</th><th class="numeric">잔액 (스푼)</th><th class="numeric">누적 후원</th><th>등급</th><th>마지막 변경</th><th><span class="sr-only">잔액 수정</span></th></tr></thead><tbody>${result.rows.map((u,i)=>`<tr data-balance-row="${i}"><td class="pick"><input type="checkbox" data-balance-pick="${escape(u.id)}" aria-label="${escape(u.nickname||u.id)} 고르기"${balancePicked.has(u.id)?' checked':''}></td><td class="who">${who(u)}</td><td class="numeric" data-col="balance" data-label="잔액">${num(u.balance)}</td><td class="numeric" data-col="donated" data-label="누적 후원">${num(u.donated)}</td><td data-col="tier" data-label="등급"><span class="pill">${escape(u.tier)}</span></td><td class="muted" data-col="updated" data-label="마지막 변경">${escape(shortDate(u.updatedAt))}</td><td class="edit"><button type="button" class="small" data-balance-edit="${i}">수정</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty mk-art mk-art-rest">찾는 청취자가 없어요.</p>';
   container.querySelectorAll('[data-balance-edit]').forEach(b=>b.onclick=()=>editBalance(result.rows[Number(b.dataset.balanceEdit)]));
   // 고르기·지우기 줄(표 위 — 고르고 나서 내리지 않아도 보인다): 선택 삭제 · 모두 지우기(전체 청취자). 확인 칸은 그 아래에 열린다.
   if(result.totalUsers){container.insertAdjacentHTML('afterbegin',`<div class="balance-remove toolbar"><span id="balance-picked" class="muted"></span><button type="button" id="balance-remove-picked" disabled>선택한 청취자 통장 지우기</button><button type="button" id="balance-remove-all">통장 모두 지우기</button></div><div id="balance-remove-confirm" class="balance-remove-confirm" hidden></div>`);
@@ -547,7 +578,7 @@ function field(spec,value){const id='field-'+spec.key;let input;if(spec.type==='
 function renderFields(key,selector,omit=[]){const basic=[],advanced=[];for(const spec of loaded.schema){if(omit.includes(spec.key)||/Port$|^bridgePort$|^donationInputMode$/.test(spec.key))continue;(/url|secret|json|definitions|path/i.test(spec.key)||spec.type==='textarea'?advanced:basic).push(field(spec,loaded.config[spec.key]));}$(selector).innerHTML=`${loaded.lockedSecrets?.length?'<p class="notice">이 Windows 계정에서 비밀키를 열 수 없어 바깥 연결을 멈췄어요. 세부 설정에서 키를 다시 넣고 저장해 주세요.</p>':''}<section class="panel"><h2>기본 설정</h2><div class="form-grid" style="margin-top:13px">${basic.join('')}</div><details><summary>세부 설정 · 연결 정보</summary><div class="form-grid">${advanced.join('')}</div></details></section>${saveBar()}`;bindPrivateFields($(selector),changed);$(selector).oninput=changed;$('#save').onclick=()=>{const config={...loaded.config};document.querySelectorAll('[data-field]').forEach(e=>config[e.dataset.field]=e.type==='checkbox'?e.checked:e.type==='number'?Number(e.value):e.value);saveModule(key,config);};}
 async function modulePage(key,isCurrent){const response=await api('modules/'+key);if(!isCurrent())return;loaded=response;$('#content').innerHTML=head(names[key])+(key==='fortune'?fortuneForm():key==='sync'?'<div class="notice">스푼 운영 정책에 따라 후원 기록과 애청지수 순위는 보내지 않아요. 펀딩·실드만 보내요.</div>':'')+'<div id="module-form"></div>';renderFields(key,'#module-form');if(key==='fortune'){bindFortune();}}
 // 운세 화면 머리글. 봇 프로그램에는 팬페이지 방식이 없어서 그 이야기를 하지 않는다.
-function fortuneForm(){return '<section class="panel"><p>생년월일과 오늘의 일진을 참고한 재미용 운세예요. !방송운은 아래 설정의 DJ 실명·태어난 시간·태어난 곳(사는 곳)까지 쓰면 더 자세해져요. 청취자가 !궁합 980925 처럼 자기 생년월일을 치면 아래 DJ 정보로 오늘의 궁합을 봐 줘요. 채팅에는 DJ 스푼 닉네임만 나오고 실명·생년월일·태어난 시간·사는 곳은 나오지 않아요. 청취자 생년월일은 저장하지 않아요. 모두 이 PC 안에서만 풀이해요.</p></section><section class="panel"><div class="panel-head"><div><h2>오늘의 운세 자세히 보기</h2><p class="muted">흐름·주의할 점·해 볼 일을 나눠 보여 줘요. 적은 생년월일은 저장하지 않아요.</p></div></div><div class="form-grid"><label class="field"><span>생년월일</span><input id="fortune-birth" placeholder="980925" inputmode="numeric" autocomplete="off"></label><label class="field"><span>달력 구분</span><select id="fortune-calendar"><option value="solar">양력</option><option value="lunar">음력 평달</option><option value="leap">음력 윤달</option></select></label><label class="field"><span>풀이 날짜</span><input id="fortune-date" type="date"></label></div><div class="toolbar"><button id="fortune-read" class="primary">풀이 보기</button><span class="muted">분야별 핵심은 바로 보이고, 계산 근거는 접혀 있어요.</span></div></section><div id="fortune-result"></div>';}
+function fortuneForm(){return '<section class="panel"><p>생년월일과 오늘의 일진을 참고한 재미용 운세예요. !방송운은 아래 설정의 DJ 실명·태어난 시간·태어난 곳(사는 곳)까지 쓰면 더 자세해져요. 청취자가 !궁합 980925 처럼 자기 생년월일을 치면 아래 DJ 정보로 오늘의 궁합을 봐 줘요. 채팅에는 DJ 스푼 닉네임만 나오고 실명·생년월일·태어난 시간·사는 곳은 나오지 않아요. 청취자 생년월일은 저장하지 않아요. 모두 먼치킨 안에서만 풀이해요.</p></section><section class="panel"><div class="panel-head"><div><h2>오늘의 운세 자세히 보기</h2><p class="muted">흐름·주의할 점·해 볼 일을 나눠 보여 줘요. 적은 생년월일은 저장하지 않아요.</p></div></div><div class="form-grid"><label class="field"><span>생년월일</span><input id="fortune-birth" placeholder="980925" inputmode="numeric" autocomplete="off"></label><label class="field"><span>달력 구분</span><select id="fortune-calendar"><option value="solar">양력</option><option value="lunar">음력 평달</option><option value="leap">음력 윤달</option></select></label><label class="field"><span>풀이 날짜</span><input id="fortune-date" type="date"></label></div><div class="toolbar"><button id="fortune-read" class="primary">풀이 보기</button><span class="muted">분야별 핵심은 바로 보이고, 계산 근거는 접혀 있어요.</span></div></section><div id="fortune-result"></div>';}
 function bindFortune(){
  $('#fortune-date').value=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  $('#fortune-read').onclick=async()=>{
@@ -585,15 +616,16 @@ let LINKS_OPEN=false;
 let PAGES_TRIMMED=false,BOT_PROGRAM=false;
 // 판마다 없는 메뉴. 봇 프로그램: 부계정 휴대폰 방송 봇·옛 팬페이지 동기화·이준 산책(2026-10-07 DJ 키우기로 바꿈 — 산책 기록 파일은 그대로 둔다). 봇 프로그램 심사용은 사용 승인도 없다.
 // 추억앨범(BOT_ONLY_PAGES, 2026-11-05)·유용한 도구·인생게임(2026-11-28)은 봇 프로그램 개인용·배포용에만 있다 — 통합판·심사용(먼치킨 계정을 쓰지 않는다)은 지운다. 통합판은 그 밖에는 예전 그대로.
-const REVIEW_HIDDEN_PAGES=['phonebot','sync','access'],BOT_HIDDEN_PAGES=['phonebot','sync','walk'],BOT_ONLY_PAGES=['album','battle','phoneremote','toolbox','life'];
+const REVIEW_HIDDEN_PAGES=['phonebot','sync','access'],BOT_HIDDEN_PAGES=['phonebot','sync','walk'],BOT_ONLY_PAGES=['album','battle','phoneremote','toolbox','life','quickdeck'];
 // 휴대폰 웹(먼치킨.com/bot — 웹 봇 계획 5, 2026-12-07): PC 본체가 있어야 하는 화면도 숨긴다(휴대폰 방송 봇·리모컨·유용한 도구·추억앨범 관리·사용 승인 — 얇은 층 web-shim.js 가 MUNCHKIN_WEB 을 둔다)
 //  12/7 밤 사용자 "모바일에선 못 쓰는것들 굳이 만들지마" · "방송상황판 만들필요도 없어 안 볼거아냐": 방송 상황판(휴대폰으로 방송하는 동안 안 봄)·효과음·TTS·효과음 상점(휴대폰 방송엔 소리가 없음)
-const WEB_HIDDEN_PAGES=['phonebot','phoneremote','toolbox','album','access','sync','walk','board','sound','soundshop'];
-function hiddenPages(info){if(info?.features?.program==='bot')return info?.flavor==='review'?[...BOT_HIDDEN_PAGES,'access',...BOT_ONLY_PAGES]:BOT_HIDDEN_PAGES;return info?.flavor==='review'?[...REVIEW_HIDDEN_PAGES,...BOT_ONLY_PAGES]:BOT_ONLY_PAGES;}
+const WEB_HIDDEN_PAGES=['phonebot','phoneremote','quickdeck','toolbox','album','access','sync','walk','board','sound','soundshop'];
+// 이 PC(device — 설정 한 창, UIUX 고침 3)·모든 콘텐츠(play — 카드판, UIUX 고침 5)는 봇 프로그램(심사용 포함)에만. 통합판은 예전 그대로라 지운다.
+function hiddenPages(info){if(info?.features?.program==='bot')return info?.flavor==='review'?[...BOT_HIDDEN_PAGES,'access',...BOT_ONLY_PAGES]:BOT_HIDDEN_PAGES;return info?.flavor==='review'?[...REVIEW_HIDDEN_PAGES,...BOT_ONLY_PAGES,'device','play']:[...BOT_ONLY_PAGES,'device','play'];}
 // PC 숨김(hiddenPages — 그대로) + 휴대폰 웹이면 WEB_HIDDEN_PAGES 도
 function hiddenPagesNow(info){const base=hiddenPages(info);return globalThis.MUNCHKIN_WEB?[...new Set([...base,...WEB_HIDDEN_PAGES])]:base;}
 // 추억앨범만 지운 판(통합판 개인용·배포용)은 보던 화면을 다시 그리지 않는다(그 화면을 보고 있었을 때만 대시보드로)
-function applyBuildInfo(info){BUILD_INFO=info||{};if(info?.flavor==='review')REVIEW_BUILD=true;const hidden=hiddenPagesNow(info);if(!hidden.length||PAGES_TRIMMED)return;PAGES_TRIMMED=true;for(const k of hidden){delete names[k];document.querySelectorAll(`[data-page="${k}"]`).forEach(b=>b.remove());}paintPinned();const onlyBotPages=hidden.every(k=>BOT_ONLY_PAGES.includes(k));if(status&&(!Object.hasOwn(names,page)||(!dirty&&!onlyBotPages)))void navigate(Object.hasOwn(names,page)?page:'home');}
+function applyBuildInfo(info){BUILD_INFO=info||{};if(info?.flavor==='review')REVIEW_BUILD=true;const hidden=hiddenPagesNow(info);if(!hidden.length||PAGES_TRIMMED)return;PAGES_TRIMMED=true;for(const k of hidden){delete names[k];document.querySelectorAll(`[data-page="${k}"]`).forEach(b=>b.remove());}paintPinned();const onlyBotPages=hidden.every(k=>BOT_ONLY_PAGES.includes(k)||k==='device'||k==='play');if(status&&(!Object.hasOwn(names,page)||(!dirty&&!onlyBotPages)))void navigate(Object.hasOwn(names,page)?page:'home');}
 // 봇 프로그램: 송출 쪽으로 가는 길(← 방송 송출 · 채팅, 방송 보기)을 지우고 머리줄·채팅 칸·업데이트 칸을 붙인다(bot-shell.js).
 // 지정 채팅 ☆는 봇 프로그램 자리(기록 주인 번호, jl-번호만)를 쓴다. 통합판은 예전 그대로(송출 창이 알려 준 계정).
 // spoonState: 스푼 API 봇 상태(본체). landed: 처음 화면을 정했다(기록이 있고 스푼 API 봇이 켜져 있으면 방송 상황판으로 연다).
@@ -613,13 +645,17 @@ earlyProgram();
 function applyProgram(info){
  if(info)noteProgram(info.features?.program==='bot'?'bot':String(info.features?.program||'combined'));
  if(info?.features?.program!=='bot'){if(info&&!BOT_PROGRAM){delete document.body.dataset.program;for(const href of WG_CSS)document.querySelector(`link[href="${href}"]`)?.remove();}setFocusScope('web');startBoardAgent();return;}
- if(BOT_PROGRAM)return;BOT_PROGRAM=true;document.body.dataset.program='bot';wgLink();setFocusScope('open',status?.ownerId);
+ if(BOT_PROGRAM)return;BOT_PROGRAM=true;document.body.dataset.program='bot';if(typeof installSettingsNav==='function')installSettingsNav({root:$('#content'),names,navigate,getPage:()=>page});wgLink();setFocusScope('open',status?.ownerId);
  if(chatOnly)return;
+ // 바로 버튼 F1~F8·오프닝/클로징 키(2026-12-12 대격변 묶음 3): 어느 화면에서든 받게 처음에 한 번(그 판에 바로 버튼 판이 있을 때만 일한다)
+ void import('./quick-deck.js').then(m=>m.installQuickKeys({api,toast,navigate,has:()=>Object.hasOwn(names,'quickdeck')})).catch(()=>{});
+ // 음성 명령(2026-12-12 대격변 묶음 8 — voice-ui.js): 본 창에서만 키를 받는다(따로 띄운 창이 같은 전역 키를 또 잡지 않게). 실험실에서 켜야 일한다.
+ if(!/[?&]page=/.test(globalThis.location?.search||''))void import('./voice-ui.js').then(m=>m.installVoice()).catch(()=>{});
  // 봇 프로그램의 봇은 이것 하나뿐이라 "스푼 API 봇" 대신 "스푼 연결"이라고 부른다(통합판·심사용은 예전 방식의 봇과 구분하려고 그대로 — 2026-10-19 결정).
  renamePage('spoonlink','스푼 연결');
  document.querySelectorAll('.broadcast-link,[data-open-viewer]').forEach(e=>e.remove());
  const brand=document.querySelector('.brand');if(brand){brand.setAttribute('href','/bot/manager.html');const small=brand.querySelector('small');if(small)small.textContent='봇과 기록, 한곳에서';}
- botShell=installBotShell({api,toast,navigate,features:info.features,bigGate:startupGate,openCard:row=>openListenerCard({api,toast,tag:row.tag,navigate}),openWindow:openManagerWindow});
+ botShell=installBotShell({api,toast,navigate,features:info.features,bigGate:startupGate,openCard:row=>giveMenu(row),openWindow:openManagerWindow});
  // 업데이트 소식(2026-10-22): 업데이트한 뒤 처음 켰을 때 한 번(따로 띄운 창 ?page=… 에서는 띄우지 않는다)
  // 처음 설치한 PC(이 PC 에서 처음 받은 엔진 상태에 기록이 없다 — 2026-11-14)는 소식을 띄우지 않고 지금 판을 본 것으로만 적는다(newUser — 처음 쓰는 DJ 에게 "바뀐 점"은 필요 없다)
  // 키우기 시즌 2 포스터(2026-11-15 s2-poster.js): 켤 때 크게 — '일주일간 표시하지 않기'면 7일 쉼, 12월 31일 끝나면 안 띄움(봇 프로그램 본 창만)
@@ -630,7 +666,11 @@ function applyProgram(info){
  // 송출 한 창(2026-12-05 — 설계 5.13): 위 큰 창·운영자 메시지 창·돌봄 창은 송출 안 먼치킨 화면(?embed=1)에서도 돈다(bigHost). 송출 화면이 이어져 있는 동안은 송출 안 화면만 띄우고
  //  먼치킨 창은 건너뛴다(차례마다 big-window-owner.js — 본 표시를 적지 않아 송출이 먼저 꺼지면 다음 먼치킨 창이 띄운다).
  // 영토 지도 참가 안내 창(2026-12-03 s2-join-poster.js): 키우기는 켰는데 영토 지도에 참가 안 한 방에 한국 날짜로 하루 한 번 — 켤 때 차례는 업데이트 소식 다음, 베타 모집 앞
+ // 처음 켤 때 고르기 창(2026-12-12 사용성 점검 39 — first-choice-ui.js): [백지로 시작하기]/[추천 설정으로 시작하기] — 봇 본 창·송출 안 먼치킨 화면·먼치킨 모바일. 문지기에 먼저 걸어 다른 큰 창보다 앞에.
+ if(bigHost())void import('./first-choice-ui.js').then(m=>m.installFirstChoice({api,toast,gate:startupGate,onApplied:afterRecommended})).catch(()=>{});
  if(bigHost()){const news=startupNews(info);if(info?.features?.program!=='studio'){void startupServerPopup();void startupMapJoin();void startupBeta();void startupPoster();}if(info?.features?.program==='bot')void startupAmbassador();if(info?.features?.program!=='studio')void startupBetaNav();void Promise.allSettled([news,startupGate.settled()]).then(()=>botShell?.pcMode?.start());}
+ // 처음 쓰는 사람(2026-12-12 대격변 묶음 4): 3분 첫 설정 홈 칸 · 한 번만 말풍선 — 봇 프로그램 본 창만(송출 안 먼치킨 화면·웹봇·?page= 창은 안 띄움). 말풍선은 소식 창이 떠 있으면 기다린다(first-tip.js quietNow)
+ if(info?.features?.program==='bot'&&globalThis.location&&!/[?&](?:page|embed)=/.test(globalThis.location.search||'')&&!document.documentElement?.hasAttribute?.('data-web')){installFirstSetup({api,toast,firstStatus});installFirstTips({toast});}
  // 운영자 메시지(2026-11-28 op-messages-ui.js): 윗줄 ⋯ 옆 봉투 단추·알림칸(최근 7일 — 따로 띄운 관리 창에도) · 처음 보는 메시지를 띄우는 것은 본 창만. 심사용은 없다(먼치킨 계정이 없다)
  if(info?.flavor!=='review')void import('./op-messages-ui.js').then(m=>m.installOpMessages({popups:bigHost()})).catch(()=>{});
  // 이탈 막기(2026-11-11 care-ui.js): 켤 때마다 스푼 연결 권하기 · 방송이 끝날 때마다 "오늘 먼치킨이 한 일" · 첫 방송 뒤 "어땠어요?"(본 창에서만)
@@ -641,7 +681,7 @@ function applyProgram(info){
  if(navigationId===before&&(page==='home'||page==='spoonlink'))void navigate(page);
 }
 // 따로 띄운 채팅 창(manager.html?page=chat, 봇 프로그램의 채팅 칸 ↗): 채팅 칸만 창 가득. ☆에 쓰는 기록 주인 번호는 5초마다 새로 받는다.
-async function chatPage(){chatOnly=true;try{await refreshStatus();}catch{}mountChatPage({openCard:row=>openListenerCard({api,toast,tag:row.tag})});setInterval(()=>{refreshStatus().catch(()=>{});},5000);}
+async function chatPage(){chatOnly=true;try{await refreshStatus();}catch{}mountChatPage({openCard:row=>giveMenu(row,{navigate:false})});setInterval(()=>{refreshStatus().catch(()=>{});},5000);}
 function selectGroup(group){if(!group)return;activeGroup=group;document.querySelectorAll('.workspace-groups [data-group]').forEach(b=>b.classList.toggle('active',b.dataset.group===group));document.querySelectorAll('#navigation [data-page]').forEach(b=>b.hidden=!groups[group].includes(b.dataset.page)||quietPage(b.dataset.page));}
 document.querySelectorAll('.workspace-groups [data-group]').forEach(b=>b.onclick=()=>selectGroup(b.dataset.group));
 // 화면 묶음(PAGE_FAMILIES): 묶음 안 화면의 메뉴 단추 = 묶음 메뉴. 묶음 메뉴를 누르면 마지막으로 본 탭을 연다(localStorage 'jun-family-<묶음>').
@@ -654,14 +694,27 @@ function paintFamily(key){
  if(!familyBar){familyBar=document.createElement('nav');familyBar.id='family-tabs';familyBar.className='family-tabs';familyBar.setAttribute('aria-label','같은 묶음의 화면');familyBar.hidden=true;$('#content').before(familyBar);familyBar.onclick=e=>{const b=e.target.closest?.('[data-family-page]');if(!b)return;
   // 상황판 묶음 줄의 [방송 중]·[더 보기]·[설정]: 상황판의 그 탭으로(board-ui.js openBoardTab — 한 번만 쓴다)
   if(b.dataset.boardTab)FEATURE_PAGE_MAP.board?.module?.openBoardTab?.(b.dataset.boardTab);
-  if(b.dataset.familyPage!==page)void navigate(b.dataset.familyPage);};}
+  if(b.dataset.familyPage!==page)void navigate(b.dataset.familyPage);};
+  // 끝이 잘린 탭 줄(사용성 점검 14 — "인생게…"로 잘리는데 더 있다는 표시가 없어요): 오른쪽에 더 있으면 끝을 흐리게 + › 단추(누르면 옆으로 민다)
+  familyBar.addEventListener('scroll',familyFade,{passive:true});addEventListener('resize',familyFade);}
  // 간단 모드(2026-11-07): 자주 쓰는 탭과 지금 보는 탭만(게임·이벤트는 미니게임만 남아 탭 줄이 숨는다)
  const f=familyOf(key),tabs=f?simpleTabs(PAGE_FAMILIES[f].pages.filter(([k])=>Object.hasOwn(names,k)),key,simpleOn()):[];
  // 상황판 묶음(2026-11-17 UI 검토 B1 — 탭 한 줄): 상황판 화면은 자기 탭 줄(board-ui.js)에 묶음 화면까지 그리므로 이 줄을 숨기고,
  //  신청곡·후원 감사·메뉴판 신청 화면 위에는 상황판과 같은 한 줄(방송 중 · 더 보기 · 신청곡 · 후원 감사 · 메뉴판 신청 · 설정 — shell-search.js boardRow)
+ //  상황판이 없는 판(휴대폰 먼치킨 모바일 — WEB_HIDDEN_PAGES, 2026-12-07 사용자 "방송상황판 만들필요도 없어")은 상황판으로 가는 [방송 중]·[더 보기]·[설정]을 빼요(눌러도 홈으로만 가던 탭).
  if(chatOnly||tabs.length<2||key==='board'){familyBar.hidden=true;familyBar.innerHTML='';return;}
- const row=f==='board'?boardRow(tabs).map(([k,label])=>k.startsWith('board:')?['board',label,k.slice(6)]:[k,label,'']):tabs.map(([k,label])=>[k,label,'']);
- familyBar.setAttribute('aria-label',PAGE_FAMILIES[f].label);familyBar.innerHTML=row.map(([k,label,boardTab])=>`<button type="button" data-family-page="${k}"${boardTab?` data-board-tab="${boardTab}"`:''}${k===key&&!boardTab?' aria-current="page"':''}>${boardTab==='settings'?'<i class="ui-gear" aria-hidden="true"></i>':''}${escape(label)}</button>`).join('');familyBar.hidden=false;
+ const row=f==='board'?boardRow(tabs).filter(([k])=>!k.startsWith('board:')||Object.hasOwn(names,'board')).map(([k,label])=>k.startsWith('board:')?['board',label,k.slice(6)]:[k,label,'']):tabs.map(([k,label])=>[k,label,'']);
+ familyBar.setAttribute('aria-label',PAGE_FAMILIES[f].label);familyBar.innerHTML=row.map(([k,label,boardTab])=>`<button type="button" data-family-page="${k}"${boardTab?` data-board-tab="${boardTab}"`:''}${k===key&&!boardTab?' aria-current="page"':''}>${boardTab==='settings'?'<i class="ui-gear" aria-hidden="true"></i>':''}${escape(label)}</button>`).join('')+'<button type="button" class="family-more" aria-label="탭 더 보기" title="탭 더 보기" hidden>›</button>';familyBar.hidden=false;
+ familyBar.querySelector('.family-more').onclick=e=>{e.stopPropagation();familyBar.scrollBy?.({left:Math.max(120,familyBar.clientWidth*.6),behavior:'smooth'});};
+ // 지금 화면 탭이 잘려 있으면 보이게(줄 안에서만 민다)
+ familyBar.querySelector('[aria-current="page"]')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
+ familyFade();
+}
+function familyFade(){
+ if(!familyBar||familyBar.hidden)return;
+ const more=familyBar.querySelector('.family-more'),over=familyBar.scrollWidth-familyBar.clientWidth-familyBar.scrollLeft>4;
+ if(over)familyBar.dataset.moreRight='1';else delete familyBar.dataset.moreRight;
+ if(more&&more.hidden===over)more.hidden=!over;
 }
 addEventListener('jun-simple',()=>{if(familyBar)paintFamily(page);});
 // ⋯ 메뉴(새 창 · 봇이 한 일 · 명령어 찾기 · 백업 · 화면 설정). 바깥을 누르거나 Esc, 또는 안의 단추를 누르면 닫힌다.
@@ -727,14 +780,18 @@ installSimpleMode({toast});
 new MutationObserver(()=>{const bar=$('#content .save-bar');if(bar&&bar.dataset.dirty!==String(dirty))bar.dataset.dirty=String(dirty);}).observe($('#content'),{childList:true,subtree:true,characterData:true});
 // 메뉴·설정 찾기(Ctrl+K): 화면 이름·관련 낱말·설정 칸 이름으로 찾는다(shell-search.js). Enter 나 누르기로 그 화면을 연다.
 const searchBox=$('#shell-search'),searchList=$('#shell-search-results');let searchRows=[],searchAt=0;
+// 채팅 닉네임 누르기(2026-12-12 대격변 묶음 3 "지급 빠르게"): 룰렛권·복권·포인트·통장 주기/빼기 창(give-menu.js) — 그 창의 [청취자 카드]가 예전 청취자 카드
+function giveMenu(row,{navigate:nav=true,action='',amount=0}={}){return openGiveMenu({api,toast,row,action,amount,openCard:r=>openListenerCard({api,toast,tag:r.tag,...(nav?{navigate}:{})})});}
 function paintSearch(){
- const text=searchBox.value.trim();searchRows=text?searchPages(text,{names,allowed:key=>!unlistedPage(key),toolAllowed:t=>(t!=='account'&&t!=='opmsgs')||accountOn()}):[];searchAt=0;
+ // 지급 줄(give-menu.js giveSearchRows): "룰렛지급 보리 3"처럼 지급 낱말이 있을 때만 맨 앞에 — 닉네임 후보는 이번 방송 채팅에 보인 사람(메모리만)
+ const text=searchBox.value.trim();searchRows=text?[...giveSearchRows(text),...searchPages(text,{names,allowed:key=>!unlistedPage(key),toolAllowed:t=>((t!=='account'&&t!=='opmsgs')||accountOn())&&!webHiddenEntry({tool:t})})]:[];searchAt=0;
  searchList.hidden=!text;searchBox.setAttribute('aria-expanded',String(Boolean(text)));
  searchList.innerHTML=searchRows.map((r,i)=>`<button type="button" role="option" data-search="${i}" aria-selected="${i===0}"><b>${escape(r.name)}</b>${r.hint?`<small>${escape(r.hint)}</small>`:''}</button>`).join('')||(text?'<p class="search-empty">찾는 화면이 없어요</p>':'');
 }
 function closeSearch(clear=true){if(clear)searchBox.value='';searchRows=[];searchList.hidden=true;searchList.innerHTML='';searchBox.setAttribute('aria-expanded','false');}
-function openSearch(index){const r=searchRows[index];if(!r)return;closeSearch();searchBox.blur();if(r.tool)void tools.show(r.tool);else void navigate(r.page);}
-searchBox.oninput=paintSearch;
+function openSearch(index){const r=searchRows[index];if(!r)return;closeSearch();searchBox.blur();if(r.give){void giveMenu({tag:r.give.tag,nickname:r.give.nickname},{action:r.give.action,amount:r.give.amount});return;}if(r.tool)void tools.show(r.tool);else void navigate(r.page);}
+// 지급 낱말을 적기 시작하면 후보(이번 방송 채팅에 보인 사람)·할 수 있는 일을 한 번 더 불러와 다시 그린다(창에 포커스가 늦게 와도)
+searchBox.oninput=()=>{paintSearch();const t=searchBox.value;if(/지급|회수|주기|빼기|넣기|룰렛|복권|포인트|통장/.test(t))void Promise.all([loadPeople(),loadOptions(api)]).then(()=>{if(searchBox.value===t&&t.trim())paintSearch();});};
 searchBox.onkeydown=event=>{
  if(event.isComposing)return;
  if(event.key==='Enter'){event.preventDefault();openSearch(searchAt);}
@@ -743,32 +800,31 @@ searchBox.onkeydown=event=>{
 };
 searchList.onmousedown=event=>event.preventDefault();
 searchList.onclick=event=>{const b=event.target.closest('[data-search]');if(b)openSearch(Number(b.dataset.search));};
-searchBox.onblur=()=>closeSearch(false);searchBox.onfocus=()=>{if(searchBox.value.trim())paintSearch();};
+searchBox.onblur=()=>closeSearch(false);searchBox.onfocus=()=>{if(searchBox.value.trim())paintSearch();void Promise.all([loadPeople(),loadOptions(api)]).then(()=>{if(document.activeElement===searchBox&&searchBox.value.trim())paintSearch();});};
 // 로고 그림을 못 받으면(예전 설치본 등) 빈 자리를 남기지 않는다.
 {const logo=$('.brand-logo');if(logo){const hide=()=>{logo.hidden=true;};if(logo.complete&&!logo.naturalWidth)hide();else logo.addEventListener('error',hide);}}
-// 단축키. Ctrl+K 찾기 · Ctrl+S 저장 · Ctrl+. TTS·효과음 정지 · Ctrl+1 방송 상황판 · / 채팅 쓰기 · Esc 닫기.
-// 글을 적는 중에는 화면을 옮기는 키(Ctrl+1, /)를 받지 않는다. 한글을 조합하는 중에는 아무것도 받지 않는다.
+// 단축키(2026-12-12 대격변 묶음 1): 어떤 키인지는 keymap.js 한 곳(DJ 가 단축키 화면에서 바꿀 수 있다 · 처음 키 Ctrl+K 찾기 · Ctrl+S 저장 · Ctrl+. TTS·효과음 정지 · Ctrl+1 방송 상황판 · / 채팅 쓰기 · Ctrl+/ 단축키).
+// 여기는 눌렸을 때 할 일만. 글을 적는 중에는 화면을 옮기는 키(상황판·채팅)를 받지 않고, 한글을 조합하는 중에는 아무것도 받지 않는다(keymap 이 거른다).
+// 받는 쪽이 false 를 돌려주면 "안 받음"(기본 동작 그대로). Esc 닫기는 바꿀 수 없는 키라 아래에 그대로.
 const typing=el=>Boolean(el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName||'')));
 async function stopSounds(){try{await api('sounds/stop',{});toast('TTS·효과음을 멈췄어요.');}catch(e){toast(e.message);}}
 function focusChat(){const input=document.querySelector('.bc-input');if(!input)return false;if(input.offsetParent===null)$('#bot-chat-toggle')?.click();if(botShell?.chat?.focusInput)botShell.chat.focusInput();else input.focus();return true;}
+const modalOpen=()=>Boolean(document.querySelector('dialog[open]'));
+onKeyAction('bot.chat',()=>focusChat()?undefined:false);
+onKeyAction('bot.search',()=>{if(!modalOpen()){searchBox.focus();searchBox.select();}});
+// OX·미니게임·럭키 드로우처럼 자기 [저장] 단추(data-save)를 가진 화면도 Ctrl+S 로(단추가 화면 밖에 있어도 저장되게, 2026-10-26)
+onKeyAction('bot.save',()=>{const save=$('#content #save')||$('#content [data-save]');if(save&&!save.disabled&&!modalOpen())save.click();});
+onKeyAction('bot.stopSounds',()=>{void stopSounds();});
+// 5초 되돌리기(undo-band.js): 미뤄 둔 일이 없으면 받지 않는다(글 칸 밖 — 글 칸 안에서는 글 되돌리기 그대로)
+onKeyAction('bot.undo',()=>undoLatest()?undefined:false);
+onKeyAction('bot.board',()=>Object.hasOwn(names,'board')?void navigate('board'):false);
+onKeyAction('bot.keys',()=>{void tools.show('keys');});
+paintKeyHints();onKeysChange(()=>paintKeyHints());
 document.addEventListener('keydown',event=>{
- if(event.isComposing||event.defaultPrevented)return;
- const key=event.key,code=event.code,ctrl=(event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey,modal=Boolean(document.querySelector('dialog[open]'));
- if(key==='/'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!typing(event.target)&&!modal){if(focusChat())event.preventDefault();return;}
- if(chatOnly)return;
- if(key==='Escape'){
-  if(!moreMenu.hidden){setMore(false);return;}
-  const loose=[...document.querySelectorAll('dialog[open]')].filter(d=>!d.matches(':modal')).pop();if(loose){loose.close();return;}
-  const edit=$('#balance-edit');if(edit&&edit.contains(event.target))$('#be-close')?.click();
-  return;
- }
- if(!ctrl)return;
- // 한글 자판 상태에서도 같은 자리의 키로 받는다(code).
- if(code==='KeyK'){event.preventDefault();if(!modal){searchBox.focus();searchBox.select();}}
- // OX·미니게임·럭키 드로우처럼 자기 [저장] 단추(data-save)를 가진 화면도 Ctrl+S 로(단추가 화면 밖에 있어도 저장되게, 2026-10-26)
- else if(code==='KeyS'){event.preventDefault();const save=$('#content #save')||$('#content [data-save]');if(save&&!save.disabled&&!modal)save.click();}
- else if(code==='Period'){event.preventDefault();void stopSounds();}
- else if(code==='Digit1'&&!typing(event.target)&&!modal&&Object.hasOwn(names,'board')){event.preventDefault();void navigate('board');}
+ if(event.isComposing||event.defaultPrevented||chatOnly||event.key!=='Escape')return;
+ if(!moreMenu.hidden){setMore(false);return;}
+ const loose=[...document.querySelectorAll('dialog[open]')].filter(d=>!d.matches(':modal')).pop();if(loose){loose.close();return;}
+ const edit=$('#balance-edit');if(edit&&edit.contains(event.target))$('#be-close')?.click();
 });
 // 상태 확인: 5초마다. 창이 가려져 있으면 묻지 않고, 다시 보이면 한 번 바로 묻는다. 엔진이 늦게 켜졌으면 답을 받은 때에 첫 화면을 연다.
 let booted=false;
@@ -821,21 +877,30 @@ async function startupPoster(){
 //  본체에 서버 안내 창 목록을 묻고(studioWindow.popups('list') — 봇 프로그램만) → 키우기 상태가 필요한 것이 있으면 f/kiugi/state 도 → 띄울 것 하나(popupChoice)
 //  → 방송이 끝난 뒤 → 켤 때 차례('server' — 업데이트 소식 다음) → 다른 큰 창이 떠 있으면 놓아준다 → 본 것으로 적고 띄운다.
 //  단추 동작: map-join = 키우기 화면 단추와 같은 f/kiugi/map join · kiugi-site = 본체 openKiugi · page:<화면> = 그 화면으로(있는 화면만). 봇 채팅에는 아무것도 보내지 않는다.
+//  2026-12-12(대격변 — 지원 님 이벤트): 먼치킨 창 · 먼치킨 LIVE 안 먼치킨 화면(embed 다리) · 먼치킨 모바일(web-bridge)에서 같은 길로 뜬다 · 단추 discord(본체가 정한 초대 주소만)·pay(이용권 신청 화면) · 이 판이 모르는 동작은 [확인](닫기)으로.
 async function startupServerPopup(){
  const decided=startupGate.hold('server');
  try{
   await seenFirst();
   const list=window.studioWindow?.popups;if(typeof list!=='function')return;
   const m=await import('./server-popup.js');
-  const ask=async()=>{const popups=await Promise.resolve(list('list')).catch(()=>[]);let state=null;if(m.needsKiugi(popups)){try{state=await api('f/kiugi/state');}catch{}}return m.popupChoice(popups,{state});};
+  // 2026-12-12(대격변 — 지원 님 이벤트): 먼치킨에 로그인했으면 회원 열쇠(해시)로 서버 본 기록도 — PC·먼치킨 LIVE 안·먼치킨 모바일에서 같은 사람에게 한 번만(once)·하루 한 번만(daily)
+  let key=null;try{const st=await Promise.resolve(window.studioWindow?.account?.('status'));key=await m.popupKey(st?.member?.id);}catch{}
+  const ask=async()=>{const popups=m.cleanPopups(await Promise.resolve(key?list('list',{key}):list('list')).catch(()=>[]));let state=null;if(m.needsKiugi(popups)){try{state=await api('f/kiugi/state');}catch{}}
+   // 이미 이용권을 산 사람에게는 안 띄우는 안내(no-pass): 이용권 상태 — 이번에 켠 뒤 서버에 새로 물은 답이 아니면 한 번 새로 묻는다
+   let pass=null;if(m.needsPass(popups)&&typeof window.studioWindow?.account==='function'){try{pass=await window.studioWindow.account('pass');if(pass&&pass.applies!==false&&pass.fresh===false)pass=await window.studioWindow.account('pass',{refresh:true});}catch{}}
+   return m.popupChoice(popups,{state,pass,remote:m.remoteSeen(popups)});};
   let pick=await ask();if(!pick)return;
   const t=Date.now();await untilOffAir();if(Date.now()-t>60000){pick=await ask();if(!pick)return;}
   const took=await startupGate.turn('server');decided();if(!took)return;
   if(document.querySelector('dialog[open], .wn-back, .s2p-back, .mgp-back, .bp-back, .amb-back, .svp-mark, [role="dialog"][aria-modal="true"]')){startupGate.release('server');return;}
-  m.markPopupSeen(pick.id);
+  m.markPopupSeen(pick.id);if(key)void Promise.resolve(list('seen',{key,id:pick.id})).catch(()=>{});
   const act=async action=>{
    if(action==='map-join'){await api('f/kiugi/map',{answer:'join'});toast('영토 지도에 참가했어요.');if(page==='kiugi'&&!dirty)void navigate('kiugi');return;}
    if(action==='kiugi-site'){if(typeof window.studioWindow?.openKiugi==='function')await window.studioWindow.openKiugi();return;}
+   // 디스코드(먼치킨 DJ 모임 — 본체가 정한 한 주소만) · 이용권(먼치킨.com 이용권 신청 화면 — 로그인했으면 로그인된 채로)
+   if(action==='discord'){if(typeof window.studioWindow?.openDiscord!=='function')throw Error('여기서는 디스코드를 열 수 없어요.');await window.studioWindow.openDiscord();return;}
+   if(action==='pay'){if(typeof window.studioWindow?.account!=='function')throw Error('여기서는 이용권 화면을 열 수 없어요.');const r=await window.studioWindow.account('web',{go:'apply'});if(r&&r.ok===false)throw Error(String(r.error||'이용권 화면을 열지 못했어요. 잠시 뒤 다시 눌러 주세요.'));return;}
    const key=action.startsWith('page:')?action.slice(5):'';if(key&&Object.hasOwn(names,key))void navigate(key);
   };
   await m.showServerPopup(pick,{act});

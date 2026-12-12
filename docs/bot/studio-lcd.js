@@ -83,7 +83,8 @@ function build(root) {
   root.append(first, clock);
   for (const [key, label] of LCD_CELLS) {
     const cell = make(doc, 'div', 'lcd-cell lcd-stat'); cell.dataset.key = key; cell.setAttribute('role', 'group'); cell.setAttribute('aria-live', 'off');
-    cell.append(make(doc, 'span', 'lcd-v', DASH), make(doc, 'span', 'lcd-k', label)); root.append(cell);
+    const v = make(doc, 'span', 'lcd-v', DASH); v.dataset.roll = '1'; // 숫자가 바뀌면 바뀐 자리만 굴러 올라옴(대격변 묶음 1 — mk-feel.js)
+    cell.append(v, make(doc, 'span', 'lcd-k', label)); root.append(cell);
   }
 }
 // 칸은 처음 한 번만 만들고, 그 뒤에는 바뀐 글·속성만 쓴다(1초마다 불러도 화면 읽기 프로그램·배치가 흔들리지 않게)

@@ -407,6 +407,10 @@ body.studio-app .dock-stack .dock-tab-picker{display:none}
 .bp-strip-slot.is-running .bp-strip-text{padding-right:var(--space-2)}
 .bp-strip-slot.is-empty .bp-strip-label{color:var(--muted)}
 .bp-strip-slot.is-empty{border-style:dashed}
+/* 사용성 점검 33(2026-12-12): 빈 칸은 "F1" 아래 "비어 있음" 한 줄(작게) — 좁은 칸에서 "비어 / 있음"으로 꺾이지 않게 */
+.bp-strip-slot.is-empty .bp-strip-text{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.bp-strip-slot.is-empty kbd{margin-right:0}
+.bp-strip-slot.is-empty .bp-strip-label{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:clip;font-size:12px;font-weight:500}
 .bp-strip-note{margin:0;color:var(--muted);font-size:var(--text-cap);line-height:1.4}
 /* 낮은 창(200% 확대 683×384): 띠를 한 줄 8칸 대신 그대로 4×2 로 두되 칸을 조금 줄이고, 열 안에서만 내려 본다 */
 @media (max-height:500px){

@@ -79,6 +79,11 @@ body[data-program=bot] .wg-view.wg-fade>:not(.wg-sign){opacity:0;transition:opac
 body[data-program=bot] .wg-idle[data-on="0"] .wg-sign{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 4px rgba(27,27,29,.12),0 16px 26px -18px rgba(27,27,29,.38)}
 body[data-program=bot] .wg-idle[data-on="0"] .wg-sign::after{content:none}
 body[data-program=bot] .wg-idle[data-on="0"] .wg-lit{background:linear-gradient(180deg,#4A4B52,#33343A);color:rgba(255,255,255,.34);text-shadow:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -14px 24px -14px rgba(0,0,0,.45)}
+/* 방송 전 ON AIR 는 눌리는 단추처럼 보이지 않게 — 돌기(그림자·윗빛) 없는 납작한 상태 띠 + 아래에 "방송을 켜는 곳" 한 줄(2026-12-12 사용성 점검 6번) */
+body[data-program=bot] .wg-sign{cursor:default;user-select:none}
+body[data-program=bot] .wg-idle[data-on="0"] .wg-sign{padding:0;background:none;box-shadow:none}
+body[data-program=bot] .wg-idle[data-on="0"] .wg-lit{height:auto;padding:14px 0 14px .07em;border:1px dashed var(--wg-hair-2);background:var(--wg-wall-2);color:var(--wg-ink-2);box-shadow:none;font-size:34px}
+body[data-program=bot] .wg-how{max-width:340px;margin:6px auto 0;font-size:13px;line-height:1.5;color:var(--wg-ink-2);text-align:center;--o:.18s}
 body[data-program=bot] .wg-clock{margin-top:40px;font-size:40px;font-weight:600;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;--o:.06s}
 body[data-program=bot] .wg-clock.wg-off{font-size:28px;letter-spacing:-.04em;color:var(--wg-ink-2)}
 body[data-program=bot] .wg-sit{width:150px;height:150px;margin:18px 0 6px;--o:.12s}
@@ -266,3 +271,20 @@ body[data-program=bot] .wg-backrow[hidden]{display:none}
 body[data-program=bot] .wg-backrow .wg-back{display:inline-flex;align-items:center;gap:2px;height:36px;min-height:0;padding:0 12px 0 6px;border:0;border-radius:var(--wg-r-m)!important;background:none;box-shadow:none;color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:550;white-space:nowrap}
 body[data-program=bot] .wg-backrow .wg-back:not(:disabled):hover{background:var(--wg-wall);filter:none}
 body[data-program=bot] .wg-backrow .wg-back svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── 후원 카드 한 번에(2026-12-12 대격변 묶음 3 — 봇 프로그램의 홈 무대만): 보낼 인사 · 박제 칸 · 효과음 줄 + [감사 인사 보내기] ── */
+body[data-program=bot] .wg-one{display:flex;flex-direction:column;gap:6px;width:min(520px,100%);margin-top:14px;padding:10px 14px;border-radius:var(--wg-r-m);background:var(--wg-wall);text-align:left}
+body[data-program=bot] .wg-one:empty{display:none}
+body[data-program=bot] .wg-one-row{display:flex;align-items:center;gap:10px;min-height:32px}
+body[data-program=bot] .wg-one-k{flex:none;width:64px;color:var(--wg-ink-2);font-size:var(--wg-t-xs,12px);font-weight:600}
+body[data-program=bot] .wg-line{flex:1;min-width:0;margin:0;color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:550;line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-program=bot] .wg-line[data-empty]{color:var(--wg-ink-2);font-weight:450}
+body[data-program=bot] .wg-chips{display:flex;flex-wrap:wrap;gap:6px}
+body[data-program=bot] .wg-stagehost .wg-chip{height:30px;min-height:0;padding:0 12px;border:0;border-radius:999px!important;background:var(--wg-btn);box-shadow:0 0 0 1px var(--wg-hair-2);color:var(--wg-ink);font:inherit;font-size:var(--wg-t-sm);font-weight:550;cursor:pointer}
+body[data-program=bot] .wg-stagehost .wg-chip[aria-pressed=true]{background:var(--wg-ink);color:var(--wg-on-ink);box-shadow:none;font-weight:650}
+body[data-program=bot] .wg-select{height:32px;min-width:0;max-width:280px;padding:0 8px;border:0;border-radius:var(--wg-r-s);background:var(--wg-btn);box-shadow:0 0 0 1px var(--wg-hair-2);color:var(--wg-ink);font:inherit;font-size:var(--wg-t-sm)}
+body[data-program=bot] .wg-act-one{display:flex;align-items:center;gap:8px}
+body[data-program=bot] .wg-kbd{margin-left:6px;padding:1px 6px;border-radius:5px;background:color-mix(in srgb,var(--wg-on-ink) 18%,transparent);font:600 11px/1.5 inherit;font-family:inherit;opacity:.85}
+@media (max-height:560px){body[data-program=bot] .wg-one{margin-top:8px;padding:6px 10px;gap:4px}}
+/* 좁은·낮은 창: 방송 전 상태 띠도 작게(2026-12-12 사용성 점검 6번) */
+@media (max-width:900px),(max-height:560px){body[data-program=bot] .wg-idle[data-on="0"] .wg-lit{padding:8px 0 8px .07em;font-size:24px}body[data-program=bot] .wg-how{margin-top:4px;font-size:12px}}

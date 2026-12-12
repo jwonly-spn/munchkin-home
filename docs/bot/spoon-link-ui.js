@@ -49,7 +49,7 @@ export function roomState(s, r, {bot = false} = {}) {
 }
 // 연결 정보 칸의 줄(2026-10-09 여러 DJ 점검). r = /api/open-room → [[이름, 값, 작은 글]]
 //  청취자 목록을 받는 간격(listEveryMs — 하루 호출 한도는 모든 DJ 합산이라 남은 양에 맞춘다) · 스푼 채팅 한도 단계(chat.level, 넉넉하면 안 보인다) · 한 시간 자동 안내·인사 수(chatPacing)
-export const CHAT_LEVEL_NAME = Object.freeze({reduce: '선택한 호출 줄이기 적용 중', save: '절반 아래 · 입장·퇴장 인사는 계속 보내요', low: '20% 아래 · 인사·자동 안내를 줄였어요', critical: '5% 아래 · 인사·자동 안내를 쉬어요', out: '오늘 다 썼어요'});
+export const CHAT_LEVEL_NAME = Object.freeze({reduce: '절약 모드 · 퇴장 인사가 조금 늦고 봇 채팅은 모아서 보내요', save: '절반 아래 · 입장·퇴장 인사는 계속 보내요', low: '20% 아래 · 인사·자동 안내를 줄였어요', critical: '5% 아래 · 인사·자동 안내를 쉬어요', out: '오늘 다 썼어요'});
 export function paceStats(r) {
   const out = [], n = (v) => Number(v).toLocaleString('ko-KR');
   if (Number.isFinite(r?.listEveryMs) && r.listEveryMs > 0) out.push(['청취자 목록 확인', `${+(r.listEveryMs / 1000).toFixed(1)}초마다`, r.joinSeen === true ? '입장 알림을 받는 중' : '']);
@@ -177,7 +177,7 @@ export async function renderSpoonLink({root, escape, head, toast, isCurrent, rev
         ${bot ? `<li>이 프로그램은 <b>스푼이 공개한 API만</b> 써요. 스푼 웹 로그인·PC 송출·방제·공지·배경·매니저 바꾸기는 이 프로그램에 없어요.</li>
         <li>스푼 닉네임·청취자 번호·채팅 내용은 <b>밖으로 보내지 않아요</b>. DJ 키우기를 켜 두면 청취자가 <b>!아이디</b>로 직접 만든 아이디와 몬스터(종류·단계·레벨), 보스전(참전한 몬스터와 결과)만 키우기 사이트에 올라가요.</li>
         <li>청취자마다 온 날짜·머문 시간은 남기지 않아요. 들어오고 나간 시각은 방송 중에만 세요.</li>
-        <li>후원 음성은 Azure 음성(키를 넣은 경우)이나 Windows 음성으로 읽어요.</li>
+        <li data-pc-only>후원 음성은 Azure 음성(키를 넣은 경우)이나 Windows 음성으로 읽어요.</li>
         <li>받은 채팅 내용은 처리가 끝나면 지우고, 이벤트 기록은 <b>30일</b> 뒤에 지워요. (잔액·${attendOld() ? '출석' : '레벨'} 같은 기록은 남아요)</li>` : review ? `<li>채팅 순위 안내와 Azure 음성은 스푼에 확인을 요청한 기능이라 <b>심사용에서는 켜 두었어요</b>.</li>
         <li>팬페이지 순위와 기록 이어받기(서버 백업)는 스푼 답변에 따라 <b>모든 판에서 껐어요</b>.</li>
         <li>받은 채팅 내용은 처리가 끝나면 지우고, 이벤트 기록은 <b>30일</b> 뒤에 지워요. (잔액·${attendOld() ? '출석' : '레벨'} 같은 기록은 남아요)</li>
@@ -189,7 +189,7 @@ export async function renderSpoonLink({root, escape, head, toast, isCurrent, rev
         <p class="muted">부계정으로 시험 방송할 때는 시험용 기록으로 따로 켜 주세요. 시험용 먼치킨이 하나 더 켜지고, 사용 승인·스푼 연결을 거기서 따로 해요. 지금 기록(통장·킵·애청지수)에는 아무것도 쌓이지 않아요.</p>
         <div class="toolbar"><button id="sl-test">시험용 기록으로 따로 켜기</button></div></details>` : ''}
       ${bot && window.studioWindow?.legacyCleanup ? `<details class="panel st-pfold sl-fold" id="sl-more"><summary>예전 로그인 정보 지우기</summary>
-        <p class="muted">예전 통합판(JUN LIVE)에서 쓰던 스푼 웹 로그인 정보가 이 PC에 남아 있을 수 있어요. 먼치킨은 그 정보를 쓰지 않아요. 지우면 되돌릴 수 없어요. 송출 프로그램에는 영향이 없어요.</p>
+        <p class="muted">예전 통합판(JUN LIVE)에서 쓰던 스푼 웹 로그인 정보가 이 PC에 남아 있을 수 있어요. 먼치킨은 그 정보를 쓰지 않아요. 지우면 되돌릴 수 없어요. 먼치킨 LIVE에는 영향이 없어요.</p>
         <div class="toolbar"><button id="sl-legacy">예전 스푼 웹 로그인 정보 지우기</button></div></details>` : ''}`;
     // 봇 프로그램: 부계정 시험 방송은 "시험용 기록"(따로 된 기록·스푼 연결)으로. 본체가 켤 수 있을 때만(설치본, 시험용 안이 아닐 때) 단추를 보인다.
     const guide = root.querySelector('#sl-guide'); if (guide) guide.onclick = () => void window.junConnectHelp.open({guide: true});
@@ -219,7 +219,7 @@ export async function renderSpoonLink({root, escape, head, toast, isCurrent, rev
     const own = r.owner || {}, ownState = own.state === 'confirm' || own.state === 'studio' ? own.state : 'mismatch';
     const sub = testProfile?.available ? ' 부계정으로 시험 방송하는 중이면 누르지 말고 아래 "부계정으로 시험 방송하기"를 써 주세요.' : '';
     const ownerPanel = !(s.enabled && ownerMismatch(r)) ? '' : ownState === 'studio' ? `<section class="panel bot-alert" role="alert"><h2>송출 계정이 이 기록의 DJ와 달라요</h2>
-        <p>${escape(own.message || '송출 프로그램에 로그인한 계정이 이 기록의 DJ와 달라요. 송출 프로그램에서 기록 주인 계정으로 로그인해 주세요.')}</p>
+        <p>${escape(own.message || '먼치킨 LIVE에 로그인한 계정이 이 기록의 DJ와 달라요. 먼치킨 LIVE에서 기록 주인 계정으로 로그인해 주세요.')}</p>
         <p class="muted">다른 계정(부계정 등)으로 방송하는 동안은 그 청취자가 이 기록(통장·애청지수)에 섞이지 않게 봇이 쉬어요.</p></section>`
       : ownState === 'confirm' ? `<section class="panel sl-ask" role="alert"><h2>처음 한 번만 확인해 주세요</h2>
         <p>지금 방송하는 계정이 이 기록의 DJ가 맞나요? 맞으면 봇이 바로 다시 일해요.</p>

@@ -863,3 +863,11 @@ body.studio-app.dock-ready .dock .chat-panel .chat-composer{margin-bottom:2px}
  .live-alerts-main{flex:1 1 100%}
  .bot-alert-text{flex:1 1 60%}
 }
+
+/* 사용성 점검 14(2026-12-12): 끝이 잘린 묶음 탭 줄 — 오른쪽에 더 있으면(manager.js familyFade → data-more-right) 끝을 흐리게 + 맨 끝에 붙어 있는 › 단추 */
+body.desk-manager .family-tabs[data-more-right]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 76px),transparent calc(100% - 36px),#000 calc(100% - 36px));mask-image:linear-gradient(to right,#000 calc(100% - 76px),transparent calc(100% - 36px),#000 calc(100% - 36px))}
+body.desk-manager .family-tabs>.family-more{position:sticky;right:-2px;z-index:1;flex:none;width:36px;min-width:36px;padding:0;margin-left:auto;font-size:22px;color:var(--wg-ink,inherit);line-height:1;font-weight:600;background:var(--wg-wall,#f4f5f7)}
+body.desk-manager .family-tabs>.family-more[hidden]{display:none}
+/* 탭 줄이 바깥 여백(좌우 28px)만큼 화면 밖으로 넘쳐 › 가 잘렸다 → 여백을 뺀 너비까지만 */
+body.desk-manager .family-tabs{max-width:calc(100% - 56px)}
+@media(max-width:760px){body.desk-manager .family-tabs{max-width:calc(100% - 36px)}}

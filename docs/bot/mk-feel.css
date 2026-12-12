@@ -1,0 +1,178 @@
+/* 손맛·감성(2026-12-12 대격변 묶음 1 — 원칙 "손끝에 바로 답한다"·"움직임엔 뜻이 있다"). 움직이는 것은 모두 mk-feel.js 와 이 파일 하나에서.
+   색·모서리·글자 크기는 tokens.css 이름만 쓴다(이 파일은 tokens.css 앞에 둔다 — 디자인 규칙 시험). 그림자 없음(A5-8).
+   시간: 눌림 100~150ms · 작은 창 150~200ms · 큰 창 200~300ms · 화면 300ms 안. 나갈 때는 들어올 때의 7할. 들어올 때 감속, 나갈 때 가속.
+   움직임 줄이기(html[data-motion=reduce] — 윈도우 설정 또는 DJ 가 끔)면 모든 움직임을 한 번에 끈다(맨 아래). */
+:root{--mk-ease-out:cubic-bezier(.22,1,.36,1);--mk-ease-in:cubic-bezier(.55,0,1,.45);--mk-press:120ms;--mk-pop:180ms;--mk-view:260ms}
+
+/* ── 눌림 반응: 누르는 순간 3% 작아졌다가 떼면 돌아온다(scale 속성 — 단추가 원래 쓰는 transform 과 겹치지 않는다) ── */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(button,.ui-btn,[role=button],summary):not(:disabled):not([aria-disabled=true]):not([data-no-press]){transition-property:scale,background-color,border-color,color,opacity,box-shadow;transition-duration:var(--mk-press);transition-timing-function:var(--mk-ease-out)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(button,.ui-btn,[role=button]):not(:disabled):not([aria-disabled=true]):not([data-no-press]):active{scale:.97}
+/* 스위치는 손잡이가 움직이니 단추 전체는 덜 줄인다 */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) [role=switch]:not(:disabled):active{scale:.985}
+
+/* ── 위험한 단추는 길게 눌러 확인(원칙 6 "실수해도 괜찮다" — calm-ui.js confirmBox) ── */
+.mk-hold{position:relative;overflow:hidden;isolation:isolate;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.mk-hold::after{content:"";position:absolute;inset:0;z-index:-1;background:currentColor;opacity:.22;transform-origin:left center;transform:scaleX(var(--mk-hold,0));pointer-events:none}
+.mk-hold.is-holding::after{transition:transform var(--mk-hold-ms,800ms) linear}
+.mk-hold:not(.is-holding)::after{transition:transform 160ms var(--mk-ease-in)}
+.mk-hold-hint{margin:8px 0 0;color:var(--muted);font-size:var(--text-sm,13px);line-height:1.5;text-align:right}
+.mk-hold-hint.is-nudge{color:var(--bad-ink);font-weight:600;animation:mk-nudge .32s var(--mk-ease-out,ease-out)}
+@keyframes mk-nudge{0%,100%{translate:0}25%{translate:-3px}75%{translate:3px}}
+
+/* ── 살아 있는 마스코트(빵떡 고양이 얼굴 — 연결됨·쉬는 중·끊김·방송 중) ── */
+.mk-cat{display:inline-block;flex:none;width:18px;height:18px;vertical-align:-3px;color:var(--ink)}
+.mk-cat svg{display:block;width:100%;height:100%;overflow:visible}
+.mk-cat .mk-eye{transform-box:fill-box;transform-origin:center}
+.mk-cat .mk-eyes-line,.mk-cat .mk-eyes-happy,.mk-cat .mk-live{display:none}
+.mk-cat[data-mood=on] .mk-eye{animation:mk-blink 6s var(--mk-ease-out) infinite}
+.mk-cat[data-mood=wait] .mk-eyes{animation:mk-look 3.2s ease-in-out infinite}
+.mk-cat[data-mood=off]{color:var(--muted)}
+.mk-cat[data-mood=off] .mk-eyes{display:none}
+.mk-cat[data-mood=off] .mk-eyes-line{display:inline}
+.mk-cat[data-mood=live] .mk-eyes{display:none}
+.mk-cat[data-mood=live] .mk-eyes-happy,.mk-cat[data-mood=live] .mk-live{display:inline}
+.mk-cat[data-mood=live] .mk-live{fill:var(--live);animation:mk-live-dot 1.6s ease-in-out infinite}
+@keyframes mk-blink{0%,92%,100%{scale:1 1}95%{scale:1 .12}}
+@keyframes mk-look{0%,100%{translate:0 0}30%{translate:-1.6px 0}70%{translate:1.6px 0}}
+@keyframes mk-live-dot{0%,100%{opacity:1}50%{opacity:.35}}
+/* 봇 왼쪽 아래 상태 줄: 고양이가 있으면 예전 점은 숨긴다 */
+.manager-app #run-state.mk-has-cat::before,.bot-pill.mk-has-cat::before{display:none}
+.bot-pill .mk-cat{width:16px;height:16px}
+.bot-pill[data-state=down] .mk-cat,.bot-pill[data-state=paused] .mk-cat,.bot-pill[data-state=no-records] .mk-cat{color:currentColor}
+#studioLcd .lcd-clock.mk-has-cat{flex-direction:row;align-items:center;gap:6px}
+.lcd-clock .mk-cat{width:16px;height:16px;color:currentColor}
+#stateBadge .mk-cat{width:16px;height:16px;margin-right:4px;vertical-align:-3px;color:inherit}
+
+/* ── 굴러가는 숫자: 바뀐 자리만 아래에서 올라온다(mk-feel.js rollNumber) ── */
+.mk-roll{display:inline-flex;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mk-roll>span{display:inline-block}
+.mk-roll>.mk-roll-new{animation:mk-roll-in 320ms var(--mk-ease-out) both}
+@keyframes mk-roll-in{from{translate:0 .55em;opacity:0}to{translate:0 0;opacity:1}}
+
+/* ── 이어지는 화면 전환(View Transitions — manager.js navigate): 본문 칸만 살짝 밀려 바뀐다 ── */
+body.manager-app #content{view-transition-name:mk-content}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+::view-transition-old(mk-content){animation:mk-view-out 140ms var(--mk-ease-in) both}
+::view-transition-new(mk-content){animation:mk-view-in var(--mk-view) var(--mk-ease-out) both}
+@keyframes mk-view-out{to{opacity:0;translate:0 -6px}}
+@keyframes mk-view-in{from{opacity:0;translate:0 8px}}
+
+/* ── 정성 있는 빈 화면: 고양이 그림 + 한 줄 + (있으면) 단추 하나 ── */
+.mk-empty{display:grid;justify-items:center;gap:8px;padding:28px 16px;text-align:center;color:var(--muted)}
+.mk-empty img{width:120px;height:120px;object-fit:contain}
+.mk-empty strong{color:var(--ink);font-size:var(--text-md,15px)}
+.mk-empty p{margin:0;line-height:1.6}
+
+/* ── 하루 첫 인사(봇 창 오른쪽 아래 작은 칸 — 6초 뒤 저절로 닫힘) ── */
+.mk-greet{word-break:keep-all;position:fixed;right:20px;bottom:20px;z-index:60;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;width:min(340px,calc(100vw - 40px));padding:12px 12px 12px 10px;border:1px solid var(--line);border-radius:var(--radius-lg,16px);background:var(--surface);color:var(--ink)}
+.mk-greet img{width:64px;height:64px;object-fit:contain}
+.mk-greet b{display:block;font-size:var(--text-md,15px)}
+.mk-greet span{display:block;color:var(--muted);font-size:var(--text-sm,13px);line-height:1.5}
+.mk-greet button{align-self:start;min-height:0;padding:2px 6px;border:0;background:none;color:var(--muted);font-size:16px;line-height:1}
+.mk-greet.is-in{animation:mk-greet-in 260ms var(--mk-ease-out) both}
+.mk-greet.is-out{animation:mk-greet-out 180ms var(--mk-ease-in) both}
+@media (max-width:560px){.mk-greet{left:12px;right:12px;width:auto}.mk-greet button{min-width:44px;min-height:44px;align-self:center}}
+@keyframes mk-greet-in{from{opacity:0;translate:0 12px}}
+@keyframes mk-greet-out{to{opacity:0;translate:0 8px}}
+
+/* ── 축하 순간(폭죽 — DJ 화면에만 · 방송에 안 나감) ── */
+.mk-confetti{position:fixed;inset:0;width:100vw;height:100vh;z-index:80;pointer-events:none}
+
+/* ── 방송 시작 의식(송출 — 3·2·1 숨 쉬는 원) ── */
+dialog.mk-ritual{word-break:keep-all;width:min(380px,calc(100vw - 40px));padding:28px 24px 20px;border:1px solid var(--line);border-radius:24px;background:var(--surface);color:var(--ink);text-align:center}
+dialog.mk-ritual::backdrop{background:#0008}
+.mk-ritual-ring{position:relative;display:grid;place-items:center;width:168px;height:168px;margin:4px auto 16px}
+.mk-ritual-ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);opacity:.14;animation:mk-breathe 2.4s ease-in-out infinite}
+.mk-ritual-ring::after{content:"";position:absolute;inset:18px;border-radius:50%;border:2px solid var(--accent);opacity:.55}
+.mk-ritual-num{position:relative;font-size:56px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.mk-ritual-num.is-tick{animation:mk-ritual-tick 600ms var(--mk-ease-out) both}
+.mk-ritual-say{margin:0 0 4px;font-size:var(--text-lg,17px);font-weight:700}
+.mk-ritual-sub{margin:0 0 16px;color:var(--muted);font-size:var(--text-sm,13px);line-height:1.5}
+.mk-ritual-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mk-ritual-row label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:var(--text-sm,13px)}
+@keyframes mk-breathe{0%,100%{scale:.86}50%{scale:1}}
+@keyframes mk-ritual-tick{from{opacity:0;scale:1.35}to{opacity:1;scale:1}}
+
+/* ── 단축키 화면(keys-ui.js)·움직임·소리 화면(feel-ui.js) ── */
+dialog.mk-keys,dialog.mk-feel{word-break:keep-all;width:min(620px,calc(100vw - 40px));max-height:calc(100vh - 60px);overflow:auto}
+dialog.mk-keys .mk-keys-lead,dialog.mk-feel .mk-keys-lead{margin:0 0 16px;color:var(--muted);line-height:1.6}
+.mk-keys-group{margin:0 0 20px}
+.mk-keys-group h3{margin:0 0 6px;font-size:var(--text-sm,13px);color:var(--muted);font-weight:700}
+.mk-key-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.mk-key-name{min-width:0;line-height:1.4}
+.mk-key-chip{min-width:72px;padding:3px 8px;border:1px solid var(--line);border-radius:var(--radius-sm,6px);background:var(--well,var(--soft));font:inherit;font-size:var(--text-sm,13px);text-align:center;white-space:nowrap}
+.mk-key-chip.is-off{color:var(--muted)}
+.mk-key-chip.is-recording{border-color:var(--accent);color:var(--accent);white-space:normal}
+.mk-key-acts{display:flex;gap:4px;justify-content:flex-end}
+.mk-key-btn{min-height:0;padding:4px 10px;font-size:var(--text-sm,13px)}
+.mk-key-fixed{color:var(--muted);font-size:var(--text-sm,13px)}
+.mk-key-notes,.mk-key-clash{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:var(--text-sm,13px);line-height:1.5}
+.mk-key-warn{color:var(--warn-ink,var(--muted))}
+.mk-key-global{color:var(--muted)}
+.mk-key-clash{color:var(--bad-ink,var(--ink))}
+.mk-keys-foot{justify-content:space-between}
+.mk-feel-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.mk-feel-row>div:first-child b{display:block}
+.mk-feel-row>div:first-child span{display:block;color:var(--muted);font-size:var(--text-sm,13px);line-height:1.5}
+.mk-feel-seg{display:inline-flex;gap:4px}
+.mk-feel-seg button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.mk-feel-sounds{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mk-feel-sounds button{min-height:0;padding:4px 10px;font-size:var(--text-sm,13px)}
+
+/* ── 유리 바탕(윈도우 11 — 창 뒤가 살짝 비친다 · 윈도우 10 은 차분한 바탕 그대로) ── */
+html[data-glass=on],html[data-glass=on] body{background:transparent!important}
+/* 봇: 창 바탕 전체(왼쪽 메뉴 + 윗줄 + 본문 바탕)에 같은 유리를 한 장 깐다 — 로고가 메뉴 칸보다 넓어 윗줄에 걸치므로 메뉴 칸만 비치면 경계가 보인다(2026-12-12 지원 님 "로고칸이랑 메뉴칸이랑 왜 겹쳐?"). 카드는 그대로 불투명. */
+html[data-glass=on] body.manager-app.desk-manager{background:color-mix(in srgb,var(--bg) 62%,transparent)!important}
+html[data-glass=on] body.manager-app.desk-manager :is(.workspace,.workspace>header,.desk-nav){background:transparent!important}
+html[data-glass=on] body.manager-app:not(.desk-manager) .workspace,html[data-glass=on] body.studio-app>main{background:var(--bg)}
+/* 어둡게는 더 진하게 덮는다(카드와 바탕 구분이 흐려지지 않게) */
+html[data-glass=on] body.manager-app.desk-manager[data-theme=on]{background:color-mix(in srgb,var(--bg) 88%,transparent)!important}
+/* 윈도우 유리는 윈도우 밝기를 따른다 — 앱 밝기와 반대면(윈도우 밝게 + 앱 어둡게 등) 비친 색이 탁해져 카드 구분이 흐려진다: 그때는 비치지 않게(2026-12-12 진짜 윈도우 11 창에서 봄) */
+@media (prefers-color-scheme:light){html[data-glass=on] body.manager-app.desk-manager[data-theme=on]{background:var(--bg)!important}}
+@media (prefers-color-scheme:dark){html[data-glass=on] body.manager-app.desk-manager:not([data-theme=on]){background:var(--bg)!important}}
+
+/* ── 움직임 줄이기: 모든 움직임을 한 번에 끈다(윈도우 "애니메이션 효과" 끔이거나 DJ 가 움직임 화면에서 끔) ── */
+html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=reduce] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+html[data-motion=reduce] :active{scale:none!important}
+html[data-motion=reduce] ::view-transition-group(*),html[data-motion=reduce] ::view-transition-old(*),html[data-motion=reduce] ::view-transition-new(*){animation:none!important}
+.mk-feel-switch{min-width:64px}
+.mk-feel-switch[aria-checked=true]{border-color:var(--accent);color:var(--accent)}
+.mk-feel-vol{display:inline-flex;align-items:center;gap:8px;margin-right:6px;color:var(--muted);font-size:var(--text-sm,13px)}
+.mk-feel-vol input[type=range]{width:120px;accent-color:var(--accent)}
+/* 송출 창(⋯ 움직임·소리): 송출 기본 단추는 보라로 칠해져 있어(styles.css) 고른 칸 글이 보이지 않는다 — 화이트 갤러리 흰 단추로 맞춘다 */
+body.studio-app dialog.mk-feel{border:0;border-radius:var(--wg-r-l,18px);background:var(--wg-paper,var(--surface));color:var(--wg-ink,var(--text))}
+body.studio-app dialog.mk-feel button{min-height:34px;padding:0 13px;border:1px solid var(--wg-hair-2,var(--line));border-radius:var(--wg-r-pill,999px);background:var(--wg-paper,var(--surface));color:var(--wg-ink,var(--text));font-weight:600;box-shadow:none}
+body.studio-app dialog.mk-feel button:not(:disabled):hover{background:var(--wg-wall,var(--surface-2))}
+body.studio-app dialog.mk-feel :is(.mk-feel-seg button[aria-pressed=true],.mk-feel-switch[aria-checked=true]){border-color:var(--wg-accent-ink,var(--accent));color:var(--wg-accent-ink,var(--accent));background:var(--wg-accent-soft,var(--wg-paper))}
+body.studio-app dialog.mk-feel .mk-feel-sounds button{min-height:30px;padding:0 11px}
+body.studio-app dialog.mk-feel .ask-actions button.primary{border-color:transparent;background:var(--wg-ink,var(--text));color:var(--wg-on-ink,#fff)}
+body.studio-app dialog.mk-feel .ask-actions button.primary:not(:disabled):hover{background:var(--wg-ink,var(--text));opacity:.88}
+body.studio-app dialog.mk-feel :is(.mk-keys-lead,.mk-feel-row>div:first-child span,.mk-feel-vol){color:var(--wg-ink-2,var(--muted))}
+body.studio-app dialog.mk-feel .mk-feel-row{border-top-color:var(--wg-hair,var(--line))}
+body.studio-app dialog.mk-feel input[type=number]{min-height:34px;border:1px solid var(--field-line,var(--wg-hair-2));border-radius:var(--wg-r-s,8px);background:var(--wg-paper,var(--surface));color:var(--wg-ink,var(--text))}
+
+/* ── 빈 화면 고양이(대격변 묶음 1): 글 위에 작은 그림 한 장. 주소는 이 파일 기준(웹봇 /bot/ 아래에서도 맞게) ── */
+.mk-art::before,.bot-chat-box .bc-log>.bc-empty::before{content:"";display:block;width:96px;height:96px;margin:0 auto 10px;background:url(feel/art/cat-rest.webp) center/contain no-repeat}
+.mk-art{text-align:center}
+.mk-art-sleep::before,.bot-chat-box .bc-log>.bc-empty::before{background-image:url(feel/art/cat-sleep.webp)}
+.mk-art-worry::before{background-image:url(feel/art/cat-worry.webp)}
+.mk-art-wave::before{background-image:url(feel/art/cat-wave.webp)}
+.mk-art-cheer::before{background-image:url(feel/art/cat-cheer.webp)}
+@media (max-height:560px){.mk-art::before,.bot-chat-box .bc-log>.bc-empty::before{width:64px;height:64px}}
+/* 휴대폰 먼치킨(먼치킨 모바일)에는 키보드 단축키가 없다 — 더보기의 [단축키]·단추 옆 키 글자를 늘 숨긴다(2026-12-12 사용성 점검 3번 — web.css 에도 같은 규칙) */
+html[data-web] :is([data-tool=keys],.hs-kbd,.wg-kbd){display:none}
+/* 후원 카드 "봇이 자동으로 감사했어요" 한 줄(2026-12-12 사용성 점검 5번 — home-side.js .hs-auto · board-stage-ui.js .wg-auto). 새 색 없이 작은 글 + ✓ */
+body[data-program=bot] :is(.hs-auto,.wg-auto){display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:13px;font-weight:600;line-height:1.5;color:var(--wg-ink-2,var(--muted))}
+body[data-program=bot] :is(.hs-auto,.wg-auto)::before{content:"✓";font-weight:700;color:var(--wg-ink,var(--ink))}
+/* 바로 버튼 판이 비었을 때 맨 위 큰 [추천으로 채우기](2026-12-12 사용성 점검 9번 — quick-deck.js emptyFillHtml). 지금 판 단추 모양(검정 주 단추) 그대로 */
+.qd-fill{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;margin:12px 0 0;padding:16px 18px}
+.qd-fill p{display:flex;flex-direction:column;gap:2px;margin:0;flex:1 1 260px}
+.qd-fill b{font-size:17px}
+.qd-fill span{font-size:14px;line-height:1.5;color:var(--muted)}
+.qd-fill .qd-fill-btn{min-height:48px;padding:0 22px;font-size:16px;font-weight:700}
+/* 홈 "시작 전 점검"을 눌리는 작은 단추로 · "켜 둔 기능" 한 줄 안 꺾이게(2026-12-12 사용성 점검 27번 — home-side.js .hs-check · [data-hs-on]) */
+body[data-program=bot] #home-side .hs-link.hs-check{min-height:36px;margin:12px 0 0;padding:0 14px;border:1px solid var(--wg-hair-2,var(--line));border-radius:999px;background:var(--wg-btn,var(--surface));font-size:13px}
+body[data-program=bot] #home-side .hs-link.hs-check::before{content:"✓";margin-right:4px;font-weight:700}
+body[data-program=bot] #home-side .hs-link.hs-check:hover{background:var(--wg-btn-hover,var(--soft))}
+body[data-program=bot] #home-side .hs-on>div{flex:1 1 auto}
+body[data-program=bot] #home-side .hs-on p[data-hs-on]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

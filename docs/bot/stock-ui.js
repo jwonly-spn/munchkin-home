@@ -6,6 +6,7 @@
 // 2026-11-07 화면 정리: 위 = 지금 시세(방송 중에 보는 것) → 주식왕·뉴스 나란히 → ⚙ 설정(접는 칸, 안에 작은 탭 기본·종목·대출·공매도) → 명령어(접는 칸). 긴 설명은 ⓘ.
 import {switchHtml as headSwitchHtml,paintSwitch,dockSwitch} from './board-kit.js';
 import {tipHtml,wireCalm} from './calm-ui.js';
+import {josa} from './josa.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>Number(v||0).toLocaleString('ko-KR');
 const num=v=>{const x=Number(v);return Number.isFinite(x)?Math.trunc(x):NaN;};
@@ -202,7 +203,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   const pick=$('#sk-delist-pick');if(pick)pick.onchange=()=>{delistPick=pick.value;delistAsk=false;paintMarket();};
   const dl=$('#sk-delist-now');if(dl)dl.onclick=()=>{delistAsk=true;paintMarket();};
   const dlNo=$('#sk-delist-no');if(dlNo)dlNo.onclick=()=>{delistAsk=false;paintMarket();};
-  const dlYes=$('#sk-delist-yes');if(dlYes)dlYes.onclick=async()=>{dlYes.disabled=true;try{live=await api('f/stock/delist',{id:delistPick});delistAsk=false;toast(`${live.delisted?.name||''} 을(를) 상장폐지했어요${live.delisted?.people?` · 가진 사람 ${fmt(live.delisted.people)}명`:''}.`);paintAll();}catch(err){toast(err.message);dlYes.disabled=false;}};
+  const dlYes=$('#sk-delist-yes');if(dlYes)dlYes.onclick=async()=>{dlYes.disabled=true;try{live=await api('f/stock/delist',{id:delistPick});delistAsk=false;toast(`${live.delisted?.name||''}${josa(live.delisted?.name||'','을','를')} 상장폐지했어요${live.delisted?.people?` · 가진 사람 ${fmt(live.delisted.people)}명`:''}.`);paintAll();}catch(err){toast(err.message);dlYes.disabled=false;}};
   const news=$('#sk-news-now');if(news)news.onclick=async()=>{news.disabled=true;try{live=await api('f/stock/news',{});toast('뉴스를 냈어요.');paintAll();}catch(err){toast(err.message);news.disabled=false;}};
   const r=$('#sk-reset');if(r)r.onclick=()=>{confirming=true;paintMarket();};
   const no=$('#sk-reset-no');if(no)no.onclick=()=>{confirming=false;paintMarket();};

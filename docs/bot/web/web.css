@@ -9,6 +9,15 @@ html[data-web] [data-tool="backups"],
 html[data-web] #problem-report,
 html[data-web] #zoom-toggle,
 html[data-web] .more-keys { display: none !important; }
+/* 휴대폰엔 키보드가 없다 — 단추 옆 단축키 글자(Alt + Enter 등)·⋯ 메뉴 [단축키]·실험실 음성 명령(키를 누르는 동안 듣기) 칸은
+   손가락·PC 브라우저 가리지 않고 늘 숨김(2026-12-12 사용성 점검 3번 — 예전엔 터치 화면에서만 숨겼음) */
+html[data-web] .hs-kbd,
+html[data-web] .wg-kbd,
+html[data-web] [data-key-hint],
+html[data-web] [data-tool="keys"],
+html[data-web] .lab-item:has([data-lab="voiceCommand"]) { display: none !important; }
+/* 최초 박제판 [이 PC 글꼴 더 보기] — 휴대폰 브라우저는 깔린 글꼴을 읽지 못한다(queryLocalFonts 없음) */
+html[data-web] [data-font-more] { display: none !important; }
 /* 휴대폰에서 못 쓰는 것은 아예 숨김(12/7 밤 사용자 "모바일에선 못 쓰는것들 굳이 만들지마"):
    소리 칸(효과음·입장음·분위기 소리 — 휴대폰 방송엔 소리가 없음) · 듣기·파일 넣기 · 홈의 [방송 상황판 보기] ·
    다른 봇 기록 가져오기(에디봇·ZIZI·에디냥 — PC 폴더라 휴대폰에선 안 됨, 서버도 pc-only) */
@@ -18,6 +27,7 @@ html[data-web] .core-table td[data-label="소리"],
 html[data-web] .md-snd,
 html[data-web] [data-preview],
 html[data-web] [data-listen],
+html[data-web] [data-hk-listen],
 html[data-web] [data-snd-play],
 html[data-web] .st-file,
 html[data-web] .ss-pick,
@@ -50,46 +60,23 @@ html[data-web] .bot-alert-strip[data-key="join"] > button:not(.primary) { displa
 @media (max-width: 900px) {
   html[data-web] {
     --web-head: 56px;
-    --web-tab: 0px; /* 아래 탭 줄 없음(시안6 — 탭은 머리줄 아래 알약) */
-    --web-pills: 56px;
+    --web-tab: 64px; /* 아래 탭 줄 높이(2026-12-12 — 안전 영역은 따로 --web-safe) */
     --web-safe: env(safe-area-inset-bottom, 0px);
     --web-tab-h: calc(var(--web-tab) + var(--web-safe));
   }
   html[data-web] body.manager-app.desk-manager { padding-left: 0 !important; }
   html[data-web] body.desk-manager .workspace { height: calc(100dvh - var(--web-tab-h)) !important; }
 
-  /* 탭 줄 = 머리줄 바로 아래 알약 탭(2026-12-11 시안6 웹봇 — 예전 아래 탭 줄). 글만(그림 없음) · 높이 44 · 고른 탭 = 밝게 흰 + 보라 테 / 어둡게 흰 알약.
-     많으면 옆으로 밀어 넘긴다(흐림 마스크는 안 씀 — 로고·찾기(fixed)가 같이 잘린다). 아래는 비워 둔다 — 화면이 아래 끝까지 쓴다. */
+  /* 왼쪽 줄(control-desk.js .desk-nav)은 휴대폰에서 로고만 머리줄에 남기고 숨긴다(2026-12-12 아래 탭 줄 — web-dock.js).
+     예전 위 알약 탭(12/11 시안6)의 단추는 그대로 두고(숨김) 아래 탭·[전체] 칸이 그 단추를 대신 눌러 같은 화면을 연다. */
   html[data-web] body.desk-manager .desk-nav {
-    top: var(--web-head) !important; bottom: auto !important; left: 0 !important; right: 0 !important;
-    width: auto !important; height: var(--web-pills) !important;
-    flex-direction: row !important; align-items: center !important; gap: 6px !important;
-    padding: 0 12px !important;
-    overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none; z-index: 31 !important; /* 머리줄(30) 위 — 로고·찾기가 머리줄 바탕에 가리지 않게 */
-    background: var(--bg); border: 0 !important; box-shadow: none;
+    top: 0 !important; bottom: auto !important; left: 0 !important; right: auto !important;
+    width: 0 !important; height: 0 !important; padding: 0 !important; overflow: visible !important;
+    z-index: 31 !important; /* 머리줄(30) 위 — 로고가 머리줄 바탕에 가리지 않게 */
+    background: none; border: 0 !important; box-shadow: none;
   }
-  html[data-web] body.desk-manager .desk-nav::-webkit-scrollbar { display: none; }
-  html[data-web] body.desk-manager .desk-nav .desk-nav-extra { display: contents !important; }
-  html[data-web] body.desk-manager .desk-nav .desk-nav-extra::before,
-  html[data-web] body.desk-manager .desk-nav .desk-nav-foot { display: none !important; }
-  html[data-web] body.desk-manager .desk-nav button.desk-nav-item:not(.desk-nav-find) {
-    position: relative; flex: none !important; min-width: 0 !important; width: auto !important;
-    height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 16px !important;
-    flex-direction: row !important; justify-content: center !important; gap: 0 !important;
-    background: none !important; box-shadow: none !important; border-radius: var(--wg-r-pill) !important;
-    color: var(--muted); font-size: 15px !important; font-weight: 600; letter-spacing: -.01em; line-height: 1;
-  }
-  html[data-web] body.desk-manager .desk-nav button.desk-nav-item:not(.desk-nav-find) > span:not(.desk-new) {
-    position: static !important; width: auto !important; height: auto !important; overflow: visible !important;
-    clip-path: none !important; white-space: nowrap;
-  }
-  html[data-web] body.desk-manager .desk-nav button.desk-nav-item:not(.desk-nav-find) svg { display: none !important; }
-  html[data-web] body.desk-manager .desk-nav button.desk-nav-item[aria-current=page] {
-    background: var(--sel-bg) !important; color: var(--sel-ink); font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--sel-line) !important;
-  }
-  html[data-web] body[data-wg-live].desk-manager .desk-nav [data-desk-key=board]::after { top: 6px !important; right: 2px !important; }
-  /* 머리줄 아래에 탭 줄 자리 */
-  html[data-web] body.desk-manager .workspace > header { margin-bottom: var(--web-pills) !important; }
+  html[data-web] body.desk-manager .desk-nav > :not(.desk-brand),
+  html[data-web] body.desk-manager .desk-nav::after { display: none !important; }
   /* 묶음 펼침(마우스를 올리면 뜨는 작은 메뉴)은 휴대폰에선 안 쓴다 — 누르면 바로 그 묶음 화면 */
   html[data-web] .desk-fly:not(.desk-help-fly) { display: none !important; }
 
@@ -103,24 +90,13 @@ html[data-web] .bot-alert-strip[data-key="join"] > button:not(.primary) { displa
   /* 2026-12-12 새 로고: 휴대폰 머리줄 칸(44px)에는 고양이만(tokens.css .brand-lockup) */
   html[data-web] body.desk-manager .desk-nav .desk-brand .brand-lockup { --bl-now: var(--bl-mark); aspect-ratio: 1; height: 30px !important; }
   html[data-web] body.desk-manager .desk-nav .desk-brand-name { display: none; }
-  /* 찾기: 머리줄 ⋯ 바로 왼쪽(⋯ 앞에 44px 자리를 비워 둔다) */
-  html[data-web] body.desk-manager .desk-nav .desk-nav-find {
-    position: fixed !important; top: calc((var(--web-head) - 44px) / 2) !important; right: 48px !important; z-index: 21;
-    width: 44px !important; height: 44px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
-    gap: 0 !important; background: none !important; box-shadow: none !important; color: var(--wg-ink-2) !important;
-    border-radius: var(--wg-r-m) !important;
-  }
-  html[data-web] body.desk-manager .desk-nav .desk-nav-find > span {
-    position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap;
-  }
+  /* 찾기(머리줄 돋보기 — 전체 메뉴 창)는 아래 [전체] 탭이 같은 창(맨 위 찾기 칸)을 연다 → 휴대폰 머리줄에선 숨김(위 .desk-nav > :not(.desk-brand)) */
 
-  /* 머리줄: 56px · 누르는 칸 44px · 왼쪽은 로고, 오른쪽은 찾기 자리 */
+  /* 머리줄: 56px · 누르는 칸 44px · 왼쪽은 로고 */
   html[data-web] body.desk-manager .workspace > header {
     height: var(--web-head) !important; min-height: var(--web-head) !important; padding: 0 4px 0 50px !important; gap: 4px !important;
   }
-  html[data-web] body.desk-manager .workspace > header > .header-actions { margin-left: 44px !important; }
-  /* 밝게/어둡게 단추(theme-quick.js — ⋯ 바로 앞)가 있으면 찾기(돋보기)는 그 왼쪽으로 한 칸 더(겹치지 않게) */
-  html[data-web] body.desk-manager:has(#theme-quick) .desk-nav .desk-nav-find { right: 92px !important; }
+  html[data-web] body.desk-manager .workspace > header > .header-actions { margin-left: 0 !important; }
   html[data-web] body.desk-manager .workspace > header #theme-quick { margin: 0 !important; background: none; }
   /* [사용 안내 ?] 는 보통 ⋯ 메뉴 안으로 옮겨지는데, 서버 답이 늦어 처음 그리기가 덜 끝나면 머리줄에 남아 찾기(돋보기)와 겹쳤다(12/11) → 휴대폰 머리줄에선 숨김(⋯ 메뉴·도움 탭에 그대로) */
   html[data-web] body.desk-manager .workspace > header > .header-actions > .tour-open { display: none !important; }
@@ -153,10 +129,17 @@ html[data-web] .bot-alert-strip[data-key="join"] > button:not(.primary) { displa
   html[data-web] body.desk-manager .family-tabs {
     width: auto !important; max-width: 100%; margin: 8px 0 0 !important; padding: 2px 12px !important;
     scroll-padding: 0 12px; scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    -webkit-mask-image: none; mask-image: none;
+  }
+  /* 오른쪽에 더 있을 때만(manager.js familyFade → data-more-right) 끝을 흐리고, 맨 끝 › 단추 자리(36px)는 흐리지 않는다 —
+     예전엔 늘 끝 28px 을 흐려 › 까지 흐려지고 다 들어간 줄의 마지막 탭도 흐렸어요(2026-12-12 공개 전 고침 "마›") */
+  html[data-web] body.desk-manager .family-tabs[data-more-right] {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 76px), transparent calc(100% - 36px), #000 calc(100% - 36px));
+    mask-image: linear-gradient(to right, #000 calc(100% - 76px), transparent calc(100% - 36px), #000 calc(100% - 36px));
   }
   html[data-web] body.desk-manager .family-tabs::-webkit-scrollbar { display: none; }
+  /* › 단추는 줄 안쪽 여백(12px)을 넘어 맨 오른쪽 끝(흐리지 않는 36px 자리)에 붙인다 */
+  html[data-web] body.desk-manager .family-tabs > .family-more { right: -12px !important; align-self: stretch; min-height: 48px; border-radius: 0 !important; }
   html[data-web] body.desk-manager .family-tabs button { flex: none; min-height: 44px; }
   html[data-web] body.desk-manager #content { padding: 16px 16px 24px !important; }
 }
@@ -208,7 +191,7 @@ html[data-web] .jf-switch:has([data-opt="autoBg"]),
 html[data-web] .jf-switch:has([data-opt="album"]),
 html[data-web] [data-album-line],
 html[data-web] [data-album-now] { display: none !important; }
-html[data-web] .fb-acts::after { content: '배사로 올리기·추억앨범 올리기는 PC 먼치킨에서만 돼요.'; flex-basis: 100%; color: var(--wg-ink-2); font-size: var(--wg-t-xs); line-height: 1.5; }
+html[data-web] .fb-acts::after { content: '배사로 올리기·추억앨범 올리기는 먼치킨 BOT에서만 돼요.'; flex-basis: 100%; color: var(--wg-ink-2); font-size: var(--wg-t-xs); line-height: 1.5; }
 
 /* ── PC 기록 옮겨 오기 창(web-import.js — ⋯ 메뉴 [PC 기록 옮겨 오기] · API.md v0.6-초안). 처음 흐름 "PC 기록" 칸과 같은 글·같은 차례 ── */
 html[data-web] dialog.web-import-dialog { box-sizing: border-box; width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 48px); margin: auto; padding: 0; border: 0; border-radius: var(--wg-r-l); background: var(--wg-paper); color: var(--wg-ink); box-shadow: 0 16px 48px rgba(0, 0, 0, .22); overflow: auto; overscroll-behavior: contain; }
@@ -259,17 +242,11 @@ html[data-web] .web-loading button { min-height: 48px; margin-top: 8px; padding:
   html[data-web] body[data-program=bot] .wg-seat[data-on="0"] .wg-lamp-s::before { background: var(--off-dot); }
 }
 
-/* ── 시안6 2단계(2026-12-11): 탭 줄 맨 앞 [홈] · 탭 줄 오른쪽 흐림(더 있다는 표시) · 홈 칸 차례 · 아래 단추 줄(web-dock.js) · 빠른 설정 창 ── */
+/* ── 아래 탭 줄(2026-12-12 — 지원 님 "아래 탭 줄로 바꿔", web-dock.js) · 홈 칸 차례(시안6) · [전체] 창 · 빠른 설정 창 ──
+   위 알약 탭 7개(12/11 시안6)·아래 [⚙][채팅 보기][봇 켜기·끄기] 줄은 이 다섯 칸으로 바뀌었다: 홈 · 채팅 · 콘텐츠 · 청취자 · 전체 */
 html[data-web] .web-dock, html[data-web] .web-sheet { display: none; }
 @media (max-width: 900px) {
-  html[data-web] { --web-tab: 80px; } /* 아래 단추 줄 높이(안전 영역은 따로 — --web-safe) */
-  /* 탭 줄: 끝이 잘려 보이지 않게 오른쪽을 배경색으로 흐리고(탭 줄 위에 얹은 띠 — 로고·찾기를 자르는 마스크는 안 씀) 마지막 탭 뒤에 그만큼 여백 */
-  html[data-web] body.desk-manager .desk-nav { padding-right: 40px !important; scroll-padding-inline: 12px 40px; }
-  html[data-web] body.desk-manager .desk-nav::after {
-    content: ""; position: fixed; top: var(--web-head); right: 0; width: 40px; height: var(--web-pills); z-index: 1; pointer-events: none;
-    background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 78%);
-  }
-  /* [채팅]은 아래 단추 줄에 — 머리줄 말풍선 단추는 숨김(같은 일) */
+  /* [채팅]은 아래 탭 줄에 — 머리줄 말풍선 단추는 숨김(같은 일) */
   html[data-web] body.desk-manager #bar-slot .bot-bar #bot-chat-toggle { display: none !important; }
 
   /* 홈: 후원 감사 → 방송 요약 → 지금 방에 있는 사람 → 바로 시작 → 신청곡 → 켜 둔 기능 → (아래) 시작하기·방송 도구·봇이 한 일 → 이용권 띠 */
@@ -289,26 +266,68 @@ html[data-web] .web-dock, html[data-web] .web-sheet { display: none; }
   html[data-web] body[data-program=bot] .home-main > #live-overview .dash-live .live-stats .stat { display: flex !important; flex-direction: column; align-items: flex-start !important; gap: 2px !important; }
   html[data-web] body[data-program=bot] .home-main > #live-overview .dash-live .live-stats .stat strong { font-size: 20px !important; }
   html[data-web] body[data-program=bot] .hs-card { padding: 18px 20px; }
-  html[data-web] body[data-program=bot] .hs-who { font-size: 22px; }
-  html[data-web] body[data-program=bot] .hs-thank { min-height: 56px; font-size: 18px; }
+  /* 후원 감사 카드는 접어서(2026-12-12 사용성 점검 26번 — 1스푼 카드 하나가 첫 화면을 다 차지했음):
+     누가·얼마 한 줄 → 한마디·자동 감사 한 줄 → 보낼 인사 한 줄(넘치면 …, [다른 문구] 옆) → 두 단추 나란히. 효과음 칸은 휴대폰에선 그리지 않는다(thanks-one.js) */
+  html[data-web] body[data-program=bot] .hs-card.hs-thanks { padding: 14px 16px; }
+  html[data-web] body[data-program=bot] .hs-thanks .hs-who { margin: 6px 0 2px; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html[data-web] body[data-program=bot] .hs-thanks .hs-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html[data-web] body[data-program=bot] .hs-thanks .hs-auto { margin: 2px 0 0; font-size: 12.5px; }
+  html[data-web] body[data-program=bot] .hs-thanks .hs-one { margin-top: 8px; padding: 6px 6px 6px 12px; }
+  html[data-web] body[data-program=bot] .hs-thanks .hs-one .to-row { flex-wrap: nowrap; }
+  html[data-web] body[data-program=bot] .hs-thanks .hs-one .to-k { display: none; }
+  html[data-web] body[data-program=bot] .hs-thanks .hs-one .to-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; }
+  html[data-web] body[data-program=bot] #home-side .hs-thanks .hs-one button.to-text { min-height: 36px; }
+  html[data-web] body[data-program=bot] .hs-thanks .hs-onebtns { flex-direction: row; gap: 8px; margin-top: 10px; }
+  html[data-web] body[data-program=bot] .hs-thanks .hs-onebtns .hs-thank { flex: 1.4 1 0; min-width: 0; margin-top: 0; min-height: 48px; font-size: 16px; }
+  html[data-web] body[data-program=bot] .hs-thanks .hs-onebtns .hs-ghost { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0 10px; font-size: 14px; white-space: nowrap; }
+  html[data-web] body[data-program=bot] .hs-thanks > .hs-thank { min-height: 48px; margin-top: 10px; font-size: 16px; }
+  html[data-web] body[data-program=bot] .hs-thanks .hs-next { margin-top: 8px; }
   /* 이용권 띠: 홈 맨 아래(manager.js homeBand) — 글은 그대로 */
   html[data-web] #content > .bot-notices.home-band { padding: 0 !important; margin-top: 16px; }
 
-  /* 아래 단추 줄: [⚙] [채팅 보기] [봇 켜기·끄기] — 화면 맨 아래(안전 영역 위) */
+  /* 아래 탭 줄: [홈] [채팅] [콘텐츠] [청취자] [전체] — 화면 맨 아래(아이폰 홈 막대 여백 위). 칸마다 그림 + 이름 · 누르는 칸 64px · 고른 탭 = 보라 글 + 그림 뒤 옅은 알약 */
   html[data-web] body.desk-manager .web-dock {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 8px;
-    height: calc(var(--web-tab) + var(--web-safe)); padding: 0 12px var(--web-safe); box-sizing: border-box;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: calc(var(--web-tab) + var(--web-safe)); padding: 0 4px var(--web-safe); box-sizing: border-box;
     background: var(--wg-paper); box-shadow: 0 -1px 0 var(--wg-hair);
   }
-  html[data-web] .web-dock button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; min-height: 52px; margin: 0; border: 0; border-radius: var(--wg-r-pill) !important; font: inherit; font-size: 16px; font-weight: 700; color: var(--wg-ink); cursor: pointer; box-shadow: none; }
-  html[data-web] .web-dock svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  html[data-web] .web-dock .wd-gear { flex: none; width: 52px; padding: 0; background: var(--wg-wall-2); }
-  html[data-web] .web-dock .wd-btn { flex: 1 1 0; min-width: 0; padding: 0 12px; white-space: nowrap; }
-  html[data-web] .web-dock .wd-line { background: var(--wg-paper); box-shadow: inset 0 0 0 1.5px var(--line2) !important; }
-  html[data-web] .web-dock .wd-soft { background: var(--wg-wall-2); }
-  html[data-web] .web-dock button:active { transform: scale(.98); }
-  /* 열린 채팅 칸(화면 위에 뜸)은 아래 줄 위로 */
-  html[data-web] body.desk-manager > .bot-chat { z-index: 60 !important; left: 0 !important; width: 100vw !important; flex-basis: 100vw !important; box-shadow: none !important; }
+  html[data-web] .web-dock .wt-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; height: var(--web-tab); min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; color: var(--wg-ink-2); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  html[data-web] .web-dock .wt-tab span { white-space: nowrap; }
+  html[data-web] .web-dock .wt-tab svg { box-sizing: content-box; width: 22px; height: 22px; padding: 4px 16px; border-radius: var(--wg-r-pill); flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  html[data-web] .web-dock .wt-tab[aria-current=page] { color: var(--acc-ink); font-weight: 750; } /* 이름은 바탕 위(어두운 화면에서도 보이게 보라 글) · 그림은 알약 안 --sel-ink */
+  html[data-web] .web-dock .wt-tab[aria-current=page] svg { color: var(--sel-ink); background: var(--sel-bg); box-shadow: inset 0 0 0 1.5px var(--sel-line); stroke-width: 2.2; }
+  html[data-web] .web-dock .wt-tab:focus-visible { outline: 2px solid var(--accent-fill); outline-offset: -4px; border-radius: var(--wg-r-m); }
+  html[data-web] .web-dock .wt-tab:active svg { transform: scale(.94); }
+  /* 열린 채팅 칸(화면 위에 뜸)은 아래 탭 줄 바로 위까지 — 탭 줄은 늘 보인다(채팅 탭에 불) */
+  html[data-web] body.desk-manager > .bot-chat { z-index: 60 !important; left: 0 !important; width: 100vw !important; flex-basis: 100vw !important; box-shadow: none !important; bottom: var(--web-tab-h) !important; height: auto !important; }
+  /* 화면 아래에 뜨는 것(인사 말풍선·방송 중 알림·업데이트 띠)은 탭 줄 위로 */
+  html[data-web] body .mk-greet { bottom: calc(var(--web-tab-h) + 12px) !important; }
+  html[data-web] body .rm-alerts { bottom: calc(var(--web-tab-h) + 12px) !important; right: 12px !important; width: min(340px, calc(100vw - 24px)) !important; }
+  html[data-web] body .ub-band { bottom: calc(var(--web-tab-h) + 12px) !important; }
+
+  /* [전체] = 전체 메뉴 창(control-desk.js)을 아래에서 올라오는 판으로 — 탭 줄 바로 위까지 · 맨 위 찾기 칸 그대로 */
+  html[data-web] body.desk-manager dialog.desk-menu[open] {
+    position: fixed; inset: auto 0 var(--web-tab-h) 0; width: 100% !important; max-width: none; margin: 0;
+    max-height: calc(100dvh - var(--web-tab-h) - 16px) !important; display: flex; flex-direction: column;
+    border: 0; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 32px color-mix(in srgb, var(--wg-ink) 18%, transparent);
+  }
+  html[data-web] body.desk-manager dialog.desk-menu::backdrop { background: color-mix(in srgb, var(--wg-ink) 40%, transparent); }
+  html[data-web] body.desk-manager .desk-menu-head { padding: 10px 12px 8px 20px; }
+  html[data-web] body.desk-manager .desk-menu-head h2 { font-size: 20px; }
+  html[data-web] body.desk-manager .desk-menu-head button { min-height: 44px; }
+  html[data-web] body.desk-manager .desk-menu > aside { flex: 1 1 auto; min-height: 0; max-height: none !important; padding: 14px 16px 20px !important; }
+  /* 휴대폰 칸(web-dock.js allBlockHtml): 예전 위 탭에만 있던 세 곳(인사·설정·키우기) · 봇 켜기·끄기(스푼 연결 화면에서 확인) · 빠른 설정 */
+  html[data-web] .web-all { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 4px; }
+  html[data-web] .web-all .wa-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+  html[data-web] .web-all button { margin: 0; border: 0; font: inherit; color: var(--wg-ink); cursor: pointer; box-shadow: none; }
+  html[data-web] .web-all .wa-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 72px; padding: 8px 4px; border-radius: var(--wg-r-m); background: var(--wg-wall); font-size: 14px; font-weight: 700; }
+  html[data-web] .web-all .wa-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 12px 8px 16px; border-radius: var(--wg-r-m); background: var(--wg-wall); text-align: left; }
+  html[data-web] .web-all .wa-row > span { flex: 1 1 auto; min-width: 0; }
+  html[data-web] .web-all .wa-row b { display: block; font-size: 16px; font-weight: 700; }
+  html[data-web] .web-all .wa-row small { display: block; margin-top: 2px; font-size: 13px; color: var(--wg-ink-2); }
+  html[data-web] .web-all svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  html[data-web] .web-all .wa-row > svg:last-child { width: 18px; height: 18px; color: var(--wg-ink-2); }
+  html[data-web] .web-all button:active { transform: scale(.98); }
 
   /* 빠른 설정: 아래에서 올라오는 창 */
   html[data-web] .web-sheet[open] {
@@ -335,3 +354,29 @@ html[data-web] .web-dock, html[data-web] .web-sheet { display: none; }
   html[data-web] .web-sheet .ws-done { display: block; width: 100%; min-height: 56px; margin-top: 12px; border: 0; border-radius: 16px; background: var(--accent-fill); color: var(--on-accent-fill); font: inherit; font-size: 17px; font-weight: 700; box-shadow: none; }
   html[data-web] .web-sheet .ws-note { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--wg-ink-2); }
 }
+
+
+/* ── 먼치킨 모바일 정리(2026-12-12 지원 님 "핸드폰 스푼으로 방송을 하며, 봇만 먼치킨 모바일을 사용하는 사용자 라고 가정하고 이건 어차피 못쓰는데 왜 있지 싶은건 전부 없애") ──
+   흐린 단추·"PC 에서만" 칸을 남기지 않고 아예 그리지 않는다. 글로 된 안내는 web-hidden.js(도우미·찾기)·help-ui.js(사용 안내)가 거른다.
+   · 화면 코드가 PC 에서만 뜻 있는 칸에 단 표시(data-pc-only)는 휴대폰에서 늘 숨김
+   · ⋯ 메뉴 [설정 이사·내보내기](PC 이사 파일 — 휴대폰은 [PC 기록 옮겨 오기]로)와 그것만 남는 "백업·설정 이사" 묶음 줄·접는 칸
+   · 머리줄 [PC 모드](PC 사양 맞추기) · 채팅 칸 [↗ 새 창으로 크게 보기](휴대폰엔 창이 하나 — 채팅 칸이 이미 화면 전체) */
+html[data-web] [data-pc-only],
+html[data-web] #more-menu [data-tool="move"],
+html[data-web] #more-menu [data-wg-fold="records"],
+html[data-web] #more-menu [data-wg-box="records"],
+html[data-web] #bot-pcmode,
+html[data-web] [data-chat-popout] { display: none !important; }
+/* 인사 소리 칸 주변(입장 설정·지정 인사): "인사 소리가 나오는 곳" 안내 · 같은 청취자에게 소리를 다시 트는 간격 — 휴대폰 방송엔 봇 소리가 없다 */
+html[data-web] .st-sound-hint,
+html[data-web] .field:has([data-setting$="SoundCooldownSec"]) { display: none !important; }
+
+/* 넓은 화면(901px~)의 먼치킨 모바일 로고(2026-12-12): 왼쪽 줄이 76px 라 32px 높이 가로 로고(94px)가 머리줄 ON AIR 칸(104px~)에 겹쳤다 → 26px 높이(약 77px)로 줄여 겹치지 않게 */
+@media (min-width: 901px) {
+  html[data-web] body.desk-manager .desk-nav .desk-brand .brand-lockup { height: 26px; }
+}
+/* 방송 중 이어받기(대격변 더하기 5-②): 손볼 것이라 호박색 그대로 + 큰 단추(엄지로 누르기 쉽게 48px) */
+html[data-web] .web-band-btn { align-self: flex-start; min-height: 48px; margin-top: 8px; padding: 0 18px; border: 0; border-radius: var(--wg-r-pill); background: var(--wg-ink); color: var(--wg-on-ink); font: inherit; font-size: var(--wg-t-sm); font-weight: 700; cursor: pointer; }
+html[data-web] .web-band-btn:disabled { opacity: .55; cursor: default; }
+html[data-web] .web-band-btn:focus-visible { outline: 3px solid var(--wg-accent); outline-offset: 2px; }
+html[data-web] .web-band-note { font-style: normal; margin-top: 4px; }

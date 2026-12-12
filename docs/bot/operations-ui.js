@@ -171,16 +171,15 @@ export function operationsUI({api,fileApi,escape:e,num,toast}){
   const fresh=()=>app()?.status?.()?.imported===false;
   const blocked=()=>busy()||fresh();
   const createNote=()=>fresh()?'아직 기록이 없어요. 기록을 시작하면 백업할 수 있어요. 예전 PC에서 저장한 백업 파일이 있으면 아래에서 가져오세요.':busy()?'방송이 끝나면 저절로 백업해요. 지금은 방송 중이라 직접 백업할 수 없어요.':`방송이 끝날 때마다 저절로 백업해요. ${botProgram()?'통장·설정·애청지수·룰렛·키우기':'통장·설정·애청지수·산책·룰렛'}을 이 PC에 함께 보관해요.`;
-  // 옮기기 파일 단추가 왜 눌리지 않는지(2026-11-06 — 방송 중에는 회색 단추만 보이고 까닭이 없었다)
-  const moveNote=()=>busy()?' 방송 중에는 만들 수 없어요. 방송이 끝나면 눌러 주세요.':'';
+
   const safety=typeof window!=='undefined'&&window.studioWindow?.dataSafety;
   // PC 옮기기(2026-11-04): 한 번 누르면 백업을 만들고 바로 파일로 저장한다. 새 PC 처음 화면의 "다른 PC 기록 옮겨 오기"가 이 파일로 시작한다(manager.js moveIn).
   // 2026-11-07 화면 정리: 맨 위는 [지금 백업하기]와 목록. 가끔 쓰는 "PC를 바꾸나요?"(옮기기 파일)는 목록 아래 접는 칸으로 — 백업 파일 가져오기 칸 바로 위.
   target.innerHTML=`<div class="ops-create"><button id="backup-create" class="primary"${blocked()?' disabled':''}>지금 백업하기</button><p class="muted" id="backup-create-note">${createNote()}</p></div>
    <div class="backup-list ops-backups">${data.rows.length?'<div class="ops-backups-head"><span>날짜</span><span>종류</span><span>크기</span><span></span></div>':''}${data.rows.map(r=>`<section><b>${e(day(r.createdAt)||time(r.createdAt))}</b><span>${e(r.label)}</span><span class="ops-size">${e(size(r.bytes))}</span><span class="ops-actions"><button data-preview="${e(r.id)}">이때로 되돌리기</button><button data-export-backup="${e(r.id)}">파일로 저장</button></span></section>`).join('')||'<p class="empty">아직 백업이 없어요. 방송을 한 번 끝내면 여기에 생겨요.</p>'}</div>
    <div id="restore-preview"></div>
-   ${fresh()?'':`<details class="ops-fold ops-move"><summary>PC를 바꾸나요? (옮기기 파일 만들기)</summary><p>[옮기기 파일 만들기]를 누르면 지금 기록(통장·애청지수·키우기·설정·효과음)을 파일 하나로 저장해요. 새 PC에 먼치킨을 설치하고 처음 화면의 <b>다른 PC에서 쓰던 먼치킨 기록이 있나요?</b>에서 그 파일을 고르면 그대로 이어져요.</p><p class="muted">청취자 기록이 들어 있어요. USB로 옮기는 게 가장 안전하고, 인터넷에 올리거나 남에게 주지 마세요.</p><div class="toolbar"><button id="move-create" class="primary"${blocked()?' disabled':''}>옮기기 파일 만들기</button><span class="muted" id="move-create-note">${moveNote()}</span></div></details>`}
-   <details class="ops-fold"${fresh()&&!data.rows.length?' open':''}><summary>PC를 바꿀 때 (백업 파일 가져오기)</summary><p>예전 PC의 목록에서 <b>파일로 저장</b>한 백업 파일을 여기에 넣으면 목록에 더해져요. 되돌리기는 목록에서 내용을 확인한 뒤에 해요.</p><label class="ops-file"><span>백업 파일 고르기</span><input id="backup-import" type="file" accept=".munchkin,.json,application/json"></label><p class="muted">스푼 로그인 정보는 백업에 들어가지 않아요. Azure 키처럼 잠가 둔 값은 같은 Windows 계정에서만 쓸 수 있어, 새 PC에서는 다시 넣어 주세요.</p></details>
+   ${fresh()?'':`<details class="ops-fold ops-move"><summary>PC를 바꾸나요? (이사 파일)</summary><p>새 PC로 옮길 파일은 <b>설정 이사·내보내기</b> 창 한곳에서 만들어요.</p><p class="muted"><b>이사 파일(전부)</b>: 통장·애청지수·키우기·설정·효과음을 모두 새 PC로<br><b>설정 파일(설정만)</b>: 청취자 기록 없이 설정만</p><div class="toolbar"><button id="move-open" type="button" class="primary">설정 이사 창 열기</button></div></details>`}
+   <details class="ops-fold"${fresh()&&!data.rows.length?' open':''}><summary>PC를 바꿀 때 (백업 파일 가져오기)</summary><p>예전 PC의 목록에서 <b>파일로 저장</b>한 백업 파일을 여기에 넣으면 목록에 더해져요. 되돌리기는 목록에서 내용을 확인한 뒤에 해요.</p><label class="ops-file"><span>백업 파일 고르기</span><input id="backup-import" type="file" accept=".munchkin,.json,application/json"></label><p class="muted">스푼 로그인 정보는 백업에 들어가지 않아요. 따로 넣은 열쇠(AI 읽어 주기 등)는 같은 Windows 계정에서만 쓸 수 있어, 새 PC에서는 다시 넣어 주세요.</p></details>
    <details class="ops-fold"><summary>자동 백업 보관 규칙</summary><div class="toolbar"><label>자동 백업을 적어도 <input id="backup-keep" type="number" min="3" max="100" value="${data.policy.keep}"> 개,</label><label><input id="backup-days" type="number" min="1" max="365" value="${data.policy.days}"> 일 동안 남겨요</label><button id="backup-policy">보관 규칙 저장</button><button id="backup-prune">오래된 자동 백업 정리</button></div><p class="muted">직접 만든 백업은 저절로 지우지 않아요. 복원 직전 안전 백업은 최근 5개만 남겨요. 자동 백업은 개수와 기간을 모두 넘긴 것만 정리해요.</p></details>
    ${safety?'<details class="ops-fold"><summary>안전 백업 (프로그램이 안 열릴 때)</summary><p>날마다 처음 켤 때와 업데이트 전후에 프로그램이 따로 안전 백업을 만들어 둬요. 기록이 망가져 프로그램이 열리지 않아도 시작 화면에서 되돌릴 수 있어요.</p><p class="muted">날마다 만든 것은 최근 14개, 업데이트 때 만든 것은 3개씩만 남겨요. 직접 만든 안전 백업은 지우지 않아요.</p><p class="muted" id="safety-usage" role="status" hidden></p><div class="toolbar"><button data-safety="backup">안전 백업 지금 만들기</button><button data-safety="folder">안전 백업 폴더 열기</button><button data-safety="recover">기록 복구 화면 열기</button></div><p class="muted">PC 고장에 대비하려면 안전 백업 폴더를 외장 저장장치에 복사해 두세요. 백업에는 청취자 기록이 들어 있으니 다른 사람에게 주지 마세요.</p></details>':''}`;
   // 방송이 시작되거나 끝나면(틀이 알려 준다) 단추와 안내를 그에 맞게 바꾼다. 창을 닫으면 그만 듣는다.
@@ -188,7 +187,7 @@ export function operationsUI({api,fileApi,escape:e,num,toast}){
    if(!isCurrent())return void window.removeEventListener?.('jun-status',sync);
    const button=target.querySelector('#backup-create'),note=target.querySelector('#backup-create-note');
    if(button&&!creating)button.disabled=blocked();if(note)note.textContent=createNote();
-   const moveButton=target.querySelector('#move-create');if(moveButton&&!creating)moveButton.disabled=blocked();const moveNoteEl=target.querySelector('#move-create-note');if(moveNoteEl)moveNoteEl.textContent=moveNote();
+
   };
   if(typeof window!=='undefined')window.addEventListener?.('jun-status',sync);
   target.querySelectorAll('[data-safety]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await window.studioWindow.dataSafety(b.dataset.safety);if(b.dataset.safety==='backup'&&r.ok){notify('안전 백업을 따로 만들어 두었어요.');void safetyUsage();}}catch(err){notify(err.message);}finally{b.disabled=false;}});
@@ -211,8 +210,9 @@ export function operationsUI({api,fileApi,escape:e,num,toast}){
    arm(prune,`오래된 자동 백업 ${r.count}개를 지워요 · 한 번 더 눌러 주세요`);
   }catch(err){notify(err.message);}};
   target.querySelectorAll('[data-export-backup]').forEach(b=>b.onclick=async()=>{try{saveBlob(await backupFile(b.dataset.exportBackup),'먼치킨-전체백업-'+b.dataset.exportBackup+'.munchkin');}catch(err){notify(err.message);}});
-  const move=target.querySelector('#move-create');
-  if(move)move.onclick=async()=>{creating=true;target.querySelectorAll('button').forEach(b=>b.disabled=true);try{await flushPreferences();const made=await api('backups/create',{move:true});if(!isCurrent())return;const file=await backupFile(made.id);saveBlob(file,`먼치킨 기록 옮기기 ${new Date().toLocaleDateString('sv-SE')}.munchkin`);notify('옮기기 파일을 저장했어요. 새 PC 처음 화면에서 이 파일을 골라 주세요.');await show('backups');}catch(err){creating=false;notify(err.message);target.querySelectorAll('button').forEach(b=>b.disabled=false);sync();}};
+  // PC 바꾸기(사용성 점검 51 — 같은 일에 이름이 넷이었다): 이사 파일은 설정 이사 창 한곳에서 만든다. 백업 창은 그 창으로 보내기만.
+  const move=target.querySelector('#move-open');
+  if(move)move.onclick=()=>{close();import('./settings-move-ui.js').then(m=>m.openSettingsMove({api,fileApi,toast})).catch(err=>toast(err?.message||'설정 이사 창을 열지 못했어요.'));};
   target.querySelector('#backup-create').onclick=async()=>{creating=true;target.querySelectorAll('button').forEach(b=>b.disabled=true);try{await flushPreferences();await api('backups/create',{});if(!isCurrent())return;notify('지금 기록을 백업했어요.');await show('backups');}catch(err){creating=false;notify(err.message);target.querySelectorAll('button').forEach(b=>b.disabled=false);sync();}};
   target.querySelectorAll('[data-preview]').forEach(b=>b.onclick=async()=>{
    const request=++previewId;const currentPreview=()=>isCurrent()&&request===previewId;

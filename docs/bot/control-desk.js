@@ -6,6 +6,7 @@ installFrameGuard(document,window);
 import {isEmbed} from './embed-mode.js';
 // 아이콘 그림 표(paths·icon·GROUP_ICON)는 송출 창 먼치킨 메뉴와 함께 쓰려고 desk-icons.js 로 옮겼다(송출 한 창 2026-12-05 — 모양 그대로)
 import {deskIcon as icon,GROUP_ICON} from './desk-icons.js';
+import {onKeyAction,paintKeyHints} from './keymap.js';
 const node=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';if(text)e.textContent=text;return e;};
 const button=(label,fn,cls='')=>{const b=node('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;};
 const normalize=text=>String(text||'').toLocaleLowerCase().replace(/\s+/g,'');
@@ -15,7 +16,7 @@ const pageZoom=()=>{const z=Number(document.body?.currentCSSZoom);return Number.
 // 아이콘 이름 = 묶음 이름(2026-11-17 UI 검토 B8 — 예전 '상황판' 아이콘은 전체 메뉴에서 '방송 중' 묶음이라 명령어 모음·리포트를 열어도 '상황판'에 불이 들어왔다)
 const RAIL=Object.freeze([['home','홈','home',''],['board','방송 중','board','operate'],['games','콘텐츠','events','fun'],['people','청취자','people','listeners'],['sound','인사·소리','sound','voice'],['gear','설정','spoonlink','settings']]);
 // 봇 프로그램(2026-11-19 화이트 갤러리): 로고(→ 홈) · 찾기 · 방송 · 콘텐츠 · 인사·소리 · 청취자 · 설정. 다섯째 값 = 아이콘(없으면 첫 값). 통합판은 위 RAIL 그대로.
-const RAIL_BOT=Object.freeze([['board','방송','board','operate','air'],['games','콘텐츠','events','fun'],['sound','인사·소리','sound','voice'],['people','청취자','people','listeners'],['gear','설정','spoonlink','settings']]);
+const RAIL_BOT=Object.freeze([['board','방송','board','operate','air'],['games','콘텐츠','play','fun'],['sound','인사·소리','sound','voice'],['people','청취자','people','listeners'],['gear','설정','tone','settings']]);
 const isBot=()=>document.body.dataset.program==='bot';
 // 봇 프로그램 왼쪽 아래 [도움] 메뉴: [열쇠, 이름, 덧글]
 const HELP_MENU=Object.freeze([['guide','사용 안내','처음 준비 순서 · 방송 중에 보는 법'],['ask','물어보기','기능 쓰는 법을 먼치킨 도우미에게']]);
@@ -58,7 +59,9 @@ function manager(){
  const nav=node('nav','desk-nav');nav.setAttribute('aria-label','주요 화면');
  const brand=button('먼치킨',()=>window.junApp.navigate('home'),'desk-brand');
  // 2026-12-12 새 로고(빵떡 얼굴 고양이 + 먼치킨 + BOT): 그림은 CSS 배경(<i> — 단추 안 span 은 좁은 창에서 글로 숨겨지므로 · tokens.css .brand-lockup — 밝게/어둡게에 따라 바로 바뀐다 · 좁은 자리는 고양이만). 이름 글 '먼치킨'은 읽어 주는 프로그램에만 남긴다.
- const mark=node('i','brand-lockup');mark.dataset.brand='bot';mark.setAttribute('aria-hidden','true');brand.textContent='';brand.append(mark,node('span','desk-brand-name','먼치킨'));brand.setAttribute('aria-label','먼치킨 BOT 홈');nav.append(brand);
+ //  휴대폰(먼치킨 모바일 — web-shim.js 가 모듈보다 먼저 html[data-web] 를 붙인다)은 아래 글자 MOBILE 로고(2026-12-12 지원 님 "모바일 로고도 새로 만들어줘").
+ const onWeb=document.documentElement?.hasAttribute?.('data-web')===true;
+ const mark=node('i','brand-lockup');mark.dataset.brand=onWeb?'mobile':'bot';mark.setAttribute('aria-hidden','true');brand.textContent='';brand.append(mark,node('span','desk-brand-name','먼치킨'));brand.setAttribute('aria-label',onWeb?'먼치킨 모바일 홈':'먼치킨 BOT 홈');nav.append(brand);
  // 2026-11-05 사용자 "소리에 마우스를 올리면 룰렛·운세·펀딩이 나와" → 아이콘 하나 = 메뉴 묶음 하나(shell-search.js MENU_GROUPS). 누르면 그 묶음의 대표 화면, 마우스를 올리면 그 묶음 전체.
  // [아이콘 열쇠, 이름, 누르면 열 화면, 불이 들어오는 묶음(없으면 그 화면일 때만)]
  // 2026-11-19: 봇 프로그램은 다른 줄(RAIL_BOT)이고 판은 켠 뒤에 알 수도 있어서(첫 실행) drawRail 이 다시 그린다 — 아래에서 body[data-program] 을 지켜본다.
@@ -79,13 +82,13 @@ function manager(){
  };
  drawRail();
  // 시안6(2026-12-11): 머리줄 왼쪽 [기능 찾기 Ctrl K] 칸 — 누르면 왼쪽 줄 [찾기]와 같은 창(봇 프로그램만 보임 · 휴대폰은 머리줄 돋보기)
- if(!embed){const find=document.createElement('button');find.type='button';find.className='mk-find';find.innerHTML=icon('search')+'<span>기능 찾기</span><kbd>Ctrl K</kbd>';find.setAttribute('aria-label','기능 찾기 (Ctrl+K)');find.hidden=!isBot();find.addEventListener('click',openMenu);const head=document.querySelector('.workspace > header');head?.prepend(find);}
+ if(!embed){const find=document.createElement('button');find.type='button';find.className='mk-find';find.innerHTML=icon('search')+'<span>기능 찾기</span><kbd data-key-hint="bot.search">Ctrl K</kbd>';find.setAttribute('aria-label','기능 찾기 (Ctrl+K)');find.hidden=!isBot();find.addEventListener('click',openMenu);const head=document.querySelector('.workspace > header');head?.prepend(find);}
  let shell=null;import('./shell-search.js').then(m=>{shell=m;update();}).catch(()=>{});
  bindFly=installFlyouts(nav);
  // 키우기·추억앨범(2026-11-05 사용자 결정): 아래쪽(봇 연결·찾기·도움말 위)에 두 칸. 이 판에 없는 화면(#navigation 에 단추가 없는 것 — 추억앨범은 봇 프로그램만)은 숨긴다.
  // 유용한 도구(2026-11-28 — 먼치킨 송출·SoundDeck 받기, 봇 프로그램만): 추억앨범 바로 아래 · 봇 연결·도움 위.
  const extra=node('div','desk-nav-extra');
- for(const [key,label,title] of [['kiugi','키우기','키우기 — 몬스터·보스·영토 지도·냥'],['album','추억앨범','추억앨범 — 내 방송의 박제판과 추억을 모아 두는 사이트'],['toolbox','유용한 도구','먼치킨 송출·SoundDeck 받기']]){
+ for(const [key,label,title] of [['kiugi','키우기','키우기 — 몬스터·보스·영토 지도·냥'],['album','추억앨범','추억앨범 — 내 방송의 박제판과 추억을 모아 두는 사이트'],['toolbox','유용한 도구','먼치킨 LIVE·SoundDeck 받기']]){
   const b=button('',()=>window.junApp.navigate(key),'desk-nav-item');b.innerHTML=icon(key)+`<span>${label}</span>`;b.dataset.deskPage=key;b.title=title;b.hidden=true;extra.append(b);
  }
  // 찾기 칸은 2026-11-05 뺐다 — 전체 메뉴와 같은 창을 열어서(맨 위 찾기 칸, Ctrl+K) 같은 단추가 둘이었다.
@@ -94,7 +97,7 @@ function manager(){
  //  "처음 오셨나요?" 사용 안내 창(help-ui.js)으로 가는 입구는 이 단추 하나(⋯ 메뉴·전체 메뉴 창의 같은 줄은 뺐다). 묻고 답하는 [물어보기](help-bot.js)는 바로 위.
  const help=button('',()=>window.junApp?.tools?.show?.('help'),'desk-nav-item');help.innerHTML=icon('help')+'<span>사용 안내</span>';help.title='처음 준비 순서 · 방송 중에 보는 법 · 봇이 안 들어올 때';foot.append(help);
  // 봇 프로그램(2026-11-19): [사용 안내]·[물어보기] 두 단추 대신 [도움] 하나 — 누르면 둘을 담은 작은 메뉴. 통합판은 예전 두 단추 그대로.
- const helpMenu=button('',()=>{},'desk-nav-item desk-help-btn');helpMenu.innerHTML=icon('help')+'<span>도움</span>';helpMenu.title='사용 안내 · 물어보기';
+ const helpMenu=button('',()=>{},'desk-nav-item desk-help-btn');helpMenu.innerHTML=icon('help')+'<span>도움</span>';helpMenu.title='봇이 안 들어올 때 · 사용 안내 · 물어보기 · 문의';
  installHelpMenu(helpMenu,{guide:()=>window.junApp?.tools?.show?.('help'),ask:()=>{if(window.junHelpBot?.open)return void window.junHelpBot.open();void import('./help-bot.js').then(m=>m.open()).catch(()=>{});}});
  foot.append(helpMenu);
  const drawFoot=()=>{const bot=isBot();help.hidden=bot;helpMenu.hidden=!bot;const ask=foot.querySelector('.hb-rail');if(ask)ask.hidden=bot;};
@@ -111,11 +114,10 @@ function manager(){
  // 머리줄 한 줄로(2026-11-07): 즐겨찾기는 들어가는 만큼만, 나머지는 "+n ▾" 메뉴. 본문이 좁아 머리에서 빠진 디스코드·문의하기는 ⋯ 메뉴 안에서.
  installPinFit();installMoreProxies();installHeaderFit();
  menu.addEventListener('click',e=>{if(e.target.closest('#navigation button[data-page],[data-search],[data-tool]'))menu.close();});
- document.addEventListener('keydown',e=>{
-  if(e.isComposing||e.defaultPrevented||!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.code!=='KeyK')return;
-  if(document.querySelector('dialog[open]:not(.desk-menu)'))return;
-  e.preventDefault();openMenu();
- },true);
+ // 기능 찾기 키(처음 Ctrl+K — 2026-12-12 대격변 묶음 1부터 keymap.js 한 곳에서 DJ 가 바꿀 수 있다): 전체 메뉴 창을 먼저 연다(manager.js 찾기 칸보다 앞).
+ //  전체 메뉴 말고 다른 대화상자가 열려 있으면 안 받는다(false → manager.js 가 기본 동작만 막는다).
+ onKeyAction('bot.search',()=>{if(document.querySelector('dialog[open]:not(.desk-menu)'))return false;openMenu();},{first:true});
+ paintKeyHints();
  if(embed)addEventListener('jun-embed-search',openMenu);
  let settingsHead=null,refreshFilters=()=>{},frame=0;
  const paint=()=>{
@@ -199,7 +201,16 @@ function allMenuSections({allMenuRows,BOT_QUIET_PAGES=[],simplePage=()=>true,NEW
 // 2026-11-05: 아이콘 하나 = 묶음 하나(예전 "소리" 아이콘은 봇 설정 12개 — 룰렛·운세·펀딩까지 — 를 펼쳤다).
 const FLYOUTS={
  board:{title:'방송 중',pick:m=>m.groups('operate').filter(r=>r.key!=='home')},
- games:{title:'콘텐츠',pick:m=>m.groups('fun')},
+ // UIUX 고침 5(2026-12-12 — 검토 s3 카드판): 예전 두 겹 20줄 → 한 겹. [모든 콘텐츠 보기](카드판 play) · ★ 내가 쓰는 것(즐겨찾기 'jun-pinned' 가운데 콘텐츠) · 관리 화면.
+ //  게임 하나하나는 카드판에서(묶음 탭 줄도 그대로). "새 기능" 표시는 카드판에만.
+ games:{title:'콘텐츠',pick:m=>{
+  const cb=m.board;if(!cb)return m.groups('fun');
+  const pins=(()=>{try{const v=JSON.parse(localStorage.getItem('jun-pinned')||'[]');return Array.isArray(v)?v:[];}catch{return[];}})().filter(k=>cb.isContentKey(k)&&m.has(k));
+  const manage=cb.CONTENT_MANAGE.map(([k])=>k).filter(k=>m.has(k)&&!pins.includes(k));
+  return[...(m.has('play')?[{key:'play',text:'모든 콘텐츠 보기',kind:'page'}]:[]),
+   ...(pins.length?[{key:'',text:cb.PLAY_TEXT.mine,kind:'head'},...pins.map(k=>({key:k,text:m.label(k),kind:'page'}))]:[]),
+   ...(manage.length?[{key:'',text:cb.PLAY_TEXT.manage,kind:'head'},...manage.map(k=>({key:k,text:m.label(k),kind:'page'}))]:[])];
+ }},
  people:{title:'청취자',pick:m=>m.groups('listeners')},
  sound:{title:'인사·소리',pick:m=>m.groups('voice')},
  gear:{title:'설정',pick:m=>m.groups('settings')}
@@ -208,12 +219,12 @@ function installFlyouts(nav){
  let fly=null,showTimer=0,hideTimer=0,openKey=null,menu=null;
  const close=()=>{clearTimeout(showTimer);clearTimeout(hideTimer);fly?.remove();fly=null;openKey=null;};
  const later=()=>{clearTimeout(hideTimer);hideTimer=setTimeout(close,220);};
- const load=()=>menu||(menu=import('./shell-search.js').then(s=>{
+ const load=()=>menu||(menu=Promise.all([import('./shell-search.js'),import('./content-board.js').catch(()=>null)]).then(([s,board])=>{
   const nav2=key=>document.querySelector(`#navigation [data-page="${key}"]`);
   const name=k=>{const b=nav2(k)?.cloneNode(true);if(!b)return'';b.querySelectorAll('.wait-tag,.badge,small,kbd').forEach(e=>e.remove());return b.textContent.trim();};
   // 간단 모드면 자주 쓰는 화면만(shell-search.js SIMPLE_PAGES)
   const rows=()=>s.allMenuRows({has:k=>Boolean(nav2(k)),label:name,quiet:k=>document.body.dataset.program==='bot'&&s.BOT_QUIET_PAGES.includes(k),simple:simpleNow()});
-  return{groups:key=>rows().find(g=>g.key===key)?.rows||[],newTag:s.NEW_TAG};
+  return{groups:key=>rows().find(g=>g.key===key)?.rows||[],newTag:s.NEW_TAG,has:k=>Boolean(nav2(k)),label:name,board};
  }));
  async function open(item){
   const def=FLYOUTS[item.dataset.deskKey];if(!def)return;
@@ -225,6 +236,7 @@ function installFlyouts(nav){
   fly.append(node('p','desk-fly-title',name));
   const current=document.body.dataset.workspacePage;
   for(const r of rows){
+   if(r.kind==='head'){fly.append(node('p','desk-fly-sub',r.text));continue;}
    // 게임·이벤트처럼 따로 화면이 없는 묶음 이름도 누르면 그 묶음(마지막으로 본 탭)
    const b=button(r.text,()=>{close();window.junApp.navigate(r.key);},'desk-all-item'+(r.kind==='tab'?' desk-all-sub':r.kind==='page'?'':' desk-all-family'));
    b.setAttribute('role','menuitem');if(r.key===current)b.setAttribute('aria-current','page');if(r.fresh)newTag(b,m.newTag);fly.append(b);
@@ -253,25 +265,33 @@ function installFlyouts(nav){
 const flyStep=(n,at,key)=>n<1?-1:key==='ArrowDown'?(at+1)%n:key==='ArrowUp'?(at-1+n)%n:key==='Home'?0:key==='End'?n-1:-1;
 // [도움] 메뉴(봇 프로그램): 단추 오른쪽에 뜨는 작은 메뉴 — 사용 안내 · 물어보기. ↑↓·Home·End 로 옮기고 Esc·바깥 누르기로 닫는다(닫으면 단추로 초점).
 function installHelpMenu(trigger,run){
- let fly=null;
- trigger.setAttribute('aria-haspopup','menu');trigger.setAttribute('aria-expanded','false');
- const close=(back=false)=>{if(!fly)return;fly.remove();fly=null;trigger.setAttribute('aria-expanded','false');if(back)trigger.focus();};
- const open=()=>{
-  fly=node('div','desk-fly desk-help-fly');fly.setAttribute('role','menu');fly.setAttribute('aria-label','도움');
-  for(const [key,label,sub] of HELP_MENU){const b=button('',()=>{close();run[key]?.();},'desk-all-item desk-help-item');b.setAttribute('role','menuitem');b.dataset.help=key;b.append(node('b','',label),node('small','',sub));fly.append(b);}
+ let fly=null,from=trigger;
+ trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');
+ const close=(back=false)=>{if(!fly)return;fly.remove();fly=null;trigger.setAttribute('aria-expanded','false');if(back)from?.focus?.();from=trigger;};
+ // UIUX 고침 2(2026-12-12 — 검토 s1 시안 B): 봇 프로그램의 [도움]은 도움 한 곳 창(help-hub.js — 봇이 안 들어와요 · 방송 전에 해 둘 것 · 사용 안내 · 물어보기 · 튜토리얼 · 처음 설정 · 카카오톡/디스코드 문의).
+ //  anchor: 송출 안 먼치킨 화면(왼쪽 줄이 없다)은 ⋯ 의 "도움" 줄이 그 자리 아래(오른쪽 위)에 연다.
+ const open=async(anchor=null,anchorRect=null)=>{
+  from=anchor||trigger;
+  fly=node('div','help-hub-fly');fly.setAttribute('role','dialog');fly.setAttribute('aria-label','도움');
+  const mine=fly;
+  try{const m=await import('./help-hub.js');if(fly!==mine)return;m.fillHelpHub(fly,{close:()=>close(),run:{...m.defaultHelpRun(window),guide:run.guide,ask:run.ask}});}
+  catch{for(const [key,label,sub] of HELP_MENU){const b=button('',()=>{close();run[key]?.();},'desk-all-item desk-help-item');b.dataset.help=key;b.append(node('b','',label),node('small','',sub));fly.append(b);}}
   fly.addEventListener('keydown',e=>{
    if(e.key==='Escape'){e.stopPropagation();close(true);return;}
-   const list=[...fly.querySelectorAll('button')],to=flyStep(list.length,list.indexOf(document.activeElement),e.key);
+   const list=[...fly.querySelectorAll('button:not(:disabled)')],to=flyStep(list.length,list.indexOf(document.activeElement),e.key);
    if(to>=0){e.preventDefault();list[to].focus();}
   });
   document.body.append(fly);
-  // 단추 오른쪽, 아래를 단추 아래에 맞춘다(화면 크게 보기 배율로 나눈다 — 펼침과 같은 셈)
-  const z=pageZoom(),rect=trigger.getBoundingClientRect(),vh=innerHeight/z;
-  fly.style.left=Math.round(rect.right/z+6)+'px';fly.style.top=Math.round(Math.max(8,Math.min(rect.bottom/z,vh-8)-fly.offsetHeight))+'px';
-  trigger.setAttribute('aria-expanded','true');fly.querySelector('button')?.focus();
+  // 단추 오른쪽, 아래를 단추 아래에 맞춘다(화면 크게 보기 배율로 나눈다 — 펼침과 같은 셈). 끼워 넣기(⋯ 에서)는 그 줄 아래 오른쪽 끝에 맞춘다.
+  const z=pageZoom(),rect=(anchor&&anchorRect)||from.getBoundingClientRect(),vh=innerHeight/z,vw=innerWidth/z;
+  if(anchor){fly.style.right=Math.round(Math.max(8,vw-rect.right/z))+'px';const top=Math.round(Math.max(8,rect.bottom/z+6));fly.style.top=top+'px';fly.style.setProperty('--hh-max',Math.max(240,vh-top-8)+'px');}/* 모양(help-hub.css)이 늦게 와도 오른쪽 끝을 ⋯ 에 맞춘다 — 높이는 CSS max-height */
+  else{fly.style.left=Math.round(rect.right/z+6)+'px';fly.style.top=Math.round(Math.max(8,Math.min(rect.bottom/z,vh-8)-fly.offsetHeight))+'px';}
+  trigger.setAttribute('aria-expanded','true');(fly.querySelector('.hh-urgent')||fly.querySelector('button'))?.focus();
  };
- trigger.addEventListener('click',()=>{if(fly)close();else open();});
- document.addEventListener('pointerdown',e=>{if(fly&&!fly.contains(e.target)&&!trigger.contains(e.target))close();},true);
+ trigger.addEventListener('click',()=>{if(fly)close();else void open();});
+ // 송출 안 먼치킨 화면의 ⋯ "도움" 줄(wg-frame.js)이 부르는 길 — rect: ⋯ 메뉴를 닫기 전에 잰 ⋯ 단추 자리(닫히는 동안 ⋯ 단추가 잠깐 다른 자리에 있다)
+ window.junOpenHelp=(anchor,rect=null)=>{if(fly)close();void open(anchor||null,rect||anchor?.getBoundingClientRect?.()||null);};
+ document.addEventListener('pointerdown',e=>{if(fly&&!fly.contains(e.target)&&!trigger.contains(e.target)&&!e.target.closest?.('[data-wg-help]'))close();},true);
  addEventListener('jun-page',()=>close());addEventListener('blur',()=>close());
 }
 
@@ -445,7 +465,12 @@ function tourButton(host,where='append'){
 function moreMenu(dock){
  const tools=dock.querySelector('.dock-tools');if(!tools||dock.querySelector('.dock-more'))return;
  const byText=(scope,text)=>[...scope.querySelectorAll('button')].find(b=>b.textContent.trim()===text);
- const items=[dock.querySelector('.tour-open'),dock.querySelector('.dock-theme-toggle'),byText(tools,'화면 구성'),document.getElementById('openBroadcastLogin'),byText(tools,'봇 프로그램 열기')].filter(Boolean);
+ // 움직임·소리(2026-12-12 대격변 묶음 1): 송출 창의 것(시작 3·2·1 · 폭죽 · 소리) — 봇과 주소가 달라 설정도 따로라 송출 ⋯ 에 따로 둔다(feel-ui.js)
+ const feel=button('움직임·소리',()=>{import('./feel-ui.js').then(m=>m.openFeelDialog()).catch(()=>{});},'secondary small');feel.dataset.wgKey='feel';
+ // 방송 중 메모장 · 단축키(2026-12-12 대격변 묶음 6 — 송출 창 키는 송출 창에서 바꾼다: 봇 칸과 주소가 달라 저장소도 따로)
+ const memo=button('방송 중 메모장',()=>{void window.studioWindow?.memo?.('toggle');},'secondary small');memo.dataset.wgKey='memo';
+ const keys=button('단축키',()=>{import('./keys-ui.js').then(m=>m.openKeysDialog({toast:t=>window.junStudioToast?.(t)})).catch(()=>{});},'secondary small');keys.dataset.wgKey='keys';
+ const items=[dock.querySelector('.tour-open'),dock.querySelector('.dock-theme-toggle'),byText(tools,'화면 구성'),feel,memo,keys,document.getElementById('openBroadcastLogin'),byText(tools,'봇 프로그램 열기')].filter(Boolean);
  if(!items.length)return;
  const wrap=node('div','dock-more');
  const menu=node('div','dock-more-menu');menu.hidden=true;menu.setAttribute('role','group');menu.setAttribute('aria-label','더 보기');

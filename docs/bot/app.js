@@ -7,6 +7,7 @@ import { confirmAction, askName, tell } from "./dialogs.js";
 import { setupWindowTools, setupCompactChat } from "./window-tools.js";
 import { setupLiveDashboard } from "./live-dashboard-ui.js";
 import { LIVE_TOPICS, requireLiveTopic } from "./topics.js";
+import { installTopicFold } from "./topic-fold.js";
 import { normalizeLiveNotice } from "./notice.js";
 import { normalizeLiveTags, formatLiveTags, LIVE_TAG_MAX } from "./live-tags.js";
 import { selectedOptions, renderOptions, draftOptions, setOptionsMode } from "./options-ui.js";
@@ -22,11 +23,14 @@ import { backgroundTile, backgroundAddTile, backgroundGroupPick } from "./bg-boa
 import { bgHotkeyIndex, isTypingElement } from "./bg-hotkeys.js";
 import { mountStudioPass } from "./pass-ui.js";
 import { enterKey } from "./calm-ui.js";
+import { runRitual } from "./mk-ritual.js"; // 방송 시작 의식(대격변 묶음 1 — 확인 뒤 3·2·1, 건너뛰기)
 const $ = (selector) => document.querySelector(selector);
+// 같은 글이면 다시 쓰지 않는다(묶음 9 가볍게 — 상태를 1초마다 그릴 때 글이 그대로여도 다시 써서 화면을 다시 그리던 것)
+const txt = (el, value) => { const v = value == null ? "" : String(value); if (el && el.textContent !== v) el.textContent = v; };
 const EXPECTED_APP_ID = "spoon-personal-studio";
-const EXPECTED_APP_VERSION = "0.24.20";   // 판을 올릴 때 app/package.json 과 같게(시험 tests/split/app-version.test.mjs)
+const EXPECTED_APP_VERSION = "0.25.0";   // 판을 올릴 때 app/package.json 과 같게(시험 tests/split/app-version.test.mjs)
 // 화면 파일과 프로그램 판이 다를 때(2026-11-06 — 예전 글은 이제 없는 "START.cmd"를 다시 실행하라고 했다)
-const OLD_PROGRAM_TEXT = "이 화면이 프로그램과 판이 달라요. 먼치킨 송출을 완전히 끈 뒤 다시 켜 주세요.";
+const OLD_PROGRAM_TEXT = "이 화면이 프로그램과 판이 달라요. 먼치킨 LIVE를 완전히 끈 뒤 다시 켜 주세요.";
 const ui = {
   liveNotice: $("#liveNoticeInput"), noticeCount: $("#liveNoticeCount"), applyNotice: $("#applyNoticeButton"), noticeStatus: $("#liveNoticeStatus"), currentLiveNotice: $("#currentLiveNotice"),
   topicOptions: $("#topicOptions"), topicChoices: $("#topicChoices"), topicMessage: $("#topicMessage"),
@@ -124,7 +128,7 @@ function paintWgSummary(nextText, nextTitle) {
   }
   ui.commandSummary.title = [title, open].filter(Boolean).join(" · ");
   // 좁은 창에서는 글이 말줄임으로 잘린다 — 마우스를 올리면 다 보이게(지금 할 일 + 확인할 것 목록)
-  if (nextRequiredTarget) { ui.nextRequired.textContent = nextText; ui.nextRequired.title = [nextText, nextTitle].filter(Boolean).join("\n"); }
+  if (nextRequiredTarget) { txt(ui.nextRequired, nextText); ui.nextRequired.title = [nextText, nextTitle].filter(Boolean).join("\n"); }
 }
 function renderCommandBar() {
   if (!latest) return;
@@ -152,11 +156,11 @@ function paintLiveClock(active) {
 function paintCommandBar() {
   paintLiveClock(broadcastActive());
   if (broadcastActive()) {
-    ui.commandState.textContent = latest.broadcast.state === "streaming" ? "방송 중" : latest.broadcast.state === "stopping" ? "종료 중" : "연결 처리 중";
+    txt(ui.commandState, latest.broadcast.state === "streaming" ? "방송 중" : latest.broadcast.state === "stopping" ? "종료 중" : "연결 처리 중");
     ui.commandState.className = "command-state live";
     // 방송 중 첫 글은 방송 제목(힐끗 봐도 어느 방송인지) — 공개 범위는 아래 줄(resultText)에 이미 있다(2026-11-06, 예전에는 "전체 공개"가 두 번 나왔다)
     const title = String(latest.broadcast.title ?? "").trim(), topic = LIVE_TOPICS.find((item) => item.id === latest.broadcast.topic)?.label;
-    ui.commandSummary.textContent = [title, topic].filter(Boolean).join(" · ") || `${visibilityNames[latest.broadcast.type] ?? "선택한 공개 범위"} · ${topic ?? "토픽 확인 중"}`;
+    txt(ui.commandSummary, [title, topic].filter(Boolean).join(" · ") || `${visibilityNames[latest.broadcast.type] ?? "선택한 공개 범위"} · ${topic ?? "토픽 확인 중"}`);
     ui.commandSummary.title = ""; delete ui.commandSummary.dataset.wg; // 준비 중에 붙인 "확인할 것" 목록이 방송 중에 남지 않게
     ui.nextRequired.hidden = true;
     nextRequiredTarget = null;
@@ -174,17 +178,18 @@ function paintCommandBar() {
   if (lcChosen()) { const mic = lcMod.micRow(lcPrep.view(), lcPrep.arming()); checks[1] = { ok: mic.ok, label: "오디오 장치", next: mic.next, section: "audioSection", box: "lcMicSection", focus: "#lcMicSelect" }; }
   const completed = checks.filter((item) => item.ok).length;
   const missing = checks.filter((item) => !item.ok);
-  ui.commandState.textContent = completed === checks.length ? "준비 완료" : `준비 ${completed} / ${checks.length}`;
+  txt(ui.commandState, completed === checks.length ? "준비 완료" : `준비 ${completed} / ${checks.length}`);
   ui.commandState.className = `command-state${completed === checks.length ? " ready" : ""}`;
   // 노트북(1366)에서 남은 일을 모두 이어 쓰면 "방…" 으로 잘렸다(2026-11-16 UI 검토 S14) → 지금 할 일 하나 + 남은 개수. 전체 목록은 마우스를 올리면 보인다.
   const summaryText = missing.length ? `${missing[0].next}${missing.length > 1 ? ` (남은 일 ${missing.length}가지)` : ""}` : "모든 필수 설정이 준비됐어요.";
   const summaryTitle = missing.length > 1 ? `확인할 것: ${missing.map((item) => item.label).join(" · ")}` : "";
   // 송출 프로그램: 이 글(지금 할 일)은 "필수 안내" 글 단추가 말하고, 윗줄 글 자리에는 방송 제목 · 공개 범위(paintWgSummary)
-  if (!wgTop()) { delete ui.commandSummary.dataset.wg; ui.commandSummary.textContent = summaryText; ui.commandSummary.title = summaryTitle; }
+  if (!wgTop()) { delete ui.commandSummary.dataset.wg; txt(ui.commandSummary, summaryText); ui.commandSummary.title = summaryTitle; }
   nextRequiredTarget = missing[0] ?? null;
   paintPrepProgress(checks, completed);
   ui.nextRequired.hidden = !nextRequiredTarget;
-  if (nextRequiredTarget) ui.nextRequired.textContent = `${nextRequiredTarget.label} 확인`;
+  // 송출 윗줄(wgTop)이면 이 단추 글은 paintWgSummary 가 쓴다 — 여기서 먼저 다른 글을 썼다 바꾸면 1초마다 두 번 다시 그려졌다(묶음 9)
+  if (nextRequiredTarget && !wgTop()) txt(ui.nextRequired, `${nextRequiredTarget.label} 확인`);
   if (wgTop()) paintWgSummary(summaryText, summaryTitle);
 }
 
@@ -204,9 +209,13 @@ function presetSummary(preset) {
 function renderPresets() {
   const idle = latest?.broadcast?.state === "idle";
   const connected = Boolean(presetAccountId());
-  ui.presetCount.textContent = `${presets.length} / ${MAX_PRESETS}`;
+  txt(ui.presetCount, `${presets.length} / ${MAX_PRESETS}`);
   ui.savePreset.disabled = !connected || !idle || presets.length >= MAX_PRESETS || !ui.presetName.value.trim();
   ui.presetName.disabled = !connected || !idle || presets.length >= MAX_PRESETS;
+  // 목록이 그대로면 다시 만들지 않는다(묶음 9 — 1초마다 통째로 다시 만들어 화면을 다시 그리고, 누르려던 단추가 바뀌던 것)
+  const listKey = JSON.stringify([presets, connected ? readDefaultPreset(localStorage, presetAccountId()) : "", idle, connected]);
+  if (ui.presetList._key === listKey) return;
+  ui.presetList._key = listKey;
   ui.presetList.replaceChildren();
   if (!presets.length) {
     const empty = document.createElement("p"); empty.className = "preset-empty"; empty.textContent = connected ? "저장된 프리셋이 없어요." : "계정을 연결하면 이곳에 프리셋이 표시돼요."; ui.presetList.append(empty);
@@ -259,7 +268,7 @@ function maybeApplyDefaultPreset(state) {
 async function applyPreset(preset, { auto = false } = {}) {
   if (latest?.broadcast?.state !== "idle") return;
   ui.title.value = preset.title; ui.liveNotice.value = preset.notice; if (ui.tags) ui.tags.value = formatLiveTags(preset.tags);
-  const topic = document.querySelector(`input[name="liveTopic"][value="${CSS.escape(preset.topic)}"]`); if (topic) topic.checked = true;
+  const topic = document.querySelector(`input[name="liveTopic"][value="${CSS.escape(preset.topic)}"]`); if (topic) topic.checked = true; topicFold.refresh();
   const visibility = document.querySelector(`input[name="visibility"][value="${preset.type}"]`); if (visibility) visibility.checked = true;
   ui.goalEnabled.checked = preset.goal.enabled; ui.goalTitle.value = preset.goal.title; ui.goalCount.value = preset.goal.enabled ? String(preset.goal.count) : "";
   applyOptions(preset.options); selectedFans.clear(); fanResults = []; fanLookupFailed = false;
@@ -334,17 +343,8 @@ function selectedTopic() {
   return document.querySelector('input[name="liveTopic"]:checked')?.value;
 }
 
-for (const topic of LIVE_TOPICS) {
-  const label = document.createElement("label");
-  const input = document.createElement("input");
-  input.type = "radio";
-  input.name = "liveTopic";
-  input.value = topic.id;
-  const text = document.createElement("span");
-  text.textContent = topic.label;
-  label.append(input, text);
-  ui.topicChoices.append(label);
-}
+// 라이브 토픽 단추(2026-12-12 지원 님): 첫 줄만 보이고 나머지는 [더 보기] · 즐겨찾기는 맨 앞 — topic-fold.js
+const topicFold = installTopicFold(ui.topicChoices, LIVE_TOPICS);
 ui.topicChoices.addEventListener("change", renderAccessControls);
 
 async function api(path, options = {}) {
@@ -772,10 +772,10 @@ function renderAccessControls() {
   ui.planPanel.hidden = type !== 3;
   const topic = LIVE_TOPICS.find((item) => item.id === (busy ? latest?.broadcast.topic ?? selectedTopic() : selectedTopic()));
   ui.topicOptions.disabled = busy || versionMismatch;
-  ui.topicMessage.textContent = topic ? `선택한 라이브 토픽: ${topic.label}` : "라이브 토픽을 선택해야 방송을 시작할 수 있어요.";
-  ui.notice.textContent = `공개 범위: ${visibilityNames[type] ?? "선택한 범위"} · 라이브 토픽: ${topic?.label ?? "미선택"}`;
-  ui.start.textContent = `${visibilityNames[type] ?? "선택한"} 방송 시작`;
-  if (lcActive()) ui.start.textContent = lcMod.startLabel(visibilityNames[type] ?? "선택한", "livecall");
+  txt(ui.topicMessage, topic ? `선택한 라이브 토픽: ${topic.label}` : "라이브 토픽을 선택해야 방송을 시작할 수 있어요.");
+  txt(ui.notice, `공개 범위: ${visibilityNames[type] ?? "선택한 범위"} · 라이브 토픽: ${topic?.label ?? "미선택"}`);
+  txt(ui.start, `${visibilityNames[type] ?? "선택한"} 방송 시작`);
+  if (lcActive()) txt(ui.start, lcMod.startLabel(visibilityNames[type] ?? "선택한", "livecall"));
   for (const radio of ui.visibility.querySelectorAll("input")) radio.disabled = busy;
   ui.fanSearch.disabled = !ready || busy || fanLoading;
   ui.fanSearchButton.disabled = !ready || busy || fanLoading;
@@ -789,7 +789,7 @@ function renderAccessControls() {
   const goalError = goalValidationMessage();
   const noticeError = renderNotice();
   const tagError = tagsError();
-  ui.goalMessage.textContent = goalError || (ui.goalEnabled.checked ? "이 목표를 방송 시작 정보에 포함해요." : "");
+  txt(ui.goalMessage, goalError || (ui.goalEnabled.checked ? "이 목표를 방송 시작 정보에 포함해요." : ""));
   renderFanLists();
   renderPlans();
   renderManagerLists();
@@ -974,9 +974,9 @@ function paintVoiceEcho(state) {
 // </voice-echo>
 function render(state) {
   const receipt = state.studioConnector;
-  document.getElementById('studioReceipt').textContent = receipt
+  txt(document.getElementById('studioReceipt'), receipt
     ? `${receipt.account.nickname} · ${new Date(receipt.receivedAt).toLocaleTimeString()} 계정 전달 확인 (송출 연결 전)`
-    : '전용 확장에서 전달받은 계정이 없어요.';
+    : '전용 확장에서 전달받은 계정이 없어요.');
   const probeMessages = {
     'read-confirmed': '로그인 요청·현재 방송 조회를 확인했어요. 독립 송출은 아직 검증 전이에요.',
     'wrong-page': '한국 스푼 홈페이지 탭에서 확장을 실행해 주세요.',
@@ -986,13 +986,13 @@ function render(state) {
     'timeout': '스푼 응답 시간이 초과됐어요. 잠시 후 새 코드로 다시 검사하세요.',
     'request-failed': '스푼 조회 응답을 확인하지 못했어요. 이 화면의 검사 결과를 알려 주세요.'
   };
-  document.getElementById('studioProbe').textContent = receipt?.probe
+  txt(document.getElementById('studioProbe'), receipt?.probe
     ? probeMessages[receipt.probe.state] || '알 수 없는 검사 결과예요.'
-    : '실제 로그인 요청 검사는 아직 하지 않았어요.';
-  document.getElementById('studioProbeSteps').textContent = receipt?.probe
+    : '실제 로그인 요청 검사는 아직 하지 않았어요.');
+  txt(document.getElementById('studioProbeSteps'), receipt?.probe
     ? [['runtime','페이지 연결'],['refresh','로그인 갱신 검사'],['accountRequest','계정 전용 조회'],['liveRequest','현재 방송 조회']]
       .map(([key,label]) => `${label}: ${receipt.probe.steps[key] ? '확인' : '미확인'}`).join(' · ')
-    : '';
+    : '');
 
   latest = state;
   versionMismatch = state.appId !== EXPECTED_APP_ID || state.appVersion !== EXPECTED_APP_VERSION;
@@ -1002,7 +1002,7 @@ function render(state) {
     lastAccountId = accountId;
     resetAccessChoices();
     presets = accountId ? readPresets(localStorage, Number(accountId)) : [];
-    ui.presetMessage.textContent = accountId ? "프리셋을 불러오거나 현재 설정을 저장하세요." : "스푼 계정을 연결하면 프리셋을 저장할 수 있어요.";
+    txt(ui.presetMessage, accountId ? "프리셋을 불러오거나 현재 설정을 저장하세요." : "스푼 계정을 연결하면 프리셋을 저장할 수 있어요.");
   }
   window.dispatchEvent(new CustomEvent('jun-input-status',{detail:state}));
   const ready = !versionMismatch && state.bridge.paired && state.bridge.transportReady;
@@ -1013,9 +1013,9 @@ function render(state) {
   if (!activeNow && observedActiveLive) studioView = "setup";
   observedActiveLive = activeNow;
   setStudioView(studioView);
-  ui.badge.textContent = state.broadcast.state === "streaming" ? "방송 중" : ready ? "연결됨" : state.bridge.pairing ? "승인 대기" : "연결 필요";
+  txt(ui.badge, state.broadcast.state === "streaming" ? "방송 중" : ready ? "연결됨" : state.bridge.pairing ? "승인 대기" : "연결 필요");
   ui.badge.className = `badge ${state.broadcast.state === "streaming" ? "hot" : ready ? "ok" : ""}`;
-  ui.account.textContent = state.bridge.account ? ready ? `${state.bridge.account.nickname} 계정이 연결됐어요.` : `${state.bridge.account.nickname} · 이전 계정 정보예요. 현재 스푼 연결을 확인해 주세요.` : "스푼 로그인을 기다리고 있어요.";
+  txt(ui.account, state.bridge.account ? ready ? `${state.bridge.account.nickname} 계정이 연결됐어요.` : `${state.bridge.account.nickname} · 이전 계정 정보예요. 현재 스푼 연결을 확인해 주세요.` : "스푼 로그인을 기다리고 있어요.");
   // 이미 연결됐으면 로그인 단추는 눈에 덜 띄게(2026-11-06 — 연결된 뒤에도 파란 큰 단추라 "아직 로그인해야 하나?"로 보였다)
   if (ui.connect.classList.contains("secondary") !== Boolean(ready)) ui.connect.classList.toggle("secondary", Boolean(ready));
   ui.connect.disabled = streaming || versionMismatch;
@@ -1026,18 +1026,18 @@ function render(state) {
   void loadLcPrep();
   void loadVoiceEcho(); paintVoiceEcho(state);
   try { popups?.status(state); } catch {}
-  if (state.broadcast.state === "streaming" && state.broadcast.reconnecting) ui.result.textContent = `소리 송출이 끊겨 다시 연결하고 있어요. (${state.broadcast.reconnecting}번째) 방송은 닫지 않았어요.`;
-  else if (state.broadcast.state === "streaming" && state.broadcast.inputLost) ui.result.textContent = `마이크·PC 소리 입력이 끊겨 다시 연결하고 있어요. 방송은 그대로예요.`;
+  if (state.broadcast.state === "streaming" && state.broadcast.reconnecting) txt(ui.result, `소리 송출이 끊겨 다시 연결하고 있어요. (${state.broadcast.reconnecting}번째) 방송은 닫지 않았어요.`);
+  else if (state.broadcast.state === "streaming" && state.broadcast.inputLost) txt(ui.result, `마이크·PC 소리 입력이 끊겨 다시 연결하고 있어요. 방송은 그대로예요.`);
   // 방송 번호(ID)는 DJ에게 쓸모가 없어 뺐다(2026-11-06) — 노트북 화면에서 이 줄이 잘려 정작 "소리 확인" 안내가 안 보였다
-  else if (state.broadcast.state === "streaming") ui.result.textContent = `${visibilityNames[state.broadcast.type] ?? "선택한 범위"} 방송 중 · 휴대폰으로 소리를 확인해 보세요.`;
-  else if (state.broadcast.state === "failed") ui.result.textContent = `송출 실패: ${state.broadcast.error}`;
-  else if (state.broadcast.error) ui.result.textContent = `오류: ${state.broadcast.error}`;
+  else if (state.broadcast.state === "streaming") txt(ui.result, `${visibilityNames[state.broadcast.type] ?? "선택한 범위"} 방송 중 · 휴대폰으로 소리를 확인해 보세요.`);
+  else if (state.broadcast.state === "failed") txt(ui.result, `송출 실패: ${state.broadcast.error}`);
+  else if (state.broadcast.error) txt(ui.result, `오류: ${state.broadcast.error}`);
   else if (versionMismatch) {
-    ui.result.textContent = OLD_PROGRAM_TEXT;
+    txt(ui.result, OLD_PROGRAM_TEXT);
     ui.result.dataset.keep = "true";
   }
   // 방송 전에는 상태 칸("준비 2/5")과 지금 할 일 한 줄로 충분하다 — "아직 방송하지 않았어요." 를 덧붙이면 노트북에서 두 글이 다 잘렸다(2026-11-16 S14)
-  else if (state.broadcast.state === "idle" && !ui.result.dataset.keep) ui.result.textContent = "";
+  else if (state.broadcast.state === "idle" && !ui.result.dataset.keep) txt(ui.result, "");
   // 끊김·입력 끊김·실패 안내는 노트북(1366)에서 방송 제목보다 먼저 보이게(control-desk.css 가 is-alert 일 때 제목을 먼저 줄인다)
   const resultAlert = (state.broadcast.state === "streaming" && Boolean(state.broadcast.reconnecting || state.broadcast.inputLost)) || state.broadcast.state === "failed" || Boolean(state.broadcast.error);
   if (ui.result.classList.contains("is-alert") !== resultAlert) ui.result.classList.toggle("is-alert", resultAlert);
@@ -1045,11 +1045,11 @@ function render(state) {
   const check = state.audioCheck;
   if (check?.state === "done" && check.device === ui.devices.value) {
     const peak = check.peakDb === null ? "측정 불가" : `${check.peakDb.toFixed(1)} dB`;
-    ui.audioCheckText.textContent = check.audible ? `소리가 확인됐어요 · 최고 ${peak}` : `거의 소리가 없어요 · 최고 ${peak} · 장치 음량을 확인하거나 다른 장치를 골라 보세요.`;
+    txt(ui.audioCheckText, check.audible ? `소리가 확인됐어요 · 최고 ${peak}` : `거의 소리가 없어요 · 최고 ${peak} · 장치 음량을 확인하거나 다른 장치를 골라 보세요.`);
     ui.meterFill.style.width = check.peakDb === null ? "0%" : `${Math.max(0, Math.min(100, (check.peakDb + 60) * (100 / 60)))}%`;
     ui.meterFill.className = check.audible ? "audible" : "quiet";
   } else if (check?.state === "checking" && check.device === ui.devices.value) {
-    ui.audioCheckText.textContent = "5초 동안 소리를 들어 봐요. 마이크만 들어오는 장치면 PC 소리는 잡히지 않아요.";
+    txt(ui.audioCheckText, "5초 동안 소리를 들어 봐요. 마이크만 들어오는 장치면 PC 소리는 잡히지 않아요.");
     ui.meterFill.style.width = "35%";
     ui.meterFill.className = "checking";
   }
@@ -1084,7 +1084,7 @@ async function fetchStatus() {
     if (!Array.isArray(state.backgrounds) && latest && state.backgroundsVersion === known) { state.backgrounds = latest.backgrounds; state.backgroundFolders = latest.backgroundFolders; }
     render(state);
   }
-  catch (error) { ui.result.textContent = error.message; }
+  catch (error) { ui.result.textContent = error.message; window.dispatchEvent(new CustomEvent("jun-status-fail")); } // 연결 신호등(studio-signal.js)이 엔진이 답하지 않는 것을 셈
 }
 // 직접 부르면(시작·종료 뒤) 앞 요청을 기다린 뒤 새로 묻는다. 1초마다는 pollStatus(앞 요청이 남아 있으면 건너뛴다).
 async function refreshStatus() {
@@ -1092,7 +1092,10 @@ async function refreshStatus() {
   const task = statusTask = fetchStatus();
   try { await task; } finally { if (statusTask === task) statusTask = null; }
 }
-function pollStatus() { if (!statusTask) void refreshStatus(); }
+// 창이 작업 표시줄로 내려가 있고 방송도 안 하면 5초에 한 번만 묻는다(묶음 9 — 방송 중·시작 중에는 그대로 1초. 창을 다시 띄우면 다음 박자에 바로)
+let hiddenPolls = 0;
+const quietHidden = () => { try { return !broadcastActive() && !startSubmitting && (document.visibilityState === "hidden" || window.studioWindow?.windowHidden?.() === true); } catch { return false; } };
+function pollStatus() { if (statusTask) return; if (quietHidden() && ++hiddenPolls % 5) return; hiddenPolls = 0; void refreshStatus(); }
 
 async function loadDevices() {
   const selected = ui.devices.value;
@@ -1370,6 +1373,8 @@ ui.start.addEventListener("click", async () => {
   if (!await confirmAction(startConfirmText({ title: ui.title.value, topic: topic.label, visibility: visibilityNames[type], tags }))) return;
   rememberTitle(titleStore(), ui.title.value);
   rememberTags(titleStore(), tags);
+  // 시작 의식(소리가 방송에 안 들어가게 시작 요청 전에 끝남 · 움직임·소리 화면에서 끌 수 있음)
+  await runRitual();
   startSubmitting = true;
   renderAccessControls();
   ui.start.disabled = true;

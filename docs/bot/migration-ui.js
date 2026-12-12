@@ -6,7 +6,7 @@ import {attendOld} from './attend-mode.js';
 export const EDINYANG_MAX_BYTES=20*1024*1024;
 // 2026-11-30 문의(DJ 가 다른 PC 백업 파일을 이 칸에 넣어 "20MB까지"에 막힘): 먼치킨 백업 파일(.munchkin · 예전 판 .json)이면
 //  크기보다 먼저 알아보고 백업 창으로 안내한다. 파일 첫머리만 읽는다(새 파일 "JUNBAK2" · 예전 파일 {"format": "jun-backup-v1").
-export const BACKUP_HINT='<p class="error">이 파일은 먼치킨 백업 파일이에요.<br>오른쪽 위 ⋯ 메뉴 › 백업 › "PC를 바꿀 때 (백업 파일 가져오기)"에서 넣어 주세요.</p>';
+export const BACKUP_HINT='<p class="error">이 파일은 먼치킨 백업 파일이에요.<br>왼쪽 [설정] › 백업·설정 이사 › [백업] › "PC를 바꿀 때 (백업 파일 가져오기)"에서 넣어 주세요.</p>';
 export async function isMunchkinBackup(file){
  if(/\.munchkin$/i.test(String(file?.name||'')))return true;
  try{const head=await file.slice(0,80).text();return head.startsWith('JUNBAK2\n')||/^﻿?\s*\{\s*"format"\s*:\s*"jun-backup-v\d+"/.test(head);}catch{return false;}

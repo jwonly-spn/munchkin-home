@@ -5,6 +5,7 @@
 //  PaceView(레인 E pacer.mjs snapshot) = {level:'ok'|'slow'|'slower'|'rest', cause:'dj'|'app'|'room'|null, djLeftPct, appLeftPct, resetAt, gapMs, waiting, sent, dropped, roomBusy, text}.
 // 설정은 lifeSettings(약속 2-8 — 저장은 다른 기능 화면처럼 api('settings',{changes:{lifeSettings}})). 상태는 이 화면이 보일 때만 3초마다 다시 읽는다. 소리 없음.
 // 위쪽 순수 함수(paceLabel·paceHtml·todayHtml·settingsHtml·cmdsHtml·guideHtml·settingsError·cmdList)는 문서 없이 돈다(노드 시험이 바로 부른다).
+import {savedText} from './where-saved.js';
 import {switchHtml as headSwitchHtml,paintSwitch as paintHeadSwitch,dockSwitch} from './board-kit.js';
 import {mergeSettings,unsavedEdits,saveBarStatus} from './games-ui.js';
 import {foldHtml,tipHtml,wireCalm,enterKey} from './calm-ui.js';
@@ -185,7 +186,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   <div id="lf-notes" aria-live="polite"></div>
   <div class="lf-top">
    <section class="lf-card lf-pace" aria-label="지금 속도" data-pace></section>
-   <section class="lf-card lf-today" aria-label="오늘"><div data-today></div><p class="lf-help">임시 캐릭터는 계정을 잇지 않은 청취자의 캐릭터예요. 이 PC 에만 있고, 계정을 이으면 그 계정으로 옮겨져요.</p></section>
+   <section class="lf-card lf-today" aria-label="오늘"><div data-today></div><p class="lf-help">임시 캐릭터는 계정을 잇지 않은 청취자의 캐릭터예요. ${savedText('이 PC 에만 있고, 계정을 이으면 그 계정으로 옮겨져요.')}</p></section>
   </div>
   ${foldHtml('⚙ 설정',settingsHtml(draft,escape),{key:'life-settings',sub:'쿨타임 · 명령어 이름'})}
   <div class="lf-save cg-savebar" data-savebar hidden><button type="button" class="primary" data-save>저장</button><span class="lf-help" data-status aria-live="polite"></span></div>

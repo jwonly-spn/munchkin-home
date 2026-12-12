@@ -2,6 +2,7 @@
 // "청취자가 쓰는 명령어" · "DJ·매니저가 쓰는 명령어"로 나누고 기능별로 묶는다. [방송 공지에 붙일 글 복사]·기능마다 [복사]·[인쇄]·[파일로 저장].
 // 꺼 둔 기능 · 관리 점검용(연결 검사·진단·재시도…) · 호환 이름은 넣지 않는다(모두 보려면 ⋯ 메뉴 › 명령어 찾기).
 // 문서 없이 도는 조각(audienceOf·manualSections·noticeText·groupText·manualHtml)은 tools/make-manual.mjs(다운로드 페이지용)와 시험이 바로 불러 쓴다.
+// [인쇄]·[파일로 저장]은 data-pc-only — 먼치킨 모바일(휴대폰)에선 web.css 가 숨긴다(2026-12-12 지원 님 결정).
 //  → 이 파일은 맨 위에서 화면(document·localStorage)을 만지지 않는다. calm-ui.js 는 화면을 그릴 때만 늦게 불러온다.
 
 const ESC={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
@@ -94,12 +95,14 @@ export async function renderManual({root,api,head,toast=()=>{},isCurrent=()=>tru
  const [{tabs,foldHtml,tipHtml,wireCalm},data]=await Promise.all([import('./calm-ui.js'),api('command-help')]);
  if(!isCurrent())return;
  const app=globalThis.window?.junApp,program=app?.program||'bot',studioLink=app?.build?.features?.studioLink===true;
+ // 먼치킨 모바일(휴대폰 — html[data-web])엔 [인쇄]·[파일로 저장]이 없어서 소개 글도 "복사해요"만
+ const web=globalThis.document?.documentElement?.hasAttribute?.('data-web')===true;
  const sections=manualSections(data?.rows,{program,studioLink}),notice=noticeText(sections);
  const count=k=>sections[k].reduce((n,g)=>n+g.rows.length,0);
  const sheet=()=>manualHtml(sections,{note:'지금 켜 둔 기능의 명령어예요. 채팅에 그대로 치면 돼요.',stamp:'먼치킨 · '+new Date().toLocaleDateString('ko-KR')});
  const groups=(key)=>sections[key].length?sections[key].map((g,i)=>`<section class="cm-group"><div class="cm-head"><h3>${esc(g.source)}</h3><button type="button" class="cm-copy" data-copy-group="${key}:${i}" aria-label="${esc(g.source)} 명령어 복사">복사</button></div><div class="cm-rows">${g.rows.map(r=>`<div class="cm-row"><code>${esc(r.name)}</code><span>${esc(r.text)}</span></div>`).join('')}</div></section>`).join(''):`<p class="calm-note">${key==='listener'?'청취자가 쓰는 명령어가 아직 없어요.':'DJ·매니저가 쓰는 명령어가 아직 없어요.'} 기능을 켜면 여기에 생겨요.</p>`;
- root.innerHTML=head(MANUAL_TITLE+' '+tipHtml('지금 켜 둔 기능의 명령어만 모았어요. DJ가 바꾼 이름 그대로예요. 꺼 둔 기능과 관리 점검용 명령어는 ⋯ 메뉴 › 명령어 찾기에서 볼 수 있어요.','명령어 모음 설명'),'청취자에게 알려 줄 명령어를 복사하거나 인쇄해요.')+
-  `<section class="panel cm-panel"><div class="calm-actions cm-actions"><button type="button" class="primary" data-cm="notice"${notice?'':' disabled'}>방송 공지에 붙일 글 복사</button><button type="button" data-cm="print">인쇄</button><button type="button" data-cm="save">파일로 저장</button><span class="calm-spacer"></span><span class="calm-tag">청취자 ${count('listener')}개 · DJ·매니저 ${count('staff')}개</span></div>`+
+ root.innerHTML=head(MANUAL_TITLE+' '+tipHtml('지금 켜 둔 기능의 명령어만 모았어요. DJ가 바꾼 이름 그대로예요. 꺼 둔 기능과 관리 점검용 명령어는 ⋯ 메뉴 › 명령어 찾기에서 볼 수 있어요.','명령어 모음 설명'),(web?'청취자에게 알려 줄 명령어를 복사해요.':'청취자에게 알려 줄 명령어를 복사하거나 인쇄해요.'))+
+  `<section class="panel cm-panel"><div class="calm-actions cm-actions"><button type="button" class="primary" data-cm="notice"${notice?'':' disabled'}>방송 공지에 붙일 글 복사</button><button type="button" data-cm="print" data-pc-only>인쇄</button><button type="button" data-cm="save" data-pc-only>파일로 저장</button><span class="calm-spacer"></span><span class="calm-tag">청취자 ${count('listener')}개 · DJ·매니저 ${count('staff')}개</span></div>`+
   (notice?foldHtml('방송 공지에 붙일 글 미리 보기',`<pre class="cm-notice">${esc(notice)}</pre><p class="calm-note">${notice.length.toLocaleString('ko-KR')}자 · 청취자 명령어 이름만 기능마다 한 줄이에요.</p>`,{key:'manual-notice',plain:true}):'')+
   (sections.off?`<p class="calm-note">꺼 둔 기능의 명령어 ${sections.off}개는 넣지 않았어요. <button type="button" class="cm-link" data-cm="all">명령어 찾기에서 모두 보기</button></p>`:'')+
   `<div class="cm-tabs"></div></section>`;

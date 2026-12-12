@@ -828,10 +828,6 @@ body[data-program=studio] #dock .dock-subtabs{display:flex;flex-wrap:wrap;gap:6p
 body[data-program=studio] #dock .dock-subtab{height:36px;min-height:36px;padding:0 16px;border:0;border-radius:999px;background:var(--wg-wall);color:var(--wg-ink-2);font-size:14px;font-weight:600;box-shadow:none;cursor:pointer}
 body[data-program=studio] #dock .dock-subtab:hover{background:var(--wg-wall-2);color:var(--wg-ink)}
 body[data-program=studio] #dock .dock-subtab[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-ink);box-shadow:inset 0 0 0 1.5px var(--sel-line);font-weight:700;cursor:default}
-/* 아래 줄 [⚙ 설정](wg-studio-top.js addSettingsButton) — 같은 ⋯ 메뉴를 아래 줄 바로 위 왼쪽에 연다 */
-body[data-program=studio] #dock .dock-top .dock-quick .tools-tray button.tools-settings{display:inline-flex;align-items:center;gap:6px}
-body[data-program=studio] #dock .tools-tray .tools-settings svg{width:18px;height:18px;flex:none}
-body[data-program=studio] #dock .dock-more.from-bar .dock-more-menu{position:fixed;top:auto;right:auto;left:16px;bottom:calc(var(--mk-bar,84px) + 8px);max-height:calc(100vh / var(--page-zoom,1) - var(--mk-bar,84px) - 80px);overflow-y:auto}
 /* [방송 시작] 옆 할 일 글: 잘리지 않게 두 줄까지("스푼 계정을 연결해 주세요 / (남은 일 4가지)") */
 body[data-program=studio] #dock .dock-go .go-next,body[data-program=studio] #dock .dock-top[data-fit~=next] .dock-go .go-next{height:auto;min-height:40px;max-width:15em;padding:4px 10px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;text-align:left;border-radius:12px}
 /* 처음 쓰는 분께 뜨는 말풍선·알림: 맨 위 줄의 빈자리(방 이름 오른쪽)에 — 채팅 입력 칸·소리 막대·단추를 가리지 않게. 좌우 자리는 예전처럼(시청 화면 피함) */
@@ -843,5 +839,93 @@ body[data-program=studio] #dock .dock-panel[data-panel=chat] .studio-tabs>button
 body[data-program=studio] #dock .dock-panel[data-panel=chat] .studio-tabs>button:hover{background:var(--wg-wall);color:var(--wg-ink)}
 body[data-program=studio] #dock .dock-panel[data-panel=chat] .studio-tabs>button[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-ink);box-shadow:inset 0 0 0 1.5px var(--sel-line);font-weight:700}
 @media (min-width:1500px){body[data-program=studio] #dock .dock-go .go-next,body[data-program=studio] #dock .dock-top[data-fit~=next] .dock-go .go-next{max-width:24em}}
-/* 1365px 아래(1280 창): 아래 줄이 빠듯해서 [설정]은 톱니 아이콘만(이름은 aria-label·title) — [방송 시작]과 겹치지 않게 */
-@media (max-width:1365px){body[data-program=studio] #dock .dock-top .dock-quick .tools-tray button.tools-settings{min-width:44px;padding:0 12px;justify-content:center}body[data-program=studio] #dock .tools-tray .tools-settings span{display:none}}
+
+/* ── 봇은 오른쪽 칸 하나로(2026-12-12 UIUX 고침 1 — studio-layout.js botRightView): DJ 채팅 칸 [봇] 탭과 봇 판 자리 ── */
+/* 탭 단추: 다른 채팅 칸 알약과 같은 모양 + 켜짐 점(앞) · 알림 수(뒤) */
+body[data-program=studio] #dock .dock-panel[data-panel=chat] .studio-tabs>button.chat-bot-tab-btn{display:inline-flex;align-items:center;gap:5px}
+body[data-program=studio] #dock .dock-panel[data-panel=chat] .studio-tabs>button.chat-bot-tab-btn[hidden]{display:none}
+body[data-program=studio] #dock .chat-bot-tab-btn .wg-tab-mark:not([hidden]){position:static;flex:none;width:7px;height:7px;box-shadow:none}
+body[data-program=studio] #dock .chat-bot-tab-btn .wg-tab-mark[data-mark=off]{background:var(--off-dot)}
+body[data-program=studio] #dock .chat-bot-tab-btn .dock-tab-badge:not([hidden]){position:static;flex:none}
+/* 봇 판 자리: 채팅 기록 자리를 그대로 쓴다(빠른 단추 띠 · 입력 칸은 아래 그대로) */
+body[data-program=studio] .dock .chat-panel>.chat-bot-tab{display:flex;flex:1 1 0;min-height:0;flex-direction:column;overflow:hidden}
+body[data-program=studio] .dock .chat-panel>.chat-bot-tab[hidden]{display:none}
+body[data-program=studio] .chat-bot-tab>.cbt-head{display:flex;flex:none;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;padding:2px 12px 6px}
+body[data-program=studio] .chat-bot-tab>.cbt-head>button{height:32px;min-height:32px;padding:0 10px;border:0;border-radius:var(--wg-r-s);background:var(--wg-wall);color:var(--wg-ink);font-size:var(--wg-t-xs);font-weight:600;box-shadow:none;white-space:nowrap}
+body[data-program=studio] .chat-bot-tab>.cbt-head>button:hover{background:var(--wg-wall-2)}
+
+body[data-program=studio] .chat-bot-tab>.cbt-body{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:thin}
+body[data-program=studio] .chat-bot-tab .cbt-body>.dock-content{display:flex;flex-direction:column;gap:12px;padding:0 12px 12px;background:var(--wg-paper)}
+body[data-program=studio] .chat-bot-tab .studio-games{padding:10px 12px;border:0;border-radius:var(--wg-r-m);background:var(--wg-wall)}
+body[data-program=studio] .chat-bot-tab .studio-games button.secondary{background:var(--wg-paper);box-shadow:inset 0 0 0 1px var(--wg-hair-2)}
+/* 탭 여섯(채팅 · 지정 채팅 · 청취자 · 봇 · 순위 · 보관함)이 328px 칸에 한 줄로(봇 알림 수가 붙어도): 송출 채팅 칸 알약 안쪽 여백 8 → 6px · 사이 4 → 2px · 수 딱지 16px */
+body[data-program=studio] #dock .dock-panel[data-panel=chat] .studio-tabs:has(>.chat-bot-tab-btn:not([hidden])){gap:2px}
+body[data-program=studio] #dock .dock-panel[data-panel=chat] .studio-tabs:has(>.chat-bot-tab-btn:not([hidden]))>button{padding:0 6px}
+body[data-program=studio] #dock .chat-bot-tab-btn .dock-tab-badge:not([hidden]){min-width:16px;height:16px;padding:0 4px;font-size:12px;line-height:16px;box-shadow:none}
+
+/* [봇] 탭 안 한 화면 모양(2026-12-12 UIUX 고침 1 — 시안 A · studio-bot-panel.js setLayout('summary')):
+   후원 감사 카드 | 바로 시작 · 지금 하는 것 → F키 단추 → 봇 상태 한 줄 → 접기 "자세히". 칸이 좁으면(480px 아래 — 1366 기본 328px) 카드 아래로 쌓는다 */
+body[data-program=studio] .chat-bot-tab{container:cbt/inline-size}
+body[data-program=studio] .bp[data-layout=summary]>.bp-sum{display:flex;flex-direction:column;gap:12px}
+body[data-program=studio] .bp-sum[hidden]{display:none}
+body[data-program=studio] .bp-sum-top{display:grid;grid-template-columns:1fr;gap:12px}
+@container cbt (min-width:480px){body[data-program=studio] .bp-sum-top{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+body[data-program=studio] .bp-sum-k{display:block;margin:0 0 6px;color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:700}
+/* 후원 감사 카드: 연보라 판 · 진한 테두리 · 큰 [확인했어요] */
+body[data-program=studio] .bp-thx{display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px;border:2px solid var(--wg-accent);border-radius:var(--wg-r-m);background:var(--wg-accent-soft)}
+body[data-program=studio] .bp-thx[hidden]{display:none}
+body[data-program=studio] .bp-thx-k{color:var(--wg-accent);font-size:var(--wg-t-xs);font-weight:700}
+body[data-program=studio] .bp-thx-name{color:var(--wg-ink);font-size:17px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+body[data-program=studio] .bp-thx-sub{color:var(--wg-ink-2);font-size:var(--wg-t-xs)}
+body[data-program=studio] .bp-thx .bp-thx-ok{height:38px;min-height:38px;margin-top:8px;border:0;border-radius:var(--wg-r-m);background:var(--wg-accent);color:var(--wg-on-accent);font-size:var(--wg-t-sm);font-weight:700;box-shadow:var(--wg-btn-primary-edge)}
+body[data-program=studio] .bp-thx :is(.bp-thx-name,.bp-thx-sub,.bp-thx-ok,.bp-thx-empty)[hidden]{display:none}
+/* 후원이 없을 때: 조용한 빈 칸(테두리 옅게 · 글 회색) */
+body[data-program=studio] .bp-thx[data-state=empty]{border:1px dashed var(--wg-hair-2);background:var(--wg-wall)}
+body[data-program=studio] .bp-thx[data-state=empty] .bp-thx-k{color:var(--wg-ink-2)}
+body[data-program=studio] .bp-thx-empty{margin:2px 0 0;color:var(--wg-ink-2);font-size:var(--wg-t-xs);line-height:1.5}
+/* 바로 시작: 미니게임 · 바로 시작 단추를 알약 칩 한 줄로(안쪽 이름표는 위 "바로 시작" 하나로) */
+body[data-program=studio] .bp-sum-starts{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+/* 미니게임 줄 · 바로 시작 줄은 상자 없이 칩만 한 줄로 흘린다(진행 중인 게임 줄 · 경매 칸 · 까닭 글은 한 줄 통째) */
+body[data-program=studio] .bp-sum-starts :is(.studio-games,.studio-games-row,.bp-starts){display:contents}
+body[data-program=studio] .bp-sum-starts :is(.studio-games-live,.studio-games-note,.bp-auction,.bp-reason,.bp-auto,p){flex:1 0 100%;margin:0}
+body[data-program=studio] .bp-sum-starts :is(.studio-games-k,.bp-starts>.bp-k){display:none}
+body[data-program=studio] .bp-sum-starts :is(.studio-games-row>button,.bp-starts>button){height:30px;min-height:30px;padding:0 12px;border:0;border-radius:15px;background:var(--wg-wall);color:var(--wg-ink);font-size:var(--wg-t-xs);font-weight:600;box-shadow:none}
+body[data-program=studio] .bp-sum-starts :is(.studio-games-row>button,.bp-starts>button):hover{background:var(--wg-wall-2)}
+body[data-program=studio] .bp-sum-starts [hidden]{display:none}
+body[data-program=studio] .bp-sum-side>.bp-sum-k:not(:first-child){margin-top:12px}
+body[data-program=studio] .bp-sum-now{margin:0;color:var(--wg-ink-2);font-size:var(--wg-t-xs);line-height:1.5}
+body[data-program=studio] :is(.bp-sum-now,.bp-sum-k)[hidden]{display:none}
+body[data-program=studio] .bp-sum-runs .bp-runs{margin-top:6px}
+/* F키 단추: 오른쪽 열 빠른 단추 띠를 그대로 옮겨 온다 — 위 "봇 켜짐, 알림 n개" 글은 아래 봇 상태 줄이 말하니 숨기고 [단추 바꾸기]만 */
+body[data-program=studio] .bp-sum-f .bp-strip{padding:0}
+body[data-program=studio] .bp-sum-f .bp-strip-head{justify-content:flex-end;margin-top:-28px}
+body[data-program=studio] .bp-sum-f .bp-strip-status{display:none}
+body[data-program=studio] .bp-sum-status{margin:0;color:var(--wg-ink-2);font-size:var(--wg-t-xs)}
+body[data-program=studio] .bp-sum-more{border-top:1px solid var(--wg-hair);padding-top:8px}
+body[data-program=studio] .bp-sum-more[hidden]{display:none}
+body[data-program=studio] .bp-sum-more>summary{cursor:pointer;color:var(--wg-ink-2);font-size:var(--wg-t-xs);font-weight:600;padding:4px 0}
+body[data-program=studio] .bp-sum-more[open]>summary{margin-bottom:8px}
+/* F키 판(시안 A): 칸마다 위에 F 번호 · 아래 이름 두 줄 · 흰 칸 옅은 테두리 */
+body[data-program=studio] .bp-sum-f .bp-strip-grid{gap:6px}
+body[data-program=studio] .bp-sum-f .bp-strip .bp-strip-slot{display:block;height:auto;min-height:44px;padding:6px 8px;border:0;border-radius:var(--wg-r-s);background:var(--wg-paper);box-shadow:inset 0 0 0 1px var(--wg-hair-2);white-space:normal;text-align:left;line-height:1.3}
+body[data-program=studio] .bp-sum-f .bp-strip .bp-strip-slot.is-empty{box-shadow:inset 0 0 0 1px var(--wg-hair)}
+body[data-program=studio] .bp-sum-f .bp-strip-text{display:flex;flex-direction:column;align-items:flex-start;gap:1px;-webkit-line-clamp:unset}
+body[data-program=studio] .bp-sum-f .bp-strip-slot kbd{display:block;min-width:0;height:auto;margin:0;padding:0;background:none;box-shadow:none;color:var(--wg-ink);font-size:var(--wg-t-xs);font-weight:700}
+body[data-program=studio] .bp-sum-f .bp-strip-label{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--wg-t-xs);font-weight:500}
+body[data-program=studio] .bp-sum-f .bp-strip{border-top:0}
+/* [봇] 탭 1366×768(2026-12-13 공개 전 고침 — 사진 L2: "F키 단추" 제목·[단추 바꾸기]가 입력 칸 위 "방송 중에 쓸 수 있어요" 줄에 반쯤 가려 보이고 F키 칸은 내려야만 보였음):
+   ① [봇] 탭을 보는 동안은 입력 칸 위 방송 전 안내 줄을 접는다(채팅 탭 안내라 봇 탭엔 필요 없음 — 칸이 40px 길어진다)
+   ② 스크롤 칸 아래 끝에 옅은 그늘 — 잘린 곳이 겹친 것처럼 보이지 않고 "아래에 더 있어요"로 읽히게(끝까지 내리면 빈 여백 자리라 아무것도 안 가림)
+   ③ 칸이 좁고(480px 아래) 화면이 낮으면(900px 아래) 후원 감사 카드 바로 아래에 F키 단추(시안 A 처럼 카드 밑) → 바로 시작 · 지금 하는 것. 카드도 조금 낮게. 1920 은 그대로 */
+body[data-program=studio] .dock .chat-panel:has(>.chat-bot-tab:not([hidden])) .wg-chat-row{display:none}
+body[data-program=studio] .chat-bot-tab .cbt-body>.dock-content::after{content:'';flex:none;position:sticky;bottom:0;height:12px;margin:-12px -12px 0;background:linear-gradient(to bottom,transparent,var(--wg-paper));pointer-events:none}
+@container cbt (max-width:479px){@media (max-height:900px){
+ body[data-program=studio] .bp-sum-top{display:contents}
+ body[data-program=studio] .bp-sum>.bp-sum-top>.bp-thx{order:0}
+ body[data-program=studio] .bp-sum>.bp-sum-f{order:1}
+ body[data-program=studio] .bp-sum>.bp-sum-top>.bp-sum-side{order:2}
+ body[data-program=studio] .bp-sum>.bp-sum-status{order:3}
+ body[data-program=studio] .bp-sum>.bp-sum-more{order:4}
+ body[data-program=studio] .bp-thx{padding:8px 12px 10px}
+ body[data-program=studio] .bp-thx .bp-thx-ok{height:34px;min-height:34px;margin-top:6px}
+}}

@@ -19,6 +19,12 @@ export function audioMime(file){return file?.type?.startsWith('audio/')?file.typ
 const CSS=`
 .ss-ui{max-width:980px;font-size:15px;color:var(--ink);word-break:keep-all;overflow-wrap:break-word}
 .ss-ui .panel{margin-bottom:12px}
+.ss-ui .vs-hint{font-weight:500;font-size:13px;color:var(--muted)}
+.ss-ui .vs-acts{display:flex;justify-content:flex-end;margin-top:10px}
+.ss-ui .vs-cmds{margin:12px 0 0;padding-left:20px;line-height:1.8;color:var(--ink)}
+.ss-ui .vs-note{margin-top:10px}
+.ss-ui .vs-route{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,#f59e0b 12%,transparent);border:1px solid color-mix(in srgb,#f59e0b 40%,transparent);color:var(--ink)}
+.ss-ui .vs-route p{margin:0;flex:1 1 280px;font-weight:600;line-height:1.5}
 .ss-ui .ss-today-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
 .ss-ui .ss-today-line h2{flex:none}
 .ss-ui .ss-today-line .ss-sub{margin:0;flex:1 1 260px}
@@ -199,7 +205,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
  }
  function paintCmds(){
   const c=saved,fx=(c.effects||[]).filter(f=>f.enabled!==false&&f.cmd),shut=live?.nyangClosed===true;
-  $('#ss-cmds').innerHTML=`<ul><li><code>${e(c.listCmd)}</code> 효과음 목록을 봐요 · <code>${e(c.listCmd)} 2</code> 다음 쪽</li>${fx.slice(0,10).map(f=>`<li><code>${e(f.cmd)}</code> ${e(f.name)} 소리를 내요 (${fmt(f.price)}${shut?'포인트':'포인트/냥'})</li>`).join('')}<li><code>${e(c.entryCmd)}</code> 입장 효과음 목록 · <code>${e(c.entryCmd)} 2</code> 다음 쪽 · <code>${e(c.entryCmd)} 사기 번호</code>(또는 <code>${e(c.entryCmd)} 이름</code>) 사기 · <code>${e(c.entryCmd)} 끄기</code> 끄기</li></ul><p class="ss-sub">포인트는 DJ 가 게임·이벤트 보상을 "포인트"로 고르거나 <code>!포인트지급</code> 으로 줄 때 모여요(통장 스푼과 따로). ${shut?'키우기 시즌 2(12월 1일)부터는 냥으로 낼 수 없어요.':'포인트가 모자라면 DJ 키우기 냥(채팅·좋아요·후원으로 저절로 모임)으로 낼 수 있어요(키우기 시즌 2 전까지).'} 현금·스푼으로 바꿀 수 없어요.</p>`;
+  $('#ss-cmds').innerHTML=`<ul><li><code>${e(c.listCmd)}</code> 효과음 목록을 봐요 · <code>${e(c.listCmd)} 2</code> 다음 쪽</li>${fx.slice(0,10).map(f=>`<li><code>${e(f.cmd)}</code> ${e(f.name)} 소리를 내요 (${fmt(f.price)}${shut?'포인트':'포인트/냥'})</li>`).join('')}<li><code>${e(c.entryCmd)}</code> 입장 효과음 목록 · <code>${e(c.entryCmd)} 2</code> 다음 쪽 · <code>${e(c.entryCmd)} 사기 번호</code>(또는 <code>${e(c.entryCmd)} 이름</code>) 사기 · <code>${e(c.entryCmd)} 끄기</code> 끄기</li></ul><p class="ss-sub">포인트는 채팅·출석·무료 좋아요로 저절로 쌓이고(애청지수 › 점수 · 명령어 설정), DJ 가 게임·이벤트 보상을 "포인트"로 고르거나 <code>!포인트지급</code> 으로 줄 때도 모여요(통장 스푼과 따로). ${shut?'키우기 시즌 2(12월 1일)부터는 냥으로 낼 수 없어요.':'포인트가 모자라면 DJ 키우기 냥(채팅·좋아요·후원으로 저절로 모임)으로 낼 수 있어요(키우기 시즌 2 전까지).'} 현금·스푼으로 바꿀 수 없어요.</p>`;
  }
  function paintAll(){paintTop();paintToday();paintLists();paintMore();paintOwners();paintCmds();$('#ss-dirty').textContent='';$('[data-savebar]').hidden=!dirty;}
  let painted='';
@@ -222,5 +228,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   b.disabled=true;try{await save(structuredClone(model),'저장했어요.');if(hooks)afterSave();await loadLive();if(alive())paintAll();}catch(err){toast(err.message);}finally{b.disabled=false;}
  };
  painted=JSON.stringify(live);paintAll();timer=setTimeout(()=>refresh(),5000);
+ // 청취자 목소리 변조 설정 칸(2026-12-12 대격변 묶음 7 — voice-shop-ui.js): 이 화면 맨 아래. 못 불러와도 효과음 상점은 그대로.
+ void import('./voice-shop-ui.js').then(m=>{if(alive())return m.mountVoiceShop(wrap,{api,toast,escape:e,alive});}).catch(()=>{});
  return()=>{stopped=true;clearTimeout(timer);stopPlayer();};
 }

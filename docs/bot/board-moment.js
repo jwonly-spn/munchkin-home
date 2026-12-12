@@ -14,8 +14,9 @@ const NO_SKIP=new Set(),NO_DONE=new Set();
 //    · {kind:'done',later,donors,spoon,heart} 모두 감사했거나 나중으로 미룸 · {kind:'idle'} 방송 전 · null 받지 못함(그대로 둔다)
 export function pickMoment(data,skip=NO_SKIP,done=NO_DONE){
  if(!data||data.error||!Array.isArray(data.rows))return null;
- const gone=data.rows.filter(r=>r&&!r.thanked&&done.has(r.key)).length;
- const waiting=data.rows.filter(r=>r&&!r.thanked&&r.key&&!done.has(r.key)),open=waiting.filter(r=>!skip.has(stamp(r)));
+ // below: 후원 폭주 모드의 "N스푼 이상만 카드"로 카드에서 뺀 줄(엔진 thanks.mjs cardRows) — 감사 목록에는 남고 카드로는 띄우지 않는다
+ const gone=data.rows.filter(r=>r&&!r.thanked&&!r.below&&done.has(r.key)).length;
+ const waiting=data.rows.filter(r=>r&&!r.thanked&&!r.below&&r.key&&!done.has(r.key)),open=waiting.filter(r=>!skip.has(stamp(r)));
  // 남은 수는 엔진이 모든 줄로 센 값(waiting — 상황판에는 30줄만 온다)에서 방금 무대에서 감사한 것을 뺀다
  const all=Number.isFinite(Number(data.waiting))?Number(data.waiting)-gone:waiting.length;
  if(open.length)return{kind:'gift',row:open[0],rest:Math.max(0,all-1)};

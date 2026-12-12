@@ -75,5 +75,7 @@ export function setupLiveGames({api}) {
     finally{busy=false;renderKey='';await poll();render();}
   }
   async function poll(){if(reading||busy)return;reading=true;try{snapshot=await api('/api/live-games');render();}catch{if(snapshot){snapshot={...snapshot,ready:false};render();}}finally{reading=false;}}
-  setInterval(poll,1000);void poll();
+  // 창이 작업 표시줄로 내려가 있으면 5초에 한 번만(묶음 9 — 화면에 보일 것만 묻는 길이라 다시 띄우면 1초 안에 따라온다. 누르는 일은 이 확인과 따로 바로 간다)
+  let hiddenTick=0;
+  setInterval(()=>{if((()=>{try{return document.visibilityState==='hidden'||globalThis.window?.studioWindow?.windowHidden?.()===true;}catch{return false;}})()&&++hiddenTick%5)return;hiddenTick=0;void poll();},1000);void poll();
 }

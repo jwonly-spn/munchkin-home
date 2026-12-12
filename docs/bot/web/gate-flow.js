@@ -3,7 +3,7 @@
 //  화면 그리기는 gate.js. 서버 약속은 기획\웹봇-20261207\웹먼저\API.md v0.4(VM /web/me) · 로그인은 먼치킨.com 추억앨범과 같은 bakje(member·kakao-start).
 
 export const STEPS = Object.freeze(['login', 'pass', 'spoon', 'records', 'manager']);
-export const STEP_NAMES = Object.freeze({login: '로그인', spoon: '스푼 연결', records: 'PC 기록', manager: '매니저', pass: '이용권'});
+export const STEP_NAMES = Object.freeze({login: '로그인', spoon: '스푼 연결', records: 'PC 설정 가져오기 (선택)', manager: '봇을 매니저로 지정', pass: '이용권'});
 export const TICKET_RE = /^[-_A-Za-z0-9]{43}$/;
 const REASONS = new Set(['login', 'spoon', 'logout', 'manager', 'pass']);
 
@@ -22,9 +22,9 @@ export const MANAGER_STEP_TEXT = '먼치킨이 제대로 일하려면 꼭 해야
 export const READY_TITLE = '이제 방송을 켜면 먼치킨이 들어가요';
 export const READY_OFF_TITLE = '준비가 끝났어요';
 // PC 먼치킨이 기록을 맡는 동안(/web/me readOnly — API.md v0.9) · 서버 409 pc-owner · stateText 와 같은 한 문장
-export const PC_READ_ONLY_TEXT = 'PC 먼치킨이 켜져 있어서 휴대폰에서는 볼 수만 있어요. 설정은 PC 에서 바꿔 주세요.';
+export const PC_READ_ONLY_TEXT = '먼치킨 BOT이 켜져 있어서 휴대폰에서는 볼 수만 있어요. 설정은 PC 에서 바꿔 주세요.';
 // /web/me state "error"(다른 회원이 먼저 연결한 스푼 계정 · 방송에 못 들어가 잠깐 쉬는 중) — ready 가 true 여도 이것부터(API.md v0.5)
-export const ERROR_TITLE = '휴대폰 봇을 확인해 주세요';
+export const ERROR_TITLE = '먼치킨 모바일을 확인해 주세요';
 export const WRONG_ACCOUNT_TEXT = '이미 다른 회원이 연결한 스푼 계정이에요.';
 export const WRONG_ACCOUNT_NEXT = '방송하는 내 스푼 계정으로 다시 연결해 주세요.';
 export const ERROR_FALLBACK_TEXT = '잠시 뒤 다시 확인해 주세요.';
@@ -45,7 +45,7 @@ export const AGE14_NEED = '"만 14세 이상이에요"에 체크해 주세요.';
 //  가입 = bakje member signup {loginId, password, agree, age14, role:'dj'} → 닉네임은 가입 뒤 member nickname 으로 따로(겹치면 다음에)
 export const LOGIN_ID_RE = /^[a-z0-9_]{4,20}$/;
 export const SIGNUP_TITLE = '회원가입';
-export const SIGNUP_LEAD = '먼치킨 계정을 만들어요. 휴대폰 먼치킨·먼치킨 프로그램·추억앨범에서 같이 써요.';
+export const SIGNUP_LEAD = '먼치킨 계정을 만들어요. 먼치킨 모바일·먼치킨 BOT·추억앨범에서 같이 써요.';
 export const SIGNUP_LABEL = '아이디로 회원가입';
 export const SIGNUP_AGREE_NEED = '이용약관과 개인정보 수집·이용에 동의해 주세요.';
 // 로그인 화면 아래 한 줄 — 카카오만 말하지 않는다(카카오 로그인이 꺼져 있으면 아이디만)
@@ -176,10 +176,10 @@ function dayText(until, now) {
 // 휴대폰 먼치킨 = 먼치킨 PRO(월 5,000원 — 먼치킨 + 추억앨범 + 휴대폰 먼치킨) · 엠베서더 · 운영자만(12/8 사용자 결정 · 12월도 같음).
 //  PLUS = 먼치킨만 또는 추억앨범만(월 3,000원). 먼치킨.com 결제의 요금 코드는 그대로 — PRO = bundle(먼치킨 + 추억앨범)
 export const PASS_TITLE = '먼치킨 PRO 이용권이 필요해요';
-export const PASS_NEED_TEXT = '휴대폰 먼치킨은 먼치킨 PRO 이용권으로 쓸 수 있어요. PRO 는 먼치킨·추억앨범·휴대폰 먼치킨을 함께 쓰는 월 5,000원 이용권이에요.';
+export const PASS_NEED_TEXT = '먼치킨 모바일은 먼치킨 PRO 이용권으로 쓸 수 있어요. PRO 는 먼치킨·추억앨범·먼치킨 모바일을 함께 쓰는 월 5,000원 이용권이에요.';
 export const PASS_PRO_LABEL = 'PRO 보기';
 // 공개 전(API.md v0.7 pass.closed — 운영자만 열림): 서버 403 closed 글과 같은 말
-export const CLOSED_TITLE = '휴대폰 먼치킨은 아직 준비 중이에요';
+export const CLOSED_TITLE = '먼치킨 모바일은 아직 준비 중이에요';
 export const CLOSED_TEXT = '열리면 알려 드릴게요.';
 export const PRO_APPLY_URL = '/' + 'album/#go=apply&plan=bundle';   // 만들기 도구가 /bot/ 아래로 바꾸지 않게 '/' 와 따로
 // 1/1 전 누구나 무료(12/8 밤 사용자 "1월 1일 전까진 PRO결제 안한 사람들도 모바일버젼 쓸 수 있게"):
@@ -231,26 +231,26 @@ export const IMPORT_PATH = '/' + 'web/import-pc';   // '/' + … = 만들기 도
 export const IMPORT_MAX = 90 * 1024 * 1024;
 export const IMPORT_ACCEPT = '.munchkin,.json';
 export const IMPORT_TIMEOUT_MS = 15 * 60000;
-export const RECORDS_TITLE = 'PC 먼치킨 기록이 있나요?';
+export const RECORDS_TITLE = '먼치킨 BOT 기록이 있나요?';
 export const RECORDS_MENU = 'PC 기록 옮겨 오기';
-export const RECORDS_TEXT = 'PC 먼치킨을 쓰고 있었다면 옮기기 파일을 올려 주세요. 통장·애청지수·키우기·설정 같은 기록을 휴대폰 봇으로 옮겨요.';
-export const RECORDS_ONE_WAY = 'PC 기록은 그대로 남아요. 옮긴 뒤 휴대폰 봇에 쌓이는 기록은 PC 로 가지 않아요.';
-// 옮기기 파일 만드는 곳 = PC 백업 창(app/public/operations-ui.js "PC를 바꾸나요? (옮기기 파일 만들기)" · [옮기기 파일 만들기] · 파일 이름 "먼치킨 기록 옮기기 …")
+export const RECORDS_TEXT = '먼치킨 BOT을 쓰고 있었다면 이사 파일을 올려 주세요. 통장·애청지수·키우기·설정 같은 기록을 먼치킨 모바일로 옮겨요.';
+export const RECORDS_ONE_WAY = 'PC 기록은 그대로 남아요. 옮긴 뒤 먼치킨 모바일에 쌓이는 기록은 PC 로 가지 않아요.';
+// 이사 파일 만드는 곳 = PC 설정 이사 창(app/public/settings-move-ui.js "이사 파일 (전부)" · [이사 파일 만들기] · 파일 이름 "먼치킨 기록 옮기기 …") — 2026-12-12 사용성 점검 51: 백업 창은 그 창으로 보내기만
 export const RECORDS_HOW = Object.freeze([
-  'PC 먼치킨을 켜요.',
-  '오른쪽 위 ⋯ 메뉴에서 [백업]을 눌러요.',
-  '"PC를 바꾸나요?"를 펼치고 [옮기기 파일 만들기]를 눌러요.',
+  '먼치킨 BOT을 켜요.',
+  '오른쪽 위 ⋯ 메뉴에서 [설정 이사·내보내기]를 눌러요. ("백업·설정 이사"를 펼치면 있어요)',
+  '"이사 파일 (전부)" 칸의 [이사 파일 만들기]를 눌러요.',
   '저장된 파일(먼치킨 기록 옮기기 날짜.munchkin)을 휴대폰으로 옮겨요. 카카오톡 나와의 채팅으로 보낸 뒤 휴대폰에 저장하면 돼요.'
 ]);
-export const RECORDS_PICK = '옮기기 파일 고르기';
+export const RECORDS_PICK = '이사 파일 고르기';
 export const RECORDS_SKIP = '건너뛰기';
 export const RECORDS_LATER = '나중에 관리 화면 ⋯ 메뉴의 [PC 기록 옮겨 오기]에서도 할 수 있어요.';
 export const RECORDS_LIVE = '방송 중에는 옮길 수 없어요. 방송이 끝난 뒤 올려 주세요.';
 export const IMPORT_SENDING = (pct) => `파일을 올리는 중이에요… ${Math.max(0, Math.min(99, Math.floor(Number(pct) || 0)))}%`;
 export const IMPORT_WORKING = '기록을 옮기는 중이에요. 큰 파일이면 1~2분 걸려요.';
 export const IMPORT_KEEP = '다 될 때까지 이 화면을 닫거나 끄지 마세요.';
-export const REPLACE_TITLE = '휴대폰 봇 기록을 바꿀까요?';
-export const REPLACE_TEXT = '휴대폰 봇에 이미 기록이 있어요. 바꾸면 지금 휴대폰 봇 기록은 사라지고 이 파일의 기록으로 바뀌어요. 둘이 합쳐지지 않아요.';
+export const REPLACE_TITLE = '먼치킨 모바일 기록을 바꿀까요?';
+export const REPLACE_TEXT = '먼치킨 모바일에 이미 기록이 있어요. 바꾸면 지금 먼치킨 모바일 기록은 사라지고 이 파일의 기록으로 바뀌어요. 둘이 합쳐지지 않아요.';
 export const REPLACE_YES = '파일 기록으로 바꾸기';
 export const REPLACE_NO = '그대로 두기';
 // 기록이 빈 휴대폰 봇인지(서버가 records 칸을 줄 때만 — 없으면 묻지 않는다)
@@ -260,11 +260,11 @@ export function needRecords(me) {
 }
 export const IMPORT_TOO_BIG = '파일이 너무 커요. 90MB 까지 올릴 수 있어요.';
 const IMPORT_TEXT = Object.freeze({
-  'bad-file': '먼치킨 옮기기 파일이 아니거나 망가진 파일이에요. PC 먼치킨에서 옮기기 파일을 다시 만들어 주세요.',
+  'bad-file': '먼치킨 이사 파일이 아니거나 망가진 파일이에요. 먼치킨 BOT에서 이사 파일을 다시 만들어 주세요.',
   'no-bot': '먼저 스푼을 연결해 주세요.',
   live: RECORDS_LIVE,
-  'wrong-account': '다른 스푼 계정의 파일이에요. 휴대폰 봇에 연결한 스푼 계정으로 쓰던 PC 먼치킨의 파일을 올려 주세요.',
-  'erase-left': 'PC 먼치킨에 못 끝낸 청취자 지우기가 남아 있어요. PC 먼치킨을 켜서 지우기를 끝낸 뒤 옮기기 파일을 새로 만들어 올려 주세요.',
+  'wrong-account': '다른 스푼 계정의 파일이에요. 먼치킨 모바일에 연결한 스푼 계정으로 쓰던 먼치킨 BOT의 파일을 올려 주세요.',
+  'erase-left': '먼치킨 BOT에 못 끝낸 청취자 지우기가 남아 있어요. 먼치킨 BOT을 켜서 지우기를 끝낸 뒤 이사 파일을 새로 만들어 올려 주세요.',
   busy: '지금은 옮길 수 없어요. 잠시 뒤 다시 해 주세요.',
   'pc-owner': PC_READ_ONLY_TEXT,
   'too-big': IMPORT_TOO_BIG,

@@ -122,7 +122,7 @@ export async function render({root,api,escape=esc0,head,toast=()=>{},isCurrent=(
    <section class="md-card"><div class="md-head"><div><h2>${TABS.find(([k])=>k===tab)[1]} ${tipHtml(ABOUT[tab],'이 탭 설명')}</h2></div>
     ${switchHtml(TABS.find(([k])=>k===tab)[1]+' 쓰기',draft[tab]?.enabled===true,{attrs:'data-act="onoff"',hint:'누르면 바로 저장돼요.'})}</div>
     <div class="md-live" data-live></div>
-    ${tab==='banned'?'<div class="md-hits"><h3>이번 방송에 나온 금지어 <button type="button" class="md-btn small" data-act="clear">목록 비우기</button></h3><ul class="md-list" data-hits></ul><p class="calm-note">이 목록은 이 PC 메모리에만 있고, 방송이 끝나면 사라져요.</p></div>':''}
+    ${tab==='banned'?'<div class="md-hits"><h3>이번 방송에 나온 금지어 <button type="button" class="md-btn small" data-act="clear">목록 비우기</button></h3><ul class="md-list" data-hits></ul><p class="calm-note">이 목록은 따로 저장하지 않아서, 방송이 끝나면 사라져요.</p></div>':''}
     <details class="calm-fold cg-in-card" data-calm-key="mood-settings"><summary><span><i class="ui-gear" aria-hidden="true"></i>설정</span><span class="calm-sub" data-savenote-sub></span></summary><div class="calm-fold-body">
     <div data-form>${form()}</div>
     <div class="md-actions"><button type="button" class="md-btn primary" data-act="save">저장</button><span class="md-note" data-savenote></span></div>
@@ -167,7 +167,7 @@ export async function render({root,api,escape=esc0,head,toast=()=>{},isCurrent=(
  function form(){
   if(tab==='milestone')return `<h3>청취자 수</h3>${stepRows('listeners')}<h3>이번 방송 하트(좋아요+하트지원)</h3>${stepRows('hearts')}
    <div class="md-grid">${textField('milestone.listenerText','청취자 돌파 기본 글','{count} 자리에 숫자가 들어가요.',{area:true})}${textField('milestone.heartText','하트 돌파 기본 글','{count} 자리에 숫자가 들어가요.',{area:true})}</div>
-   <p class="calm-note">청취자 수는 스푼 앱에 보이는 숫자와 봇이 센 숫자 중 큰 쪽으로 봐요. 방송 중간에 켜거나 숫자를 더하면, 이미 넘은 숫자는 조용히 넘어가요(지켜본 돌파만 축하해요).</p><p class="calm-note">소리는 5MB까지 · 먼치킨을 켠 이 PC 스피커로 나와요(PC 소리가 방송에 들어가야 청취자도 들어요).</p>`;
+   <p class="calm-note">청취자 수는 스푼 앱에 보이는 숫자와 봇이 센 숫자 중 큰 쪽으로 봐요. 방송 중간에 켜거나 숫자를 더하면, 이미 넘은 숫자는 조용히 넘어가요(지켜본 돌파만 축하해요).</p><p class="calm-note" data-pc-only>소리는 5MB까지 · 먼치킨을 켠 이 PC 스피커로 나와요(PC 소리가 방송에 들어가야 청취자도 들어요).</p>`;
   if(tab==='time')return `${checkField('time.chat','채팅으로 "방송 n시간째" 알리기')}
    <div class="md-grid">${numField('time.everyMin','채팅 알림 간격(분)','60 = 1시간마다 · 10~720',10,720)}${textField('time.text','알림 글','{time} 자리에 "2시간" 같은 시간이 들어가요.',{area:true})}</div>
    ${checkField('time.rest','DJ 에게만 "쉬어 가기" 알림(채팅으로 보내지 않아요)')}

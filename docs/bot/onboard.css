@@ -1,0 +1,83 @@
+/* 처음 쓰는 사람·운영(2026-12-12 대격변 묶음 4)
+   fs-* = 3분 첫 설정(first-setup.js) · ff-* = 고장 찾기(fix-finder.js) · sm-* = 설정 이사·내보내기(settings-move-ui.js)
+   색은 화면 변수만(밝게·어둡게 같이) · 강조는 --accent-fill 하나 · 말풍선 꾸밈은 first-tip.js 안에 */
+
+/* 공통: 질문 머리 */
+.fs-q,.ff-ask{margin:0 0 12px;display:grid;gap:3px}
+.fs-q>b,.ff-ask>b{font-size:var(--text-md,15px);color:var(--ink)}
+.fs-q>span,.ff-ask>span{font-size:var(--text-sm,13px);color:var(--muted);word-break:keep-all}
+
+/* 3분 첫 설정 */
+dialog.fs-dialog{width:min(520px,94vw)}
+.fs-step{margin-left:6px;font-size:var(--text-xs,12px);font-weight:600;color:var(--muted)}
+.fs-body{min-height:220px}
+.fs-opts{display:grid;gap:8px}
+.fs-opt{display:grid;gap:2px;text-align:left;width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:var(--radius-sm,8px);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.fs-opt>b{font-weight:600}
+.fs-opt>span{font-size:var(--text-sm,13px);color:var(--muted);word-break:keep-all}
+.fs-opt:hover{border-color:var(--ink)}
+.fs-opt[aria-pressed=true]{border-color:var(--accent-fill);box-shadow:inset 0 0 0 1px var(--accent-fill)}
+.fs-opt:focus-visible{outline:2px solid var(--accent-fill);outline-offset:2px}
+.fs-rec{margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--accent-fill);color:var(--on-accent-fill,#fff);font-size:11px;font-weight:600;vertical-align:1px}
+.fs-chat{margin-top:12px;padding:12px;border-radius:var(--radius-sm,8px);background:var(--soft,var(--canvas));display:flex}
+.fs-bubble{display:grid;gap:2px;max-width:100%;padding:8px 12px;border-radius:12px 12px 12px 4px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:var(--text-sm,13px);word-break:keep-all}
+.fs-bubble>b{font-size:11px;color:var(--muted)}
+.fs-bubble-off{color:var(--muted)}
+.fs-sum{margin:0 0 10px;padding-left:20px;display:grid;gap:6px}
+.fs-note{font-size:var(--text-sm,13px)}
+.fs-none{color:var(--muted)}
+/* 홈 칸 */
+.fs-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-color:var(--accent-fill)}
+.fs-card-words{flex:1;min-width:200px;display:grid;gap:2px}
+.fs-card-words>span{font-size:var(--text-sm,13px);color:var(--muted);word-break:keep-all}
+.fs-card-acts{display:flex;gap:8px}
+
+/* 고장 찾기 */
+dialog.ff-dialog{width:min(560px,94vw)}
+.ff-body{min-height:200px}
+.ff-pick{display:grid;gap:8px}
+.ff-sym,.ff-other{text-align:left;width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:var(--radius-sm,8px);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.ff-sym:hover,.ff-other:hover{border-color:var(--ink)}
+.ff-sym:focus-visible,.ff-other:focus-visible{outline:2px solid var(--accent-fill);outline-offset:2px}
+.ff-other{color:var(--muted)}
+/* 줄 안 "하는 법" 접기: 앱 공통 summary 높이(36px+여백)가 줄을 길게 만들어 작게 */
+.ff-list .sc-how{margin:2px 0 0}
+.ff-list .sc-how>summary{min-height:0;padding:3px 0;font-size:var(--text-sm,13px);color:var(--muted);cursor:pointer}
+.ff-list .sc-how[open]>summary{color:var(--ink)}
+.ff-none{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px dashed var(--line);border-radius:var(--radius-sm,8px);font-size:var(--text-sm,13px);color:var(--muted)}
+.ff-none-acts{display:flex;gap:6px;margin-left:auto}
+
+/* 설정 이사·내보내기 */
+dialog.sm-dialog{width:min(600px,94vw)}
+.sm-part{padding:14px 0;border-top:1px solid var(--line)}
+.sm-part:first-of-type{border-top:0;padding-top:4px}
+.sm-part h3{margin:0 0 4px;font-size:var(--text-md,15px)}
+.sm-part>p{margin:0 0 6px;word-break:keep-all}
+/* 글자 크기 한 가지(창 공통 p·li 크기·굵기가 섞여 들쭉날쭉했다) */
+.sm-dialog .sm-part p,.sm-dialog .sm-steps li,.sm-dialog .sm-preview li{font-size:var(--text-sm,13px);font-weight:400;line-height:1.55;margin:0 0 4px}
+.sm-steps{margin:6px 0 8px;padding-left:20px;display:grid;gap:2px}
+.sm-dialog .sm-part p.sm-line{color:var(--ink)}
+.sm-dialog .sm-part p.sm-line.muted,.sm-dialog .sm-part>p.muted{color:var(--muted)}
+.sm-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sm-note{font-size:var(--text-sm,13px)}
+.sm-dialog .sm-part p.sm-warn{margin:8px 0 0;font-size:var(--text-xs,12px);color:var(--muted)}
+.sm-file{position:relative;display:inline-flex;align-items:center;height:var(--control-h,34px);padding:0 14px;border:1px solid var(--field-line,var(--line));border-radius:var(--radius-ctl,6px);background:var(--surface);color:var(--ink);cursor:pointer}
+.sm-file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.sm-file:focus-within{outline:2px solid var(--accent-fill);outline-offset:2px}
+.sm-preview{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-sm,8px);background:var(--soft,var(--canvas))}
+.sm-preview ul{margin:6px 0;padding-left:20px;font-size:var(--text-sm,13px);display:grid;gap:3px}
+
+@media (max-width:480px){.ff-none-acts{margin-left:0}.fs-card-acts{width:100%}}
+/* 시작 세트·실험실(2026-12-12 대격변 묶음 5 — starter-sets-ui.js · labs-ui.js) */
+dialog.lab-dialog{width:min(560px,94vw)}
+.lab-sub{margin:-4px 0 12px;font-size:var(--text-sm,13px);word-break:keep-all}
+.lab-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lab-item{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius-sm,8px);background:var(--surface)}
+.lab-words{display:grid;gap:3px;flex:1;min-width:0}
+.lab-words>b{font-weight:600;color:var(--ink)}
+.lab-words>span{font-size:var(--text-sm,13px);color:var(--muted);word-break:keep-all;line-height:1.5}
+.lab-words>small{font-size:12px;color:var(--muted)}
+.lab-tag{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:500;color:var(--muted);vertical-align:1px}
+.lab-soon .lab-words>b{color:var(--muted)}
+.lab-switch{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:13px;color:var(--muted);cursor:pointer}
+.lab-switch input{appearance:none;-webkit-appearance:none;margin:0;width:40px;height:24px;border-radius:999px;background:var(--line-strong,var(--line));position:relative;cursor:pointer;transition:background .18s}.lab-switch input::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .18s}.lab-switch input:checked{background:var(--accent-fill)}.lab-switch input:checked::after{transform:translateX(16px)}.lab-switch input:focus-visible{outline:2px solid var(--accent-fill);outline-offset:2px}html[data-motion=reduce] .lab-switch input,html[data-motion=reduce] .lab-switch input::after{transition:none}

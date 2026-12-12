@@ -404,12 +404,12 @@ function readyView() {
     // 꺼져 있거나 기다림이 아니면(PC 가 맡음·자리 가득·방송 중 — 아래 서버 글) "방송을 켜면 들어가요"와 어긋나서 제목을 바꾼다
     title(bad ? F.ERROR_TITLE : off || (me.state && me.state !== 'waiting') ? F.READY_OFF_TITLE : F.READY_TITLE),
     bad ? para('g-lead', F.endSentence(typeof me.stateText === 'string' ? me.stateText : '') || F.ERROR_FALLBACK_TEXT)
-    : off ? para('g-lead', '휴대폰 봇이 꺼져 있어요. 켜면 다음 방송부터 들어가요.')
+    : off ? para('g-lead', '먼치킨 모바일이 꺼져 있어요. 켜면 다음 방송부터 들어가요.')
       : me.state && me.state !== 'waiting' && typeof me.stateText === 'string' && me.stateText ? para('g-lead', me.stateText) : para('g-lead', '방송 중에 쓰는 설정은 관리 화면에서 바꿀 수 있어요.'),
     line ? para('g-small', line) : null,
     free ? null : paidBanner(),
     note(),
-    off ? button('휴대폰 봇 켜기', () => void busy(async () => { await bridge.spoonLink('on'); await refresh(); })) : null,
+    off ? button('먼치킨 모바일 켜기', () => void busy(async () => { await bridge.spoonLink('on'); await refresh(); })) : null,
     button('먼치킨 관리 화면 열기', open, off ? 'g-btn line' : 'g-btn'),
     para('g-tip', HOME_TIP),
     freeBox(me.pass)
@@ -438,7 +438,7 @@ function paint(moved = false) {
   // 다시 그리면 제목이 새로 만들어진다 → 제목에 있던 초점은 새 제목으로 옮긴다(일 끝난 뒤 다시 그릴 때 초점이 페이지 맨 위로 날아가지 않게)
   const titleFocused = Boolean(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('g-h1'));
   root.replaceChildren(...[
-    h('header', {class: 'g-top'}, h('a', {class: 'g-brand', href: web.base, 'aria-label': '먼치킨 BOT'}, h('img', {class: 'g-logo-l', src: '/bot/brand/lockup-bot-light.png', alt: ''}), h('img', {class: 'g-logo-d', src: '/bot/brand/lockup-bot-dark.png', alt: ''})), who),
+    h('header', {class: 'g-top'}, h('a', {class: 'g-brand', href: web.base, 'aria-label': '먼치킨 모바일'}, h('img', {class: 'g-logo-l', src: '/bot/brand/lockup-mobile-light.png', alt: ''}), h('img', {class: 'g-logo-d', src: '/bot/brand/lockup-mobile-dark.png', alt: ''})), who),
     stepsBar(),
     h('section', {class: 'g-card', 'aria-busy': S.busy || !view ? 'true' : null}, view ? view() : [h('p', {class: 'g-wait', role: 'status'}, '불러오는 중이에요…')])
   ].filter(Boolean));

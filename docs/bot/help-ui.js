@@ -3,6 +3,7 @@
 // 저장하는 것은 이 PC 의 localStorage 한 줄(jun-help: 다시 보지 않기·저절로 연 횟수)뿐. 채팅이나 사람 정보는 저장하지 않는다.
 // 바깥 주소는 열지 않는다: 디스코드는 본체가 정한 한 주소(window.studioWindow.openDiscord)만, 자주 묻는 질문은 글로만 안내한다.
 import {chooseSupport} from './support-choice.js';
+import {onPhone} from './where-saved.js';
 export const HELP_KEY = 'jun-help';
 // 저절로 여는 횟수(보지 않기를 누르거나 "알겠어요"를 누르면 그 뒤로는 열지 않는다)
 export const HELP_AUTO_MAX = 3;
@@ -17,13 +18,20 @@ export const FIRST_STEPS = Object.freeze([
   {key: 'join', title: '입장 알림 확인하기', text: '방송을 켜고 누가 들어왔을 때 위쪽 줄에 ‘입장 알림 ✓’가 보이면 끝이에요. 입장 알림은 봇 계정이 매니저일 때만 와요.', page: '', go: ''}
 ]);
 export const FIRST_TITLE = '방송 전에 해 둘 것';
+// 새 기능 길잡이(2026-12-12 사용성 점검 29번 — 사용 안내에 3분 첫 설정·송출·휴대폰 이어 쓰기 이야기가 없었음)
+export const SETUP_LEAD = Object.freeze({go: '3분 첫 설정 하기', text: '질문 세 개로 방송 종류·통장·입장 인사를 내 방송에 맞게 맞춰 드려요.'});
+export const MORE_WAYS = Object.freeze([
+  {title: '먼치킨 LIVE로 방송하기', text: '먼치킨 LIVE는 PC로 스푼 방송을 켜는 프로그램이에요. 먼치킨 BOT과 같이 깔려요. 먼치킨 LIVE에서 방송을 켜면 봇이 저절로 들어오고, 송출 창 안에서 먼치킨 화면도 같이 써요.'},
+  {title: '먼치킨 모바일로 이어 쓰기', text: '휴대폰 브라우저에서 먼치킨.com/bot 을 열고 먼치킨 계정으로 로그인해요. PRO 이용권이면 PC의 먼치킨 BOT과 기록이 저절로 하나로 이어져요(같은 스푼 계정으로 연결해 주세요).'}
+]);
+export const FIX_LEAD = Object.freeze({go: '고장 찾기 열기', text: '안 되는 것을 고르면 먼치킨이 원인을 차례로 살펴봐요. 아무것도 바꾸지 않아요.'});
 
 // 방송 중에 이렇게 봐요
 export const WATCH_TIPS = Object.freeze([
   '왼쪽 메뉴의 ‘방송’ 묶음에서 상황판을 열면 들어온 사람과 후원을 한눈에 볼 수 있어요.',
   '오른쪽 ‘방송 채팅’ 칸에서 채팅을 읽고, 맨 아래 칸에서 봇 이름으로 글을 보낼 수 있어요. 키보드의 / 키를 누르면 바로 쓸 수 있어요.',
   '위쪽 줄에서 봇 상태(방송 중·방송 대기)와 소리 상태를 볼 수 있어요.',
-  '글자가 작으면 ⋯ 메뉴의 ‘화면 크게 보기’나 채팅 칸의 ‘글자’ 단추를 써요.'
+  '글자가 작으면 [설정] › ‘화면·밝기·움직임’의 ‘화면 크기’나 채팅 칸의 ‘글자’ 단추를 써요.'
 ]);
 
 // 봇이 방송에 안 들어올 때 차례로 볼 네 가지
@@ -45,6 +53,17 @@ export const LISTENER_COMMANDS = Object.freeze([
   ['!방송운', '오늘의 방송 운세를 봐요'],
   ['!편지', '추억앨범 편지함 주소를 알려 줘요 (방송 중에 사진과 사연을 보낼 수 있어요)']
 ]);
+// 먼치킨 모바일(휴대폰 웹봇 — 휴대폰 스푼 앱으로 방송하고 봇만 이 화면으로 쓰는 DJ)에 맞춘 글(2026-12-12 지원 님 "어차피 못쓰는데 왜 있지 싶은건 전부 없애"):
+//  PC 폴더 기록 가져오기·송출(먼치킨 LIVE)·이미 쓰는 중인 먼치킨 모바일 안내·왼쪽 메뉴·키보드·소리 상태·문제 신고 파일 이야기는 빼고 휴대폰 화면 말로.
+export const PHONE_RECORDS_TEXT = '스푼을 연결하면 먼치킨이 새 기록을 저절로 만들어 둬요. 먼치킨 BOT에서 쓰던 기록은 ⋯ 메뉴의 ‘PC 기록 옮겨 오기’로 가져올 수 있어요.';
+export const PHONE_WATCH_TIPS = Object.freeze([
+  '아래 [홈]에서 후원 감사·지금 방에 있는 사람·바로 시작을 한눈에 봐요. 다른 화면은 아래 [콘텐츠]·[청취자]·[전체]에서 열어요.',
+  '아래 [채팅]으로 방송 채팅을 읽고, 봇 이름으로 글을 보낼 수 있어요.',
+  '위쪽 줄의 빨간 점과 시간이 보이면 봇이 방송에 들어가 있는 거예요.',
+  '어두운 화면은 위쪽 달 단추로 바꿔요.'
+]);
+export const PHONE_TROUBLE_LAST = '그래도 안 되면 ⋯ 메뉴의 ‘도움’을 눌러 카카오톡이나 디스코드로 먼치킨 상담원에게 물어봐 주세요.';
+export const HELP_AGAIN = Object.freeze({pc: '나중에 왼쪽 아래 [도움] › [사용 안내]에서 다시 볼 수 있어요.', phone: '나중에 ⋯ 메뉴의 [도움] › [사용 안내]에서 다시 볼 수 있어요.'});
 export const HELP_FAQ_TEXT = '먼치킨.com 의 ‘자주 묻는 질문’에도 답이 있어요.';
 
 // 저장: {hide: 다시 보지 않기, count: 저절로 연 횟수}
@@ -67,16 +86,18 @@ export function helpAutoReady(spoon, {otherOpen = false} = {}) {
 const BASIC = (v) => String(v ?? '');
 // 창 안쪽 HTML(escape 는 화면 글을 안전하게 바꾸는 함수)
 // progress: 대시보드 "방송 전에 해 둘 것"의 판단({records, link, manager, join} — 없으면 표시 없이). 끝낸 단계는 번호 대신 ✓ 와 "끝냈어요".
-export function helpHtml(escape = BASIC, {discord = false, support = false, progress = null} = {}) {
+export function helpHtml(escape = BASIC, {discord = false, support = false, progress = null, phone = onPhone()} = {}) {
   const list = (items) => `<ul>${items.map((t) => `<li>${escape(t)}</li>`).join('')}</ul>`;
   const goButton = (r) => (r.page && r.go ? `<button type="button" data-help-page="${escape(r.page)}">${escape(r.go)}</button>` : '');
   const done = (s) => Boolean(progress && typeof progress === 'object' && progress[s.key] === true);
-  const steps = FIRST_STEPS.map((s, i) => `<li class="help-step"${done(s) ? ' data-done="true"' : ''}><span class="help-n" aria-hidden="true">${done(s) ? '✓' : i + 1}</span><div><b>${escape(s.title)}</b>${done(s) ? ' <span class="help-done">끝냈어요</span>' : ''}<p>${escape(s.text)}</p>${done(s) ? '' : goButton(s)}</div></li>`).join('');
+  const stepText = (s) => (phone && s.key === 'records' ? PHONE_RECORDS_TEXT : s.text);
+  const steps = FIRST_STEPS.map((s, i) => `<li class="help-step"${done(s) ? ' data-done="true"' : ''}><span class="help-n" aria-hidden="true">${done(s) ? '✓' : i + 1}</span><div><b>${escape(s.title)}</b>${done(s) ? ' <span class="help-done">끝냈어요</span>' : ''}<p>${escape(stepText(s))}</p>${done(s) ? '' : goButton(s)}</div></li>`).join('');
   const checks = TROUBLE_CHECKS.map((s) => `<li><b>${escape(s.title)}</b> ${escape(s.text)} ${goButton(s)}</li>`).join('');
   const commands = LISTENER_COMMANDS.map(([c, d]) => `<li><code>${escape(c)}</code> ${escape(d)}</li>`).join('');
-  return `<h3>${FIRST_TITLE}</h3><ol class="help-steps">${steps}</ol>
-<h3>방송 중에는 이렇게 봐요</h3>${list(WATCH_TIPS)}
-<h3>봇이 방송에 안 들어와요</h3><ol class="help-checks">${checks}</ol><p>${escape(TROUBLE_LAST)}</p><p><button type="button" data-help-tool="health">봇이 한 일 열기</button></p>
+  const ways = phone ? '' : MORE_WAYS.map((w) => `<h4>${escape(w.title)}</h4><p>${escape(w.text)}</p>`).join('');
+  return `<h3>${FIRST_TITLE}</h3><p class="help-lead"><button type="button" class="primary" data-help-tool="setup">${escape(SETUP_LEAD.go)}</button> ${escape(SETUP_LEAD.text)}</p><ol class="help-steps">${steps}</ol>${ways}
+<h3>방송 중에는 이렇게 봐요</h3>${list(phone ? PHONE_WATCH_TIPS : WATCH_TIPS)}
+<h3>봇이 방송에 안 들어와요</h3><p class="help-lead"><button type="button" class="primary" data-help-tool="fix">${escape(FIX_LEAD.go)}</button> ${escape(FIX_LEAD.text)}</p><ol class="help-checks">${checks}</ol><p>${escape(phone ? PHONE_TROUBLE_LAST : TROUBLE_LAST)}</p><p><button type="button" data-help-tool="health">봇이 한 일 열기</button></p>
 <h3>청취자에게 알려 주면 좋은 명령어</h3><ul class="help-commands">${commands}</ul><p><button type="button" data-help-tool="commands">명령어 찾기 열기</button></p>
 <h3>도움이 필요하면</h3><p>${escape(HELP_FAQ_TEXT)}</p>${support ? '<p><button type="button" class="primary" data-help-support>상담원에게 문의</button> 오류든 궁금한 것이든 디스코드나 카카오톡으로 먼치킨 상담원에게 물어봐요.</p>' : ''}${discord ? '<p><button type="button" data-help-discord>먼치킨 디스코드 열기</button></p>' : ''}`;
 }
@@ -123,7 +144,7 @@ export function helpUI({escape = BASIC, navigate = null, openTool = null, progre
     const current = doc.createElement('dialog'); dialog = current;
     current.className = 'operations-dialog ops-narrow ops-help';
     let steps = null; try { steps = typeof progress === 'function' ? progress() : null; } catch { steps = null; }
-    current.innerHTML = `<div class="panel-head ops-head"><h2>사용 안내 · 처음 오셨나요?</h2><button type="button" data-close aria-label="닫기">닫기 ×</button></div><div class="operations-body">${helpHtml(escape, {discord: hasDiscord, support: hasSupport, progress: steps})}</div><div class="help-foot"><label><input type="checkbox" data-help-hide${readHelp(storage).hide ? ' checked' : ''}> 다시 보지 않기</label><button type="button" class="primary" data-help-ok>알겠어요</button><span class="muted">나중에 왼쪽 아래 [사용 안내]에서 다시 볼 수 있어요.</span></div>`;
+    current.innerHTML = `<div class="panel-head ops-head"><h2>사용 안내 · 처음 오셨나요?</h2><button type="button" data-close aria-label="닫기">닫기 ×</button></div><div class="operations-body">${helpHtml(escape, {discord: hasDiscord, support: hasSupport, progress: steps})}</div><div class="help-foot"><label><input type="checkbox" data-help-hide${readHelp(storage).hide ? ' checked' : ''}> 다시 보지 않기</label><button type="button" class="primary" data-help-ok>알겠어요</button><span class="muted">${escape(HELP_AGAIN[onPhone(doc) ? 'phone' : 'pc'])}</span></div>`;
     doc.body.append(current);
     tabifyHelp(current.querySelector('.operations-body'), doc);
     const hide = current.querySelector('[data-help-hide]');

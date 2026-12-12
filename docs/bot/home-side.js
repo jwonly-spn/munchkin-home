@@ -8,6 +8,8 @@
 import {pickMoment,giftText} from './board-moment.js';
 import {collectStarts,idleCatalog} from './board-ui.js';
 import {songLabel} from './songs-ui.js';
+import {thanksOne,ONE_TEXT,AUTO_TEXT,autoThanksNow} from './thanks-one.js';
+import {onKeyAction,keyOf,keyLabel} from './keymap.js';
 
 const esc0=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
@@ -37,7 +39,10 @@ export function onLine(names){
 const agoText=ms=>{const s=Math.max(0,Math.round(Number(ms||0)/1000));return s<60?'방금':s<3600?`${Math.floor(s/60)}분 전`:`${Math.floor(s/3600)}시간 전`;};
 
 // 후원 감사 칸 안쪽. m = pickMoment 의 답 · next = 그다음 감사할 줄(없으면 null)
-export function thanksHtml(e,m,next){
+//  one(2026-12-12 대격변 묶음 3 — 봇 프로그램만): 후원 카드 한 번에 — 고르는 줄(thanks-one.js) + [감사 인사 보내기](Alt+Enter) · [감사했어요]는 작은 단추로
+//  auto(2026-12-12 사용성 점검 5번): 자동 후원 감사가 켜져 있으면 "봇이 자동으로 감사했어요" + 주 단추 [확인했어요] · 작은 [한 번 더 인사] ·
+//   꺼짐·못 읽음이면 주 단추 [감사 인사 보내기] · 작은 [보내지 않고 넘기기]. 단축키(Alt+Enter)는 주 단추를 따른다.
+export function thanksHtml(e,m,next,{one=false,kbd='',auto=null}={}){
  if(!m||m.kind==='idle')return `<div class="hs-k"><b>후원 감사</b></div><p class="hs-empty">방송이 시작되면 후원이 여기에 보여요.</p>`;
  if(m.kind==='first')return `<div class="hs-k"><b>후원 감사</b></div><p class="hs-empty">아직 후원이 없어요.</p>`;
  if(m.kind==='done')return `<div class="hs-k"><b>후원 감사</b>${m.later?`<span>남은 알림 ${e(m.later)}</span>`:''}</div><p class="hs-empty">${m.later?'나중에 감사할 후원만 남았어요.':'모두 감사했어요.'}</p>`;
@@ -45,16 +50,22 @@ export function thanksHtml(e,m,next){
  return `<div class="hs-k"><b>후원 감사</b>${m.rest?`<span>남은 알림 ${e(m.rest)}</span>`:''}</div>`
   +`<p class="hs-who">${e(r.nickname)}님 ${e(r.amountText||'')}</p>`
   +`<p class="hs-note">${r.note?`“${e(r.note)}” · `:''}${e(agoText(r.ago))}</p>`
-  +`<button type="button" class="hs-thank" data-hs-thank="${e(r.key)}">감사했어요</button>`
+  +(auto===true?`<p class="hs-auto" data-hs-auto>${AUTO_TEXT.note}</p>`:'')
+  +(one?(auto===true
+    ?`<div class="hs-one" data-hs-one></div><div class="hs-onebtns"><button type="button" class="hs-thank" data-hs-thank="${e(r.key)}">${AUTO_TEXT.ok}${kbd?`<kbd class="hs-kbd">${e(kbd)}</kbd>`:''}</button><button type="button" class="hs-ghost" data-hs-send="${e(r.key)}">${AUTO_TEXT.again}</button></div>`
+    :`<div class="hs-one" data-hs-one></div><div class="hs-onebtns"><button type="button" class="hs-thank" data-hs-send="${e(r.key)}">${ONE_TEXT.send}${kbd?`<kbd class="hs-kbd">${e(kbd)}</kbd>`:''}</button><button type="button" class="hs-ghost" data-hs-thank="${e(r.key)}">${AUTO_TEXT.skip}</button></div>`)
+   :`<button type="button" class="hs-thank" data-hs-thank="${e(r.key)}">${auto===true?AUTO_TEXT.ok:'감사했어요'}</button>`)
   +(next?`<p class="hs-next">다음: ${e(next.nickname)}님 ${e(next.amountText||'')}</p>`:'');
 }
 // 바로 시작 칸 안쪽. list = collectStarts(방송 중) 또는 idleCatalog(방송 전 — 흐리게)
-export function startsHtml(e,list,{live=false}={}){
+//  deck: 제목 줄 오른쪽 [바로 버튼 판 ›](2026-12-12 대격변 묶음 3 — 큰 단추 8칸·F1~F8 · 그 판에 화면이 있을 때만) · 방송 전엔 아래 [시작 전 점검]
+export function startsHtml(e,list,{live=false,deck=false}={}){
  const shown=list.slice(0,STARTS_SHOWN);
  const chips=shown.map(s=>`<button type="button" class="hs-chip" data-hs-start="${e(s.id)}"${live?'':' disabled'}>${e(s.label)}</button>`).join('');
- return `<div class="hs-h"><h2>바로 시작</h2></div>`
+ return `<div class="hs-h"><h2>바로 시작</h2>${deck?`<button type="button" class="hs-link" data-hs-go="quickdeck">바로 버튼 판${ARROW}</button>`:''}</div>`
   +(shown.length?`<div class="hs-chips">${chips}<button type="button" class="hs-link" data-hs-go="board">전체 보기${ARROW}</button></div>`:'<p class="hs-empty">바로 시작할 게임이 없어요.</p>')
-  +(shown.length&&!live?'<p class="hs-sub">방송이 시작되면 눌러서 바로 시작해요.</p>':'');
+  +(shown.length&&!live?'<p class="hs-sub">방송이 시작되면 눌러서 바로 시작해요.</p>':'')
+  +(deck&&!live?'<button type="button" class="hs-link hs-check" data-hs-check>시작 전 점검</button>':'');
 }
 // 신청곡 칸 안쪽. s = features.songs
 export function songsHtml(e,s){
@@ -88,29 +99,56 @@ export const SIDE_HTML=`<section class="hs-card hs-thanks" data-hs="thanks" aria
 <section class="hs-card" data-hs="songs" aria-label="신청곡"></section>
 <section class="hs-card hs-on" data-hs="on" aria-label="켜 둔 기능"><div><h2>켜 둔 기능</h2><p data-hs-on>확인하고 있어요</p></div><button type="button" class="hs-ghost" data-hs-go="contents">바꾸기</button></section>`;
 
-export function mountHomeSide({root,api,escape=esc0,num=v=>Number(v||0).toLocaleString('ko-KR'),toast=()=>{},navigate,isCurrent=()=>true,pages=[],people=false}={}){
+export function mountHomeSide({root,api,escape=esc0,num=v=>Number(v||0).toLocaleString('ko-KR'),toast=()=>{},navigate,isCurrent=()=>true,pages=[],people=false,one=false}={}){
  if(!root)return()=>{};
  root.innerHTML=SIDE_HTML;
  const $=s=>root.querySelector(s),done=new Set();
+ // 첫 자료(상황판 GET board)가 오기 전엔 칸을 그리지 않는다 — 송출 안 먼치킨(manager.html?embed=1)에서 스푼 연결 전이면 답이 늦거나 없어서
+ //  빈 회색 칸 셋 + "확인하고 있어요"만 계속 보였다(2026-12-12 사용성 점검 36번). 자료가 오면 그때 보인다(paint). 사람 칸은 원래대로 hidden.
+ const WAIT=['thanks','starts','songs','on'],waitBox=k=>$(`[data-hs="${k}"]`);
+ for(const k of WAIT){const b=waitBox(k);if(b)b.style.display='none';}
+ const showAll=()=>{for(const k of WAIT){const b=waitBox(k);if(b&&b.style.display==='none')b.style.display='';}};
  let starts=new Map(),stopped=false,timer=0,peopleTimer=0,last=null,managers=null;
  const alive=()=>!stopped&&root.isConnected&&isCurrent();
  const wctx={api,escape,num,toast,navigate,refresh:()=>void tick()};
+ // 후원 카드 한 번에(봇 프로그램만): 감사 문구·박제 칸·효과음 고르기 + [감사 인사 보내기]
+ const oneCard=one?thanksOne({api,toast,escape,refresh:()=>void tick(),uid:'home'}):null;
+ let shownKey='',autoOn=null;
+ async function sendThanksNow(key,b){
+  if(!oneCard||!key||done.has(key))return false;
+  if(b)b.disabled=true;done.add(key);
+  try{await oneCard.send(key);}catch(err){done.delete(key);toast(err.message);}
+  if(last&&alive())paint(last);void tick();return true;
+ }
+ // 단축키(Alt+Enter)는 주 단추를 따른다 — 자동 감사가 켜져 있으면 [확인했어요](채팅 없이 감사함 표시), 아니면 [감사 인사 보내기]
+ const offKey=one?onKeyAction('bot.thanks',()=>{
+  if(!(alive()&&shownKey&&!done.has(shownKey)))return false;
+  if(autoOn===true){const b=[...root.querySelectorAll('[data-hs-thank]')].find(x=>x.dataset.hsThank===shownKey);if(!b)return false;b.click();return undefined;}
+  void sendThanksNow(shownKey);return undefined;
+ }):()=>{};
  function paint(data){
   last=data;const f=data?.features||{};
+  showAll();
   // 후원 감사
   const t=f.thanks,m=pickMoment(t,undefined,done);
-  const nextRow=m?.kind==='gift'?(t.rows||[]).find(r=>r&&!r.thanked&&r.key!==m.row.key&&!done.has(r.key))||null:null;
-  const th=$('[data-hs="thanks"]'),html=thanksHtml(escape,m,nextRow);
+  const nextRow=m?.kind==='gift'?(t.rows||[]).find(r=>r&&!r.thanked&&!r.below&&r.key!==m.row.key&&!done.has(r.key))||null:null;
+  const k=one?keyOf('bot.thanks'):'',kbd=k?keyLabel(k):'';
+  autoOn=autoThanksNow({api,onChange:()=>{if(last&&alive())paint(last);}});
+  const th=$('[data-hs="thanks"]'),html=thanksHtml(escape,m,nextRow,{one,kbd,auto:autoOn});
   if(th._h!==html){const focus=root.ownerDocument?.activeElement?.closest?.('[data-hs="thanks"]');th.innerHTML=html;th._h=html;th.dataset.kind=m?.kind||'idle';if(focus)th.querySelector('button')?.focus();}
+  shownKey=m?.kind==='gift'?m.row.key:'';
+  if(oneCard&&shownKey){const box=th.querySelector('[data-hs-one]');if(box)oneCard.paint(box,m.row,f.firstboard?.ask||null);}
   // 바로 시작
   const live=f.board?.onAir===true,list=live?collectStarts(pages,data):idleCatalog(pages,data);
   starts=new Map(live?list.map(s=>[s.id,s]):[]);
   const st=$('[data-hs="starts"]');
-  if(!st.querySelector('[data-armed]')){const h=startsHtml(escape,list,{live});if(st._h!==h){st.innerHTML=h;st._h=h;}}
+  if(!st.querySelector('[data-armed]')){const deck=Boolean(root.ownerDocument?.querySelector?.('#navigation [data-page="quickdeck"]')),h=startsHtml(escape,list,{live,deck});if(st._h!==h){st.innerHTML=h;st._h=h;}}
   // 신청곡
   const sg=$('[data-hs="songs"]'),sh=songsHtml(escape,f.songs);if(sg._h!==sh){sg.innerHTML=sh;sg._h=sh;}
   // 켜 둔 기능
-  const on=$('[data-hs-on]'),ol=onLine(onNames(f));if(on.textContent!==ol)on.textContent=ol;
+  const on=$('[data-hs-on]'),names=onNames(f),ol=onLine(names);if(on.textContent!==ol)on.textContent=ol;
+  // 한 줄로 줄여 보이니(사용성 점검 27번) 마우스를 올리면 켜 둔 기능을 다 보여 준다
+  const full=names.join(' · ');if(on.title!==full)on.title=full;
  }
  async function tick(){
   clearTimeout(timer);
@@ -135,6 +173,9 @@ export function mountHomeSide({root,api,escape=esc0,num=v=>Number(v||0).toLocale
   const b=e.target.closest?.('button');if(!b||!root.contains(b)||b.disabled)return;
   const d=b.dataset;
   if(d.hsGo){void navigate?.(d.hsGo);return;}
+  if(oneCard&&oneCard.handle(b))return;
+  if(d.hsSend){void sendThanksNow(d.hsSend,b);return;}
+  if(d.hsCheck!==undefined){void import('./start-check.js').then(m=>m.openStartCheck({api,toast,navigate})).catch(()=>toast('시작 전 점검을 열지 못했어요.'));return;}
   if(d.hsThank){
    const key=d.hsThank;b.disabled=true;done.add(key);
    try{await api('f/thanks/check',{key});}catch(err){done.delete(key);toast(err.message);}
@@ -151,7 +192,8 @@ export function mountHomeSide({root,api,escape=esc0,num=v=>Number(v||0).toLocale
    if(b.isConnected)b.disabled=false;void tick();
   }
  });
+ if(oneCard)root.addEventListener('change',e=>{oneCard.change(e);});
  void tick();
  if(people)void tickPeople();
- return()=>{stopped=true;clearTimeout(timer);clearTimeout(peopleTimer);};
+ return()=>{stopped=true;clearTimeout(timer);clearTimeout(peopleTimer);offKey();oneCard?.destroy();};
 }

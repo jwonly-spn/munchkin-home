@@ -6,6 +6,10 @@
 import {HELP_BOT, HELP_STARTERS, botWords} from './help-bot-data.js';
 import {searchKey, SEARCH_INDEX} from './shell-search.js';
 import {chooseSupport} from './support-choice.js';
+import {webList, webStarters} from './web-hidden.js';
+// 휴대폰(먼치킨 모바일)이면 숨긴 화면·PC 에서만 되는 이야기는 답·예시·화면 찾기에서 뺀다(web-hidden.js — PC 는 그대로)
+const liveEntries = () => webList(HELP_BOT);
+const liveIndex = () => webList(SEARCH_INDEX);
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // 물음에서 뜻이 없는 낱말(어떻게·방법·해요…)은 뺀다. 남은 낱말 끝의 조사(은·는·을·를…)도 뗀다.
@@ -41,13 +45,13 @@ export function scoreEntry(entry, query) {
   return score;
 }
 // 물음 → 맞는 도움말 차례(점수 높은 차례, 낮은 것은 뺌)
-export function findHelp(query, entries = HELP_BOT, {min = 7} = {}) {
+export function findHelp(query, entries = liveEntries(), {min = 7} = {}) {
   return entries.map((entry) => ({entry, score: scoreEntry(entry, query)})).filter((r) => r.score >= min).sort((a, b) => b.score - a.score);
 }
 // 물음 → 어떻게 답할지. answer = 바로 답 · guess = "혹시 이걸 찾으세요?"(점수가 낮고 물음에 그 답과 상관없는 낱말이 섞였을 때 — 예: "피자 주문하고 싶어")
 //  · screens = 설명은 없지만 화면은 있음 · none = 모름
 const SURE = 20;
-export function helpPlan(query, entries = HELP_BOT, index = SEARCH_INDEX) {
+export function helpPlan(query, entries = liveEntries(), index = liveIndex()) {
   const hits = findHelp(query, entries);
   if (hits.length) {
     const top = hits[0];
@@ -60,7 +64,7 @@ export function helpPlan(query, entries = HELP_BOT, index = SEARCH_INDEX) {
   return screens.length ? {kind: 'screens', screens} : {kind: 'none'};
 }
 // 도움말이 없을 때: 메뉴 찾기와 같은 낱말 표로 화면만이라도 알려 준다(화면 이름 = 그 화면 낱말의 첫 글).
-export function findScreens(query, index = SEARCH_INDEX, limit = 3) {
+export function findScreens(query, index = liveIndex(), limit = 3) {
   const q = searchKey(query); if (q.length < 2) return [];
   const out = [];
   for (const e of index) {
@@ -79,7 +83,7 @@ export function visibleTips(entry, state = {}) {
     return Boolean(off) && state[off[1]] === false;
   });
 }
-const byId = (id, entries = HELP_BOT) => entries.find((e) => e.id === id) || null;
+const byId = (id, entries = liveEntries()) => entries.find((e) => e.id === id) || null;
 
 // 답 한 칸(HTML). state = 켜짐 상태(visibleTips), others = 같이 볼 다른 답(title 만)
 export function answerHtml(entry, {state = {}, others = []} = {}) {
@@ -163,7 +167,7 @@ function bubble(kind, html) {
   const div = document.createElement('div'); div.className = `hb-msg hb-${kind}`; div.innerHTML = html; log.append(div);
   log.scrollTop = log.scrollHeight; return div;
 }
-const starterHtml = () => `<div class="hb-chips">${HELP_STARTERS.map((s) => `<button type="button" class="hb-chip" data-hb-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
+const starterHtml = () => `<div class="hb-chips">${webStarters(HELP_STARTERS).map((s) => `<button type="button" class="hb-chip" data-hb-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
 function greet() {
   bubble('bot', `<p>안녕하세요! 먼치킨 도우미예요 🐱<br>궁금한 기능 이름이나 하고 싶은 걸 적어 주세요. 예: <b>룰렛</b>, <b>봇이 안 들어와요</b>, <b>통장</b></p>${starterHtml()}<p class="hb-note">화면을 가리면 위쪽 줄을 끌어 옮기거나 <b>–</b> 로 접어 두세요. [이 화면 열기]를 누르면 저절로 접혀요.</p>`);
 }

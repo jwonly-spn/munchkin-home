@@ -100,7 +100,7 @@ export async function renderAccessAdmin({root,api,escape,num,head,toast,isCurren
   const table=rows=>`<div class="table-wrap"><table><thead><tr><th>팔로우</th><th>닉네임</th><th>고유닉</th><th>기기</th><th>처음 등록</th><th>마지막 접속</th><th>승인</th><th>메모</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>`;
   const warn=on?'':`<p class="error">${escape(follow.reason==='old'?follow.error:'팔로우 표시를 불러오지 못해 목록만 보여요. '+(follow.error||''))}</p>`;
   box.innerHTML=warn+`<p class="muted">아직 팔로우하지 않은 DJ ${num(s.counts.todo)}명 · 팔로우함 ${num(s.counts.done)}명</p>`+
-   (s.main.length?table(s.main):`<p class="empty">${followQ.trim()?'찾는 DJ가 없어요.':'아직 등록한 DJ가 없어요.'}</p>`)+
+   (s.main.length?table(s.main):`<p class="empty mk-art mk-art-rest">${followQ.trim()?'찾는 DJ가 없어요.':'아직 등록한 DJ가 없어요.'}</p>`)+
    (s.folded.length?`<details><summary>목록에서 뺀 계정 ${num(s.folded.length)}개 <span class="muted">· 운영자·심사용·차단된 PC</span></summary>${table(s.folded)}</details>`:'')+
    (follow.more?'<p class="muted">처음 1,000명까지만 보여요.</p>':'');
   box.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);toast(`@${b.dataset.copy} 고유닉을 복사했어요. 스푼 앱 검색에 붙여 넣어 주세요.`);}catch{toast('복사하지 못했어요. 고유닉을 직접 골라 복사해 주세요.');}});

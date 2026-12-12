@@ -15,7 +15,7 @@ async function tick() {
       const state = await r.json();
       dispatchEvent(new CustomEvent('jun-input-status', {detail: state}));
       const live = state?.broadcast?.state === 'streaming';
-      document.title = `${live ? '● 방송 중 · ' : ''}먼치킨 송출 · 콘텐츠 미리설정`;
+      document.title = `${live ? '● 방송 중 · ' : ''}먼치킨 LIVE · 콘텐츠 미리설정`;
     }
   } catch {}
   finally { busy = false; }

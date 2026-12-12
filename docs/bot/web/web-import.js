@@ -103,7 +103,7 @@ export function makeImport(opts) {
         btn(F.REPLACE_NO, () => { S.phase = 'idle'; S.file = null; draw(); }, cls.line));
     } else {
       kids.push(para(cls.lead || '', F.RECORDS_TEXT), para(cls.small || '', F.RECORDS_ONE_WAY),
-        h('ol', {class: cls.how || 'web-import-how', 'aria-label': '옮기기 파일 만드는 법'}, F.RECORDS_HOW.map((t) => h('li', null, lines(t)))));
+        h('ol', {class: cls.how || 'web-import-how', 'aria-label': '이사 파일 만드는 법'}, F.RECORDS_HOW.map((t) => h('li', null, lines(t)))));
       if (working()) kids.push(para((cls.note || '') + ' busy', S.phase === 'send' ? F.IMPORT_SENDING(S.pct) : F.IMPORT_WORKING, 'status'), para(cls.small || '', F.IMPORT_KEEP));
       else if (live()) kids.push(para((cls.note || '') + ' bad', F.RECORDS_LIVE, 'status'));
       if (S.note) kids.push(para((cls.note || '') + (S.bad ? ' bad' : ''), S.note, S.bad ? 'alert' : 'status'));

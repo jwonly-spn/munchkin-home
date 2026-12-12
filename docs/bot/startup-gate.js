@@ -75,3 +75,18 @@ export function createStartupGate({now = () => Date.now(), wait = (ms) => new Pr
 }
 // 이 창(방송 관리 창 한 개)에서 같이 쓰는 문지기 — manager.js(업데이트 소식·베타 모집·포스터·사용 안내)와 bot-shell.js(매니저 큰 창)
 export const startupGate = createStartupGate();
+
+// 큰 창(업데이트 소식·첫 설정·포스터·안내 창)이 지금 떠 있나(2026-12-12 사용성 점검 10 — "소식 창 + 하루 첫 인사 + 한 번만 말풍선이 한꺼번에 떠요").
+//  큰 창은 <dialog open> · role=dialog + aria-modal · 업데이트 소식 바탕(.wn-back) 셋 중 하나로 뜬다.
+export const BIG_WINDOW_SEL = 'dialog[open],[role="dialog"][aria-modal="true"],.wn-back';
+export function bigWindowOpen(doc = globalThis.document) { try { return Boolean(doc?.querySelector?.(BIG_WINDOW_SEL)); } catch { return false; } }
+// 작은 것(하루 첫 인사·한 번만 말풍선)을 띄우기 전에 부른다: 켤 때 큰 창들의 차례가 다 지나고(settled + 그려질 틈 CALM_GAP_MS), 떠 있는 큰 창이 모두 닫힐 때까지 기다린다.
+//  → true = 지금 조용해요(띄워도 돼요) · false = maxMs 동안 큰 창이 안 닫혔어요(이번엔 띄우지 않기).
+export const CALM_GAP_MS = 1200;
+export async function whenCalm({doc = globalThis.document, gate = startupGate, wait = (ms) => new Promise((r) => setTimeout(r, ms)), stepMs = 1000, maxMs = 10 * 60000} = {}) {
+  await gate.settled();
+  await wait(CALM_GAP_MS);
+  let waited = 0;
+  while (bigWindowOpen(doc) && waited < maxMs) { await wait(stepMs); waited += stepMs; }
+  return !bigWindowOpen(doc);
+}

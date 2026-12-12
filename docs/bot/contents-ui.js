@@ -1,6 +1,7 @@
 // 방송 종류별 설정(예전 이름 콘텐츠별 설정) page: one set of bot settings per broadcast kind, switched in one click.
 // 2026-11-07 화면 정리: 설명은 제목 옆 ⓘ, 줄마다 단추 글자를 짧게(바꾸기 · 이름 · 지우기는 떨어뜨려), "어떻게 쓰나요?"는 접는 칸.
 import {tip,enterKey} from './calm-ui.js';
+import {onPhone} from './where-saved.js';
 // DJ 키우기 이벤트(엔진 content-profiles KIUGI_EVENTS 와 같은 이름) — 콘텐츠마다 켜고 끈다(2026-10-16 · 2026-11-15 시즌 2: 트릭 오어 트릿·펫 잡기는 시즌 1 과 함께 없앰)
 export const KIUGI_EVENT_LABELS=Object.freeze([['bet','사탕·젤리 대결']]);
 const eul=w=>{const c=String(w).charCodeAt(String(w).length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'을':'를';};
@@ -21,7 +22,8 @@ export async function renderContents({root,api,escape,head,toast,isCurrent}){
   const named=Object.fromEntries(Object.entries(data?.kiugiLabels&&typeof data.kiugiLabels==='object'?data.kiugiLabels:{}).filter(([k,v])=>typeof v==='string'&&v.trim()&&KIUGI_EVENT_LABELS.some(([key])=>key===k)).map(([k,v])=>[k,v.trim().slice(0,20)]));
   const labels=KIUGI_EVENT_LABELS.map(([key,label])=>[key,named[key]||label]);
   // 방송판 장면(2026-10-25 — 엔진이 scenes 를 보낼 때만): 이 방송 종류로 바꾸면 방송 상황판 장면도 이것으로
-  const scenes=Array.isArray(data?.scenes)?data.scenes.filter(s=>s&&typeof s.id==='string'):null;
+  //  휴대폰(먼치킨 모바일)엔 방송 상황판·송출 봇 칸이 없다 — 장면 칸·안내 줄을 그리지 않는다(2026-12-12)
+  const phone=onPhone(),scenes=!phone&&Array.isArray(data?.scenes)?data.scenes.filter(s=>s&&typeof s.id==='string'):null;
   const sceneCell=p=>`<td><select data-scene="${escape(p.id)}" aria-label="${escape(p.name)} 방송판 장면"><option value="">바꾸지 않기</option>${scenes.map(s=>`<option value="${escape(s.id)}"${p.scene===s.id?' selected':''}>${escape(s.name)}</option>`).join('')}</select></td>`;
   root.innerHTML=head('방송 종류별 설정')+
    `<section class="panel cg-page cg-contents"><div class="panel-head"><h2>내 방송 종류</h2><span class="muted">${rows.length} / 12개</span></div>
@@ -34,7 +36,7 @@ export async function renderContents({root,api,escape,head,toast,isCurrent}){
    <div class="toolbar"><input id="content-name" maxlength="20" placeholder="새 방송 종류 이름 (예: 노래 방송)" aria-label="새 방송 종류 이름"><button id="content-create" class="primary">새 방송 종류 만들기</button></div></section>
    <details class="calm-fold plain" id="content-how"${howOpen?' open':''}><summary>어떻게 쓰나요?</summary><div class="calm-fold-body"><ol class="muted" style="line-height:1.8;margin:0;padding-left:20px">
     <li>지금 설정이 첫 방송 종류(기본)가 돼요. 새 방송 종류를 만들면 지금 설정을 복사해서 시작해요.</li>
-    <li>방송 종류를 고른 뒤 입장·감사 인사, 단축 명령어, 효과음·TTS, ${bot?'룰렛·운세':'룰렛·산책·운세'} 설정을 그 방송 종류에 맞게 바꿔 주세요.</li>
+    <li>방송 종류를 고른 뒤 입장·감사 인사, 단축 명령어, ${phone?'':'효과음·TTS, '}${bot?'룰렛·운세':'룰렛·산책·운세'} 설정을 그 방송 종류에 맞게 바꿔 주세요.</li>
     <li>방송 중에도 다른 방송 종류를 누르면 봇 설정이 한 번에 바뀌어요. 바꾸기 직전 설정은 원래 방송 종류에 저절로 저장돼요.</li>
     ${scenes?'<li>방송판 장면을 고르면 그 방송 종류로 바꿀 때 방송 상황판(과 송출 봇 칸) 장면도 함께 바뀌어요. 장면은 방송 상황판의 [칸 고르기]에서 만들어요.</li>':''}
    </ol><p class="muted">청취자 기록(애청지수 레벨·경험치, 통장 잔액, 룰렛권)은 방송 종류와 상관없이 하나로 이어져요. 애청지수는 방송 종류마다 켜고 끌 수만 있어요.${kiugi?` DJ 키우기는 이벤트(${escape(labels.map(([,label])=>label).join('·'))}) 켜고 끄기만 방송 종류마다 따로예요. 키우기 켜기·키우기 이름·키우기 사이트·보스 중계와 청취자 냥·몬스터는 하나로 이어져요.`:''}</p></div></details>`;

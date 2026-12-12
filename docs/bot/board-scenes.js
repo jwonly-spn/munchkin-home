@@ -30,7 +30,33 @@ export const SCENE_PRESETS=Object.freeze([
  {id:'talk',name:'토크',cards:[['nums','l'],['miss','l'],['notices','l'],['f:mood','m'],['f:kiugi','m'],['joins','m'],['thanks','m']]}
 ].map(s=>Object.freeze({...s,cards:Object.freeze(s.cards.map(c=>Object.freeze(c)))})));
 export function presetScene(id){const s=SCENE_PRESETS.find(x=>x.id===id);return s?{id:s.id,name:s.name,cards:s.cards.map(c=>[c[0],c[1]])}:null;}
-// quick: 송출 빠른 단추(칸·단추) · hotkeys: F1~F8 을 언제 받을지(focus 송출 창이 앞에 있을 때만 · global 늘 · off 안 씀)
+// 바로 버튼(빠른 단추) 8칸에 고를 수 있는 일 [칸, 단추, 이름] — 봇 바로 버튼 판(quick-deck.js)·송출 빠른 단추·휴대폰 버튼판이 같은 목록·같은 자리(F1~F8)를 쓴다.
+//  엔진(src/bot/board-cards.mjs)이 이 목록을 그대로 내보낸다. 'sound:stop'(소리 정지)은 기능 칸이 아니라 엔진 runtime.stopSounds 로 간다(2026-12-12 대격변 묶음 3).
+export const QUICK_ACTIONS=Object.freeze([
+ ['games','chosung','초성퀴즈 시작'],['games','updown','업다운 시작'],['games','skip','미니게임 넘기기'],['games','stop','미니게임 끝내기'],
+ ['ox','start','OX 시작'],['ox','next','OX 다음'],['ox','stop','OX 끝내기'],['lucky','start','럭키 드로우 시작'],['lucky','next','럭키 드로우 다음'],['lucky','auto','럭키 드로우 자동'],['lucky','stop','럭키 드로우 끝내기'],
+ ['pick','start','뽑기판 시작'],['pick','status','뽑기판 채팅에 알리기'],
+ ['gauge','start','하트 게이지 시작'],['teams','start','팀전 시작'],['teams','end','팀전 끝내기'],
+ ['kiugi','bet','사탕·젤리 대결 지금'],['stock','board','냥스피 시세판'],['stock','news','냥스피 뉴스'],
+ ['songs','next','다음 곡'],['songs','open','신청 마감·열기'],['firstboard','bg','박제판 배사로'],
+ ['sound','stop','소리 정지']
+].map(r=>Object.freeze(r)));
+// 처음 바로 버튼 판의 [추천으로 채우기](비어 있을 때만 보인다 — 저절로 채우지 않는다): 늘 쓸 수 있는 것 먼저(신청 마감·열기 · 다음 곡 · 소리 정지) + 게임 몇 개.
+//  (묶음 3 화면 검토 — 예전 추천은 게임 단추가 많아 방송 처음엔 8칸 가운데 6칸이 "지금은 못 해요"였다)
+//  보상을 주는 일(팀전 끝내기 등)은 넣지 않는다(단축키 지도 규칙 4 — 돈·포인트를 주는 일에는 처음 키를 안 붙인다).
+export const QUICK_RECOMMENDED=Object.freeze([['songs','open'],['songs','next'],['sound','stop'],['games','chosung'],['games','updown'],['games','skip'],['games','stop'],['ox','start']].map(r=>Object.freeze(r)));
+// 칸의 "지금 대상"(2026-12-12 묶음 3 검토 — 5초 되돌리기 사이 대상이 바뀌면 하지 않기): 엔진(board-cards.mjs buildCards)이 칸마다 subject 로 내보내고,
+//  화면은 누를 때 본 값을 cards/act 에 같이 보내 엔진이 할 때 견준다. 청취자 닉네임은 넣지 않는다(번호만 — 송출·휴대폰 칸에도 가는 자료).
+//  최초 박제판 = 묻는 후원 줄 번호 · 게임(미니게임·OX·럭키) = 그 판 번호 · 하트 게이지·팀전·경매 = 그 판 번호 · 그 밖 ''
+export const askSubject=ask=>ask&&typeof ask==='object'&&ask.recent!=null?'ask:'+String(ask.recent):'';
+export function cardSubject(key,d){
+ if(!d||typeof d!=='object')return '';
+ if(key==='firstboard')return askSubject(d.ask);
+ if(key==='games'||key==='ox'||key==='lucky'){const a=d.active;return a&&typeof a==='object'?`${a.kind||key}:${a.id??''}`:'';}
+ if(key==='gauge'||key==='teams'||key==='auction')return d.active?`${key}:${d.id??d.startAt??''}`:'';
+ return '';
+}
+// quick: 송출 빠른 단추(칸·단추) · hotkeys: F1~F8 을 언제 받을지(focus 그 창이 앞에 있을 때만 · global 늘 · off 안 씀) — 봇·송출이 같은 값을 쓴다
 export function defaultLayout(){return{v:1,current:'basic',scenes:SCENE_PRESETS.map(s=>presetScene(s.id)),quick:[],hotkeys:'focus'};}
 // 새 장면 번호(겹치지 않게)
 export function newSceneId(scenes){const used=new Set((scenes||[]).map(s=>s.id));for(let i=1;i<1000;i++){const id='s'+i;if(!used.has(id))return id;}return 's'+Date.now().toString(36);}

@@ -17,7 +17,7 @@ const micDrop = (r) => r.kind === 'audio' && r.title.startsWith('마이크');
 export const CALM_TEXT = '보통 몇 초 안에 저절로 돌아와요.', SPOON_TEXT = '스푼 서버 문제로 보여요.';
 const shortDrop = (r) => (r.kind === 'audio' && r.title.startsWith('소리 송출이 끊겼어요')) || (r.kind === 'session' && r.title.startsWith('송출 계정 연결이 끊겼어요'));
 // 소리에 관한 일(소리 확인 단추를 보인다) · 끊긴 까닭 한 줄을 보일 일(송출·입력 끊김)
-const SOUND_KINDS = Object.freeze(['audio', 'input', 'quiet', 'pcQuiet', 'pcLoop', 'inputNote']), CAUSE_KINDS = Object.freeze(['audio', 'input']);
+const SOUND_KINDS = Object.freeze(['audio', 'input', 'quiet', 'pcQuiet', 'pcLoop', 'inputNote', 'loud']), CAUSE_KINDS = Object.freeze(['audio', 'input']);
 // 방송 지난 시간 "00:12:34"(맨 위 줄 오른쪽 끝 "방송 중 · 00:12:34", app.js). 시작 시각을 모르면 빈 글.
 export function liveElapsed(startedAt, now = Date.now()) {
   const at = Number(startedAt);

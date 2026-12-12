@@ -14,6 +14,8 @@ import {mountQuotaChoice} from './quota-choice-ui.js';
 import {FOLLOW_SCOPE_TEXT,FOLLOW_BLOCKED_TEXT,DUPLICATE_TEXT,TAKE_OVER_LABEL,TAKE_OVER_TWICE,MANAGER_NOTE,NOT_MANAGER_NOTE,MANAGER_WHY,managerHow,managerBandText,blockedNote,blockedHow,kiugiNameText,BOT_NAME_DEFAULT} from './manager-note.js';
 // "먼치킨을 꼭 매니저로" 큰 창(2026-11-15 — 방송 중 매니저 아님: 곧바로·10분마다 3번까지, 방송 전 아직 지정 안 함: 이번에 켠 동안 한 번)
 import {createPopGate,showManagerPop} from './manager-pop.js';
+// 첫 방송 매니저 지정 끝까지 도와주기(2026-12-12 대격변 더하기 5): 처음 쓰는 DJ 는 봇이 들어온 순간 그림 안내 · 됐으면 "됐어요 ✓" · 방송 끝에 고정 매니저 안내
+import {createGuideGate,showManagerGuide,GUIDE_FIXED_KEY} from './manager-guide.js';
 // 켤 때 뜨는 큰 창은 한 번에 하나(2026-11-17 UI 검토 B5) — 방송 전 매니저 큰 창도 여기에 든다
 import {startupGate,noteLive,roomLive} from './startup-gate.js';
 // PC 모드(2026-11-20 pc-mode-ui.js): ⋯ 메뉴의 PC 모드 줄 · 모드 목록 · 처음 켤 때 사양 진단 안내
@@ -36,6 +38,8 @@ export const shellRoom=()=>(!shell.room||shell.room.state==='unavailable')&&shel
 // "매니저로 지정했어요"를 DJ가 눌렀다(프로그램은 스푼 앱에서 한 일을 볼 수 없다). 입장 알림을 한 번이라도 받으면(room.joinSeenEver) 이것 없이도 끝난 것으로 본다.
 const MANAGER_KEY='jun-bot-manager-done';
 export const ENGINE_DOWN_TEXT='먼치킨이 잠깐 응답하지 않아요. 곧 다시 이어져요.';
+// 30초 넘게 답이 없으면(사용성 점검 55 — 오래 끊겨도 "곧 다시 이어져요"만 떠 기다리기만 했다) 할 일을 알려 준다
+export const ENGINE_LONG_DOWN_TEXT='먼치킨이 30초 넘게 응답하지 않아요. 인터넷을 확인하거나 먼치킨을 다시 켜 주세요.',ENGINE_LONG_DOWN_MS=30000;
 export const PAUSED_TEXT='봇을 멈춰 두었어요. 인사·명령어·포인트가 쉬고 있어요.';
 export const RECORDS_NOTE='단골의 통장·킵은 예전 기록과 이어 준 뒤에 보여요. 잇기 전에는 새 번호(jl-1, jl-2 …)로 따로 쌓여요.';
 // 입장 알림이 오지 않을 때의 알림 띠(엔진이 joinWarningText 로 봇 계정 이름을 넣어 주면 그 글을 쓴다) · 시작하기의 매니저 칸 설명:
@@ -47,6 +51,11 @@ export const JOIN_WARN_TEXT=NOT_MANAGER_NOTE;
 // 2026-11-15(사용자 "매니저를 줘야 정상 작동된다고 제대로 알려줘"): 매니저 칸은 "나중에 해도 돼요"가 아니라 "꼭 해 주세요"(MUST_TAG).
 export const MANAGER_STEP_TEXT='먼치킨이 제대로 일하려면 꼭 해야 해요. 고정 매니저로 두면 방송마다 따로 지정하지 않아도 들어온 사람에게 바로 인사하고, 팔로우 감사도 나가요.';
 export const SETUP_TITLE='방송 전에 해 둘 것';
+// UIUX 고침 2(2026-12-12 지원 님 "추천대로" — 검토 s1 시안 A): 이 칸은 홈 맨 위 카드. 몇 단계 남았는지(n / m)와 막대, 다 하면 저절로 숨고 [도움] › "첫 방송 준비 다시 보기"로 다시 연다(SETUP_AGAIN_KEY — 이 PC, [닫기]로 지움).
+export const SETUP_SUB='다 하면 이 카드는 저절로 사라져요.';
+export const SETUP_AGAIN_SUB='모두 끝냈어요. 다 보셨으면 [닫기]를 눌러 주세요.';
+export const SETUP_AGAIN_KEY='jun-setup-again';
+export const setupAgain=()=>read(SETUP_AGAIN_KEY)==='1';
 // 입장 알림 확인 칸을 DJ 가 "나중에 확인"으로 넘겼다(이 PC 에만 — 매니저 칸을 끝낸 뒤에만 보이는 단추)
 const JOIN_SKIP_KEY='jun-bot-join-skip';
 export const JOIN_SCOPE_TEXT='입장 알림 권한이 빠져 있어 입장 인사가 늦게 나가요. "스푼 다시 연결"을 눌러 모두 허용해 주세요.';
@@ -78,7 +87,7 @@ export const DISK_FULL_TEXT='PC 저장 공간이 다 차서 후원·채팅 기�
 export const diskLowText=d=>Number.isFinite(d?.freeMb)?`PC 저장 공간이 ${d.freeMb.toLocaleString('ko-KR')}MB밖에 남지 않았어요. 다 차면 후원·채팅 기록을 저장하지 못해요. 필요 없는 파일을 지워 주세요.`:'PC 저장 공간이 거의 남지 않았어요. 다 차면 후원·채팅 기록을 저장하지 못해요. 필요 없는 파일을 지워 주세요.';
 export const CHAT_LEVEL_TEXT=Object.freeze({
  critical:'스푼 채팅 한도가 거의 남지 않아 입장·퇴장 인사와 자동 안내를 쉬고 있어요. 명령어 답장·후원 감사는 그대로 보내요.',
- out:'오늘 스푼 채팅 보내기 한도(먼치킨을 쓰는 모든 DJ 합산)를 다 써서 봇이 채팅을 보내지 못하고 있어요. 한도가 다시 차면 저절로 다시 보내요.'
+ out:'오늘 스푼 호출 한도(DJ 한 명마다 하루 20,000번)를 다 써서 봇이 채팅을 보내지 못하고 있어요. 한도가 다시 차면 저절로 다시 보내요.'
 });
 // 기록이 없을 때(2026-10-20 — 10/16 새 DJ 가 "새로 시작"을 건너뛰고 연결·켜기만 해 봇이 들어오지 않던 일, 1.0.0 점검 ux-copy 높음 1):
 //  시작하기 2·3단계 단추는 1단계(기록) 전에는 눌리지 않고 이 글을 작게 보인다. 그래도 연결·켜짐인데 기록이 없으면 빨간 띠(alertFor)·머리줄 "기록 없음".
@@ -145,7 +154,7 @@ export function setupSteps({imported=false,spoon=null,room=shell.room,managerDon
   {key:'join',optional:true,done:joined||(manager&&Boolean(joinSkip)),title:'입장 알림 확인',text:joinText,action:!joined&&manager&&!joinSkip?{label:'나중에 확인',go:'join-skip',plain:true}:null}
  ];
  // 지금 방송 중인지(준비 끝 안내의 말이 달라진다). manager.js 는 이 배열을 그대로 setupHtml 에 넘긴다.
- steps.live=live;
+ steps.live=live;steps.botName=name;steps.joined=joined;
  return steps;
 }
 // 할 일이 남았는지
@@ -159,27 +168,51 @@ export function setupProgress(opts={}){
  const steps=setupSteps({imported:status.imported===true,spoon,...(opts.room!==undefined?{room:opts.room}:{})}),done=k=>steps.find(s=>s.key===k)?.done===true;
  return{records:done('records'),link:done('link'),manager:done('manager'),join:done('join')};
 }
-// 준비 끝 칸의 바로 가기. 새로 설치한 기록은 키우기가 켜져 있어(setup.mjs) 캐릭터·이름을 먼저 만들게 맨 앞에(2026-10-20).
-const READY_LINKS=[['kiugi','키우기 켜기'],['entry','입장 인사'],['hotkeys','단축 명령어'],['sound','후원 효과음']];
-export function setupHtml(steps,escape=esc0){
- if(setupDone(steps))return'';
- // 강조는 지금 할 차례인 단계의 단추 하나만(다음에 뭘 할지 한눈에 보이게). 눌리지 않는 단추(disabled)는 강조하지 않는다.
- const next=steps.findIndex(s=>s.done===false),button=(a,primary)=>`<button type="button" class="${primary&&!a.plain&&!a.disabled?'primary':''}" data-step="${escape(a.go)}"${a.busy||a.disabled?' disabled':''}>${escape(a.label)}</button>`;
+// [도움] 창의 "방송 전에 해 둘 것" 줄(UIUX 고침 2): 몇 단계 끝났는지 → {done, total, all, next}(모르면 null)
+export function setupCount(opts={}){
+ const spoon=opts.spoon??shell.spoon,status=opts.status??shell.status;
+ if(!spoon||!status)return null;
+ const steps=setupSteps({imported:status.imported===true,spoon,...(opts.room!==undefined?{room:opts.room}:{})});
+ const three=firstSteps(steps);
+ return{done:three.filter(s=>s.done===true).length,total:three.length,all:setupDone(three),next:three.find(s=>s.done===false)?.title||''};
+}
+// 첫 방송 카드(UIUX 고침 2 다시 — 2026-12-12 검토 s1 시안 A · 지원 님 "시안과 다르면 싫어"): 사람이 할 일 세 단계만.
+//  setupSteps 의 차례(기록 → 스푼 연결 → (기록 주인) → 켜기 → 고정 매니저 → 입장 알림 확인)를 세 칸으로 접는다.
+//   ① 추천 설정으로 시작 = 기록 시작하기 ② 스푼 연결 = 연결 + 기록 주인 확인 + 봇 켜기(연결하면 저절로 켜진다) ③ 봇 계정을 매니저로 지정 = 고정 매니저 + 입장 알림 확인(입장 알림이 오면 저절로 끝)
+//  setupSteps·setupReady·setupProgress 는 그대로(알림 띠·도움말·켤 때 창이 쓴다).
+export const FIRST_STEP_RESULT=Object.freeze({start:'인사·감사·게임 추천 설정을 켰어요.',link:'방송하는 DJ 계정으로 연결했어요.',manager:'입장 알림이 와서 매니저인 것을 확인했어요.',managerSaid:'매니저로 지정했어요. 다음 방송에서 입장 알림이 오면 확인돼요.'});
+export const MANAGER_HOW_LABEL='어떻게 하나요? 사진으로 보기';
+export function firstSteps(steps){
+ const by=k=>steps.find(s=>s.key===k),rec=by('records')||{done:true},man=by('manager')||{done:true},joined=steps.joined===true;
+ const linkLead=['link','owner','on'].map(by).find(s=>s&&s.done===false);
+ const name=steps.botName||BOT_NAME_DEFAULT;
+ return[
+  {key:'start',done:rec.done===true,title:'추천 설정으로 시작',text:rec.done===true?FIRST_STEP_RESULT.start:rec.text,action:rec.done===true?null:rec.action,more:rec.done===true?null:rec.more},
+  {key:'link',hero:linkLead?.key==='link'&&linkLead.hero===true,done:!linkLead,title:'스푼 연결',text:linkLead?linkLead.text:FIRST_STEP_RESULT.link,action:linkLead?.action||null,
+   more:linkLead?.key==='link'&&linkLead.action?.go==='connect'?{label:'그림으로 보기',go:'connect-help'}:null},
+  {key:'manager',done:man.done===true,title:'봇 계정을 매니저로 지정',
+   text:man.done===true?(joined?FIRST_STEP_RESULT.manager:FIRST_STEP_RESULT.managerSaid):`스푼 앱에서 봇 계정 '${name}'${josa(name,'을','를')} 고정 매니저로 넣어요. 넣으면 여기서 저절로 확인해요.`,
+   action:man.done===true?null:{label:MANAGER_HOW_LABEL,go:'manager-how'}}
+ ];
+}
+export const FIRST_TITLE=n=>`첫 방송까지 ${n}단계`;
+export function setupHtml(steps,escape=esc0,{again=setupAgain()}={}){
+ const three=firstSteps(steps),allDone=setupDone(three);
+ if(allDone&&!again)return'';
+ // 지금 차례인 단계 하나만 번호(보라)와 보라 단추. 끝난 단계는 초록 체크 + 결과 한 줄. 아직 차례가 아닌 단계는 흐린 번호와 설명만.
+ const next=three.findIndex(s=>s.done===false);
+ const button=(a,primary)=>`<button type="button" class="${primary&&!a.disabled?'primary':''}" data-step="${escape(a.go)}"${a.busy||a.disabled?' disabled':''}>${escape(a.label)}</button>`;
  const hint=a=>a?.disabled&&a.hint?`<small class="bot-step-hint">${escape(a.hint)}</small>`:'';
- // 매니저 칸이 남았으면 "준비 끝!" 대신 매니저를 꼭 지정하라고 함께 적는다(2026-11-15 — 봇은 들어오지만 제대로 일하지 못한다)
- const managerLeft=steps.some(s=>s.key==='manager'&&s.done!==true);
- const readyTitle=steps.live?(managerLeft?'봇이 방송에 들어와 있어요 — 꼭 매니저로 지정해 주세요':'봇이 방송에 들어와 있어요'):(managerLeft?'방송을 켜면 봇이 들어와요 — 첫 방송에서 꼭 매니저로 지정해 주세요':'준비 끝! 방송을 켜면 봇이 들어와요');
- const ready=setupReady(steps)?`<div class="bot-ready"${managerLeft?' data-manager="left"':''}><b>${readyTitle}</b><span class="bot-ready-links"><span>${steps.live?'설정 바로 가기':'먼저 정해 두면 좋아요'}</span>${READY_LINKS.map(([key,label])=>`<button type="button" data-step="page:${key}">${label}</button>`).join('')}</span></div>`:'';
- const how=s=>s.done!==true&&Array.isArray(s.how)&&s.how.length?`<ul class="bot-step-how">${s.how.map(t=>`<li>${escape(t)}</li>`).join('')}</ul>`:'';
- // 고정 매니저·입장 알림 확인(optional)은 제목 옆에 작게 "나중에 해도 돼요"(2026-11-14)
- const later=s=>s.done===true?'':s.must?` <span class="bot-step-must">${MUST_TAG}</span>`:s.optional?` <span class="bot-step-later">${LATER_TAG}</span>`:'';
- const lead=steps[next],list=`<ol>${steps.map((s,i)=>`<li class="bot-step" data-done="${String(s.done)}" data-key="${escape(s.key)}"><span class="bot-step-n" aria-hidden="true">${s.done===true?'✓':i+1}</span><div><b>${escape(s.title)}</b>${later(s)}<p>${escape(s.text)}</p>${how(s)}${hint(s.action)}</div>${s.action||s.more?`<span class="bot-step-acts">${s.action?button(s.action,i===next&&!lead?.hero):''}${s.more?button(s.more,false):''}</span>`:s.done===true?'<span class="bot-step-ok">완료</span>':''}</li>`).join('')}</ol>`;
- // 스푼 연결 차례(기록은 준비됨·아직 연결 안 함): 그 단추 하나를 크게. 차례 목록은 아래 "준비 순서 모두 보기"로 접는다(단추는 그 안에도 그대로 있다).
- if(lead?.key==='link'&&lead.hero){
-  const a=lead.action||{},label=a.busy?a.label:lead.relink?'스푼 다시 연결':LINK_HERO_LABEL;
-  return`<section class="panel bot-setup bot-hero" data-key="link" data-focus="${lead.relink?'off':'on'}" aria-label="${SETUP_TITLE}"><h2>${escape(lead.relink?LINK_HERO_AGAIN:LINK_HERO_TITLE)}</h2><p class="bot-hero-lead">${escape(LINK_HERO_TEXT)}</p><div class="bot-hero-acts"><button type="button" class="primary bot-hero-go" data-step="connect"${a.busy?' disabled':''}>${escape(label)}</button><button type="button" data-step="connect-help">그림으로 하는 방법 보기</button></div><p class="bot-hero-note bot-hero-warn">${escape(LINK_HERO_WARN)}</p><p class="bot-hero-note bot-hero-must">${escape(MANAGER_MUST_TEXT)}</p><details class="bot-hero-more"><summary>준비 순서 모두 보기</summary>${list}</details></section>`;
- }
- return`<section class="panel bot-setup" aria-label="${SETUP_TITLE}"><h2>${SETUP_TITLE}</h2>${list}${ready}</section>`;
+ const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';
+ const list=`<ol>${three.map((s,i)=>{
+  const cur=i===next,state=s.done===true?'done':cur?'now':'later';
+  const acts=cur&&(s.action||s.more)?`<span class="bot-step-acts">${s.more?button(s.more,false):''}${s.action?button(s.action,true):''}</span>`:'';
+  return`<li class="bot-step${cur&&s.hero?' bot-hero':''}" data-done="${String(s.done===true)}" data-state="${state}" data-key="${escape(s.key)}"><span class="bot-step-n" aria-hidden="true">${s.done===true?CHECK:i+1}</span><div><b>${escape(s.title)}</b><p>${escape(s.text)}</p>${cur?hint(s.action):''}</div>${acts}</li>`;
+ }).join('')}</ol>`;
+ const total=three.length,doneN=three.filter(s=>s.done===true).length,pct=total?Math.round(doneN/total*100):0;
+ const title=allDone?SETUP_TITLE:FIRST_TITLE(total);
+ const top=`<div class="bot-setup-head"><div class="bot-setup-words"><h2>${escape(title)}</h2><p class="bot-setup-sub">${escape(allDone?SETUP_AGAIN_SUB:SETUP_SUB)}</p></div><span class="bot-setup-count" aria-label="${doneN}단계 끝, 모두 ${total}단계">${doneN} / ${total}</span>${allDone?'<button type="button" class="bot-setup-close" data-step="setup-close">닫기</button>':''}</div><div class="bot-setup-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
+ return`<section class="panel bot-setup bot-setup-card"${allDone?' data-again="1"':''} aria-label="${escape(title)}">${top}${list}</section>`;
 }
 // /api/bot/open-links 의 요약. summary = {oldUnlinked, newUnlinked, suggested}(엔진이 주면). waiting = 청취자 신청 수.
 export function linksSummary(d){
@@ -203,8 +236,8 @@ export function recordsHtml(sum,{escape=esc0,num=v=>Number(v||0).toLocaleString(
 // how: 띠 안에 접어 둔 "하는 법" 줄들(단추 go:'how' 가 펴고 접는다 — 띠를 다시 그리지 않는 동안 그대로).
 // pass = 본체의 이용권 상태(pass-ui.js passView — 없으면 엔진의 room.pass 로 본다. 배포용 봇 프로그램만 막는다).
 // managerDone(2026-11-15): DJ 가 "매니저로 지정했어요"를 눌렀는가(이 PC 의 봇 창 — 엔진·송출 창에서는 모른다 → 입장 알림을 한 번이라도 받을 때까지 띠가 남는다).
-export function alertFor({spoon=null,room=null,later=false,status=null,down=false,home=false,board=false,soundDown=false,canRestartSound=false,kiugi=null,pass=null,managerDone=read(MANAGER_KEY)==='1',sync=undefined}={}){
- if(down)return board?null:{key:'down',tone:'bad',text:ENGINE_DOWN_TEXT,action:null};
+export function alertFor({spoon=null,room=null,later=false,status=null,down=false,downLong=false,home=false,board=false,soundDown=false,canRestartSound=false,kiugi=null,pass=null,managerDone=read(MANAGER_KEY)==='1',sync=undefined}={}){
+ if(down)return board&&!downLong?null:{key:'down',tone:'bad',text:downLong?ENGINE_LONG_DOWN_TEXT:ENGINE_DOWN_TEXT,action:null};
  // 저장 공간이 모자람(2026-10-20): 방송·상황판·스푼 승인과 상관없이 띄운다(기록을 잃지 않게 — PC 에서 직접 해결할 일이라 단추는 없다).
  if(status?.disk?.low)return{key:'disk',tone:'bad',text:status.disk.full?DISK_FULL_TEXT:diskLowText(status.disk),action:null};
  // 이용권이 없어 봇이 새 방송에 들어가지 않는다(2027-01-01 부터 — 2026-11-07): 스푼 연결 상태와 상관없이 먼저 알린다(상황판에서도).
@@ -217,7 +250,7 @@ export function alertFor({spoon=null,room=null,later=false,status=null,down=fals
  if(s.enabled&&ownerMismatch(room)){
   const kind=room?.owner?.state;
   if(kind==='confirm')return{key:'owner',tone:'warn',text:'처음 한 번만 확인해 주세요. 지금 방송하는 계정이 이 기록의 DJ가 맞나요?',action:{label:'맞아요',go:'owner-ok',twice:'한 번 더 누르면 봇이 일해요'},more:{label:'자세히',go:'open'}};
-  return{key:'owner',tone:'bad',text:kind==='studio'?'송출 프로그램에 로그인한 계정이 이 기록의 DJ와 달라요. 이 방송에서는 봇이 쉬고 있어요.':'스푼에 연결한 계정이 이 기록의 DJ와 달라요. 이 방송에서는 봇이 쉬고 있어요.',action:{label:'확인하기',go:'open'}};
+  return{key:'owner',tone:'bad',text:kind==='studio'?'먼치킨 LIVE에 로그인한 계정이 이 기록의 DJ와 달라요. 이 방송에서는 봇이 쉬고 있어요.':'스푼에 연결한 계정이 이 기록의 DJ와 달라요. 이 방송에서는 봇이 쉬고 있어요.',action:{label:'확인하기',go:'open'}};
  }
  // 다른 스푼 계정으로 연결한 것 같다(엔진 wrongAccount — 2026-10-22): 봇이 방송을 찾지 못하고 조용히 기다리지 않게. 상황판에서도 띄운다.
  if(s.enabled&&room?.wrongAccount&&WRONG_ACCOUNT_TEXT[room.wrongAccount.kind])return{key:'account',tone:'bad',text:wrongAccountText(room.wrongAccount),action:{label:'스푼 다시 연결',go:'connect'}};
@@ -315,7 +348,7 @@ export function soundChip(mon,now=Date.now()){
 export function studioText(link){if(!link)return null;if(!link.online)return{key:'off',text:'송출 꺼짐'};return{key:link.live?.liveId?'live':'on',text:link.live?.liveId?'송출 · PC 방송 중':'송출 연결됨'};}
 // 송출을 담은 먼치킨(features.studioInside — 2026-11-11 "먼치킨이랑 먼치킨 송출이랑 합쳐줘 · 아이콘 하나로")의 머리줄 단추: 송출을 켜고, 켜져 있으면 송출 창을 앞으로.
 export const STUDIO_INSIDE_LABEL='송출(PC 방송)';
-export const STUDIO_INSIDE_TITLE='PC로 방송할 때 쓰는 먼치킨 송출을 열어요. 처음 한 번은 송출 계정 로그인과 사용 승인을 해요.';
+export const STUDIO_INSIDE_TITLE='PC로 방송할 때 쓰는 먼치킨 LIVE를 열어요. 처음 한 번은 송출 계정 로그인과 사용 승인을 해요.';
 export function studioInsideLabel(st){return !st||st.key==='off'?STUDIO_INSIDE_LABEL:st.text;}
 
 // ── 화면 ──
@@ -354,6 +387,9 @@ export async function runStep(go,{toast,navigate,after=()=>{}}={}){
   else if(go==='import'||go==='scroll'){const area=document.getElementById('import-area');if(area)area.open=true;(area||document.getElementById('migration-panel'))?.scrollIntoView({behavior:'smooth',block:'start'});}
   // 이 계정이 맞아요: 스푼에 연결한 계정을 이 기록의 DJ로 기억한다(방송 전이면 다음 DJ 채팅의 계정을 기억한다).
   else if(go==='owner-ok'){await postJson('/api/open-room/owner',{confirm:true});toast?.('확인했어요. 이 계정의 방송에서 봇이 일해요.');}
+  // 첫 방송 준비 다시 보기 닫기(UIUX 고침 2 — [도움]에서 연 것)
+  else if(go==='setup-close')write(SETUP_AGAIN_KEY,'');
+  else if(go==='manager-how'){const r=shell.room||{};/* 첫 방송 카드 [사진으로 보기] = 더하기 5 의 사진 안내(고정 매니저 판) — 큰 창이 떠 있어 못 띄우면 예전 글 창 */if(showManagerGuide({kind:'fixed',botName:r.botName,how:managerHow(r.botName,r.follow).slice(1),onFixedDone:()=>{write(GUIDE_FIXED_KEY,'1');write(MANAGER_KEY,'1');toast?.('좋아요. 다음 방송부터는 따로 지정하지 않아도 돼요.');},onClose:()=>{void after?.();}}))return;showManagerPop({mode:'pre',how:managerHow(r.botName,r.follow),onDone:()=>{write(MANAGER_KEY,'1');toast?.('좋아요. 다음 방송에서 누가 들어오면 입장 알림이 오는지 확인해 볼게요.');void after?.();}});}
   else if(go==='manager-done'){write(MANAGER_KEY,'1');toast?.('좋아요. 다음 방송에서 누가 들어오면 입장 알림이 오는지 확인해 볼게요.');}
   // 입장 알림 확인을 나중으로(이 PC 에만 — 방송 전에 해 둘 것 칸이 사라진다)
   else if(go==='join-skip'){write(JOIN_SKIP_KEY,'1');toast?.('알겠어요. 입장 알림은 방송 중 상황판 [목록 ›]의 연결 상태에서 볼 수 있어요.');}
@@ -401,7 +437,22 @@ export function installBotShell({api,toast,navigate,features={},openCard=null,op
  //  따로 띄운 창(popoutWindow)·다른 큰 창이 떠 있으면 그 창이 닫힌 뒤 다음 그리기에서.
  const popGate=createPopGate();
  let claiming=false;
+ const GUIDE_SEEN_KEY='jun-manager-guide-seen';
+ const guideGate=createGuideGate({fixedDone:()=>read(GUIDE_FIXED_KEY)==='1',seen:k=>String(read(GUIDE_SEEN_KEY)||'').split('|').includes(k),remember:k=>write(GUIDE_SEEN_KEY,[k,...String(read(GUIDE_SEEN_KEY)||'').split('|').filter(x=>x&&x!==k)].slice(0,6).join('|'))});
+ let guide=null;
+ // 첫 방송 안내(manager-guide.js) — 띄웠거나 떠 있으면 true(그동안 예전 매니저 창은 쉰다). 닫으면 3분 뒤 예전 경고 창(join)이 이어 받는다.
+ // 따로 띄운 창(?page=)에는 안 띄운다 — 다만 송출 안 먼치킨 화면(?page=…&embed=1 — 주소에 늘 page 가 있다)은 띄운다(12/12 합친 판 확인: 먼치킨 LIVE 하나만 켠 DJ 에게 안 떴다 ·
+ //  봇 창과 같은 주소라 본 표시(GUIDE_SEEN_KEY)를 같이 써서 두 화면에 두 번 뜨지 않는다 · 작업 표시줄로 내린 창은 그리지 않아 보이는 화면이 띄운다)
+ const guideAway=()=>popoutWindow&&!isEmbed();
+ function managerGuideFor(){
+  const step=guideGate.tick(room,spoon?.enabled);
+  if(step==='done'){guide?.done();return Boolean(guide);}
+  if(step==='first'&&!guideAway()){const g=showManagerGuide({kind:'first',botName:room?.botName,onClose:()=>{guide=null;}});if(g){guide=g;guideGate.shown('first');return true;}return false;}
+  if(step==='fixed'&&!guideAway()){guide?.close();const g=showManagerGuide({kind:'fixed',botName:room?.botName,how:managerHow(room?.botName,room?.follow).slice(1),onFixedDone:()=>{write(GUIDE_FIXED_KEY,'1');write(MANAGER_KEY,'1');toast?.('좋아요. 다음 방송부터는 따로 지정하지 않아도 돼요.');},onClose:()=>{guide=null;}});if(g){guide=g;guideGate.shown('fixed');return true;}return false;}
+  return Boolean(guide);
+ }
  function managerPopFor(a){
+  if(managerGuideFor())return;
   if(popoutWindow||document.querySelector('.mgp-back'))return;
   // 방송 중 매니저 아님은 상황판을 보고 있어도(상황판은 띠 대신 제자리에 알린다) 띄운다
   const liveNot=Boolean(spoon?.enabled)&&room?.state==='live'&&room?.joinWarning===true;
@@ -503,8 +554,11 @@ export function installBotShell({api,toast,navigate,features={},openCard=null,op
  const content=moreBox.querySelector('#bot-content')||document.getElementById('bot-content'),contentRow=content.closest('#bot-content-row');
  const setHidden=(n,v)=>{if(n&&n.hidden!==v)n.hidden=v;};/* 같은 값이면 쓰지 않는다 — ⋯ 메뉴 관찰자가 새로 받을 때마다 줄을 다시 놓지 않게 */ const loadContents=async()=>{try{const d=await api('contents');const profiles=d.profiles||[],hide=!(profiles.length>=2);setHidden(content,hide);setHidden(contentRow,hide);if(document.activeElement===content)return;const sig=JSON.stringify(profiles.map(p=>[p.id,p.name,Boolean(p.active)]));if(content.__sig===sig)return;content.__sig=sig;content.replaceChildren(...profiles.map(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;o.selected=p.active;return o;}));}catch{setHidden(content,true);setHidden(contentRow,true);}};
  content.onchange=async()=>{content.disabled=true;try{await api('contents',{action:'switch',id:content.value});toast?.('콘텐츠를 바꿨어요.');}catch(e){toast?.(e.message);}content.disabled=false;content.blur();void loadContents();};
- if(studioOpen)studioOpen.onclick=async()=>{studioOpen.disabled=true;try{await window.studioWindow.openStudio();toast?.(studioInside?'먼치킨 송출(PC 방송)을 여는 중이에요.':'송출 프로그램을 여는 중이에요.');}catch(e){toast?.(e.message||'송출 프로그램을 열지 못했어요.');}studioOpen.disabled=false;};
+ if(studioOpen)studioOpen.onclick=async()=>{studioOpen.disabled=true;try{await window.studioWindow.openStudio();toast?.(studioInside?'먼치킨 LIVE(PC 방송)을 여는 중이에요.':'먼치킨 LIVE를 여는 중이에요.');}catch(e){toast?.(e.message||'먼치킨 LIVE를 열지 못했어요.');}studioOpen.disabled=false;};
  const engineDown=()=>body.dataset.engine==='down'||roomFails>=2;
+ // 언제부터 답이 없었나(30초 넘으면 띠 글을 바꾼다 — 그때 한 번 더 그린다)
+ let downSince=0,downTimer=null;
+ const downLong=down=>{if(!down){downSince=0;clearTimeout(downTimer);downTimer=null;return false;}if(!downSince){downSince=Date.now();clearTimeout(downTimer);downTimer=setTimeout(()=>{downTimer=null;try{paint();}catch{}},ENGINE_LONG_DOWN_MS+50);}return Date.now()-downSince>=ENGINE_LONG_DOWN_MS;};
  // 대시보드의 시작하기 칸: 방 상태(봇 계정 이름·입장 알림·기록 주인)가 바뀌면 다시 그린다. 처음 그리는 것은 manager.js.
  function paintSetup(){
   // 엔진이 답하지 않는 동안에는 다시 그리지 않는다(상태를 모르는 채로 시작하기 칸을 새로 띄우지 않는다 — 말은 알림 띠 하나로)
@@ -548,7 +602,9 @@ export function installBotShell({api,toast,navigate,features={},openCard=null,op
   // 방송 중이면 작은 둘째 줄(liveLine — 입장 알림 · 매니저 · 봇 채팅 n초 전). "n초 전"은 1초마다 그 글자만 고친다(tickLine).
   const line=down?null:liveLine(spoon,room,{status});
   const pillHtml=`<span class="bot-pill-lines"><span class="bot-pill-main">${esc0(pill.text)}</span>${line?`<span class="bot-pill-sub" data-tone="${line.tone}"><span class="bot-pill-join">${esc0(line.join)}</span> · <span class="bot-pill-said">${esc0(line.said)}</span></span>`:''}</span>`;
-  if(stateButton.__html!==pillHtml){stateButton.__html=pillHtml;stateButton.innerHTML=pillHtml;}stateButton.dataset.state=pill.key;stateButton.dataset.line=line?'on':'';{const quiet=pillQuiet(pill.key);if(stateButton.hidden!==quiet)stateButton.hidden=quiet;}
+  if(stateButton.__html!==pillHtml){stateButton.__html=pillHtml;stateButton.innerHTML=pillHtml;}stateButton.dataset.state=pill.key;stateButton.dataset.line=line?'on':'';
+  // 방이 지금 방송 중인지(알약 글자와 따로 — 승인 대기·멈춤 글이 떠 있어도). 먼치킨 소리가 방송에 섞이지 않게 mk-feel.js 가 본다.
+  stateButton.dataset.onair=room?.state==='live'?'1':'';{const quiet=pillQuiet(pill.key);if(stateButton.hidden!==quiet)stateButton.hidden=quiet;}
   stateButton.title=line?`${pill.text} — ${line.title}`:'스푼 API 봇 화면 열기';
   // 작은 등(윗줄 왼쪽): 알약이 숨어 있는 동안에도 같은 말(입장 알림 · 매니저 · 봇 채팅 n초 전)을 마우스를 올리면 볼 수 있다. 방송 중이면 왼쪽 줄 [방송]에 빨간 점(wg-frame.css).
   {const tip=line?`${pill.text} — ${line.title}`:pill.text;if(seat&&seat.title!==tip)seat.title=tip;const on=!down&&Boolean(spoon?.enabled)&&room?.state==='live';if(on)body.dataset.wgLive='1';else delete body.dataset.wgLive;
@@ -557,6 +613,8 @@ export function installBotShell({api,toast,navigate,features={},openCard=null,op
   const sound=soundChip(down?null:monitor),soundButton=bar.querySelector('#bot-sound');
   const soundHtml=sound.short?`<span class="bot-wide">${esc0(sound.text)}</span><span class="bot-narrow">${esc0(sound.short)}</span>`:esc0(sound.text);
   if(soundButton.__html!==soundHtml){soundButton.__html=soundHtml;soundButton.innerHTML=soundHtml;}soundButton.dataset.state=sound.key;{const quiet=soundQuiet(sound.key);if(soundButton.hidden!==quiet)soundButton.hidden=quiet;}soundButton.title=sound.short?sound.text+' — '+sound.title:sound.title;
+  // [소리 정지]는 효과음·TTS 가 나는 동안만 진하게(사용성 점검 16 — wg-frame.css 가 data-playing 을 본다)
+  {const stop=bar.querySelector('#bot-sounds'),playing=sound.key==='play'?'1':'';if(stop&&(stop.dataset.playing||'')!==playing)stop.dataset.playing=playing;}
   // [송출(PC 방송)] 단추(윗줄): 꺼져 있으면 "송출(PC 방송)", 켜져 있으면 그 상태 글(누르면 송출 창이 앞으로). 본체 다리(openStudio)가 있을 때만 보인다.
   //  #bot-studio 는 상태만(data-state — 상황판의 연결 상태 칸이 읽는다). 연결 정보가 없어지면 지난 상태를 지운다.
   const st=studioText(link);
@@ -564,7 +622,7 @@ export function installBotShell({api,toast,navigate,features={},openCard=null,op
   if(studioOpen){const label=studioInsideLabel(st);if(studioOpen.textContent!==label)studioOpen.textContent=label;studioOpen.dataset.state=st?.key||'off';const off=!window.studioWindow?.openStudio;if(studioOpen.hidden!==off)studioOpen.hidden=off;}
   paintSetup();
   const live=Boolean(spoon?.enabled)&&room?.state==='live';
-  const a=alertFor({spoon,room,later:later(),status,down,home:body.dataset.workspacePage==='home'&&Boolean(document.querySelector('#bot-setup .bot-setup')),board:body.dataset.workspacePage==='board',soundDown:live&&soundDownSince!==null&&Date.now()-soundDownSince>30000,canRestartSound:Boolean(window.studioWindow?.restartEffects),kiugi:body.dataset.workspacePage==='kiugi'?null:kiugiSite,pass,sync:syncNow()});
+  const a=alertFor({spoon,room,later:later(),status,down,downLong:downLong(down),home:body.dataset.workspacePage==='home'&&Boolean(document.querySelector('#bot-setup .bot-setup'))&&body.dataset.web!=='1',/* 휴대폰 먼치킨은 홈에서도 꺼짐 띠를 맨 위에(사용성 점검 56 — [켜기]가 홈 한참 아래에 묻혔다) */board:body.dataset.workspacePage==='board',soundDown:live&&soundDownSince!==null&&Date.now()-soundDownSince>30000,canRestartSound:Boolean(window.studioWindow?.restartEffects),kiugi:body.dataset.workspacePage==='kiugi'?null:kiugiSite,pass,sync:syncNow()});
   paintNotices();passFirst();managerPopFor(a);
   // 같은 알림이면 그대로 둔다(두 번 눌러 확인하는 단추가 5초마다 처음으로 돌아가지 않게).
   const key=a?JSON.stringify(a):'';if(key===alertKey&&(a?alerts.firstElementChild:!alerts.firstElementChild))return;

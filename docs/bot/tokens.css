@@ -251,18 +251,25 @@ body:is(.manager-app,.studio-app,.card-window,.cue-window) :where(.ui-gear){disp
 
 /* ── 시안6: 밝게/어둡게 한 번 누르기(theme-quick.js — 봇·휴대폰 머리줄 ⋯ 왼쪽 · 송출 윗줄 ⋯ 왼쪽) ──
    회색 동그라미 단추 40px(휴대폰 44px) · 선 아이콘 20px · 마우스 올리면 "밝게/어둡게" */
-body:is(.manager-app,.studio-app) :where(.mk-theme-quick){display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;margin:0;border:0;border-radius:999px;background:var(--soft);color:var(--muted);cursor:pointer;box-shadow:none}
-body:is(.manager-app,.studio-app) :where(.mk-theme-quick):not(:disabled):hover{background:var(--paper-4);color:var(--ink);border:0}
-body:is(.manager-app,.studio-app) :where(.mk-theme-quick svg){width:20px;height:20px;display:block}
+body:is(.manager-app,.studio-app) :where(.mk-theme-quick,.mk-sound-quick){display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;margin:0;border:0;border-radius:999px;background:var(--soft);color:var(--muted);cursor:pointer;box-shadow:none}
+body:is(.manager-app,.studio-app) :where(.mk-theme-quick,.mk-sound-quick):not(:disabled):hover{background:var(--paper-4);color:var(--ink);border:0}
+body:is(.manager-app,.studio-app) :where(.mk-theme-quick svg,.mk-sound-quick svg){width:20px;height:20px;display:block}
 html[data-web] body :where(.mk-theme-quick){width:44px;min-width:44px;height:44px;min-height:44px}
+/* 누를 때 나는 소리 끄기·켜기(sound-quick.js — 해·달 왼쪽, 2026-12-12 지원 님 "끌 수도 있게해줘 잘 보이는곳에"): 같은 회색 동그라미 · 끈 동안은 스피커에 빗금 */
+body:is(.manager-app,.studio-app) :where(.mk-sound-hint){position:fixed;z-index:2147483000;display:grid;gap:2px;max-width:260px;padding:10px 14px;border-radius:12px;background:var(--ink);color:var(--paper);box-shadow:var(--shadow-2);font-size:13px;line-height:1.45;pointer-events:none;word-break:keep-all}
+body:is(.manager-app,.studio-app) :where(.mk-sound-hint[hidden]){display:none}
+body:is(.manager-app,.studio-app) :where(.mk-sound-hint b){font-size:14px;font-weight:700}
+body:is(.manager-app,.studio-app) :where(.mk-sound-hint span){opacity:.82}
 
 /* ── 새 로고(2026-12-12 사용자 "봇 송출 사운드덱 로고도 같이 해" · "로고 밑에 BOT, 송출이면 LIVE") ──
    빵떡 얼굴 고양이 + 먼치킨 + 아래 BOT/LIVE(원본 기획\먼치킨-캐릭터-다시-20261211\07_프로그램로고 · 여백을 잘라 public/brand/ 에).
-   <span class="brand-lockup" data-brand="bot|live">: 밝게 = 검은 로고 · 어둡게(body[data-theme=on]) = 흰 로고 — CSS 만으로 바뀌어 다시 불러오지 않는다.
+   <span class="brand-lockup" data-brand="bot|live|mobile">: 밝게 = 검은 로고 · 어둡게(body[data-theme=on]) = 흰 로고 — CSS 만으로 바뀌어 다시 불러오지 않는다.
    좁은 자리는 --bl-now:var(--bl-mark) + aspect-ratio:1 로 고양이만(32px 이하 아이콘과 같은 규칙). 높이만 정하면 너비는 비율대로. */
 .brand-lockup{--bl-full:var(--bl-full-l);--bl-mark:url(/bot/brand/mark-light.png);--bl-now:var(--bl-full);display:block;flex:none;height:32px;aspect-ratio:556/189;background:var(--bl-now) center/contain no-repeat}
 .brand-lockup[data-brand=bot]{--bl-full-l:url(/bot/brand/lockup-bot-light.png);--bl-full-d:url(/bot/brand/lockup-bot-dark.png)}
 .brand-lockup[data-brand=live]{--bl-full-l:url(/bot/brand/lockup-live-light.png);--bl-full-d:url(/bot/brand/lockup-live-dark.png)}
+/* 먼치킨 모바일(휴대폰 — html[data-web], 2026-12-12 지원 님 "모바일 로고도 새로 만들어줘"): 아래 글자 MOBILE */
+.brand-lockup[data-brand=mobile]{--bl-full-l:url(/bot/brand/lockup-mobile-light.png);--bl-full-d:url(/bot/brand/lockup-mobile-dark.png)}
 body[data-theme=on] .brand-lockup{--bl-full:var(--bl-full-d);--bl-mark:url(/bot/brand/mark-dark.png)}
 /* 송출 창 머리(index.html): 로고 옆 이름 글(h1)은 로고에 들어 있으니 화면에서는 빼고 읽어 주는 프로그램에만 남긴다 */
 main>header>.brand-lockup+div>h1,.dock-top header>.brand-lockup+div>h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

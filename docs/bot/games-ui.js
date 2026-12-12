@@ -8,6 +8,7 @@
 import {rewardPicker} from './reward-picker.js';
 import {morph,switchHtml as headSwitchHtml,paintSwitch as paintHeadSwitch,dockSwitch,restNote,RESUME_HTML,bindResume} from './board-kit.js';
 import {foldHtml,tipHtml,wireCalm} from './calm-ui.js';
+import {later,UNDO_TEXT} from './undo-band.js';
 
 const STYLE_ID='gm-style';
 const CSS=`
@@ -95,6 +96,8 @@ export function mergeSettings(base,saved){
  return out;
 }
 const GAME_TABS=[['chosung','초성퀴즈'],['updown','업다운'],['rps','가위바위보']];
+// [초성퀴즈 시작]·[업다운 시작] 옆 한 줄: 왜 회색인지(방송 전·다른 게임 중) · 누를 수 있으면 원래 안내
+export const START_WHY=Object.freeze({offAir:'방송 중에만 시작해요. 봇이 방송에 들어가면 눌러져요.',busy:'지금 다른 게임이 끝나면 시작할 수 있어요.',ready:'아래 "게임 설정"에 저장한 문제 수·보상으로 시작해요.'});
 // 방송 상황판 "진행 중" 줄 문구(정답·숫자는 넣지 않는다). → {k,v,t} | null
 export function runningLine(active){
  if(!active)return null;
@@ -196,11 +199,11 @@ export function widgetHtml(active,escape=esc){
 // 칸 안 단추: 정답(나만 보기) · 힌트 · 넘기기 · 끝내기(두 번 눌러야 끝난다). el._gm = 지금 판의 종류와 상황판이 준 도구.
 async function widgetClick(el,e){
  const b=e.target?.closest?.('[data-gm-w]');if(!b||b.disabled)return;
- const {ctx={},kind}=el._gm||{};
- await widgetAct(b,kind,ctx);
+ const {ctx={},kind,id}=el._gm||{};
+ await widgetAct(b,kind,{...ctx,gameId:id});
 }
 // 단추 하나가 하는 일(상황판 "진행 중" 칸과 화이트 갤러리 무대의 게임 화면이 함께 쓴다 — 같은 엔진 길·같은 두 번 눌러 끝내기).
-//  b = 누른 단추(data-gm-w = answer|hint|skip|stop) · kind = 지금 판(chosung|updown) · ctx = {api,toast,refresh}
+//  b = 누른 단추(data-gm-w = answer|hint|skip|stop) · kind = 지금 판(chosung|updown) · ctx = {api,toast,refresh,gameId(지금 판 번호 — 있으면 끝내기 5초 뒤 같은 판일 때만)}
 export async function widgetAct(b,kind,ctx={}){
  if(!b||b.disabled)return;
  const act=b.dataset?.gmW,api=ctx.api,toast=typeof ctx.toast==='function'?ctx.toast:()=>{};
@@ -212,7 +215,13 @@ export async function widgetAct(b,kind,ctx={}){
   if(act==='answer'){const a=(await api('f/games/state'))?.active;toast(a&&a.answer!==undefined&&a.answer!==null&&a.answer!==''?`${a.kind==='chosung'?'정답':'숫자'}: ${a.answer}`:'지금은 낸 문제가 없어요.');}
   else if(act==='hint'){await api('f/games/hint',{});toast('채팅에 힌트를 줬어요.');}
   else if(act==='skip'){await api('f/games/skip',{});toast('다음 문제로 넘겼어요.');}
-  else if(act==='stop'){await api('f/games/stop',{game:kind});toast('게임을 끝냈어요.');}
+  // 끝내기: 두 번 누른 뒤에도 5초 동안 [되돌리기](undo-band.js — 되돌리면 끝내지 않는다)
+  //  누를 때의 판 번호를 기억해 두고, 5초 뒤 그 판이 끝나고 새 판이 열려 있으면 끝내지 않는다 · 이미 기다리는 중이면 새로 미루지 않는다
+  else if(act==='stop'){
+   const id=ctx.gameId??null,check=id==null?null:async()=>(await api('f/games/state'))?.active?.id===id;
+   const r=await later({label:'게임 끝내기',key:'games:stop',check,run:()=>api('f/games/stop',{game:kind})});
+   toast(r.undone?UNDO_TEXT.undone:r.dup?UNDO_TEXT.dup:r.changed?UNDO_TEXT.changed:'게임을 끝냈어요.');
+  }
  }catch(err){toast(err.message);}
  finally{delete b.dataset.busy;b.disabled=false;}
  if(act!=='answer')ctx.refresh?.();
@@ -222,7 +231,7 @@ export function boardWidget(el,data,ctx={}){
  ensureStyle();const html=widgetHtml(data?.active,ctx.escape||esc);
  if(!html){el.hidden=true;if(typeof el.replaceChildren==='function')el.replaceChildren();else el.innerHTML='';el._jbHtml='';return false;}
  el.hidden=false;morph(el,html);
- el._gm={ctx,kind:data.active.kind};
+ el._gm={ctx,kind:data.active.kind,id:data.active.id??null};
  if(!el._gmBound&&typeof el.addEventListener==='function'){el._gmBound=true;el.addEventListener('click',e=>void widgetClick(el,e));}
  return true;
 }
@@ -255,7 +264,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   <div id="gm-alerts" aria-live="polite"></div>
   <div id="gm-live"></div>
   <section class="gm-card gm-now" aria-label="지금 하기">
-   <div class="cg-line gm-starts"><button type="button" class="gm-big" data-start="chosung">초성퀴즈 시작</button><button type="button" class="gm-big" data-start="updown">업다운 시작</button><span class="cg-meta">아래 "게임 설정"에 저장한 문제 수·보상으로 시작해요.</span></div>
+   <div class="cg-line gm-starts"><button type="button" class="gm-big" data-start="chosung">초성퀴즈 시작</button><button type="button" class="gm-big" data-start="updown">업다운 시작</button><span class="cg-meta" data-start-meta>아래 "게임 설정"에 저장한 문제 수·보상으로 시작해요.</span></div>
    <div class="cg-line gm-auto">${headSwitchHtml('자동으로 돌리기',false,{attrs:'data-switch="auto.enabled"',hint:'누르면 바로 저장돼요.'})}${tipHtml('플리처럼 자리를 비울 때 켜 두세요. 게임이 끝나면 정한 시간 뒤에 고른 게임 가운데 하나를 봇이 알아서 시작해요. 아무도 안 맞혀도 계속 돌아요. 쉬는 시간·돌릴 게임은 "게임 설정 › 자동 미니게임"에서, 문제 수·보상은 그 게임 설정과 같아요.','자동 미니게임 설명')}<span class="cg-meta gm-auto-now" data-auto-now aria-live="polite"></span></div>
    <div class="cg-line gm-rpsline">${headSwitchHtml('가위바위보 쓰기',false,{attrs:'data-switch="rps.enabled"',hint:'누르면 바로 저장돼요.'})}${tipHtml('청취자가 봇과 한 판 해요. 포인트를 걸지 않고 재미로만 해요. 켜 두면 청취자가 언제든 할 수 있어요.','가위바위보 설명')}<span class="cg-meta gm-stats" data-rps-stats></span></div>
    ${quizSetLineHtml(escape)}
@@ -413,6 +422,8 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   if(stopped||!root.isConnected)return;
   const box=$('#gm-live'),a=state.active,busy=state.busy,off=get('enabled')===false;
   for(const b of $$('[data-start]'))b.disabled=!state.running||!!a||!!busy||off;
+  // 회색 [시작] 옆에 까닭 한 줄(사용성 점검 14 — 방송 전엔 왜 못 누르는지 안 보였다)
+  {const meta=$('[data-start-meta]'),why=off?'':!state.running?START_WHY.offAir:busy?START_WHY.busy:START_WHY.ready;if(meta&&why&&meta.textContent!==why)meta.textContent=why;}
   const rps=state.rps||{};$('[data-rps-stats]').innerHTML=rps.played?`이번 방송 <b>${Number(rps.played)}판</b> · 청취자 승 ${Number(rps.win)} · 봇 승 ${Number(rps.lose)} · 비김 ${Number(rps.draw)}${rps.rewarded?` · 보상 ${Number(rps.rewarded)}번`:''}`:'';
   const alerts=$('#gm-alerts'),html=alertNotes(state,escape).map(n=>`<div class="gm-note gm-warn">${n}</div>`).join('');if(alerts&&html!==alertsHtml){alertsHtml=html;alerts.innerHTML=html;}
   const autoNow=$('[data-auto-now]'),autoText=autoLine({...state,auto:{...(state.auto||{}),enabled:stored?.auto?.enabled===true}},off);if(autoNow&&autoNow.textContent!==autoText)autoNow.textContent=autoText;

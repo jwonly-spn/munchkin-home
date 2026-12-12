@@ -1,4 +1,6 @@
 // HTML dialogs avoid blocking Chromium's native input/focus loop on Windows.
+// 빨간 단추(되돌릴 수 없는 일 — 방송 끝내기·지우기)는 길게 눌러 확인(2026-12-12 대격변 묶음 1 — 원칙 6, calm-ui.js holdToConfirm)
+import {HOLD_HINT, holdNudge, holdToConfirm} from './calm-ui.js';
 let pending = Promise.resolve();
 // okLabel(2026-11-06): 되돌릴 수 없는 일은 "확인" 대신 하는 일을 적는다(예: "방송 끝내기") — 이때 단추를 빨간 글자로(.danger)
 // options(2026-11-20 송출 화이트 갤러리): cancelLabel = 취소 단추 글(기본 '취소' — 예: "계속 방송하기") · stats = 글 아래 숫자 줄 [[값, 이름], …](빈 목록이면 줄 없음) · lead = 글의 첫 줄을 큰 제목으로(방송 종료 묻는 창만 — 다른 묻는 창은 보통 글 그대로)
@@ -22,6 +24,12 @@ function ask(message, initial, okLabel = '', {cancelLabel = '', stats = [], lead
     if (initial === undefined) dialog.classList.add('confirm-dialog');
     if (lead === true) dialog.classList.add('dialog-lead');
     if (single) form.append(ok); else form.append(cancel, ok);
+    if (okLabel && !single) {
+      // 바로 보내지 않고(type=button) 0.8초 누르고 있으면 'ok' 로 닫는다. 짧게 누르면 안내 한 줄.
+      ok.type = 'button';
+      const hint = document.createElement('p'); hint.className = 'mk-hold-hint'; hint.textContent = HOLD_HINT; form.append(hint);
+      holdToConfirm(ok, () => { dialog.returnValue = 'ok'; dialog.close(); }, {onShort: () => holdNudge(hint)});
+    }
     dialog.append(form); document.body.append(dialog);
     form.addEventListener('submit', event => { if (event.submitter === ok) dialog.returnValue = 'ok'; });
     dialog.addEventListener('close', () => {

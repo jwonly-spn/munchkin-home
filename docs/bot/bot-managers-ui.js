@@ -18,7 +18,7 @@ export const BM_CSS=`
 .bm-spoon details.bm-spoon-how>summary{display:inline;padding:0;font-size:13px;line-height:1.6;cursor:pointer;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .bm-spoon .bm-spoon-how[open]{display:block;margin:6px 0 0}
 .bm-spoon ol{margin:6px 0 0;padding-left:20px;line-height:1.6}
-.bm-list{list-style:none;margin:4px 0 0;padding:0;display:grid}
+.bm-list{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-auto-rows:max-content}
 .bm-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;min-height:44px;padding:5px 2px;border-bottom:1px solid var(--line)}
 .bm-list li:last-child{border-bottom:0}
 .bm-list .who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;font-size:14px;font-weight:650;overflow-wrap:break-word;word-break:keep-all}

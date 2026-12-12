@@ -116,7 +116,10 @@ export function attentionStep(state,event){
 //  doc: 문서(시험은 가짜) · openWindow(page): 먼치킨 창의 그 화면(없으면 sw.openBot) · measure(): 지금 자리(pickMunchkinArea — null 이면 좁음) · onChange(): 열림·메뉴가 바뀜(자리 다시 재기)
 //  watchLive(fn): 방송 시작·끝이 바뀔 수 있을 때 fn() 을 부르게 건다(없으면 문서 body 의 data-studio-view 를 지켜본다 — 송출 창 isLive 가 보는 값)
 // → {open(group), close(), toggle(group), sync(state), fit({railShown, railHeight, tabs, tabsHeight, narrow}), area(cols, total), menus(), isOpen(), snapshot()}
-export function installMunchkin({rail,topbar,slot,sw,storage,toast=()=>{},isLive=()=>false,doc=globalThis.document,openWindow=null,measure=null,onChange=()=>{},watchLive=null}={}){
+//  entry(2026-12-12 UIUX 고침 1 — 지원 님이 고른 시안 A "봇은 오른쪽 칸 하나로"): false 면 DJ 가 누르는 입구(탭 줄 아래 아이콘 8개 · 맨 위 줄 [먼치킨 ▾])를 그리지 않는다.
+//   먼치킨 전체 화면은 DJ 채팅 칸 [봇] 탭의 [먼치킨 창에서 전체 열기 ↗](먼치킨 창)로 연다 — 메뉴가 세 겹(위 탭 → 칩 줄 → ⋯)이고 소리 정지가 둘이던 것을 하나로.
+//   먼치킨 화면 자리(#munchkinSlot)와 큰 창(설계 5.13 — 업데이트 소식 · 서버 안내 · 운영자 메시지)은 그대로: 큰 창이 오면 이 자리에 열리고 닫으면 시청 화면으로 돌아온다.
+export function installMunchkin({rail,topbar,slot,sw,storage,toast=()=>{},isLive=()=>false,doc=globalThis.document,openWindow=null,measure=null,onChange=()=>{},watchLive=null,entry=true}={}){
  const winOpen=typeof openWindow==='function'?openWindow:page=>sw?.openBot?.(page);
  let state={phase:'none',open:false,page:null,attention:false},shown=false,heard=false;
  let big={open:false,byAttention:false,held:false};  // 큰 창 자리(attentionStep)
@@ -184,9 +187,10 @@ export function installMunchkin({rail,topbar,slot,sw,storage,toast=()=>{},isLive
 
  // 그리기: 먼치킨을 알 때만 탭 줄에 묶음(탭 줄 맨 아래 — 방송 설정·봇 탭 뒤), 탭 줄이 없는 배치면 맨 위 줄 단추
  function paint(){
-  if(rail){if(shown&&group.parentElement!==rail)rail.append(group);else if(!shown&&group.parentElement)group.remove();}
-  if(topbar){const on=shown&&!railShown;if(shown&&topButton.parentElement!==topbar)topbar.append(topButton);else if(!shown&&topButton.parentElement)topButton.remove();putHidden(topbar,!on);}
-  if(!shown||(menuOpen?.kind==='top'&&railShown)||(menuOpen?.kind==='rail'&&!railShown))closeMenu(false);
+  const drawn=shown&&entry!==false;
+  if(rail){if(drawn&&group.parentElement!==rail)rail.append(group);else if(!drawn&&group.parentElement)group.remove();}
+  if(topbar){const on=drawn&&!railShown;if(drawn&&topButton.parentElement!==topbar)topbar.append(topButton);else if(!drawn&&topButton.parentElement)topButton.remove();putHidden(topbar,!on);}
+  if(!drawn||(menuOpen?.kind==='top'&&railShown)||(menuOpen?.kind==='rail'&&!railShown))closeMenu(false);
   putData(group,'size',size);putData(group,'narrow',narrow?'1':null);
   const now=lit();
   //  고치기 2(2026-12-06 — 조정자 판정 R31): 큰 창 자리를 미뤄 둔 동안(창이 좁음 · 방송 중) 그 자리에 열 화면의 묶음 단추에 작은 점 — 접힌 묶음이면 "더 보기", 탭 줄이 없으면 [먼치킨 ▾]. 열리거나 큰 창이 다 닫히면 지운다.

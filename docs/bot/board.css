@@ -679,6 +679,8 @@ body[data-program=bot]:is([data-workspace-page=thanklist],[data-workspace-page=s
 body[data-program=bot]:is([data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop]) .family-tabs>button:not(:disabled):hover{background:var(--wg-wall);box-shadow:none;color:var(--wg-ink)}
 body[data-program=bot]:is([data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop]) .family-tabs>button:is(.active,[aria-current=page],[aria-selected=true]),body[data-program=bot]:is([data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop]) .family-tabs>button:is(.active,[aria-current=page],[aria-selected=true]):not(:disabled):hover{background:transparent;box-shadow:none;color:var(--wg-ink);font-weight:650}
 body[data-program=bot]:is([data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop]) .family-tabs>button:is(.active,[aria-current=page],[aria-selected=true])::after{content:"";position:absolute;left:10px;right:10px;bottom:1px;height:2px;border-radius:1px;background:var(--wg-ink)}
+/* 끝 › 단추(control-desk.css .family-more)는 위 글 탭 모양(position:relative·투명 바탕)을 받지 않는다 — 받으면 맨 끝에 붙지 않고 글 위에 겹쳐 "메뉴판 신청"이 "마›"처럼 보였어요(2026-12-12 공개 전 고침) */
+body[data-program=bot]:is([data-workspace-page=thanklist],[data-workspace-page=songs],[data-workspace-page=shop]) .family-tabs>.family-more{position:sticky;right:-2px;padding:0;border-radius:0!important;background:var(--wg-wall)}
 body[data-program=bot] .jb[data-view=list]>.jb-top h1{font-size:var(--wg-t-lg);font-weight:700;letter-spacing:-.02em}
 body[data-program=bot] .jb[data-view=list] .jb-note{font-size:var(--wg-t-sm);color:var(--wg-ink-2)}
 body[data-program=bot] .jb[data-view=list] .jb-gap{margin-top:4px}

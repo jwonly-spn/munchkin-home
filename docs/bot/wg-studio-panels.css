@@ -142,6 +142,25 @@ body[data-program=studio] #topicOptions .topic-grid span{display:inline-flex;ali
 body[data-program=studio] #topicOptions .topic-grid label:hover span{background:var(--wg-wall-2)}
 body[data-program=studio] #topicOptions .topic-grid input:checked+span{background:var(--wg-ink);color:var(--wg-on-ink);font-weight:650}
 body[data-program=studio] #topicOptions .topic-grid input:focus-visible+span{outline:3px solid var(--wg-focus);outline-offset:2px}
+/* 라이브 토픽 접기·즐겨찾기(2026-12-12 지원 님 — topic-fold.js): 첫 줄만 + [더 보기] · 펼치면 토픽마다 별 · 즐겨찾기는 작은 별 표시 */
+body[data-program=studio] #topicOptions .topic-grid .topic-item{position:relative;display:inline-flex;align-items:center}
+body[data-program=studio] #topicOptions .topic-grid .topic-item[hidden]{display:none}
+body[data-program=studio] #topicOptions .topic-grid .topic-item.is-fav span::before{content:"★" / "";margin-right:4px;color:var(--wg-accent-ink);font-size:12px}
+body[data-program=studio] #topicOptions .topic-grid .topic-item.is-fav input:checked+span::before{color:inherit}
+body[data-program=studio] #topicOptions .topic-grid .topic-star{display:none;position:absolute;z-index:1;top:50%;right:4px;width:24px;height:24px;min-height:0;padding:0;border:0;border-radius:50%;background:none;color:var(--wg-ink-2);font-size:13px;line-height:1;translate:0 -50%;cursor:pointer}
+body[data-program=studio] #topicOptions .topic-grid.is-open .topic-star{display:grid;place-items:center}
+body[data-program=studio] #topicOptions .topic-grid.is-open .topic-item span{padding-right:30px}
+body[data-program=studio] #topicOptions .topic-grid.is-open .topic-item.is-fav span::before{content:none}
+body[data-program=studio] #topicOptions .topic-grid .topic-item:has(input:checked) .topic-star{color:var(--wg-on-ink)}
+body[data-program=studio] #topicOptions .topic-grid .topic-star[aria-pressed=true]{color:var(--wg-accent-ink)}
+body[data-program=studio] #topicOptions .topic-grid .topic-star:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
+body[data-program=studio] #topicOptions .topic-grid .topic-star:focus-visible{outline:3px solid var(--wg-focus);outline-offset:1px}
+body[data-program=studio] #topicOptions .topic-grid .topic-more{display:inline-flex;align-items:center;height:32px;min-height:0;padding:0 12px;border:0;border-radius:var(--wg-r-pill);background:none;box-shadow:inset 0 0 0 1px var(--wg-hair);color:var(--wg-ink-2);font-size:var(--wg-t-sm);font-weight:550;white-space:nowrap;cursor:pointer}
+body[data-program=studio] #topicOptions .topic-grid .topic-more::after{content:"";width:6px;height:6px;margin:-3px 0 0 7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+body[data-program=studio] #topicOptions .topic-grid.is-open .topic-more::after{margin-top:3px;transform:rotate(-135deg)}
+body[data-program=studio] #topicOptions .topic-grid .topic-more[hidden]{display:none}
+body[data-program=studio] #topicOptions .topic-grid .topic-more:hover{background:var(--wg-wall)}
+body[data-program=studio] #topicOptions .topic-hint{margin:8px 0 0;color:var(--wg-ink-2);font-size:var(--wg-t-xs)}
 body[data-program=studio] #topicOptions #topicMessage{margin:8px 0 0}
 /* 아직 안 골랐으면: 호박 테 + 호박 글(그림 + 글 — 색만으로 말하지 않는다) */
 body[data-program=studio] #topicOptions:not(:has(input:checked)){margin:1px;padding:10px;border-radius:var(--wg-r-l);box-shadow:0 0 0 1px var(--wg-warn-edge)}

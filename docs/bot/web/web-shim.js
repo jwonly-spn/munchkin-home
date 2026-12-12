@@ -31,7 +31,7 @@
   var PACE_LIMIT = 8, PACE_MS = 1000, PACE_KEY = 'mk_bot_pace';
   // 한 부름이 기다리는 끝(읽기 20초 · 저장·올리기 60초). 넘으면 끊고 "서버가 잠깐 쉬는 중" 글로(12/11 아이폰 "연결 확인 중"에서 멈춤)
   var REQ_MS = 20000, REQ_SLOW_MS = 60000;
-  var READ_ONLY_TEXT = 'PC 먼치킨이 켜져 있어서 휴대폰에서는 볼 수만 있어요. 설정은 PC 에서 바꿔 주세요.';   // 서버 409 pc-owner · /web/me stateText 와 같은 한 문장(API.md v0.9)
+  var READ_ONLY_TEXT = '먼치킨 BOT이 켜져 있어서 휴대폰에서는 볼 수만 있어요. 설정은 PC 에서 바꿔 주세요.';   // 서버 409 pc-owner · /web/me stateText 와 같은 한 문장(API.md v0.9)
   var LOGIN_TEXT = '먼치킨 로그인이 끝났어요. 다시 로그인해 주세요.';
   var NET_TEXT = '먼치킨 서버가 잠깐 쉬는 중이거나 인터넷이 끊겼어요. 잠시 뒤 다시 해 주세요.';
   // 화면 안에서 답하는 길(방법 + 물음표 앞 경로)
@@ -47,7 +47,7 @@
     '/api/bot/backups/*', '/api/bot/diagnostics', '/api/bot/modules/sync', '/api/bot/access-admin*', '/api/bot/tts/*', '/api/bot/f/songs/player',
     '/api/bot/f/firstboard/job', '/api/effect-monitor/*', '/api/open-room/take-over', '/api/open-room/reconnect', '/api/bot/start', '/api/bot/stop',
     '/api/start', '/api/independent/*', '/api/studio-connector/*', '/api/stop', '/api/startup-owner'];
-  var PC_ONLY_TEXT = 'PC 먼치킨에서만 할 수 있어요.';
+  var PC_ONLY_TEXT = '먼치킨 BOT에서만 할 수 있어요.';
   function pcOnly(p) {
     for (var i = 0; i < PC_ONLY.length; i++) {
       var r = PC_ONLY[i];
@@ -361,7 +361,7 @@
   //  지금 하는 일(서버 연결 → 휴대폰 봇 켜기 → 화면 준비) · 움직이는 막대 · 지난 시간 · "처음엔 최대 2분" 안내(12/11 사용자 "그냥 멈춘거 처럼 느껴져 … 최대 몇분 걸릴 수 있다는 안내문구").
   //  2분 40초가 지나도 안 그려지면 까닭 한 줄 + [다시 불러오기]. 다 그려지면 치운다.
   if (!onGate && root.document && typeof root.document.readyState === 'string') {
-    var STEP_TEXT = {connect: '서버에 연결하는 중이에요', bot: '휴대폰 봇을 켜는 중이에요', screen: '화면을 준비하는 중이에요'};
+    var STEP_TEXT = {connect: '서버에 연결하는 중이에요', bot: '먼치킨 모바일을 켜는 중이에요', screen: '화면을 준비하는 중이에요'};
     var STEP_FLOOR = {connect: 4, bot: 18, screen: 88};
     var loadStep = 'connect', loadAt = Date.now(), loadBox = null, loadTimer = 0, LOAD_GIVE_UP = 160000;
     var setStep = function (k) { if (STEP_FLOOR[k] > STEP_FLOOR[loadStep]) { loadStep = k; tick(); } };

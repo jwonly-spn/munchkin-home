@@ -121,9 +121,11 @@ export function setupChat({ api, getState, onProfile, popups = null }) {
     setDisabled(send, !valid || sending || !input.value.trim() || input.value.length > 200);
     setDisabled(input, !live());
     setDisabled(reconnect, !ready() || connecting || sending);
-    $("chatCount").textContent = `${input.value.length}/200`;
-    send.textContent = sending ? "…" : "↑";
-    send.setAttribute("aria-label",sending?"전송 중":"전송");
+    // 같은 글이면 다시 쓰지 않는다(묶음 9 — 채팅 확인 때마다 글자 칸·단추를 다시 써서 화면을 다시 그리던 것)
+    const count = $("chatCount"), countText = `${input.value.length}/200`, sendText = sending ? "…" : "↑", sendLabel = sending ? "전송 중" : "전송";
+    if (count.textContent !== countText) count.textContent = countText;
+    if (send.textContent !== sendText) send.textContent = sendText;
+    if (send.getAttribute("aria-label") !== sendLabel) send.setAttribute("aria-label", sendLabel);
   }
   // 줄 묶기·알림 줄 묶기에 쓰는 최근 줄 정보(화면 메모리에만). last: 마지막 줄, lastChat: 마지막 채팅 줄, noiseSince: 그 뒤에 붙은 알림 줄 종류,
   // recent: 최근 몇 줄(알림 줄을 더할 자리 찾기), unread: 위로 올려 읽는 동안 쌓인 새 채팅 수, managers: 방송 정보에서 본 매니저 번호.
@@ -172,8 +174,9 @@ export function setupChat({ api, getState, onProfile, popups = null }) {
     const epochChanged = snapshot?.epoch !== next.epoch;
     snapshot = next; if (epochChanged) focus.redraw();
     if (Array.isArray(next.managerIds)) managers = new Set(next.managerIds);
-    status.textContent = next.error || labels[next.state] || labels.idle;
-    status.dataset.state = next.state;
+    const statusText = next.error || labels[next.state] || labels.idle;
+    if (status.textContent !== statusText) status.textContent = statusText;
+    if (status.dataset.state !== next.state) status.dataset.state = next.state;
     const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
     let added = 0, fresh = 0, changed = false;
     for (const message of next.messages ?? []) {
@@ -327,7 +330,7 @@ export function setupChat({ api, getState, onProfile, popups = null }) {
     try{
       if(ready()){await connect(true);recoveryStatus.textContent=snapshot?.state==='connected'?'채팅이 연결됐어요.':'채팅 연결을 확인하고 있어요.';}
       else if(window.studioWindow?.recoverConnection){const r=await window.studioWindow.recoverConnection();recoveryStatus.textContent=r.ok?'송출 계정 연결을 다시 잇는 중 · 이어지면 채팅도 저절로 다시 붙어요.':r.reason==='login-required'?'송출 계정 로그인 창에서 로그인을 확인해 주세요.':r.reason==='cooldown'||r.reason==='busy'?'연결 처리 중이에요. 잠시 후 다시 확인해 주세요.':r.reason==='livecall'?'라콜 방송 중에는 스푼 화면을 다시 불러오지 않아요(방송이 끊겨요).':'네트워크를 확인하거나 송출 계정 로그인을 열어 주세요.';}
-      else recoveryStatus.textContent='먼치킨 송출 프로그램에서 "연결 다시 잇기"를 눌러 주세요.';
+      else recoveryStatus.textContent='먼치킨 LIVE에서 "연결 다시 잇기"를 눌러 주세요.';
     }catch{recoveryStatus.textContent='연결을 다시 잇지 못했어요. 송출 계정 로그인을 확인해 주세요.';}
     finally{recoverButton.disabled=false;}
   });
@@ -356,7 +359,10 @@ export function setupChat({ api, getState, onProfile, popups = null }) {
     }catch{}finally{openPolling=false;}
   }
   // A single short poll at a time; no growing history or overlapping requests.
-  setInterval(()=>{void poll();void pollOpen();}, 750);
+  // 창이 작업 표시줄로 내려가 있고 방송도 안 하면 3초에 한 번만(묶음 9 — 방송 중에는 그대로 0.75초)
+  let quietTick = 0;
+  const quiet = () => !live() && !getState()?.startInProgress && (()=>{try{return document.visibilityState==='hidden'||globalThis.window?.studioWindow?.windowHidden?.()===true;}catch{return false;}})();
+  setInterval(()=>{if (quiet() && ++quietTick % 4) return; quietTick = 0; void poll();void pollOpen();}, 750);
   void poll();
   // 캐치마인드 그림판 옆 채팅 칸에서 보내는 글도 이 칸과 같은 길(송출 DJ 채팅)로 보낸다.
   chatFeed.setSender(text => submit(text));

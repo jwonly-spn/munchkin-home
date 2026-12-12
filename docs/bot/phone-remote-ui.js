@@ -68,7 +68,7 @@ export async function renderPhoneRemote({root, escape, head, toast, isCurrent}) 
         <li>우리 서버를 거치지 않아요. 이 PC와 휴대폰이 집 안 네트워크(공유기)로만 이야기해요.</li>
         <li>처음 켤 때 Windows 방화벽 창이 뜨면 <b>개인 네트워크</b>에 체크하고 <b>허용</b>을 눌러 주세요. 휴대폰에서 안 열리면 같은 와이파이인지, 게스트 와이파이(기기끼리 막힌 와이파이)가 아닌지 봐 주세요.</li>
         <li>QR 코드와 주소는 열쇠예요. 다른 사람에게 보내지 마세요. 새어 나간 것 같으면 [열쇠 새로 만들기]를 눌러요(열려 있던 리모컨은 모두 끊겨요).</li>
-        <li>PC 먼치킨이 켜져 있을 때만 돼요. 끄기를 누르면 리모컨 페이지도 바로 닫혀요.</li></ul></section>`;
+        <li>먼치킨 BOT이 켜져 있을 때만 돼요. 끄기를 누르면 리모컨 페이지도 바로 닫혀요.</li></ul></section>`;
     const toggle = root.querySelector('#pr-toggle');
     toggle.onclick = async () => {
       if (working) return; working = true; toggle.disabled = true;

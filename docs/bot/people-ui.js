@@ -2,6 +2,7 @@
 // boardNotice = 방송 상황판의 기다리는 일 알림(청취자가 기록 삭제를 요청했을 때만 한 줄 — 진행 중 줄에는 넣지 않는다).
 // ctx = {root,api,escape,num,head,toast,isCurrent,navigate,openListenerCard}
 // 방문 기록(온 날짜·온 날 수·연속·처음·오랜만·단골)·지난 방송 목록·머문 시간은 두지 않는다(2026-10-08 스푼 다섯 번째 답변). 메모·생일 칸도 없다. 지우기는 "지우기"를 적어야 된다.
+import {savedText} from './where-saved.js';
 import {starButton, forgetPerson} from './focused-chat.js';
 import {attendOld} from './attend-mode.js';
 import {lidHtml, jlOf} from './listener-id.js';
@@ -263,7 +264,7 @@ export async function render({root, api, head, toast, isCurrent, navigate, chang
   ensureStyle();
   let query = '', list = null, status = null, timer = null, hovering = false, alive = true;
   const current = () => alive && (!isCurrent || isCurrent());
-  root.innerHTML = (head ? head('청취자 카드', '청취자 한 명의 기록을 한 장에 모아 봐요. 모두 이 PC에만 있는 기록이에요.') : '<h1>청취자 카드</h1>') + `<div class="pp-scope">
+  root.innerHTML = (head ? head('청취자 카드', savedText('청취자 한 명의 기록을 한 장에 모아 봐요. 모두 이 PC에만 있는 기록이에요.')) : '<h1>청취자 카드</h1>') + `<div class="pp-scope">
     <div data-pp-notice></div>
     <section class="panel pp-ask" data-pp-asks hidden></section>
     <section class="panel"><h2>청취자 찾기 ${tipHtml('이름을 누르면 카드가 열려요.\n비워 두면 지금 방송에서 본 사람과 최근에 본 사람이 나와요.')}</h2>

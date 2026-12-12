@@ -11,7 +11,7 @@ import {confirmAction} from './dialogs.js';
 export const BOT_OFFLINE_TEXT='봇 프로그램(먼치킨)이 꺼져 있어요. 켠 뒤 다시 눌러 주세요.';
 export const SOUND_HINT_TEXT='봇 소리(TTS·효과음)가 방송에 나가지 않아요';
 // 송출 프로그램의 이름(본체 정체성 표의 송출 이름과 같다). 통합판은 화면에 적힌 먼치킨 그대로다.
-export const STUDIO_NAME='먼치킨 송출';
+export const STUDIO_NAME='먼치킨 LIVE';
 
 // 판 이름: /api/status·/api/build-info 의 program(없으면 features.program). 모르면 통합판으로 본다.
 export function programOf(info){const p=info?.program??info?.features?.program;return p==='bot'||p==='studio'?p:'combined';}
@@ -139,19 +139,21 @@ export function createBotLink({intervalMs=5000}={}){
  const failedBox=node('div','bot-link-failed');
  const actions=node('div','row');actions.append(button('봇 프로그램 열기',()=>{dialog.close();void openBotFromUi('home');},'primary small'),button('닫기',()=>dialog.close()));
  dialog.append(title,status,dialogHint,queued,failedTitle,failedNote,failedBox,actions);
+ // 같은 값이면 다시 쓰지 않는다(묶음 9 — 1초마다 같은 글·표시를 다시 써서 송출 화면이 다시 그려지던 것)
+ const put=(el,key,value)=>{if(el&&el[key]!==value)el[key]=value;};
  function paint(){
   const online=Boolean(link?.online),failed=link?.failed||[],waiting=link?.queued||0,peer=link?.peerState||(online?'linked':'none');
   // data-state: online(이어짐) · offline(꺼짐) · unlinked(켜져 있지만 연결되지 않음: 예전 먼치킨·연결 정보 다름) · checking
-  chip.dataset.state=!loaded?'checking':online?'online':['old','mismatch'].includes(peer)?'unlinked':'offline';
-  chipText.textContent=!loaded?'봇 연결 확인 중':(online?PEER_CHIP.linked:PEER_CHIP[peer]||PEER_CHIP.none)+(failed.length?` · 못 준 보상 ${failed.length}`:waiting?` · 지급 대기 ${waiting}`:'');
-  chip.title=online?'봇 프로그램(먼치킨)과 이어져 있어요. 누르면 자세히 보여요.':peer==='old'?'켜져 있는 먼치킨이 송출과 연결되지 않는 버전이에요. 누르면 자세히 보여요.':peer==='mismatch'?'먼치킨과 연결하지 못했어요. 누르면 자세히 보여요.':'봇 프로그램(먼치킨)이 꺼져 있어요. 누르면 자세히 보여요.';
-  const quiet=soundHint(state,link);hint.hidden=!quiet;dialogHint.hidden=!quiet;
-  status.textContent=!loaded?'봇 프로그램과 연결을 확인하고 있어요.'
+  put(chip.dataset,'state',!loaded?'checking':online?'online':['old','mismatch'].includes(peer)?'unlinked':'offline');
+  put(chipText,'textContent',!loaded?'봇 연결 확인 중':(online?PEER_CHIP.linked:PEER_CHIP[peer]||PEER_CHIP.none)+(failed.length?` · 못 준 보상 ${failed.length}`:waiting?` · 지급 대기 ${waiting}`:''));
+  put(chip,'title',online?'봇 프로그램(먼치킨)과 이어져 있어요. 누르면 자세히 보여요.':peer==='old'?'켜져 있는 먼치킨이 송출과 연결되지 않는 버전이에요. 누르면 자세히 보여요.':peer==='mismatch'?'먼치킨과 연결하지 못했어요. 누르면 자세히 보여요.':'봇 프로그램(먼치킨)이 꺼져 있어요. 누르면 자세히 보여요.');
+  const quiet=soundHint(state,link);put(hint,'hidden',!quiet);put(dialogHint,'hidden',!quiet);
+  put(status,'textContent',!loaded?'봇 프로그램과 연결을 확인하고 있어요.'
    :online?`봇 프로그램과 이어져 있어요.${link.peer?.appVersion?` (${link.peer.appVersion})`:''}${link.peer?.running===true?' 방송 관리가 실행 중이에요.':''}`
    :peer==='old'?`${link.notice||'켜져 있는 먼치킨이 송출과 연결되지 않는 버전이에요. 먼치킨을 최신 버전으로 업데이트하면 연결돼요.'} 그동안 캐치마인드는 보상 없이 송출 혼자 진행하고, TTS 정지는 먼치킨에서 눌러 주세요.`
    :peer==='mismatch'?`${link.notice||'먼치킨과 연결하지 못했어요.'} 그동안 캐치마인드는 보상 없이 송출 혼자 진행해요.`
-   :'봇 프로그램이 꺼져 있어요. 맡아 둔 보상은 켜지면 지급돼요. 캐치마인드는 보상 없이 송출 혼자 진행하고, TTS 정지는 먼치킨을 켠 뒤에 쓸 수 있어요.';
-  queued.hidden=!waiting;queued.textContent=`봇 프로그램이 켜지면 지급할 보상 ${waiting}개가 있어요.`;
+   :'봇 프로그램이 꺼져 있어요. 맡아 둔 보상은 켜지면 지급돼요. 캐치마인드는 보상 없이 송출 혼자 진행하고, TTS 정지는 먼치킨을 켠 뒤에 쓸 수 있어요.');
+  put(queued,'hidden',!waiting);put(queued,'textContent',`봇 프로그램이 켜지면 지급할 보상 ${waiting}개가 있어요.`);
   failedTitle.hidden=failedNote.hidden=!failed.length;
   // 목록은 바뀌었을 때만 다시 그린다(누르는 중에 단추가 사라지지 않게).
   const sig=JSON.stringify(failed.map(r=>[r.receipt,r.failedAt,r.error]));
@@ -166,7 +168,8 @@ export function createBotLink({intervalMs=5000}={}){
  function openDialog(){if(!dialog.isConnected)document.body.append(dialog);paint();dialog.showModal();void refresh();}
  const onStatus=event=>{state=event.detail;paint();};
  window.addEventListener('jun-input-status',onStatus);
- const timer=setInterval(()=>{if(document.visibilityState!=='hidden')void refresh();},intervalMs);
+ // 송출 본 창은 visibilityState 가 늘 visible 이라 본체가 알려 준 windowHidden 도 본다(묶음 9 — 작업 표시줄로 내려도 1초마다 묻던 것. 창을 다시 띄우면 다음 박자에 바로)
+ const timer=setInterval(()=>{if(document.visibilityState!=='hidden'&&globalThis.window?.studioWindow?.windowHidden?.()!==true)void refresh();},intervalMs);
  void refresh();
  return{chip,openButton,hint,dialog,refresh,paint,dispose(){clearInterval(timer);window.removeEventListener('jun-input-status',onStatus);}};
 }

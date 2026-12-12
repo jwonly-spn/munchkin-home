@@ -43,6 +43,8 @@ export function setupActivityToasts({now=Date.now,skip=()=>false}={}) {
     for(const row of snapshot.activities||[]){
       if(!Number.isSafeInteger(row.seq)||row.seq<=after)continue;after=row.seq;
       if(!labels[row.kind]||!Number.isSafeInteger(row.count)||row.count<=0||typeof row.nickname!=='string'||!Number.isFinite(row.receivedAt)||row.receivedAt<mountedAt||now()-row.receivedAt>15000)continue;
+      // 축하 순간(대격변 묶음 1): 방금 온 스푼 후원을 mk-feel.js 에 알린다 — 정한 수 이상이면 DJ 화면에만 폭죽(방송 화면·소리엔 안 나감)
+      if(row.kind==='spoon'){try{dispatchEvent(new CustomEvent('mk:celebrate',{detail:{count:row.count}}));}catch{}}
       try{if(row.kind!=='temperature'&&skip(row.kind))continue;}catch{}
       if(row.kind==='temperature'){queue.push({...row,short:typeof row.short==='string'?row.short.slice(0,40):''});trimToastQueue(queue);pump();continue;}
       const same=active.find(x=>x.kind===row.kind&&x.userId===row.userId&&now()-x.shownAt<2200);

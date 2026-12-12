@@ -1,0 +1,87 @@
+/* 처음 켤 때 고르기 창 · 추천 설정 다시 적용 확인 창(2026-12-12 — first-choice-ui.js 가 불러온다). 봇 PC · 송출 안 먼치킨 · 먼치킨 모바일 같이.
+   색은 tokens.css 변수만(밝게·어둡게 둘 다 — body[data-theme=on] 이 어둡게). */
+dialog.fc-dialog{width:min(640px,calc(100vw - 48px));max-height:calc(100dvh - 40px);padding:0;overflow:hidden;border:1px solid var(--line);border-radius:24px;background:var(--paper-3,var(--surface));color:var(--ink);box-shadow:0 28px 80px rgba(15,17,21,.24)}
+dialog.fc-dialog::backdrop{background:rgba(15,17,21,.55);backdrop-filter:blur(3px)}
+.fc-wrap{display:flex;flex-direction:column;max-height:inherit}
+.fc-scroll{overflow:auto;overscroll-behavior:contain;padding:28px 40px 10px}
+/* 위: 새 먼치킨 고양이 크게 + 큰 제목 + 설명 세 줄 (가운데) */
+.fc-head{display:grid;justify-items:center;gap:10px;margin:0 0 24px;text-align:center}
+.fc-cat{display:block;width:150px;height:auto;aspect-ratio:420/396;margin:0 auto -2px;object-fit:contain;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 10px 18px rgba(15,17,21,.10))}
+.fc-head h2{margin:2px 0 0;font-size:29px;line-height:1.3;font-weight:800;letter-spacing:-.02em;word-break:keep-all;color:var(--ink)}
+.fc-head p{margin:0;max-width:34em;font-size:16px;line-height:1.75;color:var(--muted);word-break:keep-all;white-space:pre-line;text-wrap:balance}
+.fc-picks{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fc-pick{position:relative;display:grid;align-content:start;gap:8px;min-height:176px;padding:22px 20px 20px;text-align:left;border:1.5px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.fc-pick:hover{border-color:var(--line2,var(--ink-3));transform:translateY(-1px)}
+.fc-pick:focus-visible{outline:2px solid var(--accent-fill);outline-offset:2px}
+.fc-pick:disabled{cursor:progress;opacity:.6;transform:none}
+.fc-pick .fc-ico{display:grid;place-items:center;width:44px;height:44px;margin-bottom:6px;border-radius:13px;background:var(--soft);color:var(--ink-3,var(--muted))}
+.fc-pick .fc-ico svg{width:24px;height:24px}
+.fc-pick b{font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-.01em;word-break:keep-all}
+.fc-pick>span:not(.fc-ico):not(.fc-badge){font-size:14.5px;line-height:1.6;color:var(--muted);word-break:keep-all}
+.fc-pick.fc-rec{border-color:var(--accent-fill);box-shadow:inset 0 0 0 1.5px var(--accent-fill)}
+.fc-pick.fc-rec .fc-ico{background:var(--acc-soft);color:var(--acc-ink,var(--accent-fill))}
+.fc-pick.fc-rec:hover{box-shadow:inset 0 0 0 1.5px var(--accent-fill),0 8px 22px rgba(107,70,229,.16)}
+.fc-badge{position:absolute;top:16px;right:16px;padding:3px 11px;border-radius:999px;background:var(--accent-fill);color:var(--on-accent-fill,#fff);font-size:12.5px;font-weight:700;line-height:1.6}
+.fc-sum{margin:18px 0 0;padding:16px 18px;border-radius:16px;background:var(--soft)}
+.fc-sum ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.fc-sum li{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;font-size:14.5px;line-height:1.5;color:var(--ink);word-break:keep-all}
+.fc-sum li::before{content:"";width:18px;height:18px;margin-top:1px;border-radius:999px;background:var(--acc-soft) no-repeat center/12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B46E5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E")}
+.fc-sum-title{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--ink-3,var(--muted));letter-spacing:.01em}
+.fc-more{margin:8px 0 0}
+.fc-more summary{display:inline-flex;align-items:center;gap:4px;padding:6px 2px;font-size:14px;font-weight:600;color:var(--acc-ink,var(--accent-fill));cursor:pointer;list-style:none}
+.fc-more summary::-webkit-details-marker{display:none}
+.fc-more summary::before{content:none;display:none}
+.fc-more summary::after{content:"";width:7px;height:7px;margin-left:2px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.fc-more[open] summary::after{transform:rotate(225deg) translate(-2px,0)}
+.fc-more summary:focus-visible{outline:2px solid var(--accent-fill);outline-offset:2px;border-radius:6px}
+.fc-cats{display:grid;gap:12px;margin:8px 0 2px}
+.fc-cat b{display:block;margin:0 0 6px;font-size:12.5px;font-weight:700;color:var(--ink-3,var(--muted))}
+.fc-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fc-chip{padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:12.5px;line-height:1.6;color:var(--ink);white-space:nowrap}
+.fc-chip.on{border-color:transparent;background:var(--acc-soft);color:var(--acc-ink,var(--accent-fill))}
+.fc-chip.off{color:var(--ink-3,var(--muted));text-decoration:line-through;text-decoration-color:var(--line2,var(--muted))}
+.fc-legend{margin:2px 0 0;font-size:12px;color:var(--ink-3,var(--muted))}
+.fc-foot{margin:0;padding:14px 40px 22px;font-size:13px;border-top:1px solid var(--line);line-height:1.55;color:var(--ink-3,var(--muted));word-break:keep-all}
+.fc-err{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--live-dot,#F04452) 10%,transparent);color:var(--ink);font-size:13px;line-height:1.5}
+.fc-err:empty{display:none}
+/* 추천 설정 다시 적용 확인 창 */
+dialog.fc-ask{width:min(440px,92vw)}
+.fc-ask p{margin:0 0 6px;font-size:14px;line-height:1.6;color:var(--muted);word-break:keep-all}
+.fc-ask h2{margin:0 0 10px;font-size:18px;word-break:keep-all}
+/* 작은 노트북(높이 800 아래): 고양이·여백만 줄여 넘치지 않게 — 그래도 길면 창 안에서 스크롤 */
+@media (max-height:800px) and (min-width:521px){
+ .fc-scroll{padding-top:18px}
+ .fc-cat{width:108px}
+ .fc-head{gap:6px;margin-bottom:18px}
+ .fc-head h2{font-size:27px}
+ .fc-head p{line-height:1.65}
+ .fc-pick{min-height:0;padding:18px 18px 18px}
+ .fc-pick .fc-ico{margin-bottom:2px}
+ .fc-sum{margin-top:14px;padding:14px 18px}
+ .fc-sum ul{gap:6px}
+}
+@media (max-height:740px) and (min-width:521px){
+ .fc-scroll{padding-top:14px}
+ .fc-cat{width:92px}
+ .fc-head{margin-bottom:16px}
+ .fc-head h2{font-size:26px}
+}
+/* 휴대폰: 거의 화면 전체 */
+@media (max-width:520px){
+ dialog.fc-dialog{width:calc(100vw - 16px);max-width:none;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);border-radius:22px}
+ .fc-wrap{height:100%}
+ .fc-scroll{flex:1;padding:22px 20px 8px}
+ .fc-head{gap:8px;margin-bottom:20px}
+ .fc-cat{width:112px}
+ .fc-head h2{font-size:25px}
+ .fc-head p{font-size:15px;line-height:1.7}
+ .fc-picks{grid-template-columns:1fr;gap:12px}
+ .fc-pick{min-height:0;grid-template-columns:44px 1fr;column-gap:14px;row-gap:3px;padding:18px 16px}
+ .fc-pick .fc-ico{grid-row:span 2;margin:0}
+ .fc-badge{top:14px;right:14px}
+ .fc-pick b{font-size:18px;padding-right:46px}
+ .fc-pick>span:not(.fc-ico):not(.fc-badge){font-size:14.5px}
+ .fc-foot{padding:12px 20px max(18px,calc(env(safe-area-inset-bottom,0px) - 4px))}
+}
+@media (prefers-reduced-motion:reduce){.fc-pick{transition:none}.fc-pick:hover{transform:none}}
+.fc-later{display:block;margin:10px auto 0;padding:8px 14px;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}

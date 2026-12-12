@@ -329,3 +329,32 @@ textarea[data-setting]~.st-vars,.st-example+.st-vars{margin:6px 0 2px}
 /* 메시지 칸(표 안)에 예시 줄·칩 줄이 들어 있으면 칸 아래로 쌓는다(옆으로 붙지 않게 — 반복 문구 나눠 올리기와 같은 방식) */
 td.ct-main:has(>.st-example:not(:empty),>.st-vars){flex-direction:column;align-items:stretch}
 body.desk-manager #content .core-table td.ct-main:has(>.st-example:not(:empty),>.st-vars){flex-direction:column;align-items:stretch}
+/* 내 명령어 미리 보기(2026-12-12 대격변 묶음 5 — hotkey-preview.js): 채팅 모양 칸 · 강조색은 봇 이름표에만 */
+.hk-preview .hk-pick{display:inline-flex;align-items:center;gap:8px;margin:2px 0 10px;font-size:13px;color:var(--muted)}.hk-preview .hk-pick>span{white-space:nowrap}
+.hk-preview .hk-pick select{min-width:140px}
+.hk-chat{display:flex;flex-direction:column;gap:6px;max-width:560px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.hk-line{display:flex;align-items:baseline;gap:8px;font-size:14px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.hk-line b{flex:none;min-width:56px;font-weight:600;font-size:13px;color:var(--muted)}
+.hk-line.hk-bot b{color:var(--accent)}
+.hk-line span{white-space:pre-wrap}
+.hk-line i{flex:none;font-style:normal;font-size:12px;color:var(--muted)}
+.hk-line.hk-sound{padding-left:64px;align-items:center;color:var(--muted);font-size:13px}
+.hk-line.hk-sound button{padding:2px 10px;font-size:12px}
+.hk-line.hk-note,.hk-empty{color:var(--muted);font-size:13px}
+.hk-notes{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+/* 퇴장 인사 켜기·끄기(2026-12-12 — 스푼 하루 호출 한도 안내) */
+.st-leave-switch{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.st-leave-toggle{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px}
+.st-leave-toggle input{width:18px;height:18px;margin:0;accent-color:var(--accent,#3182f6)}
+.st-leave-state{margin-left:auto;padding:2px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:600;background:transparent;color:var(--muted)}
+.st-leave-switch[data-on="1"] .st-leave-state{color:var(--accent,#3182f6)}
+.st-leave-hint{margin:6px 0 0 28px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.st-leave-more{margin:6px 0 0 28px;font-size:12.5px;line-height:1.7}
+.st-leave-more>summary{display:inline;cursor:pointer;color:var(--accent,#3182f6);font-weight:600;list-style:none}
+.st-leave-more>summary::-webkit-details-marker{display:none}
+.st-leave-more ul{margin:8px 0 0;padding-left:18px;color:var(--ink)}
+/* 후원 폭주 모드(2026-12-12 대격변 더하기) — 감사인사 › 스푼 후원 "후원이 몰릴 때" 칸 */
+.st-rush{margin:4px 0 14px;padding:12px 14px;border:1px solid var(--line,#e5e7eb);border-radius:12px;background:var(--panel-soft,transparent)}
+.st-rush-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 14px;margin-top:6px}
+.st-rush-row .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.st-rush-row select,.st-rush-row input{width:100%;box-sizing:border-box}

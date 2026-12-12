@@ -81,9 +81,38 @@ export function confirmBox(message,okLabel=''){
   const no=el('button','', '취소'),yes=el('button',okLabel?'danger':'primary',okLabel||'확인');no.type=yes.type='button';
   row.append(el('span','calm-spacer'),no,yes);d.append(p,row);document.body.append(d);
   let done=false;const end=v=>{if(done)return;done=true;d.close();d.remove();if(prev?.isConnected)prev.focus?.({preventScroll:true});resolve(v);};
-  no.addEventListener('click',()=>end(false));yes.addEventListener('click',()=>end(true));d.addEventListener('cancel',e=>{e.preventDefault();end(false);});
+  no.addEventListener('click',()=>end(false));d.addEventListener('cancel',e=>{e.preventDefault();end(false);});
+  // 빨간 단추(되돌릴 수 없는 일)는 길게 눌러 확인(2026-12-12 대격변 묶음 1 — 원칙 6 "실수해도 괜찮다"): 마우스·손가락·Space·Enter 를 0.8초 누르고 있으면 실행.
+  //  짧게 누르면 "꾹 눌러 주세요" 한 줄만. 화면 코드가 부르는 click()(사람이 누른 것이 아님 — 시험·자동 처리)은 바로 실행.
+  // 안내 글은 처음부터 보인다(누르는 법을 미리 알고 · 글이 늦게 생겨 단추가 밀리지 않게). 짧게 누르면 글이 한 번 강조된다.
+  if(okLabel){const hint=el('p','mk-hold-hint',HOLD_HINT);d.append(hint);holdToConfirm(yes,()=>end(true),{onShort:()=>holdNudge(hint)});}
+  else yes.addEventListener('click',()=>end(true));
   d.showModal();no.focus();
  });
+}
+
+// 길게 눌러 확인(위 confirmBox 와 나중 묶음의 지우기 단추가 같이 쓴다). ms 동안 누르고 있으면 run — 단추 안이 왼쪽부터 차오른다(mk-feel.css .mk-hold).
+export const HOLD_HINT='실수를 막으려고 단추를 꾹 누르고 있어야 실행돼요.';
+export function holdNudge(hint){hint.classList.remove('is-nudge');void hint.offsetWidth;hint.classList.add('is-nudge');}
+export function holdToConfirm(button,run,{ms=800,onShort=()=>{}}={}){
+ button.classList.add('mk-hold');button.style.setProperty('--mk-hold-ms',ms+'ms');
+ if(!button.title)button.title='꾹 눌러서 확인';
+ let timer=0,started=0,done=false;
+ // 누르는 동안 창을 떠나면(Alt+Tab·알림 창 — keyup 이 안 온다) 그 자리에서 멈춘다: 손을 뗀 것으로 본다(저절로 실행 안 됨)
+ const view=button.ownerDocument?.defaultView,away=()=>stop();
+ const watch=on=>{const f=on?'addEventListener':'removeEventListener';view?.[f]?.('blur',away);button.ownerDocument?.[f]?.('visibilitychange',away);};
+ const start=()=>{if(done||timer||button.disabled)return;started=Date.now();watch(true);button.classList.add('is-holding');button.style.setProperty('--mk-hold','1');timer=setTimeout(()=>{timer=0;done=true;watch(false);button.classList.remove('is-holding');import('./mk-sound.js').then(m=>m.playSound('tap')).catch(()=>{});run();},ms);};
+ const stop=()=>{if(!timer)return;clearTimeout(timer);timer=0;watch(false);button.classList.remove('is-holding');button.style.setProperty('--mk-hold','0');if(Date.now()-started<ms)onShort();};
+ // 휴대폰 길게 누르기: 글 고르기·메뉴가 끼어들어 누르기가 끊기지 않게
+ button.addEventListener('contextmenu',e=>e.preventDefault());
+ button.addEventListener('pointerdown',e=>{if(e.button===0)start();});
+ for(const t of ['pointerup','pointerleave','pointercancel','blur'])button.addEventListener(t,stop);
+ // 키보드: Space·Enter 를 누르고 있기(한글 조합 중 Enter 는 넘김 — enterKey)
+ button.addEventListener('keydown',e=>{if((e.key===' '||enterKey(e))&&!e.repeat){e.preventDefault();start();}});
+ button.addEventListener('keyup',e=>{if(e.key===' '||enterKey(e)){e.preventDefault();stop();}});
+ // 사람이 누른 click 은 위에서 처리했다. 코드가 부른 click()(isTrusted false)만 바로 실행한다.
+ button.addEventListener('click',e=>{if(!e.isTrusted&&!done){done=true;run();}});
+ return button;
 }
 
 // 글 칸의 Enter 로 바로 실행할 때(봇·송출 둘 다, 2026-11-23 모던 웹 검사 ①): if(enterKey(e)){e.preventDefault();…}

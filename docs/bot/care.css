@@ -26,6 +26,14 @@ dialog.care-dialog::backdrop{background:#0006}
 .care-watch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0;color:var(--muted,#636368);font-size:12.5px}
 .care-watch>span:first-child{margin-right:2px;font-weight:600}
 .care-chip{display:inline-flex;padding:2px 10px;border-radius:999px;background:var(--soft,#efeff2);color:var(--ink,#1d1d1f);font-size:12.5px;font-weight:600;white-space:nowrap}
+/* 오늘 카드 키우기(2026-12-12 대격변 묶음 3 — today-card.js): 큰 숫자 칸 2개씩 · 판 바탕(--soft) · 그림자·테두리 없이 여백으로 묶음 */
+.care-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.care-tile{display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px 14px;border-radius:14px;background:var(--soft,#efeff2)}
+.care-tile>span{color:var(--muted,#636368);font-size:13px;font-weight:600}
+.care-tile>b{font-size:24px;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink,#1d1d1f);overflow-wrap:anywhere}
+.care-tile>b small{margin-left:3px;font-size:14px;font-weight:700;color:var(--muted,#636368)}
+.care-tile[data-tile=time]{grid-column:1/-1}
+.care-tiles:has(.care-tile:nth-child(2):last-child) .care-tile[data-tile=time],.care-tiles:has(.care-tile:nth-child(4):last-child) .care-tile[data-tile=time]{grid-column:auto}
 /* 스푼 연결 권하기: 두 단계(기록이 없을 때) */
 .care-steps{margin:0 0 4px;padding:0;list-style:none;counter-reset:care}
 .care-steps li{counter-increment:care;position:relative;display:flex;flex-direction:column;gap:2px;padding:10px 12px 10px 46px;border:1px solid var(--line,#dedee3);border-radius:12px;margin-top:8px}

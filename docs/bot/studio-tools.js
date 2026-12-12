@@ -31,7 +31,7 @@ export function notShotText(reason,lightText=''){
 //  가벼움은 지금 찍기·시험 박제가 된다(2026-11-17 최종 검토 — 결정). 초경량은 찍을 시청 화면이 없어 박제 창의 두 단추를 막고 까닭 한 줄을 보인다.
 //  글은 본체가 준 것(PC_MODE_COPY.capture — window.junStudioMode.copy()): light = 스위치에 마우스를 올리면 · ultra = 스위치 · 막힌 까닭 · 못 찍었을 때.
 // 송출 혼자서 하는 캐치마인드(먼치킨과 연결되지 않았을 때): 보상이 없다.
-export const LOCAL_REWARD_TEXT='보상은 DJ가 직접 챙겨 주세요(먼치킨 봇과 연결되지 않았어요)';
+export const LOCAL_REWARD_TEXT='보상은 DJ가 직접 챙겨 주세요(먼치킨 BOT과 연결되지 않았어요)';
 const BOT_NOTE='그림은 방송 배경으로 올라가요(PC 프로그램으로 방송 중일 때). 맨 먼저 정답을 채팅에 쓴 청취자가 보상을 받고, 10초 뒤 원래 배경으로 돌아와요. 시작하면 이 창은 닫히고 진행 상태는 버튼에 표시돼요. 이 창이 열려 있는 동안은 시청 화면이 가려져요. 채팅은 이 창의 채팅 칸에서 함께 보여요(정답이 들어간 채팅은 초록색).';
 const LOCAL_NOTE='그림은 방송 배경으로 올라가요(PC 프로그램으로 방송 중일 때). 맨 먼저 정답을 채팅에 쓴 청취자를 이 창과 버튼에 보여 주고, 10초 뒤 원래 배경으로 돌아와요. 채팅에 안내 글은 쓰지 않으니 시작·정답자는 DJ가 말로 알려 주세요. "준비만 하기"는 DJ가 채팅에 !캐치마인드 를 쓰면 시작돼요(이 창의 채팅 칸에서 보내도 돼요).';
 // GET /api/bot/catchmind 답 → 송출 혼자 하는 판인가(mode:'local'). 통합판·봇 연결은 mode 가 없거나 'bot'.
@@ -50,13 +50,15 @@ const TOOL_ICONS={
  board:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg>',
  catch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16Z"/><path d="M14 7l3 3"/></svg>',
  capture:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>'};
+// 위쪽 도구 단추에 마우스를 올리면 뜻 한 줄(사용성 점검 38 — "자동 박제"·"캐치마인드"가 무엇인지 몰라 손을 못 댔다)
+export const TOOL_TIPS=Object.freeze({capture:'박제 = 지금 방송 화면을 사진으로 남겨요',auto:'자동 박제 = 큰 후원 순간을 저절로 사진으로 남겨요. 누르면 끄고 켜요(꺼도 박제 창의 "지금 찍기"는 돼요)',catch:'캐치마인드 = DJ가 그린 그림을 청취자가 채팅으로 맞히는 게임'});
 function toolLabel(b,ico,text){b.textContent='';const i=node('span','tool-ico');i.setAttribute('aria-hidden','true');i.innerHTML=TOOL_ICONS[ico];b.append(i,String(text));}
 export function setupStudioTools({getState=()=>null}={}){
  const toolbar=document.querySelector('.chat-toolbar');if(!toolbar)return;
  const separate=()=>programOf(getState())==='studio';
  const tray=node('div','tools-tray');toolbar.after(tray);
- const catchButton=button('캐치마인드',()=>openCatch());toolLabel(catchButton,'catch','캐치마인드');catchButton.classList.add('tools-catch');
- const captureButton=button('박제',()=>openCapture());toolLabel(captureButton,'capture','박제');captureButton.classList.add('tools-capture');
+ const catchButton=button('캐치마인드',()=>openCatch());toolLabel(catchButton,'catch','캐치마인드');catchButton.classList.add('tools-catch');catchButton.title=TOOL_TIPS.catch;
+ const captureButton=button('박제',()=>openCapture());toolLabel(captureButton,'capture','박제');captureButton.classList.add('tools-capture');captureButton.title=TOOL_TIPS.capture;
  // 송출 프로그램(2026-11-20 화이트 갤러리): 박제 단추는 새로 찍힌 장면 수를 딱지로, 자동 박제는 스위치 모양(켜짐 · 꺼짐 · 쉼) — 하는 일·값은 그대로. 통합판은 예전 글 그대로.
  const wg=()=>document.body.dataset.program==='studio';
  // 방송 상황판: 방송하면서 볼 화면(지금 챙길 것·청취자·하트·후원)을 따로 띄운다.
@@ -67,7 +69,7 @@ export function setupStudioTools({getState=()=>null}={}){
  // 자동 박제 켜고 끄기(2026-10-09 사용자 "자동박제 켜고 끄는 기능 — 콘텐츠 할 땐 끄고 할 거야"): 박제 단추 바로 옆에서 한 번에.
  // 박제 창의 "후원이 오면 자동으로 찍기"와 같은 설정(effect-capture.json enabled)이고 서로 맞춘다. 꺼도 "지금 찍기"·"시험 이펙트로 박제해 보기"는 된다.
  const autoButton=button('자동 박제',()=>void toggleAuto(),'small secondary capture-auto');autoButton.disabled=true;autoButton.setAttribute('aria-pressed','false');
- autoButton.title='후원이 오면 시청 화면을 자동으로 찍어요. 누르면 끄고 켜요(꺼도 박제 창의 "지금 찍기"·"시험 이펙트로 박제해 보기"는 돼요).';
+ autoButton.title=TOOL_TIPS.auto;
  tray.append(boardButton,catchButton,captureButton,autoButton);
 
  // ---------- 캐치마인드 ----------
@@ -169,7 +171,7 @@ export function setupStudioTools({getState=()=>null}={}){
   autoOn=on===true;const shown=autoOn&&!lightMode;autoButton.disabled=lightMode;
   if(wg()){const word=lightMode?'쉼':shown?'켜짐':'꺼짐';if(autoButton.dataset.wgState!==word||!autoButton.querySelector('em')){autoButton.textContent='';const em=node('em','',word);autoButton.append(node('span','','자동 박제'),node('i'),em);autoButton.dataset.wgState=word;}autoButton.classList.add('wg-sw');autoButton.setAttribute('role','switch');autoButton.setAttribute('aria-checked',String(shown));}
   else autoButton.textContent=shown?'자동 박제 켜짐':'자동 박제 꺼짐';
-  autoButton.title=lightMode?captureText(viewerClosed?'ultra':'light'):'';
+  autoButton.title=lightMode?captureText(viewerClosed?'ultra':'light'):TOOL_TIPS.auto;
   autoButton.setAttribute('aria-pressed',String(shown));autoButton.dataset.on=shown?'1':'0';
   if(wg())autoButton.removeAttribute('aria-pressed'); // 스위치(role=switch)는 aria-checked 로만 말한다
   if(cap.enabled&&document.activeElement!==cap.enabled)cap.enabled.checked=autoOn;

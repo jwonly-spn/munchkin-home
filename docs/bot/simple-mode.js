@@ -40,11 +40,13 @@ export function installSimpleMode({toast=()=>{},doc=globalThis.document,win=glob
  const paintButton=()=>{
   const menu=doc.getElementById('more-menu');if(!menu)return;
   if(!button){button=doc.createElement('button');button.type='button';button.id='simple-toggle';button.onclick=()=>set(!simpleOn());const theme=doc.getElementById('theme-toggle');if(theme&&theme.parentNode===menu)menu.insertBefore(button,theme);else menu.append(button);}
-  button.hidden=!simpleAvailable();button.textContent=simpleOn()?SIMPLE_TEXT.turnOff:SIMPLE_TEXT.turnOn;button.title=simpleText().title;button.setAttribute('aria-pressed',String(simpleOn()));
+  // 같은 값이면 다시 쓰지 않는다(묶음 9 — 상태를 받을 때마다 같은 글·표시를 다시 써서 ⋯ 메뉴가 1초마다 다시 정리되던 것)
+  const hide=!simpleAvailable(),text=simpleOn()?SIMPLE_TEXT.turnOff:SIMPLE_TEXT.turnOn,title=simpleText().title,pressed=String(simpleOn());
+  if(button.hidden!==hide)button.hidden=hide;if(button.textContent!==text)button.textContent=text;if(button.title!==title)button.title=title;if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
  };
  const paint=()=>{
   const v=simpleAvailable()?(simpleOn()?'on':'off'):'';
-  if(v)doc.body.dataset.simple=v;else delete doc.body.dataset.simple;
+  if(v){if(doc.body.dataset.simple!==v)doc.body.dataset.simple=v;}else if('simple' in doc.body.dataset)delete doc.body.dataset.simple;
   paintButton();
   if(v!==last){last=v;win.dispatchEvent(new CustomEvent('jun-simple',{detail:{on:v==='on'}}));}
  };

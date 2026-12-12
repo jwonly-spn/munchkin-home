@@ -4,6 +4,7 @@
 // render(ctx)는 방송 관리 페이지, boardWidget(el,data,ctx)는 방송 상황판의 신청곡 칸. ctx = {root,api,escape,num,head,toast,isCurrent,navigate,openListenerCard}
 // 색은 프로그램 색(var(--…))만 쓴다(어두운 화면도 그대로). 목록은 화면이 보일 때만 3초마다 새로 읽는다.
 // 켜기·끄기는 화면 머리줄의 스위치 하나("신청곡 쓰기"). [다음 곡]을 누르면 곡 이름을 알리고 [되돌리기]를 함께 보여 준다.
+import {savedText} from './where-saved.js';
 import {morph,switchHtml as headSwitchHtml,paintSwitch,dockSwitch,restNote,RESUME_HTML,bindResume} from './board-kit.js';
 import {foldHtml,wireCalm} from './calm-ui.js';
 import {headTip} from './games-ui.js';
@@ -44,6 +45,9 @@ export function nextToast(next,{api,toast,done}={}){
  toast(next.text,next.undo?{label:'되돌리기',run:async()=>{try{const r=await api('f/songs/'+next.undo.path,next.undo.body);toast(r?.message||'되돌렸어요.');}catch(e){toast(e.message);}try{await done?.();}catch{}}}:undefined);
 }
 
+// 휴대폰 먼치킨(웹 봇 — html[data-web]): 서버에서 도는 봇이라 PC 소리로 노래를 틀 수 없다 → 유튜브 자동 재생 칸·안내를 그리지 않는다
+//  (2026-12-12 지원 님 "자동 신청곡 같은거 웹봇에서 쓰는 의미가 없잖아" · 엔진도 웹에선 꺼진 것으로 본다 — songs.mjs cfg · 저장된 설정 값은 그대로)
+export const onWeb=()=>typeof document!=='undefined'&&document.documentElement?.hasAttribute?.('data-web')===true;
 // ── 유튜브 자동 재생 화면 조각 ──
 const mmss=v=>{const t=Math.max(0,Math.floor(Number(v)||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
 // 작은 선 그림(이모지·바깥 그림 없이): 경고 세모 · 멈춤 · 다시 틀기
@@ -124,6 +128,10 @@ export function createYtQueue(call){
 // 다시 그린 뒤 눌러 둔 칸에 초점을 돌려주기 위한 선택자(없으면 '')
 export function ytFocusSelector(el){
  const d=el?.dataset||{},q=v=>String(v).replace(/["\\]/g,'\\$&');
+ // 신청곡 줄(2026-12-12 대격변 묶음 3 신청곡 줄): ↑↓ 단추나 줄을 누른 채 순서가 바뀌어도 같은 곡에 초점이 남게
+ const row=el?.closest?.('li[data-id][draggable]'),rid=row?.dataset?.id;
+ if(rid&&'sgMove' in d)return `li[data-id="${q(rid)}"] [data-sg-move="${q(d.sgMove)}"]:not(:disabled), li[data-id="${q(rid)}"]`;
+ if(rid&&el===row)return `li[data-id="${q(rid)}"]`;
  if('ytVolume' in d)return '[data-yt-volume]';if('ytPause' in d)return '[data-yt-pause]';if('ytShow' in d)return '[data-yt-show]';if('ytOther' in d)return `[data-yt-other="${q(d.ytOther)}"]`;if('sgYtauto' in d)return '[data-sg-ytauto]';
  return '';
 }
@@ -147,7 +155,7 @@ export function liveHtml(s,{escape:e=esc0,armed=null,historyOpen=false,fresh=new
   :`<p class="sg-sub">${w.length?(cfg.announceNext===false?'[다음 곡]을 누르면 대기 1번 곡이 지금 곡이 돼요.':'[다음 곡]을 누르면 대기 1번 곡이 지금 곡이 되고, 채팅에도 알려요.'):'지금 곡이 없어요.'}</p>`;
  const rows=w.map(x=>{
   const arm=armed===x.id;
-  return `<li data-id="${e(x.id)}" draggable="true" class="${fresh.has(x.id)?'in':''}"><span class="sg-no" title="끌어서 순서 바꾸기">${x.pos}</span>
+  return `<li data-id="${e(x.id)}" draggable="true" tabindex="0" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-label="${x.pos}번 ${e(songLabel(x))} — Alt+↑↓로 순서 바꾸기" class="${fresh.has(x.id)?'in':''}"><span class="sg-no" title="끌어서 순서 바꾸기"><i class="sg-grip" aria-hidden="true"></i>${x.pos}</span>
    <div><div class="sg-title">${e(songLabel(x))}</div><div class="sg-who">${x.dj?'<span>DJ가 넣은 곡</span>':nameHtml(x,e)}<span>${e(agoText(x.at,s.at))}</span>${boostPill(x,e)}</div>${ytOn?ytRowHtml(x,{escape:e}):''}</div>
    <div class="sg-btns">${ytOn?ytOtherBtn(x,{escape:e}):''}<span class="sg-moves"><button type="button" class="sg-btn sm arrow quiet" data-sg-move="-1" aria-label="${x.pos}번 곡 위로" ${x.pos===1?'disabled':''}>↑</button><button type="button" class="sg-btn sm arrow quiet" data-sg-move="1" aria-label="${x.pos}번 곡 아래로" ${x.pos===w.length?'disabled':''}>↓</button></span>
    <button type="button" class="sg-btn sm" data-sg-status="done">틀었음</button><button type="button" class="sg-btn sm" data-sg-status="skipped">건너뜀</button><button type="button" class="sg-btn sm${arm?' armed':' quiet'}" data-sg-status="removed">${arm?'한 번 더 누르면 지워요':'지우기'}</button></div></li>`;
@@ -158,16 +166,16 @@ export function liveHtml(s,{escape:e=esc0,armed=null,historyOpen=false,fresh=new
  return `${off}<section class="sg-card"><div class="sg-head"><div><h2 class="sg-h">지금 곡 ${pill}</h2>${now}</div>
    <div class="sg-actions">${toggle}
    <button type="button" class="sg-btn primary" data-sg-next ${w.length||cur?'':'disabled'}>${w.length?'다음 곡 ▶':cur?'지금 곡 끝내기':'다음 곡 ▶'}</button></div></div>
-   ${ytNowHtml(s,{escape:e,canShow})}${on?ytOffHtml(s):''}${rest?`<p class="sg-note jf-rest"><span>${e(rest.text)} 봇이 켜지면 채팅으로 신청을 받아요.</span>${rest.resume?RESUME_HTML:''}</p>`:''}${notes.map(t=>`<p class="sg-note">${e(t)}</p>`).join('')}</section>
+   ${onWeb()?'':ytNowHtml(s,{escape:e,canShow})+(on?ytOffHtml(s):'')}${rest?`<p class="sg-note jf-rest"><span>${e(rest.text)} 봇이 켜지면 채팅으로 신청을 받아요.</span>${rest.resume?RESUME_HTML:''}</p>`:''}${notes.map(t=>`<p class="sg-note">${e(t)}</p>`).join('')}</section>
   <section class="sg-card"><h2 class="sg-h">기다리는 곡 <span class="sg-count">${w.length}곡</span><button type="button" class="sg-later" data-sg-later hidden>순서가 바뀌었어요 · 눌러서 새로 보기</button></h2>
-   ${w.length?`<ol class="sg-list" data-sg-list>${rows}</ol><p class="calm-note">끌어서 순서를 바꾸거나 ↑↓를 눌러요. 지우거나 건너뛴 곡의 앞당기기 포인트는 설정대로 돌려줘요.</p>`:`<p class="sg-empty">아직 기다리는 곡이 없어요. 청취자가 <b>${e(cfg.cmd||'!신청곡')} 가수-제목</b>으로 신청해요.</p>`}</section>
+   ${w.length?`<ol class="sg-list" data-sg-list>${rows}</ol><p class="calm-note">끌어서 순서를 바꾸거나 ↑↓를 눌러요(곡을 고르고 Alt+↑↓ 도 돼요). [다음 곡]은 맨 위 곡부터 틀어요. 지우거나 건너뛴 곡의 앞당기기 포인트는 설정대로 돌려줘요.</p>`:`<p class="sg-empty">아직 기다리는 곡이 없어요. 청취자가 <b>${e(cfg.cmd||'!신청곡')} 가수-제목</b>으로 신청해요.</p>`}</section>
   ${histHtml}`;
 }
 export function commandsHtml(c,{escape:e=esc0}={}){
  const code=v=>`<code>${e(v)}</code>`;
  return `<div class="sg-cmds cg-cmds"><ul>
-  <li>${code(c.cmd+' 가수-제목')} 곡을 신청해요(제목만 써도 돼요)</li>
-  ${c.ytAuto?`<li>${code(c.cmd+' 유튜브 링크')} 그 영상을 그대로 틀어요(유튜브 자동 재생을 켰을 때)</li>`:''}
+  <li>${code(c.cmd+' 가수-제목')} 곡을 신청해요(제목만 써도 돼요) · ${Number(c.perPerson)>0?`한 사람이 한 번에 ${e(String(c.perPerson))}곡까지 기다려요`:'한 사람이 기다리는 곡 수는 제한이 없어요'}</li>
+  ${c.ytAuto&&!onWeb()?`<li>${code(c.cmd+' 유튜브 링크')} 그 영상을 그대로 틀어요(유튜브 자동 재생을 켰을 때)</li>`:''}
   <li>${code(c.cmd)} 내 순서를 봐요 · ${code(c.listCmd)} 기다리는 곡을 봐요</li>
   <li>${code(c.cancelCmd)} 내 신청곡을 취소해요</li>
   ${c.boostPrice>0?`<li>${code(c.boostCmd)} ${e(n0(c.boostPrice))}포인트로 내 곡을 앞당겨요(먼저 앞당긴 곡이 먼저)</li>`:''}
@@ -179,22 +187,26 @@ export const SWITCH_HINT='끄면 봇이 신청곡 명령어에 답하지 않아�
 export const switchHtml=on=>headSwitchHtml('신청곡 쓰기',on,{attrs:'data-sg-switch',hint:SWITCH_HINT});
 export function moreHtml(c,{escape:e=esc0}={}){
  const field=(key,label,help,min,max)=>`<label class="sg-field"><span>${label}</span><input type="number" data-sg-set="${key}" min="${min}" max="${max}" step="1" value="${e(c[key])}"><small>${help}</small></label>`;
+ // 한 사람이 한 번에 기다릴 수 있는 곡 수: 1~10곡 + 제한 없음(0)
+ const perSel=()=>{const v=Number(c.perPerson);const opts=[1,2,3,4,5,6,7,8,9,10,0].map(n=>`<option value="${n}"${n===v?' selected':''}>${n?n+'곡':'제한 없음'}</option>`).join('');return `<label class="sg-field"><span>한 사람이 한 번에 기다릴 수 있는 곡</span><select data-sg-set="perPerson" data-sg-num>${opts}</select><small>처음엔 1곡이에요. 넘치면 봇이 "곡이 나온 뒤에 또 신청해 주세요"라고 알려요.</small></label>`;};
  const check=(key,label)=>`<label class="sg-check"><input type="checkbox" data-sg-set="${key}" ${c[key]?'checked':''}> ${label}</label>`;
  const hint=t=>`<small class="sg-hint">${t}</small>`;
- return foldHtml('⚙ 신청곡 설정',`<section class="sg-set"><h3 class="sg-set-h">유튜브 자동 재생</h3>
+ return foldHtml('⚙ 신청곡 설정',`<section class="sg-set"><h3 class="sg-set-h">신청 받기</h3>
+   <div class="sg-fields">${perSel()}${field('maxQueue','대기열에 둘 수 있는 곡','이만큼 차면 새 신청을 받지 않아요.',1,150)}</div></section>
+  ${onWeb()?'':`<section class="sg-set"><h3 class="sg-set-h">유튜브 자동 재생</h3>
    ${check('ytAuto','유튜브에서 찾아 저절로 틀기')}${hint('봇이 신청곡을 유튜브에서 찾아 차례대로 틀어요.')}<p class="sg-note" data-sg-ytinfo hidden>소리는 PC 스피커로 나가요.<br>PC 소리를 방송에 넣는 DJ만 방송에 들려요(유튜브 광고도 같이 나갈 수 있어요).</p>
    ${check('ytLevel','곡마다 소리 크기 맞추기')}${hint('방송 첫 곡 소리 크기에 맞춰 곡마다 볼륨을 올리고 내려요.')}
-   <div class="sg-fields one">${field('ytMaxMin','한 곡 최대 길이(분)','이보다 긴 영상은 고르지 않아요. 3~30분.',3,30)}</div></section>
-  <section class="sg-set"><h3 class="sg-set-h">앞당기기 · 대기열</h3><p class="calm-note">앞당기기는 청취자가 포인트(게임·이벤트 보상으로 모이고, 통장 스푼과 따로)로 자기 신청곡을 앞으로 옮기는 기능이에요. 포인트는 앞당길 때 빠지고, 그 곡을 틀기 전에 지우거나 취소하면 돌려줘요.</p>
-   <div class="sg-fields">${field('boostPrice','앞당기기 포인트','0이면 앞당기기를 쓰지 않아요.',0,100000)}${field('perPerson','한 사람이 기다릴 수 있는 곡','보통 1곡이에요.',1,10)}${field('maxQueue','대기열에 둘 수 있는 곡','이만큼 차면 새 신청을 받지 않아요.',1,150)}</div></section>
+   <div class="sg-fields one">${field('ytMaxMin','한 곡 최대 길이(분)','이보다 긴 영상은 고르지 않아요. 3~30분.',3,30)}</div></section>`}
+  <section class="sg-set"><h3 class="sg-set-h">앞당기기</h3><p class="calm-note">앞당기기는 청취자가 포인트(게임·이벤트 보상으로 모이고, 통장 스푼과 따로)로 자기 신청곡을 앞으로 옮기는 기능이에요. 포인트는 앞당길 때 빠지고, 그 곡을 틀기 전에 지우거나 취소하면 돌려줘요.</p>
+   <div class="sg-fields">${field('boostPrice','앞당기기 포인트','0이면 앞당기기를 쓰지 않아요.',0,100000)}</div></section>
   <details class="sg-more calm-fold plain"><summary>더 자세히 (돌려주기 · 알림 · 이어 가기 · 명령어 이름 · 모두 비우기)</summary><div class="calm-fold-body">
    ${check('refundOnRemove','틀기 전에 지우거나 취소하면 앞당기기 포인트 돌려주기')}${check('announceNext','[다음 곡]을 누르면 채팅에 알리기')}${check('carryOver','방송이 끝나도 기다리던 곡을 다음 방송에 이어 가기')}
    <div class="sg-fields">${COMMAND_FIELDS.map(([k,l])=>`<label class="sg-field"><span>${l} 명령어</span><input type="text" data-sg-set="${k}" value="${e(c[k])}" maxlength="30"></label>`).join('')}</div>
    <div class="sg-save"><button type="button" class="sg-btn" data-sg-clear>기다리는 곡 모두 비우기</button><small class="sg-sub">앞당기기 포인트는 돌려줘요.</small></div>
   </div></details>
-  <div class="sg-save"><button type="button" class="sg-btn primary" data-sg-save>저장</button></div>`,{key:'songs-settings',sub:'유튜브 자동 재생 · 앞당기기 · 한 사람 곡 수 · 대기열 · 명령어'})
+  <div class="sg-save"><button type="button" class="sg-btn primary" data-sg-save>저장</button></div>`,{key:'songs-settings',sub:onWeb()?'한 사람 곡 수 · 대기열 · 앞당기기 · 명령어':'한 사람 곡 수 · 대기열 · 유튜브 자동 재생 · 앞당기기 · 명령어'})
   +foldHtml('청취자가 쓰는 명령어',commandsHtml(c,{escape:e}),{key:'songs-cmds',plain:true})
-  +'<p class="calm-note">신청곡 기록은 이 PC에만 둬요. 기다리던 곡은 방송이 끝나면 비우고(이어 가기를 켜면 다음 방송까지, 길어도 30일), 끝난 곡은 7일 뒤 지워요.</p>';
+  +'<p class="calm-note">'+savedText('신청곡 기록은 이 PC에만 둬요.')+' 기다리던 곡은 방송이 끝나면 비우고(이어 가기를 켜면 다음 방송까지, 길어도 30일), 끝난 곡은 7일 뒤 지워요.</p>';
 }
 // 설정 저장 값: 그릴 때 읽어 둔 저장값(stored)에 화면에서 고친 칸을 덮는다(화면에 없는 칸 — 켜짐 등 — 을 잃지 않게)
 export function settingsValue(stored,inputs){
@@ -215,12 +227,14 @@ export function widgetHtml(d,{escape:e=esc0,runLine=null}={}){
 
 // 화이트 갤러리 목록 보기의 신청곡 칸(2026-11-19 작업 6 — 봇 프로그램 상황판의 [목록 ›], ctx.list): 제목 "신청곡 n" · ● 신청 받는 중 + [마감](또는 ○ 신청 마감 + [다시 받기])
 //  · [전체 보기](신청곡 화면) / 지금 곡 · 다음 곡 + [다음 곡]. 자료·엔진 길은 위 한 줄 칸·신청곡 화면과 같다(f/songs/next · f/songs/open). 모양은 board.css 봇 범위.
+// 상황판 목록 칸의 ↑↓(2026-12-12 대격변 묶음 3 신청곡 줄): 다음 곡 몇 개의 순서를 상황판에서도 바꾼다(엔진 f/songs/move — 신청곡 화면의 ↑↓ 와 같은 길)
+const moveBtns=(x,i,total,e)=>`<span class="sg-l-mv"><button type="button" class="jb-ghost jb-sm" data-sg-mv="-1" data-id="${e(x.id)}" aria-label="${i+1}번 곡 위로" ${i===0?'disabled':''}>↑</button><button type="button" class="jb-ghost jb-sm" data-sg-mv="1" data-id="${e(x.id)}" aria-label="${i+1}번 곡 아래로" ${i+1>=total?'disabled':''}>↓</button></span>`;
 export function listWidgetHtml(d,{escape:e=esc0}={}){
  if(!d||d.error||!d.active)return '';
  const open=d.open!==false,next=(d.next||[])[0],n=Number(d.waiting)||0;
  const who=x=>x?.nickname?`<i>${e(x.nickname)}</i>`:'',btn=`<button type="button" class="jb-chk sg-l-next" aria-pressed="false" data-sg-next><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 5 9 7-9 7V5Zm12 0v14"/></svg>${n?'다음 곡':'지금 곡 끝내기'}</button>`;
  const rows=(d.playing?`<li><span class="sg-l-tag">지금</span><span class="sg-l-say"><b>${e(songLabel(d.playing))}</b>${who(d.playing)}</span>${next?'':btn}</li>`:'')
-  +(next?`<li><span class="sg-l-tag">다음</span><span class="sg-l-say"><b>${next.boosted?'⏫ ':''}${e(songLabel(next))}</b>${who(next)}</span>${btn}</li>`:'');
+  +(d.next||[]).slice(0,3).map((x,i,all)=>`<li data-sg-row="${e(x.id)}"><span class="sg-l-tag">${i?i+1:'다음'}</span><span class="sg-l-say"><b>${x.boosted?'⏫ ':''}${e(songLabel(x))}</b>${who(x)}</span>${i?'':btn}${moveBtns(x,i,n||all.length,e)}</li>`).join('');
  return `<div class="sg-l"><div class="jb-sec-head wg-h"><h2>신청곡${n?` <span class="jb-count">${e(n0(n))}</span>`:''}</h2><span class="sg-l-state" data-open="${open}"><i aria-hidden="true"></i>${open?'신청 받는 중':'신청 마감'}</span>`
   +`<button type="button" class="jb-ghost jb-sm" data-sg-open="${open?'false':'true'}">${open?'마감':'다시 받기'}</button><button type="button" class="jb-link" data-sg-all>전체 보기</button></div><ul class="sg-l-rows">${rows}</ul></div>`;
 }
@@ -272,7 +286,12 @@ body[data-theme=on] .sg-btn:not(.primary):not(.armed):not(.quiet){background:var
 .sg-list{list-style:none;margin:12px 0 0;padding:0;display:grid}
 .sg-list>li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
 .sg-list>li:last-child{border-bottom:0}
-.sg-no{min-width:2.2em;text-align:center;font-size:18px;font-weight:800;color:var(--muted);cursor:grab;user-select:none}
+.sg-no{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:2.2em;text-align:center;font-size:18px;font-weight:800;color:var(--muted);cursor:grab;user-select:none}
+.sg-grip{flex:none;width:8px;height:14px;background:radial-gradient(circle,currentColor 1.2px,transparent 1.5px) 0 0/4px 4.7px;opacity:.55}
+.sg-list>li[draggable]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:10px}
+.sg-list>li[draggable]:focus-within{background:var(--acc-soft,var(--blue-soft));box-shadow:inset 3px 0 0 var(--accent-fill,var(--accent));border-radius:10px}
+.sg-list>li[draggable]:focus-within .sg-no{color:var(--acc-ink,var(--accent))}
+.sg-l-mv{display:inline-flex;gap:2px;margin-left:4px}.sg-l-mv button{min-width:32px;padding:0}
 .sg-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .sg-list>li.sg-drag{opacity:.45}.sg-list>li.sg-before{box-shadow:inset 0 3px 0 var(--accent)}.sg-list>li.sg-after{box-shadow:inset 0 -3px 0 var(--accent)}
 .sg-list>li.in{animation:sg-in .35s ease-out}@keyframes sg-in{from{opacity:0;transform:translateY(-6px)}}
@@ -286,7 +305,7 @@ body[data-theme=on] .sg-btn:not(.primary):not(.armed):not(.quiet){background:var
 .sg [data-sg-more]>.calm-note{margin:0 4px}
 .sg-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:14px}
 .sg-field{display:grid;gap:6px;align-content:start}.sg-field>span{font-weight:700;font-size:15px;color:var(--ink)}.sg-field small{color:var(--muted);font-size:14px}
-.sg .sg-field input:not([type=checkbox]){font-size:16px;min-height:44px}
+.sg .sg-field input:not([type=checkbox]),.sg .sg-field select{font-size:16px;min-height:44px}
 .sg-check{display:flex;align-items:center;gap:10px;font-size:15px;min-height:40px;margin-top:8px;color:var(--ink)}.sg-check input{width:20px;height:20px}
 .sg-save{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
 .sg-w-sub{flex:1 1 60px;min-width:0;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sg-w-btn{margin-left:auto}
@@ -429,6 +448,14 @@ export async function render(ctx){
  live.addEventListener('toggle',ev=>{if(ev.target.matches?.('[data-sg-history]'))historyOpen=ev.target.open;},true);
  live.addEventListener('pointermove',ev=>{const over=!!ev.target.closest?.('[data-sg-list]');if(hoverList&&!over&&later&&!dragId)paint(later,{force:true});hoverList=over;});
  live.addEventListener('pointerleave',()=>{hoverList=false;if(later&&!dragId)paint(later,{force:true});});
+ // 키보드로 순서 바꾸기(2026-12-12 대격변 묶음 3 — 끌기만으로 하지 않게): 기다리는 곡 줄(또는 그 안 단추)에 초점을 두고 Alt+↑ / Alt+↓
+ live.addEventListener('keydown',ev=>{
+  if(!ev.altKey||ev.ctrlKey||ev.metaKey||ev.isComposing||(ev.key!=='ArrowUp'&&ev.key!=='ArrowDown'))return;
+  const li=ev.target.closest?.('[data-sg-list] li[data-id][draggable]');if(!li||ev.target.matches?.('input,textarea,select'))return;
+  ev.preventDefault();
+  if(ev.target!==li)li.focus?.({preventScroll:true});
+  void act('move',{id:li.dataset.id,dir:ev.key==='ArrowUp'?-1:1});
+ });
  // 끌어서 순서 바꾸기
  const marks=()=>live.querySelectorAll('.sg-before,.sg-after').forEach(li=>li.classList.remove('sg-before','sg-after'));
  live.addEventListener('dragstart',ev=>{const li=ev.target.closest?.('li[data-id][draggable]');if(!li)return;dragId=li.dataset.id;li.classList.add('sg-drag');try{ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',dragId);}catch{}});
@@ -450,7 +477,7 @@ export async function render(ctx){
    clearArmed=0;t.textContent='기다리는 곡 모두 비우기';t.classList.remove('armed');return void act('clear',{confirm:true});
   }
   if(!t.matches('[data-sg-save]'))return;
-  const inputs=[...more.querySelectorAll('[data-sg-set]')].map(i=>({key:i.dataset.sgSet,type:i.type,checked:i.checked,value:i.value}));
+  const inputs=[...more.querySelectorAll('[data-sg-set]')].map(i=>({key:i.dataset.sgSet,type:'sgNum' in i.dataset?'number':i.type,checked:i.checked,value:i.value}));
   t.disabled=true;
   try{
    // 그릴 때 읽은 판 번호로 저장한다. 그때 읽지 못했으면 지금 읽는다.
@@ -482,6 +509,11 @@ export function boardWidget(el,data,ctx={}){
   finally{t.disabled=false;}
  };
  if(all)all.onclick=()=>void ctx.navigate?.('songs');
+ for(const mv of el.querySelectorAll?.('[data-sg-mv]')||[])mv.onclick=async()=>{
+  if(!ctx.api||mv.disabled)return;mv.disabled=true;
+  try{const r=await ctx.api('f/songs/move',{id:mv.dataset.id,dir:Number(mv.dataset.sgMv)});if(r?.message)ctx.toast?.(r.message);ctx.refresh?.();}
+  catch(err){ctx.toast?.(err.message);mv.disabled=false;}
+ };
  const b=el.querySelector?.('[data-sg-next]');
  if(b)b.onclick=async()=>{
   if(!ctx.api||b.disabled)return;b.disabled=true;b.dataset.busy='1';

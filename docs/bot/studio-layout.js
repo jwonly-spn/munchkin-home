@@ -11,7 +11,9 @@ import {setupStudioGames} from './studio-games.js';
 import {setupBotPanel,setupBotAlert,setupQuickStrip} from './studio-bot-panel.js';
 import {setupStudioMode,viewerOff} from './studio-mode.js';
 import {createLcd,paintProtect,paintTail,tailModel,protectTitle} from './studio-lcd.js';
-import {arrangeTools,arrangeStudioMore,toolsReady,addSettingsButton} from './wg-studio-top.js';
+import {mountSignal} from './studio-signal.js';
+import {onKeyAction} from './keymap.js';
+import {arrangeTools,arrangeStudioMore,toolsReady} from './wg-studio-top.js';
 import {soundTabMark,botTabMark,arrangePrep,arrangeNotice} from './wg-studio-left.js';
 import {arrangeViewerBar,arrangePre,arrangeMeters,arrangeChat,chatReady} from './wg-studio-mid.js';
 export const LAYOUT_KEY='jun-studio-layout-v2',OLD_LAYOUT_KEY='jun-studio-layout-v1';
@@ -25,6 +27,16 @@ export function modeView(state,{viewerOff=false,keepChat=false}={}){
  if(viewerOff&&!hidden.includes('viewer'))hidden.push('viewer');
  if(keepChat)hidden=hidden.filter(k=>k!=='chat');
  return {...state,hidden};
+}
+// 봇은 오른쪽 칸 하나로(2026-12-12 UIUX 고침 1 — 지원 님이 고른 시안 A): 송출(rail)에서 봇 칸이 처음 자리(왼쪽 탭 겹친 열 — 방송 설정과 같은 열)에 있으면
+//  그 열에서 빼고 DJ 채팅 칸의 [봇] 탭에 보인다(그릴 배치에만 씌운다 — 저장한 배치는 그대로라 기본 배치·되돌리기도 그대로).
+//  DJ 가 봇 칸을 다른 자리로 옮겼거나 껐거나 따로 띄웠거나, DJ 채팅 칸이 안 보이면 예전 그대로(봇 칸이 그 자리에).
+export const CHAT_BOT_TEXT=Object.freeze({tab:'봇',open:'먼치킨 창에서 전체 열기 ↗',openTitle:'먼치킨 창을 열어 모든 메뉴(콘텐츠 · 인사 · 청취자 · 설정 …)를 크게 써요',pop:'따로 띄우기'});
+export function botRightView(s,{rail=false,chatShown=true}={}){
+ if(!rail||!chatShown||!s||(s.hidden||[]).includes('events')||(s.detached||[]).includes('events'))return s;
+ const at=(s.cols||[]).findIndex(c=>c.stack==='tabs'&&c.panels.includes('settings')&&c.panels.includes('events'));
+ if(at<0)return s;
+ return{...s,cols:s.cols.map((c,i)=>i===at?{...c,panels:c.panels.filter(k=>k!=='events')}:c)};
 }
 // 칸마다 새 열로 뺄 때의 너비·열 안 최소 높이(px)
 export const PANEL_WIDTH=Object.freeze({settings:520,chat:440,events:400,viewer:380});
@@ -119,6 +131,8 @@ const STACK_TAB_NAMES=Object.freeze({bot:'봇',chat:'DJ 채팅',viewer:'시청 �
 // 아이콘 아래 짧은 이름(12px). 전체 이름(TABS 의 이름)은 aria-label·툴팁에 — 5-1 #3 "컴퓨터에 익숙하지 않은 DJ도 바로 알아보게"
 // 시안6 묶음 탭(2026-12-11): 배경 + 방제 → 꾸미기(송출 화이트 갤러리 윗줄)
 export const GROUP_TAB=Object.freeze({label:'꾸미기',full:'꾸미기 — 배경 · 방제',items:Object.freeze([['bg','배경'],['notice','방제']])});
+// 송출 화이트 갤러리 윗줄 탭에서 쓰는 [미리설정]의 이름(2026-12-12 UIUX 고침 3)
+export const CUE_TAB_LABEL='콘텐츠 미리설정';
 export const TAB_SHORT=Object.freeze({prep:'준비',bg:'배경',notice:'방제',play:'편지함',audio:'소리',mgr:'매니저',cue:'미리설정',bot:'봇',chat:'채팅',viewer:'시청'});
 // 탭 아이콘: 1.5px 단색 선 SVG(시안 a5.html 의 기호와 같은 모양) — 이모지는 쓰지 않는다
 const icon=paths=>`<svg class="dock-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
@@ -461,6 +475,10 @@ function build(){
  const modeSlot=node('div','vm-mode');
  // 맨 위 줄 가운데 상태 표시창(LCD)은 모드 고르기보다 먼저 만든다 — 방송 지키기 칸(PC 가 꽉 찬 동안 "소리 먼저 지켜요", 2026-11-17 P2)을 모드 화면이 그 안에 칠한다(onProtect).
  const lcd=createLcd(document,{wg:separate});
+ // 연결 신호등(2026-12-12 대격변 묶음 6 — studio-signal.js): 송출 프로그램만, 상태 표시창 끝 칸에 점 네 개(스푼·송출·인터넷·봇)
+ // 설명 창이 열리면 시청 화면(본체가 얹는 화면 — 페이지 위에 그려진다)과 겹칠 때 내린다(⋯ 메뉴와 같은 길 — 아래 cover.menus)
+ const signal=separate?mountSignal(lcd):null;
+ if(signal)new MutationObserver(()=>schedule()).observe(signal.pop,{attributes:true,attributeFilter:['hidden']});
  // 등 옆 꼬리(송출 화이트 갤러리 — studio-lcd.js tailModel): 띠(live-alerts.js)가 알려 주는 같은 view + 방송 지키기. 꼬리가 붙으면 맨 위 줄에 has-tail(좁은 창에서 덜 급한 도구를 ⋯ 로).
  let tailView=window.junAlertView||null,tailProtect=null;
  const paintTailNow=()=>{const t=tailModel(tailView,tailProtect),row=t&&t.kind!=='protect'?tailView?.rows?.[0]:null;paintTail(lcd,t,t?.kind==='protect'?protectTitle(tailProtect?.percent):row?[row.title,row.body].filter(Boolean).join(' — '):'');top.classList.toggle('has-tail',Boolean(t));};
@@ -513,6 +531,8 @@ function build(){
    pages.get(key).page.prepend(row);
   }
  }
+ // 설정 입구 정리(2026-12-12 UIUX 고침 3): 송출 윗줄 탭 [미리설정]은 무엇의 설정인지 보이게 전체 이름 "콘텐츠 미리설정"(위 ⋯ 의 설정과 헷갈리지 않게 — 하는 일은 그대로)
+ if(rail&&pages.has('cue'))pages.get('cue').button.querySelector('.dock-tab-label').textContent=CUE_TAB_LABEL;
  // 탭으로 겹친 열(A5 왼쪽 열)에서 방송 설정 말고 다른 칸을 고르는 탭 — 그 칸이 같은 열에 있을 때만 보인다(봇 칸을 끌어내거나 끄면 봇 탭은 사라진다)
  const stackButtons=new Map(Object.entries(STACK_TABS).map(([panelKey,tabKey])=>{const b=tabButton(tabKey,STACK_TAB_NAMES[tabKey]);b.dataset.stackPanel=panelKey;b.hidden=true;return[panelKey,b];}));
  // 탭으로 겹친 열: 그 열에 보이는 칸(없으면 null)과 열 요소 · 숫자 배지 상태(새 편지 번호·본 편지·봇 알림 수)
@@ -547,6 +567,37 @@ function build(){
  //  (칸들이 문서에 붙은 뒤에 차린다 — 맨 아래 defaultTab 앞)
  let prepWg=null;
 
+ // DJ 채팅 칸 [봇] 탭(2026-12-12 UIUX 고침 1 — botRightView): 탭 줄 [채팅 기록 · 지정 채팅 · 청취자 · 봇 · 순위 · 보관함]. 누르면 봇 칸 판(진행 · 방송판 · 신청곡 · 알림 — studio-bot-panel.js)이
+ //  채팅 자리에 보인다(요소는 옮기기만 — 크게 보기 창이 방송 설정 판을 옮기는 것과 같다). 머리 한 줄 = [먼치킨 창에서 전체 열기 ↗](예전 끼운 먼치킨 화면 입구 대신) · [따로 띄우기].
+ //  F1~F8 빠른 단추 띠는 채팅 칸 아래 그대로(탭과 상관없이 늘 보인다). 다른 탭을 누르면 그 탭이 보이고 봇 판은 내린다.
+ let botRight=false;  // 봇 칸을 DJ 채팅 칸 [봇] 탭에 보이는 중인가(botRightView — 그릴 때마다 다시 정한다)
+ const chatNav=chat.querySelector('.studio-tabs'),chatTabEl=$('chatTab'),liveDataEl=$('liveDataTab');
+ const botTabBtn=node('button','chat-bot-tab-btn');botTabBtn.type='button';botTabBtn.dataset.chatBot='1';botTabBtn.setAttribute('aria-pressed','false');botTabBtn.hidden=true;
+ botTabBtn.innerHTML=(rail?'<span class="wg-tab-mark" aria-hidden="true" hidden></span>':'')+'<span class="dock-tab-label">'+CHAT_BOT_TEXT.tab+'</span><span class="dock-tab-badge" aria-hidden="true" hidden></span>';botTabBtn.title=CHAT_BOT_TEXT.tab;
+ const botHost=node('div','chat-bot-tab');botHost.id='chatBotTab';botHost.hidden=true;botHost.setAttribute('role','region');botHost.setAttribute('aria-label','봇');
+ const botHead=node('div','cbt-head'),botBody=node('div','cbt-body');
+ const fullOpen=button(CHAT_BOT_TEXT.open,()=>void Promise.resolve(openBotFromUi('home')).catch(()=>{}),'secondary small cbt-open');fullOpen.title=CHAT_BOT_TEXT.openTitle;
+ botHead.append(fullOpen);botHost.append(botHead,botBody);
+ function chatBotShown(){return botRight&&!botHost.hidden&&!chatBox.box.hidden;}
+ // on = 봇 판을 보인다 · 끄면(봇 칸이 다른 자리로 갔을 때) 채팅 기록으로 돌아간다
+ function showChatBot(on){
+  // 보이기 전에 [채팅 기록]을 한 번 눌러 다른 탭(지정 채팅 · 청취자 목록 조회 등)을 제 길로 닫게 한다(그 파일들은 data-panel 단추 누름만 듣는다)
+  if(on&&botHost.hidden)chatNav?.querySelector('button[data-panel="chat"]')?.click();
+  putHidden(botHost,!on);putAttr(botTabBtn,'aria-pressed',String(on));placeStrip();
+  if(on){for(const b of chatNav?.querySelectorAll('button')||[])if(b!==botTabBtn&&b.getAttribute('aria-pressed')!=='false')b.setAttribute('aria-pressed','false');putHidden(chatTabEl,true);putHidden(liveDataEl,true);}
+  else if(chatTabEl?.hidden&&liveDataEl?.hidden!==false&&![...chat.querySelectorAll(':scope>.focus-tab')].some(f=>!f.hidden))chatNav?.querySelector('button[data-panel="chat"]')?.click();
+ }
+ botTabBtn.addEventListener('click',()=>showChatBot(true));
+ chatNav?.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&b!==botTabBtn&&!botHost.hidden){putHidden(botHost,true);putAttr(botTabBtn,'aria-pressed','false');placeStrip();}});
+ // F1~F8 빠른 단추 띠는 하나(2026-12-12 — 둘로 보이지 않게): [봇] 탭이 보이는 동안은 그 안 "F키 단추" 자리(시안 A), 채팅 · 청취자 등을 볼 때는 채팅 칸 아래(채팅하며 바로 누르게)
+ function placeStrip(){const el=quickStrip?.el;if(!el)return;const home=botRight&&!botHost.hidden&&botPanel.fSlot?botPanel.fSlot:$('quickStripHost');if(home&&el.parentElement!==home)home.append(el);}
+ // 봇 판이 있을 곳: DJ 채팅 칸 [봇] 탭(botRight) 또는 봇 칸(예전 자리)
+ function placeChatBot(){
+  const home=botRight?botBody:events.box;if(events.content.parentElement!==home)home.append(events.content);
+  // [봇] 탭 안은 한 화면 모양(시안 A — 후원 감사 · 바로 시작 · 지금 하는 것 · F키 · 봇 상태 · 접기 "자세히"), 봇 칸 자리는 예전 탭 모양
+  botPanel.setLayout?.(botRight?'summary':'tabs');
+  putHidden(botTabBtn,!botRight);if(!botRight&&!botHost.hidden)showChatBot(false);placeStrip();
+ }
  // 봇 칸(2026-10-10 "한 창으로", 예전 "방송 이벤트" 칸): TTS·효과음 정지는 칸 제목 줄에. 칸 안은 봇 소리 안내 → 진행·신청곡·알림 탭(studio-bot-panel.js)
  // → 스푼 퀴즈·럭키박스(.game-tray, 송출이 스스로 받는 것 — 봇이 꺼져 있어도 보인다). 봇 준비 상태(.bot-preflight)는 늦게 생겨도 이 칸으로 옮긴다.
  // 결과는 안내 띠로 알린다. 송출 프로그램: 봇 프로그램이 꺼져 있으면(BOT_OFFLINE)·연결을 받지 않는 예전 먼치킨이면·봇이 이유를 알려 주면 그 글.
@@ -561,6 +612,7 @@ function build(){
   popBot=async()=>{try{const r=await window.studioWindow.botWindow('open');if(r?.open===false)return;state.detached=[...new Set([...state.detached,'events'])];save(state);apply();}catch{showToast('봇 칸을 따로 띄우지 못했어요.');}};
   const pop=button('따로 띄우기',popBot,'secondary small dock-pop');
   pop.title='봇 칸을 작은 창으로 따로 띄워요. 그 창을 닫으면 여기로 돌아와요.';events.tools.prepend(pop);
+  if(rail){const pop2=button(CHAT_BOT_TEXT.pop,popBot,'secondary small cbt-pop');pop2.title=pop.title;botHead.prepend(pop2);}
   window.studioWindow.onBotWindow?.(s=>{if(s?.open===false&&state.detached.includes('events')){state.detached=state.detached.filter(k=>k!=='events');save(state);apply();}});
  }
  const hint=node('p','hint dock-empty','퀴즈·럭키박스가 오면 여기에 표시돼요.');
@@ -571,13 +623,14 @@ function build(){
  const openBotPage=page=>separate?openBotFromUi(page):String(page).startsWith('card:')?Promise.resolve(window.studioWindow?.openCard?.(String(page).slice(5))).then(()=>true,()=>false):Promise.resolve(window.studioWindow?.openManager?.(page)).then(()=>true,()=>false);
  const botAlert=setupBotAlert({onFix:kind=>botPanel.fix(kind),onWindow:()=>openBotPage('home')});
  const stripWatched=()=>(modeCard||!state.hidden.includes('chat'))&&(!chatBox.box.hidden||Boolean(stackShown?.includes('chat')));
- const botPanel=setupBotPanel({games,alert:botAlert,openBot:openBotPage,visible:()=>!state.hidden.includes('events')&&!state.detached.includes('events')&&(!events.box.hidden||Boolean(stackShown?.includes('events')))||stripWatched(),
+ const botPanel=setupBotPanel({games,alert:botAlert,openBot:openBotPage,visible:()=>!state.hidden.includes('events')&&!state.detached.includes('events')&&(!events.box.hidden||Boolean(stackShown?.includes('events')))||chatBotShown()||stripWatched(),
   onView:v=>{const n=v.state==='linked'?v.counts.notices:0;if(n!==botCount){botCount=n;paintBadges();}if(v.state!==botState){botState=v.state;paintMarks();}}});
  events.content.append(botPanel.el);botPanel.pages.get('run').append(hint);
  // 오른쪽 열 빠른 단추 띠(A5-5): 같은 8칸을 늘 보이게. 띠가 보이는 동안은 봇 칸이 안 보여도 상태를 묻는다(stripWatched).
  // [단추 바꾸기](2026-11-17 최종 검토): 봇 칸을 잠깐 앞에 보이되 기억한 왼쪽 탭은 바꾸지 않는다(selectTab 두 번째 값 false). 봇 칸을 따로 띄웠으면 그 창을 앞으로,
  //  봇 칸을 껐으면 고르는 칸이 보이지 않으니 안내만(false = 이 화면의 고르는 칸을 열지 않는다).
- {const host=$('quickStripHost');if(host)setupQuickStrip({panel:botPanel,host,onEdit:()=>{if(folded&&popBot&&!state.hidden.includes('events')&&!state.detached.includes('events')){void popBot();showToast(QUICK_EDIT_TEXT.detached);return false;}if(state.detached.includes('events')){void Promise.resolve(window.studioWindow?.botWindow?.('open')).catch(()=>{});showToast(QUICK_EDIT_TEXT.detached);return false;}if(state.hidden.includes('events')){showToast(QUICK_EDIT_TEXT.off);return false;}selectTab('bot',false);return true;}});}
+ let quickStrip=null;
+ {const host=$('quickStripHost');if(host)quickStrip=setupQuickStrip({panel:botPanel,host,onEdit:()=>{if(folded&&popBot&&!state.hidden.includes('events')&&!state.detached.includes('events')){void popBot();showToast(QUICK_EDIT_TEXT.detached);return false;}if(state.detached.includes('events')){void Promise.resolve(window.studioWindow?.botWindow?.('open')).catch(()=>{});showToast(QUICK_EDIT_TEXT.detached);return false;}if(state.hidden.includes('events')){showToast(QUICK_EDIT_TEXT.off);return false;}if(botRight){showChatBot(true);return true;}selectTab('bot',false);return true;}});}
  // 봇 소리(TTS·효과음)는 PC 소리를 함께 받을 때만 방송에 나간다 — 꺼져 있으면 칸 맨 위에서 알려 준다.
  if(botLink)botPanel.el.prepend(botLink.hint);
  const tray=document.querySelector('.game-tray');if(tray)events.content.append(tray);
@@ -590,7 +643,6 @@ function build(){
   const toolsTray=document.querySelector('.tools-tray');if(toolsTray&&toolsTray.parentElement!==quick)quick.prepend(toolsTray);
   // 송출 화이트 갤러리 차례: [TTS·효과음 정지] [박제] [자동 박제] [캐치마인드]
   if(separate)arrangeTools(quick,toolsTray&&toolsTray.parentElement===quick?toolsTray:null,stopButton);
-  if(separate&&toolsTray&&toolsTray.parentElement===quick)addSettingsButton(toolsTray);
   // DJ 채팅 칸(빈 화면 글 · 입력 칸 위 한 줄 — 늦게 붙는 "채팅 얼리기"도 여기서 잡는다. 이미 차렸으면 아무것도 하지 않는다)
   if(separate)arrangeChat(document);
   // 다 차렸으면(송출 — 도구 묶음 셋 · 채팅 줄 대리 단추) 문서 전체 지켜보기를 그만둔다(2026-11-21 마지막 고침 — 큰 방에서 채팅 줄마다 위 함수들이 돌던 것).
@@ -619,6 +671,8 @@ function build(){
   if(typeof s.clean==='boolean'){setText(cleanNow,s.clean?'숨김':'보임');setAttr(cleanButton,'aria-pressed',String(s.clean));}
   if(typeof s.chatSize==='string'){const label=CHAT_SIZE_LABELS[s.chatSize]||CHAT_SIZE_LABELS.normal;setText(chatSizeNow,label);setAttr(chatSizeButton,'aria-label','채팅 글자 '+label);setAttr(chatSizeButton,'aria-pressed',String(s.chatSize!=='normal'));}
   // 따로 띄운 동안에는 좁은 칸에서도 "붙이기" 글을 보인다(data-detached — CSS)
+  if(typeof s.pinned==='boolean'){setText(pinNow,s.pinned?'켜짐':'꺼짐');setAttr(pinButton,'aria-pressed',String(s.pinned));}
+  if(typeof s.detached==='boolean'&&pinButton.hidden!==!s.detached)pinButton.hidden=!s.detached;
   if(typeof s.detached==='boolean'){detached=s.detached;setText(popLabel,detached?'붙이기':'따로 띄우기');setAttr(popButton,'data-detached',String(detached));setText(placeholder,detached?'시청 화면을 따로 띄웠어요. "붙이기"를 누르면 여기로 돌아와요.':LOADING);if(detached){if(screen.classList.contains('frozen'))screen.classList.remove('frozen');if(screen.style.backgroundImage)screen.style.backgroundImage='';}paintPre();}
  };
  // 안 되면(시청 화면이 아직 없음·주소를 못 엶) 그 까닭을 알림으로(2026-11-06 — 예전에는 눌러도 아무 일도 없는 것처럼 보였다)
@@ -637,7 +691,9 @@ function build(){
  // 채팅 글자(2026-10-10): 누를 때마다 보통 → 크게 → 아주 크게. 이 PC 의 시청 화면에만 보이고, 박제는 늘 채팅 없이 찍어 그대로예요.
  const [chatSizeButton,chatSizeNow]=toggle('size',['채팅 ','글자'],CHAT_SIZE_LABELS.normal,act('chat-size'),'누를 때마다 시청 화면의 채팅 글자가 보통 → 크게 → 아주 크게로 바뀌어요. 박제에는 영향이 없어요.',' viewer-chat-size');
  chatSizeButton.setAttribute('aria-label','채팅 글자 '+CHAT_SIZE_LABELS.normal);
- const [popButton,popLabel]=tool('pop','따로 띄우기',act('detach'),'시청 화면을 따로 띄워요. 크기는 자유롭게 바꿀 수 있고 비율은 휴대폰 화면으로 고정돼요. 따로 띄운 동안 같은 자리의 "붙이기"로 되돌려요.');
+ const [popButton,popLabel]=tool('pop','따로 띄우기',act('detach'),'청취자 눈 미리보기 — 시청 화면을 작은 창으로 따로 띄워요(Ctrl+Shift+V). 다른 창 위에 떠서 게임·다른 일을 하면서 청취자 화면을 볼 수 있어요. 크기는 자유롭게, 비율은 휴대폰 화면으로 고정돼요. 같은 자리의 "붙이기"로 되돌려요.');
+ // 청취자 눈 미리보기(2026-12-12 대격변 묶음 6): 따로 띄운 동안만 [항상 위 켜짐/꺼짐] — 처음엔 켜짐(작은 창이 다른 창 위에)
+ const [pinButton,pinNow]=toggle('pop','항상 위','켜짐',act('pin'),'따로 띄운 시청 화면을 다른 창 위에 둘지 정해요. 누르면 켜고 꺼요.',' viewer-pin');pinButton.hidden=true;pinButton.setAttribute('aria-pressed','true');
  // 계정 → "로그아웃"(2026-11-06): 누르면 시청용 계정 로그아웃을 묻는다(다른 시청용 계정으로 바꿀 때). 예전 이름 "계정"은 무엇을 하는지 알 수 없었다.
  const logoutButton=button('',act('logout'),'secondary small viewer-tool viewer-logout');logoutButton.innerHTML=VIEWER_ICONS.logout;logoutButton.append(node('span','vt-name','시청 계정'),' ',node('b','vt-now','로그아웃'));logoutButton.setAttribute('aria-label','시청 계정 로그아웃');
  logoutButton.title='시청 화면의 계정에서 로그아웃해요(다른 계정으로 바꿀 때). 누르면 먼저 물어봐요. 송출 계정은 그대로예요.';
@@ -663,9 +719,14 @@ function build(){
  // 줄 맨 앞 "시청 화면" 글자가 이 칸의 끌기 손잡이다(다른 칸은 제목 줄 — 시청 화면 칸은 제목 줄을 숨겨 휴대폰을 크게 둔다)
  const barGrip=node('b','viewer-bar-title dock-grip');barGrip.append(node('span','vt-label','시청 화면'));barGrip.title='끌어서 다른 자리로 옮겨요';
  const bar=node('div','viewer-bar');bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','시청 화면 도구');
- bar.append(barGrip,group('보기',homeButton,reloadButton),group('켜고 끄기',soundButton,cleanButton,chatSizeButton),group('창',popButton),group('계정',loginNote,logoutButton),viewerClose);
+ bar.append(barGrip,group('보기',homeButton,reloadButton),group('켜고 끄기',soundButton,cleanButton,chatSizeButton),group('창',popButton,pinButton),group('계정',loginNote,logoutButton),viewerClose);
  // 송출 화이트 갤러리(wg-studio-mid.js): 같은 단추를 시안 차례로 옮기고 "소리" → "미리듣기", 작은 창용 [보기 ▾](대리 항목). 메뉴가 열리고 닫히면 자리를 다시 잰다(시청 화면과 겹치면 잠깐 내린다 — report)
  const vbar=separate?arrangeViewerBar({bar,grip:barGrip,home:homeButton,reload:reloadButton,pop:popButton,sound:soundButton,clean:cleanButton,chatSize:chatSizeButton,note:loginNote,logout:logoutButton,close:viewerClose,onMenu:()=>schedule()}):null;
+ // 단축키(2026-12-12 대격변 묶음 6 — keymap.js): 청취자 눈 미리보기 Ctrl+Shift+V = [따로 띄우기]와 같은 단추 · 방송 중 메모장 Ctrl+Alt+N(다른 창이 앞에 있어도)
+ window.junStudioToast=t=>showToast(t); // ⋯ [단축키] 창의 알림(control-desk.js — 봇과 같이 쓰는 파일이라 송출 알림 파일을 직접 부르지 않는다)
+ if(separate){onKeyAction('studio.listenerView',()=>{popButton.click();});onKeyAction('studio.memo',()=>{void window.studioWindow?.memo?.('toggle');});}
+ // 목소리 바꾸기(2026-12-12 대격변 묶음 7 — voice-change-ui.js): 송출 프로그램만 늦게 불러온다(윗줄 단추 · 소리 탭 카드 · Ctrl+Alt+V)
+ if(separate)void import('./voice-change-ui.js').then(m=>m.mountVoiceChange(document,window)).catch(e=>{try{window.reportError(e);}catch{}});
  // 소리 막대(2026-11-17 A5-4): 휴대폰 오른쪽 칸(METER_WIDTH) — 마이크 · PC · 송출 막대, 아래에 상태 글(잘 나가요 · 소리 없음 · 방송 전)과 dB.
  //  칠하기는 input-mixer-ui.js(paintViewerMeters — 소리 칸 막대와 같은 값, 1초 상태마다). 송출 막대는 크기 값이 없어(지어내지 않는다) 상태 색만 — 화면 읽기 프로그램은 상태 글을 읽는다.
  const meters=node('section','viewer-meters');meters.id='viewerMeters';meters.setAttribute('aria-label','방송 소리');meters.dataset.state='idle';
@@ -693,6 +754,11 @@ function build(){
   connection.replaceWith(line);
  }
  chatBox.content.append(chat);
+ // DJ 채팅 칸 [봇] 탭 단추 · 봇 판 자리를 채팅 칸에 붙인다(만드는 곳은 위 봇 칸 앞)
+ // 같은 까닭으로 송출의 [채팅 기록] 탭은 보이는 이름만 "채팅"(읽는 이름 · 풍선말은 "채팅 기록" 그대로)
+ {const c=rail?chatNav?.querySelector('button[data-panel="chat"]'):null;if(c&&c.textContent==='채팅 기록'){c.setAttribute('aria-label','채팅 기록');c.title='채팅 기록';c.textContent='채팅';}}
+ if(rail){if(chatNav){const after=chatNav.querySelector('button[data-panel="listeners"]');if(after)after.after(botTabBtn);else chatNav.append(botTabBtn);}
+  (liveDataEl||chatTabEl)?.after(botHost);}  // 통합판은 봇 칸이 늘 제 자리(botRightView 는 송출만)
  for(const p of Object.values(panels))stash.append(p.box);
  dock.append(top,body,stash);document.body.prepend(dock);document.body.classList.add('dock-ready');
 
@@ -702,7 +768,7 @@ function build(){
  let laidCols=[],munchkin=null,mslot=null,shotViewer=false;
  const bodyWidth=()=>{try{const c=getComputedStyle(body);return body.clientWidth-(parseFloat(c.paddingLeft)||0)-(parseFloat(c.paddingRight)||0);}catch{return 0;}};
  // 지금 그릴 배치(좁은 창이면 봇 칸을 채팅 아래로 — fitLayout). 칸 자리가 바뀌면 다시 놓는다(apply), 아니면 너비만.
- const effective=()=>modeView(state,{viewerOff:modeOff,keepChat:modeCard});
+ const effective=()=>{const m=modeView(state,{viewerOff:modeOff,keepChat:modeCard}),r=botRightView(m,{rail,chatShown:shownOf('chat')});botRight=r!==m;return r;};
  const view=()=>fitLayout(effective(),bodyWidth()),arrange=v=>visibleColumns(v).map(c=>c.shown.join('+')).join('|');let arranged='';
  // (이 함수를 바꾸면 아래 paintCallColumns — 라콜 방송 동안 이 함수를 대신한다 — 도 같이 바꾼다)
  function paintColumns(){const v=view(),w=bodyWidth();if(arrange(v)!==arranged||(rail&&railCollapsed(v,w))!==folded){apply();return;}const t=columnTemplate(v,w,{rail}).template;if(t!==columns){columns=t;body.style.gridTemplateColumns=t;}}
@@ -759,7 +825,8 @@ function build(){
   // 송출(rail): 방송 설정 칸 왼쪽에 같은 세로 탭 줄(칸 상자의 첫 자식 — CSS .wg-has-rail). 크게 보기 창이 열려 있는 동안은 그 창 안 그대로.
   if(!stackShown&&!rail&&tabBar.parentElement!==settings.content)tabPicker.after(tabBar);
   if(rail){if(!stackShown&&!settingsDialog.open&&tabBar.parentElement!==settings.box)settings.box.prepend(tabBar);settings.box.classList.toggle('wg-has-rail',!stackShown);}
-  for(const k of PANEL_KEYS)if(!shownOf(k)){panels[k].box.hidden=true;stash.append(panels[k].box);}
+  for(const k of PANEL_KEYS)if(!shownOf(k)||k==='events'&&botRight){panels[k].box.hidden=true;stash.append(panels[k].box);}
+  placeChatBot();
   placeModeNote();
   body.replaceChildren(...parts);columns='';paintCols();
   hint.hidden=Boolean(tray&&!tray.hidden&&tray.childElementCount);
@@ -800,6 +867,8 @@ function build(){
   const sound=soundTabMark(tailModel(tailView,tailProtect));paintMark(pages.get('audio').button,sound?{mark:'bang',text:sound.text,say:sound.say}:null);
   const bot=botTabMark(botState),bb=stackButtons.get('events');
   putText(bb.querySelector('.dock-tab-label'),bot.name);if(bb.title!==bot.name)bb.title=bot.name;paintMark(bb,bot.mark?{mark:bot.mark,say:bot.say}:null);
+  // DJ 채팅 칸 [봇] 탭: 좁은 칸(328px)에 탭 여섯이 한 줄로 들어가게 보이는 이름은 늘 "봇" — 꺼짐은 빈 점 + 읽는 이름 · 풍선말 "봇 꺼짐"(title)
+  if(botTabBtn.title!==bot.name)botTabBtn.title=bot.name;paintMark(botTabBtn,bot.mark?{mark:bot.mark,say:bot.say}:null);
  }
  // 새 편지 수: 편지함·투표 화면이 보이는 동안 온 편지는 본 것으로(spoon-play-ui.js 가 읽을 때마다 jun-spoon-letters 로 편지 번호를 알린다)
  //  (송출 좁은 창: 판이 접혀 있으면(folded — CSS 로만 숨는다, hidden 속성은 그대로) 보이지 않는 것 — 크게 보기 창이 열려 있을 때만 보인다)
@@ -807,7 +876,7 @@ function build(){
  function markLettersSeen(){if(playVisible())for(const id of letters.ids)seenLetters.add(id);}
  // 추억앨범 편지함(2026-12-09 album-letters-ui.js): 새 편지(서버 state new) 수를 jun-album-letters 로 알린다 — 스푼 새 편지에 더한다(DJ 가 편지를 열면 줄어든다)
  let albumLetters=0;
- function paintBadges(){paintBadge(pages.get('play').button,unseenCount(letters.ids,seenLetters)+albumLetters,'새 편지');paintBadge(stackButtons.get('events'),botCount,'알림');}
+ function paintBadges(){paintBadge(pages.get('play').button,unseenCount(letters.ids,seenLetters)+albumLetters,'새 편지');paintBadge(stackButtons.get('events'),botCount,'알림');paintBadge(botTabBtn,botCount,'알림');}
  addEventListener('jun-album-letters',e=>{const n=Number(e?.detail?.count);albumLetters=Number.isInteger(n)&&n>0?n:0;paintBadges();});
  addEventListener('jun-spoon-letters',e=>{const d=e?.detail||{},id=d.liveId??null;if(id!==letters.liveId)seenLetters=new Set();letters={liveId:id,ids:Array.isArray(d.ids)?d.ids.map(String):[]};markLettersSeen();paintBadges();});
  // 탭 줄 한 줄 칸 수(--itab-cols)·배경판 한 줄 사진 수(--bg-cols): 칸 너비에서(tabColumns · bgGridColumns)
@@ -897,7 +966,7 @@ function build(){
   //  겹친 화면만. 시청 화면을 내리는 때는 0f94277f 그대로(대화 상자 · 끌기 · 창 내려감 · 메뉴가 시청 화면 사각형과 겹침) — 메뉴가 먼치킨 자리하고만 겹치면
   //  먼치킨 화면만 멈춘 그림으로 내리고 시청 화면은 붙인 채 둔다(예전 방식 박제는 보이는 시청 화면만 찍는다 — 메뉴를 펼친 동안 오는 후원도 찍히게. 박제가 먼저).
   const box=e=>e&&!e.hidden?e.getBoundingClientRect():null;
-  const cover={dragging,dialog:Boolean(document.querySelector('dialog[open]')),hidden:document.visibilityState==='hidden',menus:[moreMenu,vbar?.menu,document.querySelector('.wg-news-tip'),...(munchkin?.menus()||[])].map(box)};
+  const cover={dragging,dialog:Boolean(document.querySelector('dialog[open]')),hidden:document.visibilityState==='hidden',menus:[moreMenu,vbar?.menu,document.querySelector('.wg-news-tip'),signal?.pop,...(munchkin?.menus()||[])].map(box)};
   const coverViewer=coveredBy({...cover,areas:[viewerOn?box(screen):null]}),coverMun=coveredBy({...cover,areas:[munchOn?box(mslot):null]});
   const settingsRect=shownOf('settings')&&(stackCol||!settings.box.hidden)?rect(stackCol||settings.box):null;
   shotViewer=viewerOn;
@@ -1033,7 +1102,8 @@ function build(){
  // </livecall-tabs>
  paintTabMarks=()=>paintMarks();
  if(rail){prepWg=arrangePrep(document);arrangeNotice(document);}
- // 송출 한 창(2026-12-05 사용자 "최종적으론 송출 프로그램 하나만 켜도 다 가능하게" — 설계 5.1·5.8): 먼치킨 메뉴(세로 탭 줄 아래 아이콘 8개 · 탭 줄이 없는 배치면 맨 위 줄 [먼치킨 ▾])와
+ // 송출 한 창(2026-12-05 사용자 "최종적으론 송출 프로그램 하나만 켜도 다 가능하게" — 설계 5.1·5.8): 먼치킨 메뉴(세로 탭 줄 아래 아이콘 8개 · 탭 줄이 없는 배치면 맨 위 줄 [먼치킨 ▾] —
+ //  2026-12-12 UIUX 고침 1 부터 송출(rail)은 그리지 않는다(entry:false · 입구는 DJ 채팅 칸 [봇] 탭의 [먼치킨 창에서 전체 열기 ↗]))와
  //  먼치킨 화면 자리(#munchkinSlot — 본체가 그 위에 먼치킨 화면을 얹는다). 본체에 먼치킨 화면 길(studioWindow.munchkin)이 있을 때만 늦게 불러온다.
  //  먼치킨을 모르는 PC(송출만 쓰는 DJ)는 studio-munchkin.js 가 아무것도 그리지 않는다(숨은 칸만 둔다).
  if(separate&&window.studioWindow?.munchkin&&window.studioWindow?.onMunchkin)import('./studio-munchkin.js').then(m=>{
@@ -1041,7 +1111,7 @@ function build(){
   mslot=node('div','sm-slot');mslot.id='munchkinSlot';mslot.hidden=true;mslot.setAttribute('aria-hidden','true');document.body.append(mslot);
   let store=null;try{store=localStorage;}catch{}
   munchkin=m.installMunchkin({rail:tabBar,topbar:topHost,slot:mslot,sw:window.studioWindow,storage:store,toast:t=>showToast(t),isLive,openWindow:page=>openBotFromUi(page),
-   measure:()=>m.pickMunchkinArea(munchkinCols().cols,bodyWidth()),onChange:()=>schedule()});
+   measure:()=>m.pickMunchkinArea(munchkinCols().cols,bodyWidth()),onChange:()=>schedule(),entry:!rail});
   schedule();
  }).catch(error=>console.warn('먼치킨 메뉴를 붙이지 못했어요(송출 창은 그대로):',error));  // 고치기 1회차: 조용히 사라지지 않게 한 줄 남긴다
  defaultTab();modeReady=true;apply();paintBgMore();

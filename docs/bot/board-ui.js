@@ -16,8 +16,10 @@
 //  · boardStarts(data,scope) → 켜 두었지만 지금은 하고 있지 않은 것을 상황판에서 바로 시작하는 단추 [{key,label,ask?,run(ctx)}], 없으면 [].
 //    scope = 상황판 한 번에 받기의 scope({ready,running}). run 은 시작하고 알림 글을 돌려준다(못 하면 오류). 두 번 눌러야 시작한다.
 //    시작 단추일 뿐이다 — 할 일을 모아 보여 주는 목록이 아니다.
+import {savedText} from './where-saved.js';
 import {ensureStyles,ago,duration,clock,paintList,keyboardIn,pressNow,poller,morph,ENGINE_DOWN_TEXT,PAUSED_TEXT,unreachable,resumeBot} from './board-kit.js';
-import {boardWidget as thanksWidget} from './thanks-ui.js';
+import {boardWidget as thanksWidget,canSendByBot} from './thanks-ui.js';
+import {onKeyAction} from './keymap.js';
 import {focusStore,paintStar,refreshStars,personTags,normName,starPerson,dropErased} from './focused-chat.js';
 import {MANAGER_NOTE} from './manager-note.js';
 import {lidHtml} from './listener-id.js';
@@ -32,6 +34,7 @@ import {exampleLine} from './phrase-example.js';
 import {mountStage,STRIP_SHOWN} from './board-stage-ui.js';
 import {boardProblem,runningGames} from './board-moment.js';
 import {pcEffects} from './pc-mode.js';
+import {cardActLater,UNDO_TEXT} from './undo-band.js';
 
 const TABS=BOARD_TABS;
 // 상황판을 열 때의 탭(2026-11-17 B1 — 예전에는 마지막에 본 탭(localStorage 'jun-board-tab')을 열어서, 설정을 고치고 나간 뒤 방송 중에 다시 열면
@@ -311,7 +314,7 @@ export const soloLayout=key=>({v:1,current:'solo',scenes:[{id:'solo',name:cellNa
 export const popHtml=(escape,key)=>`<button type="button" class="jb-pop" data-pop="${escape(key)}" title="${escape(cellName(key))} 칸을 작은 창으로 따로 띄우기(늘 위)" aria-label="${escape(cellName(key))} 칸을 작은 창으로 따로 띄우기">↗</button>`;
 
 // 장면 줄 끝의 ⓘ(2026-11-07 — 예전에는 상황판 맨 아래 한 줄 글): 이름·숫자는 이 PC 에만, 칸 크기·자리 바꾸는 법
-export const boardTip=(pop=false)=>'이름과 숫자는 이 PC에만 있어요.\n칸 모서리를 끌면 크기를, ⠿ 를 끌면 자리를 바꿔요.'+(pop?'\n↗ 를 누르면 그 칸을 작은 창으로 따로 띄워요.':'');
+export const boardTip=(pop=false)=>savedText('이름과 숫자는 이 PC에만 있어요.')+'\n칸 모서리를 끌면 크기를, ⠿ 를 끌면 자리를 바꿔요.'+(pop?'\n↗ 를 누르면 그 칸을 작은 창으로 따로 띄워요.':'');
 // 상태 줄 오른쪽 글: 연결 정상, 또는 봇이 쉬는 까닭. 아직 방송이 없으면 왼쪽("방송을 기다리고 있어요")과 같은 말이라 비운다.
 export function statusRight(escape,b){
  const link=b?.link||{};if(link.state==='ok')return '<span class="jb-ok">연결 정상</span>';
@@ -389,7 +392,7 @@ export async function render(ctx){
     <li><span>후원 감사 목록(닉네임·금액·감사 표시)</span><span>다음 방송까지, 길어도 7일</span></li>
     <li><span>방송마다 청취자별 수(채팅·하트·후원)</span><span>방송이 끝나고 7일</span></li>
     <li><span>청취자마다 온 날짜·들어오고 나간 시각·머문 시간</span><span>남기지 않음(방송 중에만 셈)</span></li></ul>
-    <p class="jb-sub">모두 이 PC에만 있고 어디로도 보내지 않아요.</p>`,{key:'board-keep',sub:'이 PC에만 있어요'})}
+    <p class="jb-sub">${savedText('모두 이 PC에만 있고 어디로도 보내지 않아요.')}</p>`,{key:'board-keep',sub:savedText('이 PC에만 있어요')})}
   </section>
  </div>`;
  const el=root.querySelector('.jb'),$=s=>el.querySelector(s);
@@ -430,7 +433,11 @@ export async function render(ctx){
   {const h=$('.jb-num h3');if(h)h.textContent='청취자';}
   el.dataset.wgtab=tab;
   // room: 봇 틀(bot-shell.js)이 받은 방 상태 — 봇 계정 닉네임(botName)·팔로우 상태(follow)를 머리줄 알림 띠와 같은 곳에서 읽는다
-  stage=mountStage(stageHost,{pages,wctx,api,toast,navigate,escape,num,refresh:()=>poll.now(),onList:()=>setView('list',{focus:true}),room:()=>{try{return window.junApp?.room?.()||null;}catch{return null;}}});
+  // 바로 버튼 판·시작 전 점검(2026-12-12 대격변 묶음 3): 이 판에 그 화면이 있을 때만(봇 프로그램 개인용·배포용 — manager.js BOT_ONLY_PAGES)
+  const deck=Boolean(document.querySelector('#navigation [data-page="quickdeck"]'));
+  const openCheck=deck?()=>{void import('./start-check.js').then(m=>m.openStartCheck({api,toast,navigate})).catch(()=>toast('시작 전 점검을 열지 못했어요.'));}:undefined;
+  // one(2026-12-12 대격변 묶음 3 "후원 카드 한 번에"): 봇 이름으로 채팅을 보낼 수 있는 판(봇 프로그램)에서만 · Alt+Enter = 뜬 카드의 [감사 인사 보내기]
+  stage=mountStage(stageHost,{one:canSendByBot(),deck,openCheck,pages,wctx,api,toast,navigate,escape,num,refresh:()=>poll.now(),onList:()=>setView('list',{focus:true}),room:()=>{try{return window.junApp?.room?.()||null;}catch{return null;}}});
   setView(editing||naming||tab!=='live'?'list':startView({solo:Boolean(solo),staged:true,requested}));
   // 무대가 화면보다 늦게 붙었으면(첫 응답 뒤) 목록 보기 모양으로 한 번 다시 그린다
   placeConn();paintSceneBar();if(last?.features?.board&&!last.features.board.error)paintCells(last);
@@ -805,7 +812,8 @@ export async function render(ctx){
     clearTimeout(target._jbTimer);target._jbTimer=setTimeout(()=>disarm(target),4000);return;
    }
    disarm(target);target.disabled=true;target.dataset.busy='1';
-   try{const r=await api('cards/act',{key,act});if(r?.done)toast(r.done);if(r?.cards&&last&&alive()){last={...last,cards:r.cards};paintCards(last);}}
+   // 끝내기·취소·박제 칸은 5초 미루고 [되돌리기] 띠(undo-band.js — 되돌리면 r 이 null)
+   try{const r=await cardActLater(api,{key,act,name:cardsNow[key]?.title||'',...(typeof cardsNow[key]?.subject==='string'?{subject:cardsNow[key].subject}:{})});if(r===null)toast(UNDO_TEXT.undone);if(r?.done)toast(r.done);if(r?.cards&&last&&alive()){last={...last,cards:r.cards};paintCards(last);}}
    catch(err){toast(unreachable(err)?ENGINE_DOWN_TEXT:err.message);}
    delete target.dataset.busy;if(target.isConnected)target.disabled=false;poll.now();return;
   }
@@ -1064,5 +1072,6 @@ export async function render(ctx){
  const tick=setInterval(()=>{if(!alive()){clearInterval(tick);return;}if(document.hidden||!clockOn||!startedAt)return;const text=clock(Date.now()-startedAt);for(const c of el.querySelectorAll('[data-clock]'))if(c.textContent!==text)c.textContent=text;},1000);
  if(tab==='settings')void loadSettings();
  // 화면을 떠날 때 저장을 기다리던 장면은 바로 저장한다
- return()=>{poll.stop();clearInterval(tick);stage?.destroy();clearTimeout(delTimer);for(const t of el.querySelectorAll('.jb-size-tag'))clearTimeout(t._jbTimer);ro?.disconnect();if(layoutFrame){cancelAnimationFrame(layoutFrame);layoutFrame=0;}rz=null;if(saveTimer){clearTimeout(saveTimer);saveTimer=0;void saveLayout();}};
+ const offThanks=onKeyAction('bot.thanks',()=>stage?.sendNow?.()?undefined:false);
+ return()=>{poll.stop();clearInterval(tick);offThanks();stage?.destroy();clearTimeout(delTimer);for(const t of el.querySelectorAll('.jb-size-tag'))clearTimeout(t._jbTimer);ro?.disconnect();if(layoutFrame){cancelAnimationFrame(layoutFrame);layoutFrame=0;}rz=null;if(saveTimer){clearTimeout(saveTimer);saveTimer=0;void saveLayout();}};
 }

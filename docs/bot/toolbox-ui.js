@@ -35,7 +35,7 @@ const go=(bridge,url,label,cls)=>bridge
  :`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${esc(label)} ↗</a>`;
 
 const CARDS=Object.freeze([
- {key:'studio',eyebrow:'PC 방송',name:'먼치킨 송출',desc:'앱플레이어 없이 PC에서 바로 스푼 방송을 켜요.',label:'먼치킨 송출 받기',url:STUDIO_GET_URL,sub:['Windows 10·11 PC']},
+ {key:'studio',eyebrow:'PC 방송',name:'먼치킨 LIVE',desc:'앱플레이어 없이 PC에서 바로 스푼 방송을 켜요.',label:'먼치킨 받기',url:STUDIO_GET_URL,sub:['먼치킨 BOT과 먼치킨 LIVE가 같이 깔려요.','Windows 10·11 PC']},
  {key:'sounddeck',eyebrow:'효과음판',name:'SoundDeck',desc:'단축키 한 번으로 효과음과 배경 음악을 틀어요.',label:'SoundDeck 받기',url:SOUNDDECK_URL,
   sub:['zip 을 풀고 SoundDeck.exe 를 켜요. 설치는 없어요.','처음 켤 때 파란 경고 창이 나오면 [추가 정보] → [실행]을 눌러요.']}
 ]);

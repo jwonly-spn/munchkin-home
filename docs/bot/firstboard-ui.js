@@ -7,10 +7,14 @@
 // 하찌 칸(2026-11-07 사용자 "하찌도 들어가야 하는데 스푼 갯수 밖에 입력이 안돼"): 칸마다 [스푼|하찌] — 하트지원 n개는 n하찌 칸에(엔진 features/firstboard.mjs).
 // 박제판 지우기(같은 날 "삭제하는 버튼이 아무리 찾아도 안보여"): ⚙ 설정 탭·판 탭 맨 아래 빨간 [박제판 지우기] + 확인 창(calm-ui.js confirmBox — dialogs.js 는 송출 전용이라 봇에 없다).
 // ctx = {root,api,escape,num,head,toast,isCurrent,navigate,changed,saved}
+import {savedText,dragText} from './where-saved.js';
+// 휴대폰(먼치킨 모바일)에서는 마우스로 끄는 대신 손가락으로 긋는다 — 같은 뜻의 손가락 글로(2026-12-12 사용성 점검 28번)
+const fingerText=t=>dragText(t,String(t).replace(/끌어서/g,'손가락으로 그어서').replace('칸을 끌어 옮기고','칸을 손가락으로 옮기고').replace('빈 곳을 끌면','빈 곳을 그으면'));
 import {ensureStyles,ensureFeatureStyle,switchHtml,paintSwitch,poller,twoStep,ago,safeStorage} from './board-kit.js';
 import {loadImage,drawNames,renderBoard,toBlob,fileName,readyFont,slotNumbers,fontLabel,FONT_LABEL,FONT_FAMILY,SYS_FONT_RE,STYLE_DEFAULTS} from './firstboard-draw.js';
 import {runBackgroundJob} from './firstboard-agent.js';
 import {tipHtml,wireCalm,confirmBox,enterKey} from './calm-ui.js';
+import {later,UNDO_TEXT} from './undo-band.js';
 
 const STYLE_ID='firstboard-style';
 // 올리는 그림: 9MB·긴 쪽 4000px 까지는 그대로, 넘으면 긴 쪽 3000px JPEG 로 줄인다(엔진 한도 ART_MAX 12M 글자 ≈ 9MB)
@@ -41,7 +45,7 @@ const STYLE_TEXT=`
 .fb .fb-num{position:absolute;left:0;top:0;transform:translate(-35%,-40%);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#5b4fe0;color:#fff;font:700 12px/20px system-ui,'Malgun Gothic',sans-serif;text-align:center;box-shadow:0 1px 3px #0004;pointer-events:none;letter-spacing:0}
 .fb .fb-box.fb-filled .fb-num{background:#8a84c9}
 .fb .fb-box.fb-sel .fb-num{background:#ff8a00}
-.fb .fb-edit .fb-boxes{cursor:crosshair}
+.fb .fb-edit .fb-boxes{cursor:crosshair;touch-action:none}
 .fb .fb-edit .fb-box{border-color:rgba(98,88,232,.9);background:rgba(98,88,232,.06);cursor:move}
 .fb .fb-handle{position:absolute;right:-8px;bottom:-8px;width:16px;height:16px;background:#ff8a00;border:2px solid #fff;border-radius:50%;cursor:nwse-resize;display:none}
 .fb .fb-edit .fb-sel .fb-handle{display:block}
@@ -216,7 +220,7 @@ export const endsDate=v=>{const m=/^\d{4}-(\d{2})-(\d{2})$/.exec(String(v||''));
 // 세 번째 칸이 'gear' 면 탭 이름 앞에 톱니 선 아이콘(tokens.css .ui-gear) — 그림 문자 ⚙ 대신(2026-11-16 UI 검토)
 const NAME_TABS=[['names','칸과 이름'],['recent','최근 후원'],['chat','채팅'],['set','설정','gear']];
 const EDIT_TABS=[['slots','칸 만들기'],['look','글자 모양'],['board','판']];
-const INFO_TEXT='• 스푼 수가 하나뿐인 칸은 바로 저절로 채워요. 하찌(하트지원) 칸은 하트지원 개수로 같아요.\n• 같은 스푼 수 칸이 여럿이면 후원 내역에서 스티커 이름을 찾아보고, 처음 보는 스티커면 "어느 칸?"으로 물어봐요. 한 번 골라 주면 그 칸이 스티커를 기억해서 다음부터는 저절로 넣어요.\n• 박제판과 이름은 이 PC에만 있어요. [그림 저장]으로 받은 그림은 스푼 게시글에 올릴 수 있어요.\n• [배사로 올리기]는 먼치킨 송출로 PC 방송할 때 돼요(임시 배경 — [원래 배경으로]로 되돌려요).';
+const INFO_TEXT='• 스푼 수가 하나뿐인 칸은 바로 저절로 채워요. 하찌(하트지원) 칸은 하트지원 개수로 같아요.\n• 같은 스푼 수 칸이 여럿이면 후원 내역에서 스티커 이름을 찾아보고, 처음 보는 스티커면 "어느 칸?"으로 물어봐요. 한 번 골라 주면 그 칸이 스티커를 기억해서 다음부터는 저절로 넣어요.\n• '+savedText('박제판과 이름은 이 PC에만 있어요.')+' [그림 저장]으로 받은 그림은 스푼 게시글에 올릴 수 있어요.\n• [배사로 올리기]는 먼치킨 LIVE로 PC 방송할 때 돼요(임시 배경 — [원래 배경으로]로 되돌려요).';
 
 export async function render(ctx){
  const {root,api,escape,num,head,toast,isCurrent,changed,saved}=ctx;
@@ -269,7 +273,7 @@ export async function render(ctx){
  // ── 가운데: 무대(그림 + 이름 + 칸) ──
  function bodyHtml(){
   const b=viewBoard();
-  if(!b)return`<div class="jb-card fb-empty"><h2>박제판 그림을 올려 시작해요</h2><p>시즌 스푼 최초 박제판 그림(PNG·JPG)을 고른 뒤, 그림 위를 끌어서 이름이 들어갈 칸을 만들어요.</p><button type="button" class="fb-primary" data-new>박제판 그림 고르기</button></div>`;
+  if(!b)return`<div class="jb-card fb-empty"><h2>박제판 그림을 올려 시작해요</h2><p>시즌 스푼 최초 박제판 그림(PNG·JPG)을 고른 뒤, ${fingerText('그림 위를 끌어서 이름이 들어갈 칸을 만들어요.')}</p><button type="button" class="fb-primary" data-new>박제판 그림 고르기</button></div>`;
   const editing=mode==='edit';
   return`<div class="fb-main"><div class="jb-card">
    <div class="fb-modes" role="group" aria-label="모드"><button type="button" data-mode="names" aria-pressed="${!editing}">이름 넣기</button><button type="button" data-mode="edit" aria-pressed="${editing}">칸 고치기</button><span class="fb-hint" data-hint></span><span data-endsbox></span></div>
@@ -309,14 +313,14 @@ export async function render(ctx){
  }
  function paintHint(){
   const h=$('[data-hint]');if(!h)return;const b=viewBoard();
-  const text=mode==='edit'&&grid.on?(grid.step===1?'① 왼쪽 위 첫 번째 이름 칸을 끌어서 그려 주세요.':'② 오른쪽 아래 마지막 이름 칸을 끌어서 그려 주세요. 나머지 칸이 같은 간격으로 생겨요.'):mode==='edit'?(b?.slots?.length?'칸을 끌어 옮기고, 오른쪽 아래 점으로 크기를 바꿔요. 빈 곳을 끌면 새 칸.':'그림 위를 끌어서 이름이 들어갈 칸을 만들어 주세요.'):'칸을 누르면 이름을 적어요.';
+  const text=fingerText(mode==='edit'&&grid.on?(grid.step===1?'① 왼쪽 위 첫 번째 이름 칸을 끌어서 그려 주세요.':'② 오른쪽 아래 마지막 이름 칸을 끌어서 그려 주세요. 나머지 칸이 같은 간격으로 생겨요.'):mode==='edit'?(b?.slots?.length?'칸을 끌어 옮기고, 오른쪽 아래 점으로 크기를 바꿔요. 빈 곳을 끌면 새 칸.':'그림 위를 끌어서 이름이 들어갈 칸을 만들어 주세요.'):'칸을 누르면 이름을 적어요.');
   if(h.textContent!==text)h.textContent=text;h.classList.toggle('fb-step',mode==='edit'&&grid.on);
  }
  function paintActs(){
   const b=viewBoard(),ok=Boolean(state?.studio),show=$('[data-bg="show"]'),back=$('[data-bg="restore"]'),st=$('[data-bgstate]');if(!show)return;
   const notActive=!draft&&b&&b.id!==state?.active;
   show.disabled=!ok||Boolean(draft)||notActive;back.disabled=!ok;
-  show.title=!ok?'먼치킨 송출과 이어져 있을 때 올릴 수 있어요':notActive?'방송용 판만 배사로 올릴 수 있어요':'';
+  show.title=!ok?'먼치킨 LIVE와 이어져 있을 때 올릴 수 있어요':notActive?'방송용 판만 배사로 올릴 수 있어요':'';
   const text=!ok?'송출과 이어지면 배사로 올릴 수 있어요':state?.bg?.text||'';if(st.textContent!==text)st.textContent=text;
  }
  // 종료 날짜(그 시즌 스푼이 끝나는 날): 그림 위 줄의 작은 단추 "D-23 · 11월 30일 종료 ✎" → 눌러 고르면 바로 저장. 추억앨범 글에도 "D-5"처럼 보인다
@@ -373,7 +377,7 @@ export async function render(ctx){
  }
  // 칸과 이름: 한 줄에 한 칸 — 번호 · 스푼 수 · 이름 칸 · (이름이 있을 때만) ×
  function namesPaneHtml(b,f){
-  if(!b.slots.length)return'<p class="calm-note">아직 칸이 없어요. [칸 고치기]에서 그림 위를 끌어 칸을 만들어 주세요.</p>';
+  if(!b.slots.length)return'<p class="calm-note">'+fingerText('아직 칸이 없어요. [칸 고치기]에서 그림 위를 끌어서 칸을 만들어 주세요.')+'</p>';
   const nums=slotNumbers(b.slots),order=[...b.slots].sort((x,y)=>nums.get(x.id)-nums.get(y.id));
   return`<ul class="fb-slots">${order.map(s=>{const v=f[s.id],n=nums.get(s.id),by=v?.by==='auto'?'저절로':v?.by==='pick'?'골라 넣음':'';
    const info=[`${n}번 칸`,s.amount?amountLabel(s):'수 없음',s.sticker?`스티커 ${s.sticker}`:'',by].filter(Boolean).join(' · ');
@@ -486,7 +490,7 @@ export async function render(ctx){
  function gridDrawn(){
   const g=grid.ghost;grid.ghost=null;
   if(grid.step===1){
-   if(!g||g.w<0.01||g.h<0.008){paintBoxes();toast('첫 번째 이름 칸을 끌어서 그려 주세요.');return;}
+   if(!g||g.w<0.01||g.h<0.008){paintBoxes();toast(fingerText('첫 번째 이름 칸을 끌어서 그려 주세요.'));return;}
    grid.first=g;
    if(grid.cols*grid.rows<=1){gridFinish(g);return;}
    grid.step=2;paintBoxes();paintSide(true);paintHint();return;
@@ -613,8 +617,9 @@ export async function render(ctx){
   if(d.savePng!==undefined){await savePng(b);return;}
   if(d.bg){await background(d.bg,b);return;}
   if(d.clearSlot){try{state=await api('f/firstboard/fill',{board:sel,slot:d.clearSlot,name:''});paintAll();}catch(err){toast(err.message);}return;}
-  if(d.pick){if(!picked){toast('먼저 그림이나 목록에서 넣을 칸을 눌러 주세요.');return;}try{state=await api('f/firstboard/pick',{slot:picked,recent:d.pick});toast('칸에 넣었어요.');paintAll();}catch(err){toast(err.message);}return;}
-  if(d.ask){try{state=await api('f/firstboard/pick',{slot:d.ask,recent:state.ask.recent});toast('칸에 넣었어요.');paintAll();}catch(err){toast(err.message);}return;}
+  // 칸에 넣기는 5초 미루고 [되돌리기](undo-band.js — 되돌리면 넣지 않는다)
+  if(d.pick){if(!picked){toast('먼저 그림이나 목록에서 넣을 칸을 눌러 주세요.');return;}const slot=picked,recent=d.pick;try{const r=await later({label:'박제 칸에 넣기',key:'firstboard:pick:'+recent,run:()=>api('f/firstboard/pick',{slot,recent})});if(r.undone){toast(UNDO_TEXT.undone);return;}if(r.dup){toast(UNDO_TEXT.dup);return;}state=r.value;toast('칸에 넣었어요.');paintAll();}catch(err){toast(err.message);}return;}
+  if(d.ask){const slot=d.ask,recent=state.ask?.recent;try{const r=await later({label:'박제 칸에 넣기',key:'firstboard:pick:'+recent,run:()=>api('f/firstboard/pick',{slot,recent})});if(r.undone){toast(UNDO_TEXT.undone);return;}if(r.dup){toast(UNDO_TEXT.dup);return;}state=r.value;toast('칸에 넣었어요.');paintAll();}catch(err){toast(err.message);}return;}
   if(d.askSkip!==undefined){state={...state,ask:null};paintSide();return;}
   if(d.chatSend!==undefined){b.disabled=true;try{const r=await api('f/firstboard/chat',{board:sel});state=r;toast(r.sent>1?`채팅으로 보냈어요(${r.sent}번에 나눠서).`:'채팅으로 보냈어요.');paintAll();}catch(err){toast(err.message);}finally{b.disabled=false;}return;}
   if(d.chatCopy!==undefined){const text=viewBoard()?.chat?.[Number(d.chatCopy)]||'';try{await navigator.clipboard.writeText(text);toast('복사했어요. 스푼 채팅에 붙여 넣어 주세요.');}catch{toast('복사하지 못했어요. 글을 직접 골라 복사해 주세요.');}return;}
@@ -643,14 +648,14 @@ export async function render(ctx){
    const art=await readArt(file);
    if(fileFor==='replace'&&viewBoard()){const x=ensureDraft();x.newArt=art.data;x.w=art.w;x.h=art.h;imgKey='';touch();paintBody();toast('그림을 바꿨어요. [저장]을 눌러야 저장돼요.');return;}
    draft={id:null,title:'',w:art.w,h:art.h,art:0,slots:[],style:{...STYLE_DEFAULTS},newArt:art.data};edited=true;sel='__new';mode='edit';picked=null;changed?.();paintAll();
-   toast('그림 위를 끌어서 이름 칸을 만들어 주세요.');
+   toast(fingerText('그림 위를 끌어서 이름 칸을 만들어 주세요.'));
   }catch(err){toast(err.message);}
  });
 
  // 박제판 지우기: 확인 창(이 PC 의 이름 기록도 함께 — 추억앨범에 올린 글은 그대로) → f/firstboard/remove
  async function removeBoard(){
   const b=realBoard();if(!b)return;
-  const ok=await confirmBox(`'${b.title||'최초 박제판'}' 박제판을 지울까요?\n이 PC의 이름 기록도 함께 지워져요. 추억앨범에 올린 글은 그대로예요.`,'박제판 지우기');
+  const ok=await confirmBox(`'${b.title||'최초 박제판'}' 박제판을 지울까요?\n${savedText('이 PC의 이름 기록도 함께 지워져요.')} 추억앨범에 올린 글은 그대로예요.`,'박제판 지우기');
   if(!ok||!alive())return;
   try{state=await api('f/firstboard/remove',{id:b.id});draft=null;edited=false;saved?.();sel=null;picked=null;mode='names';toast('박제판을 지웠어요.');paintAll();}catch(err){toast(err.message);}
  }

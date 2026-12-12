@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>먼치킨 LIVE · 메모장</title>
+  <link rel="icon" href="/bot/logo-small.png">
+  <link rel="stylesheet" href="/bot/tokens.css"><link rel="stylesheet" href="/bot/wg-studio.css"><link rel="stylesheet" href="/bot/studio-daegyeok.css"></head>
+<!-- 방송 중 메모장(2026-12-12 대격변 묶음 6): 토크 거리를 적어 두고 작은 창(다른 창 위)으로 띄워 본다. 글은 이 PC 에만(localStorage jun-studio-memo) — 서버로 보내지 않는다.
+     여닫기: 송출 ⋯ [방송 중 메모장] · 단축키 Ctrl+Alt+N(다른 창이 앞에 있어도). 봇 설치본에는 이 파일이 없다(tools/strip-lists.mjs). -->
+<body class="studio-app memo-window" data-program="studio">
+  <main class="memo" aria-labelledby="memoTitle">
+    <header class="memo-head">
+      <h1 id="memoTitle">토크 거리</h1>
+      <div class="memo-tools">
+        <button type="button" id="memoSmaller" class="memo-btn" aria-label="글자 작게">가-</button>
+        <button type="button" id="memoBigger" class="memo-btn" aria-label="글자 크게">가+</button>
+        <button type="button" id="memoEdit" class="memo-btn memo-main">고치기</button>
+      </div>
+    </header>
+    <ul id="memoList" class="memo-list" aria-label="토크 거리 목록"></ul>
+    <div id="memoEmpty" class="memo-empty" hidden>
+      <p>[고치기]를 눌러 방송에서 할 이야기를 한 줄에 하나씩 적어 두세요.</p>
+      <p>이야기를 마치면 그 줄을 눌러 줄을 그어요.</p>
+    </div>
+    <label class="memo-edit" id="memoEditBox" hidden>
+      <span class="memo-hint">한 줄에 하나씩 적어요. 이 PC에만 저장돼요.</span>
+      <textarea id="memoText" rows="10" maxlength="5000" placeholder="예: 오늘 점심 메뉴 이야기&#10;신청곡 받기&#10;주말 계획 묻기"></textarea>
+    </label>
+    <footer class="memo-foot"><button type="button" id="memoReset" class="memo-btn" hidden>줄 그은 것 모두 풀기</button><span id="memoSaved" class="memo-hint" role="status"></span></footer>
+  </main>
+  <script src="/bot/theme.js"></script>
+  <script type="module" src="/bot/memo.js"></script>
+</body>
+</html>

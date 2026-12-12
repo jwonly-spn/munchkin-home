@@ -13,11 +13,11 @@ export const SYNC_EVERY_MS = 5000, SYNC_SLOW_MS = 30000;
 export const SYNC_UI_TEXT = Object.freeze({
   liveNote: '기록은 저절로 하나로 이어져요',
   chooseTitle: '어느 기록으로 할까요?',
-  chooseBody: Object.freeze(['PC 와 휴대폰 먼치킨 기록이 달라요.', '한 번만 고르면 그다음부터는 저절로 같아져요.']),
+  chooseBody: Object.freeze(['PC 와 먼치킨 모바일 기록이 달라요.', '한 번만 고르면 그다음부터는 저절로 같아져요.']),
   pickPc: 'PC 기록으로', pickPhone: '휴대폰 기록으로',
   chooseNote: '고르지 않은 쪽 기록은 따로 보관해 둬요.',
   choose: '고르기',
-  okLead: 'PC·휴대폰 기록 하나로', okTail: '휴대폰 먼치킨으로 방송해도 이어져요', okWhen: '마지막 맞춘 때',
+  okLead: 'PC·휴대폰 기록 하나로', okTail: '먼치킨 모바일로 방송해도 이어져요', okWhen: '마지막 맞춘 때',
   backup: '백업 보기', close: '닫기',
   retry: '다시 해 보기', pcGo: 'PC 기록으로 계속', pcGoTwice: '휴대폰 기록은 따로 보관해 둬요. 한 번 더 누르면 계속해요',
   trust: '확인하고 그대로 쓰기', trustTwice: '한 번 더 누르면 그대로 써요',
@@ -26,9 +26,9 @@ export const SYNC_UI_TEXT = Object.freeze({
   noBackups: '위쪽 ⋯ 메뉴에서 "백업"을 눌러 주세요.',
   failed: '요청을 처리하지 못했어요.',
   // 방 상태 'sync' 의 짧은 말(머리줄 첫 칸·스푼 연결 카드 제목·채팅 칸 머리) — 문제가 아니라 "누가 맡음"으로(과제 7 보고)
-  roomWeb: '휴대폰 봇이 맡음', roomOtherPc: '다른 PC 가 맡음', roomAdopting: '휴대폰 봇 기록으로 맞추는 중', roomNeedAdopt: '기록 맞추지 못해 기다림', roomHold: '기록 맞춰 보는 중',
+  roomWeb: '먼치킨 모바일이 맡음', roomOtherPc: '다른 PC 가 맡음', roomAdopting: '먼치킨 모바일 기록으로 맞추는 중', roomNeedAdopt: '기록 맞추지 못해 기다림', roomHold: '기록 맞춰 보는 중',
   // 스푼 연결 카드 제목만 "…요" 문장으로(다른 카드 제목과 같은 결 — 검토 5절)
-  cardWeb: '휴대폰 봇이 이 방송을 맡고 있어요', cardOtherPc: '다른 PC 가 이 방송을 맡고 있어요', cardAdopting: '휴대폰 봇 기록으로 맞추는 중이에요',
+  cardWeb: '먼치킨 모바일이 이 방송을 맡고 있어요', cardOtherPc: '다른 PC 가 이 방송을 맡고 있어요', cardAdopting: '먼치킨 모바일 기록으로 맞추는 중이에요',
   cardNeedAdopt: '기록을 맞추지 못해 기다리고 있어요', cardHold: '기록을 맞춰 보는 중이에요',
   // 고르기 창 맨 아래 오른쪽 옅은 단추(Esc 와 같음 — 창만 닫고 띠는 남는다)
   later: '나중에 고르기'
@@ -37,11 +37,11 @@ export const SYNC_UI_TEXT = Object.freeze({
 //  otherDj = 받은 조각 주인이 다름(state error 인데 띠로 알린다) · 나머지 = 방송에 들어가지 않고 기다리는 동안 방 상태 error 칸에 들어가는 글(맨 앞)
 export const SYNC_ENGINE_TEXT = Object.freeze({
   otherDj: '다른 스푼 계정의 기록이에요. 맞추지 않았어요.',
-  holdStarting: '휴대폰 먼치킨 서버와 기록을 맞춰 보는 중이에요. 잠시만 기다려 주세요.',
-  webLive: '휴대폰 봇이 이 방송을 맡고 있어요. 방송이 끝나면 PC 가 이어받아요.',
+  holdStarting: '먼치킨 모바일 서버와 기록을 맞춰 보는 중이에요. 잠시만 기다려 주세요.',
+  webLive: '먼치킨 모바일이 이 방송을 맡고 있어요. 방송이 끝나면 PC 가 이어받아요.',
   otherPc: '다른 PC 의 먼치킨이 맡고 있어요. 그 PC 를 끄면 3분 뒤 이 PC 가 맡아요.',
-  adopting: '휴대폰 봇 기록으로 맞추는 중이에요. 끝나면 방송에 들어가요.',
-  needAdopt: '휴대폰 봇 기록으로 맞추지 못해서 방송에 들어가지 않고 기다려요.'
+  adopting: '먼치킨 모바일 기록으로 맞추는 중이에요. 끝나면 방송에 들어가요.',
+  needAdopt: '먼치킨 모바일 기록으로 맞추지 못해서 방송에 들어가지 않고 기다려요.'
 });
 const T = SYNC_UI_TEXT;
 const WRONG_KEY = 'sync-wrong-account';

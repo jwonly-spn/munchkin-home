@@ -2,6 +2,7 @@
 // 이름이 든 칸은 DJ만 보는 화면이다. 그림·파일 내보내기는 없다. 방송 중인 리포트만 30초마다(화면이 보일 때) 다시 불러온다.
 // 2026-10-08 스푼 다섯 번째 답변: 손님 구분(처음·오랜만·단골)과 머문 시간(사람마다·몇 분 있다 나갔나·보통 머문 시간)은 보여 주지 않는다.
 // ctx = {root,api,escape,num,head,toast,isCurrent,navigate,openListenerCard}
+import {savedText} from './where-saved.js';
 const STYLE_ID='report-ui-style';
 const REFRESH_MS=30000,FLOW_STEP=5*60000,SERIES_STEP=10*60000;
 const MODE_TEXT={open:'스푼 API 봇으로 셌어요.',web:'스푼 웹 화면으로 셌어요.',phone:'휴대폰 방송 봇으로 셌어요.'};
@@ -128,7 +129,7 @@ export function squeeze(values,step,max=72){const list=Array.isArray(values)?val
 export async function render({root,api,escape,num=comma,head,toast,isCurrent=()=>true,openListenerCard}){
  style();
  const e=v=>escape(v),open=new Set(),state={list:null,live:null,view:null,timer:null,alive:true,load:0};
- root.innerHTML=(head?head('방송 요약 리포트','방송이 끝나면 저절로 만들어져요. 모든 기록은 이 PC에만 있어요.'):'<h1>방송 요약 리포트</h1>')+'<div class="rp" id="rp-root"><section class="panel"><p class="muted">불러오는 중이에요.</p></section></div>';
+ root.innerHTML=(head?head('방송 요약 리포트',savedText('방송이 끝나면 저절로 만들어져요. 모든 기록은 이 PC에만 있어요.')):'<h1>방송 요약 리포트</h1>')+'<div class="rp" id="rp-root"><section class="panel"><p class="muted">불러오는 중이에요.</p></section></div>';
  const box=root.querySelector('#rp-root');
  const current=()=>state.alive&&isCurrent()&&box.isConnected;
  const pill=(key,text)=>`<span class="rp-pill rp-p-${e(key)}">${e(text??key)}</span>`;
@@ -215,7 +216,7 @@ export async function render({root,api,escape,num=comma,head,toast,isCurrent=()=
   if(n0(r.visitors)&&!known(r.untilEnd))items.push('프로그램을 다시 켠 뒤라 이 방송의 끝까지 함께한 사람·나간 사람 수는 셀 수 없었어요.');
   const until=v.names?.until;
   // 사람마다 들어오고 나간 시각은 방송 중에만 메모리에서 세고 저장하지 않는다(2026-10-08 — live-ledger)
-  const keep=['모든 기록은 DJ의 PC에만 있어요. 서버로 보내지 않아요.','청취자마다 온 날짜·머문 시간은 남기지 않아요. 들어오고 나간 시각은 방송 중에만 세고 저장하지 않아요.',v.retention||'',until?`이 방송의 이름은 늦어도 ${dateText(until)}까지 지워져요.`:'','후원 한마디는 저장하지 않아요.','청취자가 지워 달라고 하면 청취자 카드에서 그 사람 기록을 한 번에 지울 수 있어요.','리포트는 그림·파일로 내보내지 않아요.'].filter(Boolean);
+  const keep=[savedText('모든 기록은 DJ의 PC에만 있어요. 서버로 보내지 않아요.'),'청취자마다 온 날짜·머문 시간은 남기지 않아요. 들어오고 나간 시각은 방송 중에만 세고 저장하지 않아요.',v.retention||'',until?`이 방송의 이름은 늦어도 ${dateText(until)}까지 지워져요.`:'','후원 한마디는 저장하지 않아요.','청취자가 지워 달라고 하면 청취자 카드에서 그 사람 기록을 한 번에 지울 수 있어요.','리포트는 그림·파일로 내보내지 않아요.'].filter(Boolean);
   return`<details class="panel rp-more" data-key="accuracy"${open.has('accuracy')?' open':''}><summary>자세히 · 정확도와 보관</summary><div class="rp-grid"><div><h3>이 리포트를 이렇게 셌어요</h3><ul class="rp-acc">${items.map(t=>`<li>${e(t)}</li>`).join('')}</ul></div><div><h3>보관과 지우기</h3><ul class="rp-acc">${keep.map(t=>`<li>${e(t)}</li>`).join('')}</ul></div></div></details>`;
  }
  function picker(){

@@ -76,11 +76,13 @@ export function prefsFirst(flush,{wait=ms=>new Promise(r=>setTimeout(r,ms))}={})
 //  고치기 2(판정 R29): startup(이 화면의 켤 때 표시 — startupOnce) — 같은 실행에 다른 화면이 이미 돌렸으면(송출 안 화면만) 띄울 곳이 아니다 · 띄우게 되면 돌렸다고 적는다.
 //  고치기 2(판정 R30): claim(kind) — 바로 잡는 창("꼭 매니저로" 큰 창 — bot-shell.js): 문지기 take 로 바로 잡은 뒤(가장 중요 — 묻는 동안 다른 창이 앞지르지 않게) 같은 물음.
 //   아니면 돌려놓는다(숨은 채 차례를 쥐지 않는다).
-export function ownedGate(gate,{here=()=>bigWindowHere(),flush=null,startup=null,wait=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+//  pass(kind) → true 면 주인을 묻지 않고 이 화면이 띄운다(먼치킨 모바일의 고르기·서버 안내 창 — 12/12 합친 판 확인 · 없으면 늘 묻는다).
+export function ownedGate(gate,{here=()=>bigWindowHere(),flush=null,startup=null,pass=()=>false,wait=ms=>new Promise(r=>setTimeout(r,ms))}={}){
  let flushing=null;
  const prefs=()=>flushing||(flushing=prefsFirst(flush,{wait}).finally(()=>{flushing=null;}));
  const keep=async kind=>{
   let mine=false;
+  try{if(pass(kind)===true)return true;}catch{}
   try{mine=(await startup?.skip?.())!==true&&(await here())===true;}catch{mine=false;}
   if(mine){try{startup?.mark?.();}catch{}return true;}
   gate.release(kind);

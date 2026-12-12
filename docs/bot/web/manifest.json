@@ -1,7 +1,7 @@
 {
- "name": "먼치킨",
+ "name": "먼치킨 모바일",
  "short_name": "먼치킨",
- "description": "휴대폰으로 먼치킨 봇을 설정하고 방송 상황을 봐요.",
+ "description": "먼치킨 모바일로 휴대폰에서 봇을 설정하고 방송 상황을 봐요.",
  "start_url": "/bot/",
  "scope": "/bot/",
  "display": "standalone",

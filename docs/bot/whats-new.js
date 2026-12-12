@@ -17,7 +17,15 @@ export function pendingNews(news, version, seen, flavor = null) {
   return upto.filter((n) => newer(n.version, seen)).slice(0, 3);
 }
 // 쪽 목록: [{version, title, date, item}] — 판마다 항목을 차례로
-export const pagesOf = (list) => list.flatMap((n) => n.items.map((item) => ({version: n.version, title: n.title, date: n.date, item})));
+// 새 소식 카드(2026-12-12 대격변 묶음 4 — 기획서 "바뀐 것 세 줄과 짧은 움직이는 그림"): 판에 summary(세 줄)가 있으면 그 판 맨 앞에 "한눈에" 쪽을 하나 더한다.
+//  motion = 짧게 움직이는 그림(public/whats-new/<판>/ 의 움직이는 webp, 3~6초 · 600KB 안) · still = 멈춘 그림(움직임 줄이기·창이 가려졌을 때). 둘 다 없어도 세 줄만 보인다.
+export const summaryOf = (n) => (Array.isArray(n?.summary) ? n.summary.map((t) => String(t || '').trim()).filter(Boolean).slice(0, 3) : []);
+export const pagesOf = (list) => list.flatMap((n) => {
+  const sum = summaryOf(n), first = sum.length ? [{version: n.version, title: n.title, date: n.date, item: {title: '이번 판 한눈에', summary: sum, motion: n.motion || '', still: n.still || '', alt: n.motionAlt || ''}}] : [];
+  return [...first, ...n.items.map((item) => ({version: n.version, title: n.title, date: n.date, item}))];
+});
+// 움직임을 줄였나(⋯ 움직임·소리 — html[data-motion=reduce] · 윈도우 설정)
+const reduced = (doc) => { try { return doc?.documentElement?.dataset?.motion === 'reduce' || Boolean(doc?.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches); } catch { return false; } };
 const read = (storage) => { try { return storage?.getItem(SEEN_KEY) || null; } catch { return null; } };
 const write = (storage, v) => { try { storage?.setItem(SEEN_KEY, v); } catch { /* 저장 못 해도 창은 닫힌다 */ } };
 
@@ -31,6 +39,7 @@ function ensureCss(doc) {
 .wn-head{position:relative;padding:16px 52px 6px 20px}.wn-head small{color:var(--muted,#6b6578);font-size:12.5px}.wn-head h2{margin:2px 0 0;font-size:19px;line-height:1.35}
 .wn-x{position:absolute;top:12px;right:12px;width:32px;height:32px;min-height:0!important;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted,#6b6578);font-size:16px;cursor:pointer}.wn-x:hover{background:var(--soft,#f2eff8);color:var(--ink,#1d1a26)}
 .wn-body{padding:8px 20px 4px;overflow:auto}.wn-body h3{margin:6px 0 8px;font-size:16px}.wn-body p{margin:0 0 6px;line-height:1.6;white-space:pre-line;font-size:14px;color:var(--ink,#1d1a26)}
+.wn-sum{margin:2px 0 8px;padding:0;list-style:none;counter-reset:wn;display:grid;gap:8px}.wn-sum li{counter-increment:wn;display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5}.wn-sum li::before{content:counter(wn);flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--soft,#f2eff8);color:var(--ink,#1d1a26)}
 .wn-img{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:10px;background:var(--soft,#f2eff8);margin:4px 0 10px}
 .wn-foot{display:flex;align-items:center;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line,#d8d3e4)}.wn-dots{flex:1;display:flex;gap:6px}.wn-dots i{width:8px;height:8px;border-radius:50%;background:var(--line,#d8d3e4)}.wn-dots i.on{background:var(--accent,#7c5cff)}
 .wn-foot button{font:inherit;padding:8px 16px;border-radius:10px;border:1px solid var(--line,#d8d3e4);background:transparent;color:inherit;cursor:pointer}.wn-foot button.primary{background:var(--accent,#7c5cff);border-color:var(--accent,#7c5cff);color:var(--on-accent,var(--design-on-accent,#fff))}
@@ -66,8 +75,21 @@ export function showWhatsNew({version, flavor = null, news = NEWS, storage = glo
     head.append(el('small', '', `먼치킨 ${p.version} 업데이트 소식${p.date ? ' · ' + p.date : ''}`), Object.assign(el('h2', '', p.title || '이렇게 바뀌었어요'), {id: 'wn-title'}), x);
     const body = el('div', 'wn-body');
     body.append(el('h3', '', p.item.title || ''));
+    if (Array.isArray(p.item.summary)) {
+      const pic = p.item.motion || p.item.still;
+      if (pic) {
+        const img = el('img', 'wn-img wn-motion'); img.alt = p.item.alt || '이번 판에서 바뀐 모습';
+        const base = '/whats-new/' + p.version + '/';
+        const pick = () => { const still = p.item.still ? base + p.item.still : ''; const want = p.item.motion && !reduced(doc) && doc.visibilityState !== 'hidden' ? base + p.item.motion : still || base + p.item.motion; if (img.getAttribute('src') !== want) img.src = want; };
+        pick(); img.onerror = () => img.remove(); body.append(img);
+        // 창이 가려지면 멈춘 그림으로(GPU 덜 쓰게) · 돌아오면 다시 움직이게
+        const onVis = () => { if (!img.isConnected) { doc.removeEventListener('visibilitychange', onVis); return; } pick(); };
+        doc.addEventListener('visibilitychange', onVis);
+      }
+      const ol = el('ol', 'wn-sum'); for (const t of p.item.summary) ol.append(el('li', '', t)); body.append(ol);
+    }
     if (p.item.image) { const img = el('img', 'wn-img'); img.alt = p.item.alt || p.item.title || ''; img.src = '/whats-new/' + p.version + '/' + p.item.image; img.onerror = () => img.remove(); body.append(img); }
-    body.append(el('p', '', p.item.text || ''));
+    if (p.item.text || !Array.isArray(p.item.summary)) body.append(el('p', '', p.item.text || ''));
     const foot = el('div', 'wn-foot'), dots = el('div', 'wn-dots');
     for (let i = 0; i < pages.length; i++) { const d = el('i', i === at ? 'on' : ''); dots.append(d); }
     const prev = el('button', '', '이전'); prev.type = 'button'; prev.hidden = at === 0; prev.onclick = () => { at--; paint(); };

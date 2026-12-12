@@ -104,6 +104,8 @@ export function relayRowsHtml(boss){
  return `<div class="kg-relay" role="radiogroup" aria-label="보스 중계 단계">${(boss?.levels||[]).map(l=>`<label><input type="radio" name="kg-relay" value="${l.level}"${l.level===cur?' checked':''}> <b>${l.level}단계 · ${esc(l.name)}</b><small>최대 ${fmt(l.lines)}줄${l.level===3?' · 처음 값':''}</small></label>`).join('')}</div>`;
 }
 const RESULT_NAME={win:'성공',lose:'실패',fled:'지나감'};
+// 봇 글의 채팅 나눔표(\f — 봇 outbox.mjs CHAT_BREAK, 생중계 링크는 따로 한 채팅)로 나눈 채팅들 — 미리 보기에서도 따로 한 칸씩
+const chatParts=t=>String(t??'').split('\f').filter(x=>x.trim());
 // 인원 버프 이름(봇 boss.mjs BUFF_NAMES 와 같게 — 기록에는 버프 인원 b 만 남는다)
 const BUFF_NAME={1:'영웅 출현',2:'삼위일체',3:'삼위일체',4:'오성진',5:'오성진',6:'북두칠성',7:'북두칠성',8:'십시일반',9:'십시일반'};
 // 키우기 사이트 올리기 다리(봇 프로그램 본체). 통합판·브라우저에는 없다.
@@ -356,7 +358,7 @@ export async function render({root,api,head,toast,isCurrent=()=>true,changed,sav
   const level=Number(body.querySelector('input[name=kg-relay]:checked')?.value)||state.boss?.relay||3;
   preview=await api('f/kiugi/boss/preview',{level});
   const box=body.querySelector('[data-kg=preview]');if(!box)return;
-  box.innerHTML=`<div class="kg-preview" aria-label="${esc(preview.level)}단계 미리 보기"><p class="kg-sub">${esc(preview.level)}단계 · ${esc(preview.name)} — 채팅에 이렇게 올라가요</p><p style="white-space:pre-line">${esc(preview.intro)}</p>${preview.lines.map(l=>`<p>${esc(l)}</p>`).join('')}<p class="kg-pre-result">${esc(preview.result.join('\n'))}</p></div>${(preview.share||[]).length?`<div class="kg-preview" aria-label="내 몫 미리 보기"><p class="kg-sub">그 뒤 이어서 — 내 몫 채팅</p><p style="white-space:pre-line">${esc(preview.share.join('\n'))}</p></div>`:''}`;
+  box.innerHTML=`<div class="kg-preview" aria-label="${esc(preview.level)}단계 미리 보기"><p class="kg-sub">${esc(preview.level)}단계 · ${esc(preview.name)} — 채팅에 이렇게 올라가요</p>${chatParts(preview.intro).map(t=>`<p style="white-space:pre-line">${esc(t)}</p>`).join('')}${preview.lines.flatMap(chatParts).map(l=>`<p>${esc(l)}</p>`).join('')}<p class="kg-pre-result">${esc(preview.result.join('\n'))}</p></div>${(preview.share||[]).length?`<div class="kg-preview" aria-label="내 몫 미리 보기"><p class="kg-sub">그 뒤 이어서 — 내 몫 채팅</p><p style="white-space:pre-line">${esc(preview.share.join('\n'))}</p></div>`:''}`;
  }
  // 몬스터 도감(속성 고리 + 몬스터 목록 — 그림이 없으면 속성 색 동그라미)
  function dexHtml(cat){

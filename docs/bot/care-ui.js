@@ -10,6 +10,8 @@
 import {spoonStatus, runStep} from './bot-shell.js';
 // 송출 한 창(2026-12-05 — 설계 5.13): 송출 화면이 이어져 있는 동안은 송출 안 먼치킨 화면(?embed=1)이 이 창들을 띄운다(띄우기 전에 엔진에 묻는다 — big-window-owner.js)
 import {bigWindowHere, embedPage, startupRun} from './big-window-owner.js';
+// 오늘 카드 키우기(2026-12-12 대격변 묶음 3 — today-card.js): 큰 숫자 칸(방송 시간·최초 박제·미니게임·받은 스푼) + [사진으로 저장]
+import {tilesOf, restLines, seenChips} from './today-card.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const num = (v) => Number(v || 0).toLocaleString('ko-KR');
@@ -50,18 +52,20 @@ export function heroShown(doc) { const el = doc?.querySelector?.('#bot-setup .bo
 export function runText(min) { const m = Math.max(1, Math.round(Number(min) || 0)), h = Math.floor(m / 60); return h ? `${h}시간${m % 60 ? ` ${m % 60}분` : ''}` : `${m}분`; }
 const dayText = (at) => { const d = new Date(at); return Number.isFinite(d.getTime()) ? `${d.getMonth() + 1}월 ${d.getDate()}일` : ''; };
 // 카드(숫자만 — 이름은 없다). view = GET /api/bot/f/care
-export function cardHtml(view, {escape = esc} = {}) {
+//  위: 날짜·함께한 시간 · 큰 숫자 칸(tilesOf) · 그 밖의 한 일 줄 · 함께 본 것(합계) · [확인] [사진으로 저장]([사진 복사] — 송출 안 화면) [방송 요약 리포트 보기]
+export function cardHtml(view, {escape = esc, copy = false} = {}) {
   const c = view?.card; if (!c) return '';
-  const lines = Array.isArray(c.lines) ? c.lines : [];
+  const tiles = tilesOf(view), lines = restLines(view);
+  const tileHtml = `<div class="care-tiles" role="list">${tiles.map((t) => `<div class="care-tile" role="listitem" data-tile="${escape(t.key)}"><span>${escape(t.label)}</span><b>${escape(t.value)}${t.unit ? `<small>${escape(t.unit)}</small>` : ''}</b></div>`).join('')}</div>`;
   const list = lines.length
-    ? lines.map((l) => `<li><span class="care-ico" aria-hidden="true">${escape(l.icon)}</span><span class="care-label">${escape(l.label)}</span><b>${num(l.value)}${escape(l.unit)}</b></li>`).join('')
-    : '<li class="care-empty">이번 방송에는 인사·감사할 일이 없었어요.</li>';
-  const w = view.watched || {}, seen = [w.chat > 0 ? `채팅 ${num(w.chat)}개` : '', w.hearts > 0 ? `하트 ${num(w.hearts)}개` : ''].filter(Boolean);
+    ? `<ul class="care-lines">${lines.map((l) => `<li><span class="care-ico" aria-hidden="true">${escape(l.icon)}</span><span class="care-label">${escape(l.label)}</span><b>${num(l.value)}${escape(l.unit)}</b></li>`).join('')}</ul>`
+    : (tiles.length > 1 ? '' : '<ul class="care-lines"><li class="care-empty">이번 방송에는 인사·감사할 일이 없었어요.</li></ul>');
+  const seen = seenChips(view);
   const day = dayText(c.endedAt);
   return `<div class="care-head"><h2 id="care-title">${escape(CARE_TITLE)}</h2><p class="care-when">${escape(day ? day + ' 방송' : '지난 방송')}<br>먼치킨이 ${escape(runText(c.runMin))} 동안 함께했어요</p></div>`
-    + `<ul class="care-lines">${list}</ul>`
+    + tileHtml + list
     + (seen.length ? `<p class="care-watch"><span>함께 본 것</span>${seen.map((t) => `<span class="care-chip">${escape(t)}</span>`).join('')}</p>` : '')
-    + '<div class="care-actions"><button type="button" class="primary care-big" data-care="ok">확인</button><button type="button" data-care="report">방송 요약 리포트 보기</button></div>';
+    + `<div class="care-actions"><button type="button" class="primary care-big" data-care="ok">확인</button><button type="button" data-care="save">${copy ? '사진 복사' : '사진으로 저장'}</button><span class="care-spacer"></span><button type="button" data-care="report">방송 요약 리포트 보기</button></div>`;
 }
 export function feedbackHtml({escape = esc} = {}) {
   return `<div class="care-head"><h2 id="care-title">${escape(FEEDBACK_TITLE)}</h2><p class="care-when">방송을 함께했어요. 한 번만 물어볼게요.</p></div>`
@@ -136,8 +140,17 @@ export function installCare({api, toast = () => {}, navigate = () => {}, here = 
   async function showCard(view) {
     const lk = view.card.lk;
     const seen = () => call('f/care/seen', {live: lk}).catch(() => null);
-    await showDialog('care-card', cardHtml(view), (d, close) => {
+    const copy = Boolean(embedPage());
+    await showDialog('care-card', cardHtml(view, {copy}), (d, close) => {
       d.querySelector('[data-care=ok]').onclick = () => { void seen(); close('ok'); };
+      // [사진으로 저장]: 화면 안 캔버스로 그린 PNG(합계만) — 송출 안 먼치킨 화면은 내려받기가 막혀 클립보드로 복사
+      const save = d.querySelector('[data-care=save]');
+      save.onclick = async () => {
+        save.disabled = true;
+        try { const m = await import('./today-card.js'); toast(await m.saveCard(view, {copy})); }
+        catch (e) { toast(e?.message || '사진을 만들지 못했어요.'); }
+        finally { save.disabled = false; }
+      };
       d.querySelector('[data-care=report]').onclick = () => { void seen(); close('report'); void navigate('report'); };
     }, {onCancel: () => void seen()});
   }

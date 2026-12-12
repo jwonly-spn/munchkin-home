@@ -15,6 +15,8 @@
 //   — 그래서 host 는 상황판(.jb) 안에 있어야 한다. 닉네임·금액·한마디는 상황판이 이미 받은 것만 쓴다(새로 묻지 않고 어디로도 보내지 않는다).
 import {pickStage,pickMoment,listCount,amountFit,stamp,giftText,runningGames,GUARD_MS,HOLD_MS} from './board-moment.js';
 import {clock,reduceMotion,morph} from './board-kit.js';
+import {thanksOne,AUTO_TEXT,autoThanksNow} from './thanks-one.js';
+import {keyOf,keyLabel} from './keymap.js';
 import {managerHow,BOT_NAME_DEFAULT} from './manager-note.js';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,6 +27,7 @@ const PATH={
  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
  bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
  skip:'<path d="M5 4l10 8-10 8z"/><path d="M19 5v14"/>',
+ send:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>',
  refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>'
 };
 const ic=name=>`<svg class="wg-ic" viewBox="0 0 24 24" aria-hidden="true">${PATH[name]}</svg>`;
@@ -42,12 +45,17 @@ export function splitTitle(text){
 
 // ── 그리는 글(문서 없이 — 시험에서 그대로 확인) ──
 // 아무 일 없음. onAir 면 켜진 ON AIR 등 + 방송 시간(time), 아니면 꺼진 등 + "방송 전"
-export function idleHtml(escape,{onAir=false,time='',enter='none'}={}){
+// check: 방송 전이면 [시작 전 점검] 단추(2026-12-12 대격변 묶음 3 — start-check.js · 봇 프로그램 본 창만)
+// 방송을 켜는 곳(2026-12-12 사용성 점검 6번 — "방송은 어떻게 시작해요?"가 어디에도 없고 ON AIR 가 단추처럼 보여 눌러 봤음)
+export const START_HOW_TEXT='스푼 앱이나 먼치킨 LIVE에서 방송을 켜면 봇이 저절로 들어와요.';
+export function idleHtml(escape,{onAir=false,time='',enter='none',check=false}={}){
  return `<div class="wg-view wg-idle" data-on="${onAir?1:0}" data-enter="${enter}">`
   +`<div class="wg-sign" data-sign role="img" aria-label="${onAir?'ON AIR — 방송 중':'방송 전'}"><span class="wg-lit">ON AIR</span></div>`
   +(onAir?`<div class="wg-clock" data-clock>${escape(time)}</div>`:'<p class="wg-clock wg-off">방송 전</p>')
   +pic('aegyo-1','wg-sit')
-  +`<p class="wg-helper">${onAir?'먼치킨이 방송을 듣고 있어요':'방송을 기다리고 있어요'}</p></div>`;
+  +`<p class="wg-helper">${onAir?'먼치킨이 방송을 듣고 있어요':'방송을 기다리고 있어요'}</p>`
+  +(onAir?'':`<p class="wg-how">${escape(START_HOW_TEXT)}</p>`)
+  +(check&&!onAir?'<button type="button" class="wg-btn wg-quiet wg-check" data-stage-check>시작 전 점검</button>':'')+'</div>';
 }
 // 첫 응답을 받기 전(또는 받지 못해 지난 모습도 없을 때)의 조용한 자리: 꺼진 등 + 한 줄. 첫 진짜 모습이 오면 통째로 바뀐다
 export const CHECKING_TEXT='상황을 확인하고 있어요';
@@ -57,7 +65,12 @@ export function checkingHtml(escape){
 // 다음 알림 수(없으면 숨김)
 const nextHtml=(num,rest)=>`<p class="wg-next" data-next${rest>0?'':' hidden'}>다음 알림 <b data-next-n>${rest>0?num(rest):''}</b></p>`;
 // 후원. v = {row,rest} · enter: 'arrive'(막 온 후원 — 접시부터 차례로) · 'next'(감사한 뒤 다음 알림 — 쿠키만 통) · 'none'(움직임 없이) · delay 초
-export function giftHtml(escape,num,v,{enter='none',delay=0}={}){
+//  one(2026-12-12 대격변 묶음 3 "후원 카드 한 번에" — 봇 프로그램만): 카드 하나에서 감사 인사 채팅 · 박제 칸 · 특별 감사 효과음을 한 번에.
+//   주 단추 = [감사 인사 보내기](Alt+Enter — 봇 이름으로 채팅 + 감사함 표시 + 고른 칸·효과음) · [감사했어요]는 조용한 단추(표시만, 예전과 같은 길).
+//   고르는 줄(보낼 인사·박제 칸·효과음)은 data-one 칸에 따로 그린다(oneHtml — 문구는 그 후원 줄의 f/thanks/suggest 로 받는다).
+//  auto(2026-12-12 사용성 점검 5번): 자동 후원 감사가 켜져 있으면 "봇이 자동으로 감사했어요" + 주 단추 [확인했어요] · 작은 [한 번 더 인사] ·
+//   꺼짐·못 읽음이면 주 단추 [감사 인사 보내기] · 작은 [보내지 않고 넘기기]. Alt+Enter 는 주 단추(sendNow).
+export function giftHtml(escape,num,v,{enter='none',delay=0,one=false,auto=null}={}){
  const r=v.row,amount=String(num(r.amount)),wow=Number(r.amount)>=WOW_FROM&&r.kind!=='paid-heart';
  return `<div class="wg-view wg-gift" data-enter="${enter}" style="--d:${Number(delay)||0}s">`
   +`<div class="wg-dish" aria-hidden="true">${pic(wow?'peek-wow':'peek-happy','wg-peek')}${pic('plate','wg-plate')}`
@@ -65,7 +78,22 @@ export function giftHtml(escape,num,v,{enter='none',delay=0}={}){
   +pic('cookie-mini-1','wg-c','left:-52px;top:286px;width:76px;height:76px;--o:.5s')+pic('cookie-mini-2','wg-c','left:318px;top:232px;width:64px;height:64px;--o:.58s')+pic('cookie-mini-3','wg-c','left:318px;top:430px;width:84px;height:84px;--o:.66s')
   +`</div><p class="wg-what"><b class="wg-who">${escape(r.nickname)}</b><span>님이 ${escape(giftText(r))} 보냈어요</span></p>`
   +(r.note?`<p class="wg-quote">“${escape(r.note)}”</p>`:'')
-  +`<div class="wg-act"><button type="button" class="wg-btn wg-primary wg-xl wg-thank" data-stage-thank="${escape(r.key)}">${ic('check')}감사했어요</button>${nextHtml(num,v.rest)}</div></div>`;
+  +(auto===true?`<p class="wg-auto" data-stage-auto>${AUTO_TEXT.note}</p>`:'')
+  +(one?`<div class="wg-one" data-one></div>`:'')
+  +(one?(auto===true
+    ?`<div class="wg-act wg-act-one"><button type="button" class="wg-btn wg-primary wg-xl wg-thank" data-stage-thank="${escape(r.key)}">${ic('check')}${AUTO_TEXT.ok}${sendKey(escape)}</button><button type="button" class="wg-btn wg-quiet wg-md wg-send" data-stage-send="${escape(r.key)}">${ic('send')}${AUTO_TEXT.again}</button>${nextHtml(num,v.rest)}</div></div>`
+    :`<div class="wg-act wg-act-one"><button type="button" class="wg-btn wg-primary wg-xl wg-send" data-stage-send="${escape(r.key)}">${ic('send')}감사 인사 보내기${sendKey(escape)}</button><button type="button" class="wg-btn wg-quiet wg-md wg-thank" data-stage-thank="${escape(r.key)}">${ic('check')}${AUTO_TEXT.skip}</button>${nextHtml(num,v.rest)}</div></div>`)
+   :`<div class="wg-act"><button type="button" class="wg-btn wg-primary wg-xl wg-thank" data-stage-thank="${escape(r.key)}">${ic('check')}${auto===true?AUTO_TEXT.ok:'감사했어요'}</button>${nextHtml(num,v.rest)}</div></div>`);
+}
+const sendKey=escape=>{let k='';try{k=keyOf('bot.thanks');}catch{}return k?`<kbd class="wg-kbd">${escape(keyLabel(k))}</kbd>`:'';};
+// 후원 카드 한 번에: 고르는 줄. o = {lines:[문구], i:지금 문구, loading, slots:[{label}](이 후원자의 "어느 칸?"), slot:고른 칸 번호(-1 없음), sounds:[{id,name}], sound:고른 효과음 id('' 없이)}
+export const ONE_TEXT=Object.freeze({line:'보낼 인사',other:'다른 문구',loading:'문구를 불러오고 있어요',none:'설정에 감사 문구가 없어요',slot:'박제 칸',sound:'효과음',soundNone:'없이',sent:'감사 인사를 보냈어요.'});
+export function oneHtml(escape,o={}){
+ const lines=Array.isArray(o.lines)?o.lines:[],line=lines.length?lines[((Number(o.i)||0)%lines.length+lines.length)%lines.length]:'';
+ const slots=Array.isArray(o.slots)?o.slots:[],sounds=Array.isArray(o.sounds)?o.sounds:[],slot=Number.isInteger(o.slot)?o.slot:-1;
+ return `<div class="wg-one-row"><span class="wg-one-k">${ONE_TEXT.line}</span><p class="wg-line"${line?'':' data-empty'}>${line?escape(line):o.loading?ONE_TEXT.loading:ONE_TEXT.none}</p>${lines.length>1?`<button type="button" class="wg-text" data-stage-other>${ONE_TEXT.other}</button>`:''}</div>`
+  +(slots.length?`<div class="wg-one-row" role="group" aria-label="${ONE_TEXT.slot}"><span class="wg-one-k">${ONE_TEXT.slot}</span><span class="wg-chips">${slots.map((s,i)=>`<button type="button" class="wg-chip" data-stage-slot="${i}" aria-pressed="${slot===i}">${escape(s.label)}</button>`).join('')}</span></div>`:'')
+  +(sounds.length?`<div class="wg-one-row"><label class="wg-one-k" for="wg-one-sound">${ONE_TEXT.sound}</label><select id="wg-one-sound" class="wg-select" data-stage-sound><option value="">${ONE_TEXT.soundNone}</option>${sounds.map(x=>`<option value="${escape(x.id)}"${x.id===o.sound?' selected':''}>${escape(x.name)}</option>`).join('')}</select></div>`:'');
 }
 // 문제. p = boardProblem 의 답 {kind,title,action}. waiting = 기다리는 후원 알림 수([고치기]로 왔을 때 돌아갈 글 단추)
 //  picture:false = 곤란한 먼치킨 그림 없이 · howOpen = [하는 법]을 편 채로 · reconnect = 스푼 연결 문제에 [다시 연결]을 붙인다
@@ -180,13 +208,17 @@ export function stripItems({starts=[],running=[],memo=[],gameKind='',featureOf=p
 // 아래 "바로 시작" 줄: 상황판 바로 시작(collectStarts)의 앞 STRIP_SHOWN 개 + [모두 보기 ›]. 없으면 빈 글.
 //  단추 글은 글자뿐(▸ 는 CSS) — 상황판 듣개가 글을 "한 번 더 누르면 시작해요"로 바꿨다 되돌려도 모양이 남게.
 //  starts 는 collectStarts 의 답 그대로이거나 stripItems 의 답(진행 중 = 눌린 모양 · 쉬는 것).
-export function stripHtml(escape,starts){
- const list=(Array.isArray(starts)?starts:[]).filter(s=>s&&s.label&&(s.id||s.peek||s.off)).slice(0,STRIP_SHOWN);if(!list.length)return '';
+// deck: 끝에 [바로 버튼 판 ›](2026-12-12 대격변 묶음 3 — 홈 "바로 시작"을 키운 큰 단추 판 quick-deck.js). 바로 시작 단추가 없어도 이 단추는 보인다.
+export const DECK_LABEL='바로 버튼 판';
+export function stripHtml(escape,starts,{deck=false}={}){
+ const list=(Array.isArray(starts)?starts:[]).filter(s=>s&&s.label&&(s.id||s.peek||s.off)).slice(0,STRIP_SHOWN);
+ const deckBtn=deck?`<button type="button" class="wg-btn wg-quiet wg-deck" data-stage-deck>${DECK_LABEL}${ic('right')}</button>`:'';
+ if(!list.length)return deckBtn;
  const one=s=>s.peek?`<button type="button" class="wg-btn wg-start wg-on" aria-pressed="true" data-stage-peek="${escape(s.peek)}" title="진행 중이에요. 누르면 여기서 봐요">${escape(s.label)}</button>`
   :s.off?`<button type="button" class="wg-btn wg-start wg-off" aria-disabled="true" data-stage-off title="지금은 시작할 수 없어요">${escape(s.label)}</button>`
   :`<button type="button" class="wg-btn wg-start" data-start="${escape(s.id)}">${escape(s.label)}</button>`;
  return `<span class="wg-lab">바로 시작</span>${list.map(one).join('')}`
-  +`<button type="button" class="wg-btn wg-quiet wg-all" data-stage-all>모두 보기${ic('right')}</button>`;
+  +`<button type="button" class="wg-btn wg-quiet wg-all" data-stage-all>모두 보기${ic('right')}</button>`+deckBtn;
 }
 
 // 무대 그림(대기의 앉은 먼치킨 · 문제의 곤란한 먼치킨)을 얼마나 줄일까. box = 그림이 차지하는 높이(위아래 여백 포함), over = 무대에서 넘치는 높이
@@ -201,7 +233,7 @@ export function picFit(box,over){
 }
 
 // 무대 안에서 초점을 받을 수 있는 단추(dataset 이름 → 선택자)
-const KEEP=[['stageThank','[data-stage-thank]'],['stageFix','[data-stage-fix]'],['regrade','[data-regrade]'],['resume','[data-resume]'],['stageHow','[data-stage-how]'],['stageGifts','[data-stage-gifts]'],['stageList','[data-stage-list]'],['stageGo','[data-stage-go]']];
+const KEEP=[['stageSend','[data-stage-send]'],['stageThank','[data-stage-thank]'],['stageFix','[data-stage-fix]'],['regrade','[data-regrade]'],['resume','[data-resume]'],['stageHow','[data-stage-how]'],['stageGifts','[data-stage-gifts]'],['stageList','[data-stage-list]'],['stageGo','[data-stage-go]']];
 const still=()=>{try{return document.hidden||reduceMotion();}catch{return true;}};
 // 마우스가 무대 위에 있거나 키보드 초점이 무대 안에 있는가(그동안은 떠 있는 알림을 바꾸지 않는다). 마우스로 눌러 남은 초점(:focus-visible 아님)은 치지 않는다.
 export function stageBusy(el){
@@ -222,7 +254,8 @@ function ensureCss(){try{if(document.querySelector('link[href="/bot/board-stage.
 // 바깥(윗줄 — 작업 7)에 알리는 것: body[data-wg-lamp=big|small](큰 등이 무대에 있는가) · body[data-wg-warn](문제가 있는가) · document 의 'wg-flare' 사건(후원이 온 순간 등 반짝).
 //   큰 등이 윗자리로 올라갈 때는 문서의 [data-wg-seat](윗줄의 작은 등 자리)를 향한다(없으면 위로 사라진다).
 export function mountStage(host,ctx={}){
- const escape=ctx.escape||esc,num=ctx.num||String;
+ const escape=ctx.escape||esc,num=ctx.num||String,one=ctx.one===true;
+ let autoOn=null;
  ensureCss();
  host.classList?.add('wg-stagehost');
  host.innerHTML=`<button type="button" class="wg-btn wg-quiet wg-lists" data-stage-list aria-label="목록">목록<b class="wg-cnt" data-list-n></b>${ic('right')}</button>`
@@ -264,8 +297,8 @@ export function mountStage(host,ctx={}){
   if(!running.length)st.memo=list.slice(0,STRIP_SHOWN).map(s=>({id:s.id,label:s.label}));
   const items=stripItems({starts:list,running,memo:Array.isArray(st.catalog)?st.catalog:st.memo,gameKind:feat('games')?.active?.kind||'',featureOf:page=>pages().find(p=>p&&p.key===page)?.feature||page});
   const key=items.map(s=>(s.peek?'>'+s.peek:s.off?'-':s.id)+'|'+s.label).join('\n');
-  if(st.stripKey!==key){st.stripKey=key;strip.innerHTML=stripHtml(escape,items);}
-  if(strip.hidden!==!items.length)strip.hidden=!items.length;
+  if(st.stripKey!==key){st.stripKey=key;strip.innerHTML=stripHtml(escape,items,{deck:ctx.deck===true});}
+  const none=!items.length&&ctx.deck!==true;if(strip.hidden!==none)strip.hidden=none;
  }
  // 접시 묶음이 무대 높이에 들어가게(배율 125% · 낮은 창): 넘치면 그만큼 줄인다 · 쿠키 위 금액이 빈 면 안에 들어가게: 넘치면 글자를 줄인다
  function fit(){
@@ -323,7 +356,7 @@ export function mountStage(host,ctx={}){
   return{v,rows,fresh};
  }
  function keyOf(v){
-  if(v.kind==='gift'){const r=v.row;return `gift|${stamp(r)}|${r.nickname}|${r.amountText}|${r.note||''}|${v.band?v.band.kind+':'+v.band.title:''}`;}
+  if(v.kind==='gift'){const r=v.row;autoOn=ctx.api?autoThanksNow({api:ctx.api,onChange:()=>{if(!st.dead)paint({force:true});}}):null;return `gift|${stamp(r)}|${r.nickname}|${r.amountText}|${r.note||''}|${v.band?v.band.kind+':'+v.band.title:''}|${autoOn}`;}
   if(v.kind==='problem'){const r=v.problem.kind==='manager'?roomInfo():null;return `problem|${v.problem.kind}|${v.problem.title}|${v.problem.action||''}|${v.waiting>0?1:0}|${st.howOpen?1:0}|${missing.has('worried')?0:1}|${r?r.name+'|'+(r.follow?.state||''):''}`;}
   // 게임: 같은 게임이면 조각만 고친다(patchGame). 그 화면의 칸을 실은 것(widget)은 딸린 수가 바뀌면 다시 그린다.
   if(v.kind==='game'){const k=v.game?.key||'',a=k==='games'?feat(k)?.active:null,gk=a?.kind||(k==='gauge'||k==='teams'?k:'widget');return `game|${k}|${gk}|${v.band?v.band.kind+':'+v.band.title:''}${gk==='widget'?`|${v.games?.length||0}|${v.waiting||0}`:''}`;}
@@ -331,11 +364,11 @@ export function mountStage(host,ctx={}){
  }
  function htmlOf(v,enter,delay){
   const b=liveInfo(),band=v.band?bandHtml(escape,v.band):'';
-  if(v.kind==='gift')return band+giftHtml(escape,num,v,{enter,delay});
+  if(v.kind==='gift')return band+giftHtml(escape,num,v,{enter,delay,one,auto:autoOn});
   if(v.kind==='problem')return problemHtml(escape,num,v.problem,{waiting:v.waiting||0,picture:!missing.has('worried'),howOpen:st.howOpen,reconnect:b?.running===true&&b?.link?.mode==='open',...roomInfo(),enter});
   if(v.kind==='game'){st.gv=v;st.parts=gameParts(escape,num,v,gameOpts(v));return band+gameWrap(escape,v,st.parts,{enter});}
   const onAir=b?.onAir===true,at=Number(b?.live?.startedAt);
-  return idleHtml(escape,{onAir,time:onAir&&Number.isFinite(at)?clock(Date.now()-at):'',enter});
+  return idleHtml(escape,{onAir,time:onAir&&Number.isFinite(at)?clock(Date.now()-at):'',enter,check:typeof ctx.openCheck==='function'});
  }
  // 게임 화면에 넘길 것: 그 기능의 자료 · 남은 시간(엔진이 준 secondsLeft 를 받은 때부터 스스로 센다 — 다음에 받으면 그 값이 먼저) · 제한 시간(limitSec — 없으면 이 문제에서 본 가장 큰 값)
  function gameOpts(v){
@@ -381,6 +414,7 @@ export function mountStage(host,ctx={}){
  // 같은 것이 떠 있을 때: 수만 고친다
  function patch(v,rest){
   if(v.kind==='game'&&rest===undefined){patchGame(v);return;}
+  if(v.kind==='gift'&&rest===undefined)paintOne(v.row);
   if(v.kind==='gift'||rest!==undefined){
    const n=rest!==undefined?rest:Number(v.rest)||0,box=stage.querySelector('[data-next]'),b=stage.querySelector('[data-next-n]'),text=n>0?String(num(n)):'';
    if(b&&b.textContent!==text){const grew=Number(b.textContent.replace(/\D/g,''))<n;b.textContent=text;if(grew)bump(b);}
@@ -404,6 +438,7 @@ export function mountStage(host,ctx={}){
    for(const k of GAME_PARTS){const box=stage.querySelector(`[data-g="${k}"]`);if(box)box._jbHtml=st.parts[k];}
    hostWidget(v);st.pop='';popTiles();ticker();
   }else{st.gv=null;st.parts=null;clearTimeout(st.tick);}
+  if(v.kind==='gift')paintOne(v.row);
   fit();
   if(st.focusSel){const t=stage.querySelector(st.focusSel);st.focusSel='';try{t?.focus?.({preventScroll:true});}catch{}}
   else if(st.focusNext){const t=v.kind==='idle'||v.kind==='game'?null:stage.querySelector('[data-stage-thank],[data-regrade],[data-resume]');try{(t||stage).focus({preventScroll:true});}catch{}}
@@ -450,12 +485,22 @@ export function mountStage(host,ctx={}){
   then(170,{enter,delay:enter==='arrive'?.3:.05});
  }
 
+ // ── 후원 카드 한 번에(one — 봇 프로그램만): 고르기·보내기는 thanks-one.js(홈 후원 감사 카드와 같은 길 — 문구 f/thanks/suggest · 효과음 sounds/thanks · 박제 칸 5초 되돌리기) ──
+ const oneCard=one?thanksOne({api:ctx.api,toast:t=>ctx.toast?.(t),escape,refresh:()=>ctx.refresh?.(),render:o=>oneHtml(escape,o)}):null;
+ function paintOne(row){if(!oneCard||!row)return;const box=stage.querySelector('[data-one]');if(box)oneCard.paint(box,row,feat('firstboard')?.ask||null);}
+ const sendOne=key=>oneCard.send(key);
+ const onChange=e=>{oneCard?.change(e);};
+ if(one)host.addEventListener('change',onChange);
+
  const onClick=async e=>{
   const b=e.target?.closest?.('button');if(!b||(typeof host.contains==='function'&&!host.contains(b)))return;
   const d=b.dataset||{};
   if(d.stageList!==undefined){ctx.onList?.();return;}
   // 모두 보기 ›: 게임·이벤트 화면(왼쪽 "콘텐츠"가 여는 곳 — 시작할 수 있는 것이 모두 있다)
   if(d.stageAll!==undefined){void ctx.navigate?.('events');return;}
+  // 바로 버튼 판 · 시작 전 점검(2026-12-12 대격변 묶음 3)
+  if(d.stageDeck!==undefined){void ctx.navigate?.('quickdeck');return;}
+  if(d.stageCheck!==undefined){ctx.openCheck?.();return;}
   // (눌러서 게임을 보는 중에 기다리는 후원이 있으면 — 게임을 내리는 순간 후원이 무대에 오르므로 — 그때도 문제 화면을 크게)
   if(d.stageFix!==undefined){st.forceProblem=st.kind==='gift'||(st.kind==='game'&&st.gv?.waiting>0);st.peek=null;st.focusNext=true;paint({force:true});return;}
   if(d.stageGifts!==undefined){st.forceProblem=false;st.peek=null;st.focusNext=true;paint({force:true});return;}
@@ -472,19 +517,21 @@ export function mountStage(host,ctx={}){
   // 하트 게이지·팀전·그 밖의 진행 중: 그 화면 열기(상황판 칸을 눌렀을 때와 같은 곳)
   if(d.stageGo){void ctx.navigate?.(d.stageGo);return;}
   // 초성퀴즈·업다운의 정답·힌트·넘기기·끝내기: 상황판 "진행 중" 칸의 단추와 같은 함수(games-ui.js widgetAct — 같은 엔진 길, 끝내기는 두 번)
-  if(d.gmW){const act=pageOf('games')?.module?.widgetAct;if(typeof act==='function')await act(b,feat('games')?.active?.kind,wctx());return;}
+  if(d.gmW){const act=pageOf('games')?.module?.widgetAct;if(typeof act==='function')await act(b,feat('games')?.active?.kind,{...wctx(),gameId:feat('games')?.active?.id??null});return;}
   if(d.stageHow!==undefined){st.howOpen=!st.howOpen;st.focusSel='[data-stage-how]';paint({force:true});return;}
-  const key=d.stageThank;if(!key)return;
+  // 후원 카드 한 번에: 다른 문구 · 박제 칸 고르기(한 번 더 누르면 풀림)
+  if(oneCard&&oneCard.handle(b))return;
+  const send=d.stageSend,key=send||d.stageThank;if(!key)return;
   // 지금 카드의 단추만, 카드가 바뀐 직후가 아닐 때만(두 번 누르기가 다음 후원에 닿지 않게)
   if(st.hold||st.swapping||key!==st.rowKey||Date.now()-st.at<GUARD_MS)return;
   st.hold=key;const started=Date.now();
   stage.dataset.thanked='1';
   let ok=true;
-  try{await ctx.api('f/thanks/check',{key});}catch(err){ok=false;ctx.toast?.(err.message);}
+  try{if(send)await sendOne(key);else await ctx.api('f/thanks/check',{key});}catch(err){ok=false;ctx.toast?.(err.message);}
   // 다시 그리게 한다(지금 그린 것의 열쇠를 지운다 — 빈 글이면 '처음'으로 보여 움직임 없이 그리므로 다른 글로)
   const release=()=>{st.hold='';delete stage.dataset.thanked;if(st.dead)return;st.key='~';paint({force:true});};
   if(!ok){release();return;}
-  done.add(key);st.afterThank=true;st.focusNext=true;say('감사했어요');ctx.refresh?.();
+  done.add(key);st.afterThank=true;st.focusNext=true;say(send?ONE_TEXT.sent:autoOn===true?AUTO_TEXT.ok:'감사했어요');ctx.refresh?.();
   clearTimeout(st.holdTimer);st.holdTimer=setTimeout(release,Math.max(0,HOLD_MS-(Date.now()-started)));
  };
  host.addEventListener('click',onClick);
@@ -510,7 +557,9 @@ export function mountStage(host,ctx={}){
    paint();
   },
   setActive(on){st.active=on!==false;lamp();if(st.active)fit();},
+  // Alt+Enter(keymap 'bot.thanks'): 떠 있는 후원 카드의 주 단추(자동 감사 켜짐 = [확인했어요] · 아니면 [감사 인사 보내기])를 누른 것과 같다 → 눌렀는가
+  sendNow(){const b=st.kind==='gift'&&!st.hold&&!st.swapping?stage.querySelector('.wg-primary:is([data-stage-send],[data-stage-thank])'):null;if(!b||b.disabled)return false;b.click();return true;},
   focusList(){try{listBtn.focus({preventScroll:true});}catch{}},
-  destroy(){st.dead=true;clearTimeout(st.timer);clearTimeout(st.holdTimer);clearTimeout(st.tick);try{if(st.fitFrame)cancelAnimationFrame(st.fitFrame);}catch{}st.fitFrame=0;try{ro?.disconnect();}catch{}try{host.removeEventListener?.('click',onClick);}catch{}try{document.fonts?.removeEventListener?.('loadingdone',onFontLoaded);}catch{}const b=body();if(b?.dataset){delete b.dataset.wgLamp;delete b.dataset.wgWarn;}}
+  destroy(){st.dead=true;oneCard?.destroy();try{host.removeEventListener?.('change',onChange);}catch{}clearTimeout(st.timer);clearTimeout(st.holdTimer);clearTimeout(st.tick);try{if(st.fitFrame)cancelAnimationFrame(st.fitFrame);}catch{}st.fitFrame=0;try{ro?.disconnect();}catch{}try{host.removeEventListener?.('click',onClick);}catch{}try{document.fonts?.removeEventListener?.('loadingdone',onFontLoaded);}catch{}const b=body();if(b?.dataset){delete b.dataset.wgLamp;delete b.dataset.wgWarn;}}
  };
 }

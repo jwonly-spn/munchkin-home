@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://api.xn--s22bu18a0ub.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F4F5F7">
+<title>먼치킨 매니저 함께 보기</title>
+<!-- 매니저 함께 보기(대격변 묶음 6): DJ 가 방송 중에 준 초대 링크(…/bot/together.html#i=<비밀>)로 여는 매니저 화면. 미니게임 단추 · 봇 채팅 쓰기만(채팅 읽기는 없음 — 봇 글에도 청취자 닉네임이 들어가서. 내가 보낸 글만 이 화면에 남김). 그 방송이 끝나면 링크도 끝. -->
+<link rel="stylesheet" href="/bot/tokens.css">
+<link rel="stylesheet" href="/bot/web/together.css">
+</head>
+<body class="manager-app mv">
+<header class="mv-top">
+  <div class="mv-title">
+    <strong id="mvDj">먼치킨</strong>
+    <span>매니저 함께 보기</span>
+  </div>
+  <span class="mv-chip" id="mvState" data-state="wait">확인 중</span>
+</header>
+<main class="mv-main">
+  <p class="mv-note" id="mvNote" hidden></p>
+  <section class="mv-card" id="mvGames" aria-labelledby="mvGamesTitle">
+    <h2 id="mvGamesTitle">미니게임</h2>
+    <div class="mv-live" id="mvActive" hidden></div>
+    <div class="mv-row" id="mvButtons"></div>
+    <p class="mv-sub" id="mvReason"></p>
+  </section>
+  <section class="mv-card mv-chat-card" aria-labelledby="mvChatTitle">
+    <h2 id="mvChatTitle">봇 채팅 쓰기</h2>
+    <p class="mv-sub">보낸 글은 스푼 채팅에서 보여요.</p>
+    <ol class="mv-chat" id="mvChat" aria-label="내가 보낸 글" aria-live="polite" hidden></ol>
+    <form class="mv-send" id="mvSend" autocomplete="off">
+      <label class="mv-sr" for="mvText">봇 이름으로 보낼 글</label>
+      <input id="mvText" maxlength="200" placeholder="봇 이름으로 채팅 보내기" enterkeyhint="send">
+      <button class="ui-btn ui-btn--primary" type="submit">보내기</button>
+    </form>
+    <p class="mv-sub" id="mvSendNote" aria-live="polite"></p>
+  </section>
+  <p class="mv-foot">매니저는 미니게임 단추와 봇 채팅 쓰기만 할 수 있어요.<br>채팅은 스푼 앱에서 봐 주세요.<br>설정·통장 지급은 할 수 없어요.<br>지급은 지금처럼 스푼 채팅 명령으로 해 주세요.<br>이 링크는 이번 방송이 끝나면 저절로 끝나요.</p>
+</main>
+<div class="mv-end" id="mvEnd" hidden>
+  <h2>링크가 끝났어요</h2>
+  <p id="mvEndText">방송이 끝났거나 DJ 가 링크를 끊었어요.<br>다음 방송에서 DJ 에게 새 링크를 받아 주세요.</p>
+</div>
+<script src="/bot/theme.js"></script>
+<script type="module" src="/bot/web/together.js"></script>
+</body>
+</html>

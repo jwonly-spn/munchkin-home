@@ -11,7 +11,7 @@
 const on=v=>v!==false&&v!==0&&v!=='0'&&v!=='false';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 후원 안내 한 줄(통장 모듈 directLine 과 같은 모양)
-export const DIRECT_TAIL=' 명령어로 바로 사용하실 수 있어요.';
+export const DIRECT_TAIL=' 명령어로 바로 쓸 수 있어요.';
 export const directLineText=cmds=>cmds.length?`👉 ${cmds.join(', ')}${DIRECT_TAIL}`:'';
 // 지금 칸 상태(state: roulette·shield·funding·fundingMinus 켜짐)로 안내할 명령(통장 모듈 directCommands 와 같은 차례·조건)
 export function previewCommands(state,view){

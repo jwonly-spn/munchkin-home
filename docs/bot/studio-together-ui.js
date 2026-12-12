@@ -8,7 +8,7 @@
 // 위쪽(togetherHtml·CHECK_TEXT)은 문서 없이 돈다(노드 시험에서 바로 불러 쓴다).
 export const TOGETHER_TITLE='송출과 같이 쓰기';
 export const CHECK_TEXT=Object.freeze({
- studio:{ok:'송출과 이어져 있어요',warn:'먼치킨 송출이 꺼져 있어요',unknown:'송출 연결을 확인하고 있어요'},
+ studio:{ok:'송출과 이어져 있어요',warn:'먼치킨 LIVE가 꺼져 있어요',unknown:'송출 연결을 확인하고 있어요'},
  manager:{ok:'먼치킨이 매니저예요 (입장 알림을 받아요)',warn:'입장 알림이 아직 안 와요 · 먼치킨을 이 방송의 매니저로 지정해 주세요',unknown:'먼치킨이 매니저인지는 방송을 켜면 알 수 있어요'},
  sound:{ok:'봇 소리가 방송에 나가요',warn:'봇 소리가 방송에 나가지 않아요 · 송출의 소리 칸에서 PC 소리를 켜 주세요',unknown:'봇 소리가 방송에 나가는지는 송출의 소리 칸에서 확인해 주세요'}
 });
@@ -24,7 +24,7 @@ export function togetherHtml(v,{escape=esc0}={}){
   `<div class="st-row"><label><input type="checkbox" data-st="teamsAuto"${on(a.teams?.autoStart)}${a.teams?.enabled?'':' disabled'}> 팀대항전 시작</label><select data-st="teamCount" aria-label="팀 수"${a.teams?.enabled?'':' disabled'}>${[2,3,4].map(n=>`<option value="${n}"${a.teams?.teamCount===n?' selected':''}>${n}팀</option>`).join('')}</select>${a.teams?.enabled?'':'<span class="muted">팀대항전이 꺼져 있어요</span>'}</div>`
   :'<p class="muted">기록을 시작하면 정할 수 있어요.</p>';
  const cmds=Array.isArray(v.commands)&&v.commands.length?`<details class="st-cmds"><summary>매니저가 쓸 수 있는 채팅 명령어</summary><p class="muted">DJ와 매니저가 스푼 채팅에 그대로 쳐요. 매니저는 "매니저 명령"에서 허락한 일만 할 수 있어요.</p><ul>${v.commands.map(r=>`<li><code>${escape(r.cmd)}</code><span>${escape(r.text)}</span></li>`).join('')}</ul></details>`:'';
- return`<section class="panel st-card" aria-label="${TOGETHER_TITLE}"><div class="panel-head"><div><h2>${TOGETHER_TITLE}</h2><p class="muted">먼치킨 송출 창 하나로 방송할 수 있게 도와줘요. 게임·신청곡·알림은 송출 창 왼쪽 아래 "봇" 칸에서 바로 진행해요.</p></div></div>`+
+ return`<section class="panel st-card" aria-label="${TOGETHER_TITLE}"><div class="panel-head"><div><h2>${TOGETHER_TITLE}</h2><p class="muted">먼치킨 LIVE 창 하나로 방송할 수 있게 도와줘요. 게임·신청곡·알림은 송출 창 왼쪽 아래 "봇" 칸에서 바로 진행해요.</p></div></div>`+
   `<ul class="st-checks">${checks}</ul>`+
   `<label class="st-row st-min"><input type="checkbox" data-st="minimizeOnLive"${on(v.minimizeOnLive!==false)}> 방송이 시작되면 봇 창을 작업 표시줄로 내려요 <span class="muted">(송출 창에 먼치킨 화면이 열릴 때도 내려요. 방송이 끝나고 송출을 닫으면 다시 올려요)</span></label>`+
   `<h3>방송이 시작되면 저절로</h3>${auto}${cmds}</section>`;

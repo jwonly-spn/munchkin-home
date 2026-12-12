@@ -185,6 +185,8 @@ export async function renderRoulette({root,api,escape:e,num,head,saveBar,changed
   // 청취자 보관함은 고치는 즉시 기록에 쓰는 탭이라 저장 줄이 없다(다른 탭에서 고친 것이 남아 있을 때만 보인다).
   ++serial;++detailRequest;root.innerHTML=head('룰렛')+`<div class="tabs">${Object.entries({items:'룰렛 · 확률',records:'청취자 보관함',settings:'공통 · 명령어',bonus:'보너스 · 깜짝찬스'}).map(([k,v])=>`<button data-tab="${k}" class="${tab===k?'active':''}">${v}</button>`).join('')}</div>`+body()+(tab==='records'&&!edited?'':saveBar());flash=null;if(edited)bar('저장하지 않은 변경이 있어요',true);
   if(kept.length)root.querySelector('.page-head')?.append(...kept);
+  // 룰렛·퀴즈 꾸미기(2026-12-12 대격변 묶음 5): 머리줄 [꾸미기] → decor-ui.js 창(화면에서만 늦게 불러온다 — 시험이 import 없이 이 파일을 읽는다)
+  {const ph=root.querySelector('.page-head');if(ph&&!ph.querySelector('.mk-decor-open')&&typeof document!=='undefined'&&typeof document.createElement==='function'){const b=document.createElement('button');b.type='button';b.className='mk-decor-open';b.textContent='꾸미기';b.title='룰렛 판·퀴즈판의 색·소리·움직임';b.onclick=()=>{import('./decor-ui.js').then(m=>m.openDecor({api,toast})).catch(()=>toast('꾸미기 창을 열지 못했어요.'));};ph.append(b);}}
   // 제목 옆 ⓘ · 접는 칸 열림을 이 PC 에 기억(calm-ui 와 같은 열쇠) — 화면에서만
   calmDecorate();
   for(const [el,top]of scroll)el.scrollTop=top;

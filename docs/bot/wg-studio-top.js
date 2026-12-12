@@ -23,6 +23,7 @@ const P = Object.freeze({
   chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   right: '<path d="m9 18 6-6-6-6"/>',
   dots: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  spark: '<path d="M9.94 14.06 12 21l2.06-6.94L21 12l-6.94-2.06L12 3 9.94 9.94 3 12z"/>',
   user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
 });
 export const icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
@@ -34,11 +35,14 @@ export const MORE_ITEMS = Object.freeze({
   auto: {label: '자동 박제', desc: '후원이 오면 저절로 찍어요', icon: 'cam', kind: 'switch', real: '.tools-tray .capture-auto', only: 'c'},
   catch: {label: '캐치마인드', icon: 'pen', kind: 'proxy', real: '.tools-tray .tools-catch', only: 'c'},
   recover: {label: '연결 다시 잇기', desc: '송출 계정·채팅 연결을 다시 이어요. 방송 소리와는 따로예요', icon: 'link', kind: 'proxy', real: '#recoverConnection'},
-  bot: {label: '먼치킨 봇', icon: 'bot', kind: 'status', real: '.bot-link-chip'},
+  bot: {label: '먼치킨 BOT', icon: 'bot', kind: 'status', real: '.bot-link-chip'},
   botOpen: {label: '봇 프로그램 열기', offLabel: '봇 프로그램 켜기', icon: 'pop', kind: 'proxy', real: '[data-wg-key="botOpen"]'},
   popup: {label: '팝업 알림 고르기', desc: '스푼 · 하찌 · 좋아요 · 입장 · 팔로우 · 구독', icon: 'bell', kind: 'proxy', real: '.popup-picker-open'},
   layout: {label: '화면 구성', desc: '칸 켜고 끄기 · 기본 배치로', icon: 'layout', kind: 'proxy', real: '[data-wg-key="layout"]'},
   theme: {label: '어두운 화면', icon: 'moon', kind: 'switch', real: '.dock-theme-toggle'},
+  memo: {label: '방송 중 메모장', desc: '토크 거리를 작은 창에 · Ctrl+Alt+N', icon: 'file', kind: 'proxy', real: '[data-wg-key="memo"]'},
+  keys: {label: '단축키', desc: '송출 창 키 보기·바꾸기', icon: 'spark', kind: 'proxy', real: '[data-wg-key="keys"]'},
+  feel: {label: '움직임·소리', desc: '누를 때 움직임 · 작은 소리 · 시작 3·2·1', icon: 'spark', kind: 'proxy', real: '[data-wg-key="feel"]'},
   tour: {label: '튜토리얼 다시 보기', icon: 'help', kind: 'proxy', real: '.tour-open'},
   update: {label: '업데이트 확인', icon: 'dl', kind: 'open', panel: 'updatePanel', status: '#updateStatus'},
   errorReport: {label: '오류 보고 보내기', desc: '닉네임·채팅은 빼고 보내요', icon: 'shield', kind: 'switch', real: '#error-report-check'},
@@ -46,7 +50,11 @@ export const MORE_ITEMS = Object.freeze({
   support: {label: '상담원에게 문의', icon: 'chat', kind: 'open', panel: 'reportPanel', focus: '[data-support-open]'},
   import: {label: '예전 설정', desc: '통합판 설정 가져오기', icon: 'right', kind: 'open', panel: 'importSection'}
 });
-export const MORE_GROUPS = Object.freeze([['capture', 'auto', 'catch'], ['recover', 'bot', 'botOpen'], ['popup', 'layout', 'theme', 'tour'], ['update', 'errorReport', 'report', 'support'], ['import']]);
+// 어두운 화면(theme)은 ⋯ 에서 뺐다(2026-12-12 UIUX 고침 3 — 설정 입구 하나로): 머리줄의 밝게/어둡게 단추(theme-quick.js — 지원 님이 정한 자리)와 같은 일이라 켜는 곳을 하나로.
+//  항목 정의(MORE_ITEMS.theme)는 남긴다 — 진짜 단추(.dock-theme-toggle)를 "목록에 없는 줄"로 다시 붙이지 않게(HELD_ONLY).
+export const MORE_GROUPS = Object.freeze([['capture', 'auto', 'catch'], ['recover', 'bot', 'botOpen'], ['memo', 'popup', 'layout', 'feel', 'keys', 'tour'], ['update', 'errorReport', 'report', 'support'], ['import']]);
+// ⋯ 보관 칸에 두기만 하고 줄은 만들지 않는 진짜 단추(머리줄 단추가 대신 누른다)
+export const HELD_ONLY = Object.freeze(['theme']);
 // 준비 판의 칸은 방송 중에 닫혀 있다(styles.css .setup-only · LIVE_HIDDEN_TABS) — 그 항목에 마우스를 올리면 보이는 글
 export const LIVE_BLOCK_TEXT = '방송 중에는 방송 준비 탭이 닫혀 있어요. 방송을 마친 뒤에 열 수 있어요.';
 // 봇 줄의 상태 글: "봇 연결됨" → "봇 켜짐"(시안), 다른 상태 글(봇 꺼짐 · 봇 업데이트 필요 · 봇 연결 안 됨 · 확인 중)과 뒤에 붙는 "· 지급 대기 n"은 지금 글 그대로
@@ -62,13 +70,13 @@ export function closeOnFocusOut(wrap, {isOpen, close}) {
 }
 
 // 송출 안 "바뀐 것" 안내(2026-11-21 사용자 "다 추천대로" — 편리함 점검 정할 것 2): 업데이트한 PC 의 첫 실행에 ⋯ 옆 작은 말풍선 한 번.
-//  자주 쓰던 것(연결 다시 잇기 · 화면 구성 · 어두운 화면)이 ⋯ 안으로 옮겨졌다는 것만 쉬운 말 두 줄로. [알겠어요](단추 — 키보드로 닿는다) 또는 ⋯ 를 누르면 사라지고
+//  자주 쓰던 것(연결 다시 잇기 · 화면 구성 — 어두운 화면은 2026-12-12 부터 머리줄 단추 하나)이 ⋯ 안으로 옮겨졌다는 것만 쉬운 말 두 줄로. [알겠어요](단추 — 키보드로 닿는다) 또는 ⋯ 를 누르면 사라지고
 //  다시 안 나온다(본 표시 NEWS_TIP_KEY 하나). 시간으로 저절로 사라지는 기준은 없다. 방송 중이면 띄우지 않고 방송이 끝난 뒤에(방해하지 않게 — 그 실행 안에서, 아니면 다음 실행).
 //  업데이트한 PC 인지는 예전 판의 흔적(jun-studio-move-tip — 0.20.0 부터 송출을 켜면 처음 한 번 적는 표시)으로 본다. 새로 깐 PC 는 띄우지 않고 본 것('new')으로 적는다.
 //  흔적은 이 파일을 처음 읽을 때 잰다(HAD_OLD_AT_LOAD — 새 판의 studio-layout.js 가 같은 표시를 적기 전).
 export const NEWS_TIP_KEY = 'jun-studio-news-tip';
 export const NEWS_TIP_TITLE = '화면이 새로워졌어요';
-export const NEWS_TIP_BODY = '연결 다시 잇기 · 화면 구성 · 어두운 화면은 ⋯ 안에 있어요';
+export const NEWS_TIP_BODY = '연결 다시 잇기 · 화면 구성은 ⋯ 안에 있어요';
 const HAD_OLD_AT_LOAD = (() => { try { return globalThis.window?.localStorage?.getItem?.('jun-studio-move-tip') != null; } catch { return false; } })();
 // → {el, check(), dismiss()} — check() 는 방송 상태가 바뀔 때마다 부른다: 방송 전이면 띄우고, 방송 중이면 내린다(본 것으로 적지 않는다 — 끝나면 다시). isLive() 가 null 이면(아직 모름) 기다린다
 //  묻는 창(dialog — 업데이트 뒤 첫 실행의 PC 모드 진단 안내 등)이 떠 있는 동안도 내려 두고 창이 닫힌 뒤에 다시 띄운다(2026-11-21 통합 검토 m3 — 진단이 먼저, 말풍선은 그 뒤.
@@ -108,32 +116,7 @@ export function arrangeTools(quick, tray, stop) {
   return changed;
 }
 
-// 시안6(2026-12-11): 아래 줄 맨 왼쪽 [⚙ 설정] — 누르면 ⋯ 메뉴(연결 다시 잇기 · 팝업 알림 · 화면 구성 · 어두운 화면 …)를 아래 줄 바로 위에 연다(같은 메뉴 · 같은 항목).
-//  송출에는 따로 된 설정 화면이 없다 — 설정은 탭(준비·꾸미기·소리…)과 이 메뉴에 있다. 한 번만 만든다.
-const GEAR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>';
-export function addSettingsButton(tray, doc = globalThis.document) {
-  if (!tray || !doc || tray.querySelector('.tools-settings')) return false;
-  const more = doc.querySelector('.dock-more'), toggle = more?.querySelector('.wg-more-toggle');
-  if (!toggle) return false;
-  const b = doc.createElement('button');
-  b.type = 'button'; b.className = 'secondary tools-settings';
-  b.innerHTML = GEAR_SVG + '<span>설정</span>'; b.title = '설정 메뉴 열기'; b.setAttribute('aria-label', '설정');
-  b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false');
-  b.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (toggle.getAttribute('aria-expanded') !== 'true') more.classList.add('from-bar');
-    toggle.click();
-  });
-  if (typeof MutationObserver === 'function') {
-    new MutationObserver(() => {
-      const on = toggle.getAttribute('aria-expanded') === 'true';
-      if (!on) more.classList.remove('from-bar');
-      b.setAttribute('aria-expanded', on && more.classList.contains('from-bar') ? 'true' : 'false');
-    }).observe(toggle, {attributes: true, attributeFilter: ['aria-expanded']});
-  }
-  tray.prepend(b);
-  return true;
-}
+// 아래 줄 [⚙ 설정](시안6 2026-12-11 addSettingsButton)은 뺐다(2026-12-12 UIUX 고침 — 지원 님 "그렇게 해 줘"): 위 ⋯ 와 똑같은 메뉴를 여는 두 번째 입구였다. 설정 입구는 위 ⋯ 하나.
 
 const put = (el, key, value) => { if (el.getAttribute(key) !== value) el.setAttribute(key, value); };
 const text = (el, value) => { if (el && el.textContent !== value) el.textContent = value; };
@@ -298,7 +281,7 @@ export function arrangeStudioMore({dock, wrap, menu, toggle, setOpen, step = men
   const restBox = make(doc, 'div', 'wg-more-group'); restBox.setAttribute('role', 'group'); list.append(restBox);
   const rest = new Map();
   menu.prepend(hold); hold.after(list);
-  const claimed = (b) => MORE_GROUPS.flat().some((k) => { const d = MORE_ITEMS[k]; return d.real && b.matches(d.real.split(' ').pop()); });
+  const claimed = (b) => [...MORE_GROUPS.flat(), ...HELD_ONLY].some((k) => { const d = MORE_ITEMS[k]; return d.real && b.matches(d.real.split(' ').pop()); });
   function adopt() {
     for (const b of [...menu.children]) if (b !== hold && b !== list) hold.append(b);
     for (const b of hold.querySelectorAll('button')) if (!rest.has(b) && !claimed(b)) { const r = leftoverRow(doc, b, ctx); rest.set(b, r); restBox.append(r.el); }

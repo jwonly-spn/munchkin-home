@@ -160,8 +160,38 @@
     return Promise.reject(Error(PC_MODE_TEXT));
   }
 
+  // 서버 안내 창(2026-12-12 대격변 — 지원 님 이벤트 안내 창을 먼치킨 모바일에도): PC 본체 popup-board.cjs 와 같은 서버 함수 notices 를 바로 묻는다.
+  //  'list' {key?} → 서버 줄 목록(화면 server-popup.js cleanPopups 가 다듬는다) · 'seen' {key, id} → 본 것을 적기(true/false). 못 닿으면 빈 목록·false(던지지 않는다).
+  //  key = 화면이 만든 회원 열쇠(회원 번호 해시 32자) — PC 와 같은 사람에게 같은 안내가 두 번 뜨지 않게. 주소는 받지 않는다(단추 동작은 화면이 정한 것만).
+  //  POST 는 글 몸(text/plain)으로 보낸다 — 다른 주소(먼치킨.com → Supabase)에서도 미리 묻기(preflight) 없이 가게.
+  var NOTICES = /^https:\/\/[^\s\/]+\/functions\/v1\/bakje\/?$/.test(BAKJE) ? BAKJE.replace(/bakje\/?$/, 'notices/') : '';
+  var POPUP_KEY = /^[a-f0-9]{32}$/;
+  function popups(action, payload) {
+    var p = payload && typeof payload === 'object' ? payload : {};
+    var key = typeof p.key === 'string' && POPUP_KEY.test(p.key) ? p.key : null;
+    if (action === 'list') {
+      if (!NOTICES) return Promise.resolve([]);
+      return Promise.resolve().then(function () { return web.nativeFetch(NOTICES + 'popups?program=bot&v=2' + (key ? '&k=' + key : ''), {method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store'}); })
+        .then(function (res) {
+          if (!res.ok) return [];
+          return res.text().then(function (t) {
+            if (t.length > 65536) return [];
+            var d = JSON.parse(t);
+            return d && d.ok === true && Array.isArray(d.popups) ? d.popups.slice(0, 20) : [];
+          });
+        }).catch(function () { return []; });
+    }
+    if (action === 'seen') {
+      if (!NOTICES || !key || typeof p.id !== 'number' || !(p.id > 0) || p.id % 1 !== 0) return Promise.resolve(false);
+      return Promise.resolve().then(function () { return web.nativeFetch(NOTICES + 'popups/seen', {method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store', body: JSON.stringify({k: key, id: p.id})}); })
+        .then(function (res) { return res.ok === true; }).catch(function () { return false; });
+    }
+    return Promise.reject(Error('INVALID_POPUPS_ACTION'));
+  }
+
   root.studioWindow = {
     spoonLink: spoonLink,
+    popups: popups,
     account: account,
     pcMode: pcMode,
     windowHidden: function () { return Promise.resolve(Boolean(root.document && root.document.hidden)); },

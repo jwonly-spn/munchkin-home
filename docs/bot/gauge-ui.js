@@ -2,6 +2,7 @@
 // 엔진: /api/bot/f/gauge (src/bot/features/gauge.mjs). 화면이 보이는 동안 3초마다 새로 읽고, 숫자만 그 자리에서 바꾼다(적던 칸은 그대로).
 // 색은 프로그램 색(var(--…))만 쓴다 → 어두운 모드에서도 그대로 맞는다.
 // 켜기·끄기는 화면 머리줄의 스위치 하나("하트 게이지 쓰기"). boardStarts(data,scope)는 상황판의 바로 시작 단추(저장된 목표·보상으로).
+import {savedText} from './where-saved.js';
 import {switchHtml as headSwitchHtml,dockSwitch,restNote,RESUME_HTML,bindResume} from './board-kit.js';
 import {lidHtml} from './listener-id.js';
 import {foldHtml,wireCalm} from './calm-ui.js';
@@ -175,7 +176,7 @@ export async function render({root,api,escape=esc0,head,toast=()=>{},isCurrent=(
   if(kind==='idle'||kind==='cancelled'||setupOpen)parts.push(setupCard());
   if(data.history?.length)parts.push(historyCard());
   parts.push(commandsCard());
-  parts.push('<p class="calm-note">하트를 보낸 사람 이름과 하트 수는 이 PC에만 있어요. 다음 게이지를 시작하거나 다른 방송이 시작되면 이름은 지우고 숫자만 남겨요. 아직 못 준 보상이 있으면 그 명단은 7일까지 남겨요.</p>');
+  parts.push('<p class="calm-note">'+savedText('하트를 보낸 사람 이름과 하트 수는 이 PC에만 있어요.')+' 다음 게이지를 시작하거나 다른 방송이 시작되면 이름은 지우고 숫자만 남겨요. 아직 못 준 보상이 있으면 그 명단은 7일까지 남겨요.</p>');
   return parts.join('');
  }
  const rewardText=g=>g.reward?.kind==='custom'?`'${escape(g.reward.text)}' (DJ가 직접 전달)`:`${escape(g.rewardLabel)}씩`;

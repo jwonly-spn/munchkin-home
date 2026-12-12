@@ -76,12 +76,13 @@ function boardOf(b){
   hotkeys:['focus','global','off'].includes(b.hotkeys)?b.hotkeys:'focus',quickActions:list(b.quickActions).filter(a=>a&&typeof a.key==='string'&&typeof a.act==='string'&&typeof a.label==='string')};
 }
 // 송출 봇 칸이 보여 줄 장면의 기능 칸 → {name, list:[{key,size,card}], fallback}
+//  소리 칸('sound' — 바로 버튼 '소리 정지'용, 2026-12-12)은 송출 창에 [TTS·효과음 정지] 단추가 따로 있어 칸으로는 보이지 않는다.
 //  장면에 기능 칸이 하나도 없으면(예: '기본' 장면 — 상황판 칸만 있다) 켜 둔 기능을 모두 보인다(fallback).
 export function sceneCards(v){
  const b=v?.board;if(!b)return{name:'',list:[],fallback:false};
  const sc=b.scenes.find(s=>s.id===b.scene)||b.scenes[0],have=(sc?.cards||[]).filter(([k])=>b.cards[k]);
  if(have.length)return{name:sc.name,list:have.map(([key,size])=>({key,size:['s','m','l'].includes(size)?size:'m',card:b.cards[key]})),fallback:false};
- return{name:sc?.name||'',list:Object.entries(b.cards).filter(([,c])=>c&&c.state!=='off').map(([key,card])=>({key,size:'m',card})),fallback:true};
+ return{name:sc?.name||'',list:Object.entries(b.cards).filter(([k,c])=>c&&c.state!=='off'&&k!=='sound').map(([key,card])=>({key,size:'m',card})),fallback:true};
 }
 // 빠른 단추 8칸 → [{n, key, act, label, enabled}](비어 있는 칸은 key null). enabled = 그 단추가 지금 칸에 있다(없으면 봇이 거절한다)
 export function quickRows(v){
@@ -96,8 +97,10 @@ export function quickRows(v){
 // 오른쪽 열 빠른 단추 띠(A5-5, 2026-11-17): 같은 8칸을 늘 보이는 4×2 띠로. 누르기·F 키·고르는 칸은 모두 봇 칸(setupBotPanel)의 것을 그대로 쓴다.
 //  head: {text} — "봇 켜짐, 알림 n개"(꺼져 있거나 방송판을 모르는 예전 먼치킨이면 null) · note: 한 줄 안내 · slots: 8칸(fkey 는 단축키를 껐으면 '')
 //  running = 그 단추의 기능 칸이 지금 진행 중이다(board.cards[key].state==='live')
-export const STRIP_OFF_NOTE='먼치킨(봇)을 켜면 여기서 봇을 다룰 수 있어요';
-export const STRIP_OLD_NOTE='먼치킨(봇)을 업데이트하면 여기서 봇을 다룰 수 있어요';
+// 한 화면 모양(setLayout('summary'))의 후원 감사 카드 글
+export const THANKS_OK='확인했어요',THANKS_OK_TITLE='채팅 없이 감사함으로 표시해요(알림 탭의 [감사함]과 같은 일)',THANKS_EMPTY='아직 감사할 후원이 없어요. 후원이 오면 여기 떠요.';
+export const STRIP_OFF_NOTE='먼치킨 BOT을 켜면 여기서 봇을 다룰 수 있어요';
+export const STRIP_OLD_NOTE='먼치킨 BOT을 업데이트하면 여기서 봇을 다룰 수 있어요';
 export function stripView(v){
  const state=v?.state,b=v?.board;
  if(state!=='linked'||!v.records)return{state,head:null,note:state==='outdated'?STRIP_OLD_NOTE:STRIP_OFF_NOTE,slots:[]};
@@ -248,6 +251,50 @@ export function setupBotPanel({games=null,alert=null,openBot=async()=>true,toast
  const boardMore=node('details','bp-more'),boardMoreSum=node('summary','','빠른 단추 · 장면');boardMore.append(boardMoreSum,quickBar,sceneRow,quickForm);
  pages.get('board').append(boardNote,cardsBox,boardMore);
  el.append(note,tabs,...pages.values());
+ // 한 화면 모양(2026-12-12 UIUX 고침 1 — 지원 님이 고른 시안 A · 송출 DJ 채팅 칸 [봇] 탭): setLayout('summary')
+ //  후원 감사 카드(감사 전 후원 맨 앞 하나 · [확인했어요] = 알림 탭 [감사함]과 같은 일) | 바로 시작(미니게임 · 바로 시작 단추 — 같은 요소를 옮긴다) · 지금 하는 것(신청곡 대기 · 진행 중인 줄)
+ //  → F키 단추(오른쪽 열 빠른 단추 띠를 칸을 만든 쪽이 fSlot 에 옮겨 넣는다) → 봇 상태 한 줄 → 접기 "방송판 · 신청곡 · 알림 자세히"(예전 탭 그대로 — 장면 고르기 · 빠른 단추 고르기 · 신청곡 마감·빼기 · 놓친 질문 · 메뉴판).
+ //  모든 단추는 같은 칸(el) 안이라 누르는 길(아래 click)이 그대로다. 'tabs' 로 되돌리면 예전 자리로.
+ const sum=node('div','bp-sum');sum.hidden=true;
+ const thx=node('section','bp-thx'),thxK=node('span','bp-thx-k'),thxName=node('b','bp-thx-name'),thxSub=node('small','bp-thx-sub'),thxOk=node('button','primary bp-thx-ok',THANKS_OK),thxEmpty=node('p','bp-thx-empty',THANKS_EMPTY);
+ thx.setAttribute('aria-label','후원 감사');thx.setAttribute('aria-live','polite');thxOk.type='button';thxOk.title=THANKS_OK_TITLE;thx.append(thxK,thxName,thxSub,thxOk,thxEmpty);
+ const side=node('div','bp-sum-side'),startK=node('span','bp-sum-k','바로 시작'),startBox=node('div','bp-sum-starts'),nowK=node('span','bp-sum-k','지금 하는 것'),nowLine=node('p','bp-sum-now'),nowBox=node('div','bp-sum-runs');
+ side.append(startK,startBox,nowK,nowLine,nowBox);
+ const sumTop=node('div','bp-sum-top');sumTop.append(thx,side);
+ const fBox=node('section','bp-sum-f'),fSlot=node('div','bp-sum-fslot');fBox.setAttribute('aria-label','F키 단추');fBox.append(node('span','bp-sum-k','F키 단추'),fSlot);
+ const statusLine=node('p','bp-sum-status');statusLine.setAttribute('role','status');
+ const more=node('details','bp-sum-more'),moreSum=node('summary');more.append(moreSum);
+ sum.append(sumTop,fBox,statusLine,more);el.append(sum);
+ let layout='tabs';
+ function setLayout(mode){
+  const on=mode==='summary';if((layout==='summary')===on)return;layout=on?'summary':'tabs';el.dataset.layout=layout;
+  const runKids=[runs,...(games?.el?[games.el]:[]),starts,form,reason,autoNote];
+  if(on){startBox.append(...(games?.el?[games.el]:[]),starts,form,reason,autoNote);nowBox.append(runs);more.append(tabs);for(const p of pages.values())more.append(p);if(tab==='run')selectTab(view.board?'board':'songs');}
+  else{pages.get('run').append(...runKids);sum.before(tabs);for(const p of pages.values())sum.before(p);}
+  setHidden(sum,!on);setHidden(tabButtons.get('run'),on);paint();
+ }
+ function paintSummary(){
+  if(layout!=='summary')return;
+  const linked=view.state==='linked'&&view.records;
+  // 후원 감사: 감사 전 후원(새것부터) 맨 앞 하나 · 그 뒤에 기다리는 수 · 없으면 조용한 빈 칸
+  const t=linked?view.notices.thanks[0]:null,wait=linked?view.notices.thanksWaiting:0;
+  setHidden(thx,!linked);setData(thx,'state',t?'on':'empty');
+  setText(thxK,t&&wait>1?`후원 감사 · 다음 ${fmt(wait-1)}`:'후원 감사');
+  setHidden(thxName,!t);setHidden(thxSub,!t);setHidden(thxOk,!t);setHidden(thxEmpty,Boolean(t));
+  if(t){setText(thxName,`${t.nickname}님 ${t.amount}`);setText(thxSub,`${ago(t.ago)} · 아직 감사 표시 전이에요`);setData(thxOk,'act','thank');setData(thxOk,'key',t.key);thxOk.disabled=acting;}
+  // 지금 하는 것: 신청곡 대기 · 다음 곡(봇 답 그대로) + 진행 중인 줄(하트 게이지 · 팀대항전 · 경매 · 보스 — 끝내기 단추 그대로)
+  const sg=linked?view.songs:null,parts=[];
+  if(sg?.enabled){parts.push(`신청곡 대기 ${fmt(sg.waiting??sg.queue?.length??0)}곡`);const q=sg.queue?.[0];if(q)parts.push(`다음: ${q.nickname} 「${q.label}」`);}
+  const busy=runningRows(view).length>0;
+  setHidden(nowK,!linked);setHidden(nowLine,!linked||(!parts.length&&busy));setText(nowLine,parts.length?parts.join(' · '):'지금 진행 중인 것이 없어요');
+  // 봇 상태 한 줄
+  const st=view.state==='linked'?(view.ready?'방송에 들어가 있어요':'방송을 기다리고 있어요'):view.state==='off'?'꺼져 있어요':view.state==='checking'?'확인하는 중이에요':'연결이 안 돼 있어요';
+  const n=view.state==='linked'?view.counts.notices:0;
+  setText(statusLine,`봇 상태: ${st}${n>0?` · 알림 ${fmt(n)}개`:''}`);
+  // F키 단추 칸: 봇이 이어져 있을 때만(2026-12-13 사용성 점검 66번 — 꺼져 있으면 위 안내 줄과 띠가 같은 글을 두 번 보였음. 띠는 칸 안에 그대로 있다)
+  setHidden(fBox,!linked);
+  setHidden(more,!linked);setText(moreSum,`방송판 · 신청곡 · 알림 자세히${n>0?` (알림 ${fmt(n)})`:''}`);
+ }
 
  function selectTab(key){tab=key;for(const [k,b] of tabButtons){const on=k===key;b.setAttribute('aria-selected',String(on));b.classList.toggle('on',on);pages.get(k).hidden=!on;}}
  for(const [key,b] of tabButtons)b.addEventListener('click',()=>{selectTab(key);void refresh();});
@@ -280,7 +327,7 @@ export function setupBotPanel({games=null,alert=null,openBot=async()=>true,toast
   starts.hidden=!chips.length;
   const a=view.auction,canForm=chips.some(c=>c.form&&!c.disabled);if(!canForm)auctionOpen=false;
   if(form.hidden===auctionOpen){form.hidden=!auctionOpen;if(auctionOpen){if(!field('startPrice').value)field('startPrice').value=String(a?.startPrice||100);if(!field('durationMin').value)field('durationMin').value=String(a?.durationMin||5);field('item').focus?.();}}
-  const why=view.state==='linked'&&view.records&&!view.ready?(view.reason||'먼치킨 봇이 켜져 있고 방송 중일 때 시작할 수 있어요.'):'';reason.hidden=!why;setText(reason,why);
+  const why=view.state==='linked'&&view.records&&!view.ready?(view.reason||'먼치킨 BOT이 켜져 있고 방송 중일 때 시작할 수 있어요.'):'';reason.hidden=!why;setText(reason,why);
   const auto=autoNotes(view).join(' ');autoNote.hidden=!auto;setText(autoNote,auto);
  }
  function paintSongs(){
@@ -409,7 +456,9 @@ export function setupBotPanel({games=null,alert=null,openBot=async()=>true,toast
   noteButton.hidden=Boolean(!view.note&&trouble)||!['off','old','mismatch','outdated'].includes(view.state);noteButton.textContent=view.state==='off'?'봇 프로그램 켜기':'봇 프로그램 열기';
   const badge=(key,count)=>{const b=tabButtons.get(key)._badge;b.hidden=!(count>0);setText(b,count>99?'99+':String(count));setAttr(tabButtons.get(key),'aria-label',`${PANEL_TABS.find(([k])=>k===key)[1]}${count>0?` ${count}개`:''}`);};
   badge('songs',view.state==='linked'?view.counts.songs:0);badge('notice',view.state==='linked'?view.counts.notices:0);
-  paintBoard();paintRuns();paintStarts();paintSongs();paintNotices();
+  paintBoard();paintRuns();paintStarts();paintSongs();paintNotices();paintSummary();
+  // 한 화면 모양: 꺼져 있어도 위 탭 줄은 접기 안에 있으니 run 쪽 숨김 규칙만 다르다(진행 탭 단추는 늘 숨김 — 그 내용은 위 바로 시작 · 지금 하는 것)
+  if(layout==='summary'){setHidden(tabs,false);setHidden(tabButtons.get('run'),true);for(const [k,p] of pages)setHidden(p,k==='run'||k!==tab);}
   try{onView(view);}catch{}
   for(const fn of [...hooks]){try{fn(view);}catch{}}
  }
@@ -420,7 +469,7 @@ export function setupBotPanel({games=null,alert=null,openBot=async()=>true,toast
   if(games){if(view.state==='outdated')games.setPolling?.(true);else{games.setPolling?.(false);if(view.state==='linked'&&view.games)games.feed?.(view.games);else games.feed?.({available:false,linked:false,peerState:view.state==='off'?'none':view.state,notice:view.note});}}
   if(alert&&aseq>=alertApplied){alertApplied=aseq;alert.render(view.state==='linked'?view.alert:null);}
   // 예전 먼치킨(방송판 칸 없음)이면 진행 탭으로
-  if(tab==='board'&&view.state==='linked'&&!view.board)selectTab('run');
+  if(tab==='board'&&view.state==='linked'&&!view.board)selectTab(layout==='summary'?'songs':'run');
   syncHotkeys();
   paint();return view;
  }
@@ -513,9 +562,9 @@ export function setupBotPanel({games=null,alert=null,openBot=async()=>true,toast
  const timer=setInterval(tick,1000);
  selectTab('run');paint();if(visible())void refresh();else void refreshAlert();
  // 빠른 단추 고르는 칸(방송판 탭의 '빠른 단추 고르기')을 연다 — 오른쪽 열 띠의 [단추 바꾸기]가 부른다
- function editQuick(){quickOpen=true;quickForm.replaceChildren();selectTab('board');paint();void refresh();}
+ function editQuick(){quickOpen=true;quickForm.replaceChildren();selectTab('board');if(layout==='summary')more.open=true;paint();void refresh();}
  function subscribe(fn){hooks.add(fn);try{fn(view);}catch{}return()=>hooks.delete(fn);}
- const api={el,tabs,pages,refresh,refreshAlert,apply,paint,fix,tick,act,selectTab,get view(){return view;},get tab(){return tab;},get trouble(){return trouble;},get retry(){return retry?{...retry}:null;},quickPress,editQuick,subscribe,
+ const api={el,tabs,pages,refresh,refreshAlert,apply,paint,fix,tick,act,selectTab,get view(){return view;},get tab(){return tab;},get trouble(){return trouble;},get retry(){return retry?{...retry}:null;},quickPress,editQuick,subscribe,setLayout,fSlot,get layout(){return layout;},
   dispose(){stopped=true;clearInterval(timer);globalThis.document?.removeEventListener?.('keydown',onKey);try{offHotkey?.();}catch{}offHotkey=null;if(hotkeyMode==='global'&&ownHotkeys){try{void globalThis.window?.studioWindow?.hotkeys?.('off');}catch{}}hotkeyMode=null;}};
  el._bpApi=api;return api;
 }

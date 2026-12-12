@@ -1,6 +1,7 @@
 // 지정 채팅: DJ가 ☆를 눌러 고른 청취자의 채팅만 따로 모아 본다(DJ 채팅 칸의 "지정 채팅" 탭과 "채팅 아래에 함께 보기" 줄).
 // 저장하는 것은 고른 사람 목록(고유닉·표시용 닉네임)뿐이고, 이 PC에 DJ 계정별로 둔다. 채팅 글은 저장하지 않는다 — 화면 메모리에 최근 300줄까지만.
 // 위쪽 함수들은 DOM 없이 돈다(노드 시험에서 바로 불러 쓴다). 화면 코드는 아래 "화면" 부분.
+import {savedText} from './where-saved.js';
 export const MAX_LINES=300,MAX_PEOPLE=50,MAX_NAMES=200,STRIP_LINES=40,PALETTE=8,RAW_LIMIT=4000;
 // 예전 "지정 청취자 채팅 모아보기" 칸이 쓰던 자리 그대로("@고유닉, @고유닉"). 화면 설정 백업(ui-preferences)에 함께 들어간다.
 export const listKey=owner=>'jun.focused-chat.'+owner;
@@ -318,7 +319,7 @@ export function setupFocusedChat({list,getState,feedback=null,check=null,store=f
  input.type='text';input.autocomplete='off';input.spellcheck=false;input.placeholder='@고유닉1, @고유닉2';input.setAttribute('aria-label','지정할 고유닉');
  const inputLabel=node('label','');inputLabel.append(node('span','','고유닉을 쉼표나 띄어쓰기로 나눠 적어요.'),input);
  advanced.append(node('summary','','고유닉으로 직접 지정하기'),inputLabel);
- const note=node('p','fc-note','지정한 사람 목록만 이 PC에 저장해요. 채팅 글은 저장하지 않고, 이 화면에 최근 300줄까지만 보여요.');
+ const note=node('p','fc-note',savedText('지정한 사람 목록만 이 PC에 저장해요.','device')+' 채팅 글은 저장하지 않고, 이 화면에 최근 300줄까지만 보여요.');
  box.append(head,chips,empty,log,more,status,advanced,note);chatTab.after(box);
  const say=text=>{if(shown||!feedback)status.textContent=text;else feedback.textContent=text;};
 

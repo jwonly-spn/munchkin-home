@@ -2,6 +2,7 @@
 // 3초마다 새로 읽는다(창이 보일 때만). 입력 칸은 다시 그리지 않아 적던 내용이 지워지지 않는다.
 // boardWidget(el,data,ctx): 방송 상황판 '진행 중' 줄의 한 칸(진행 중일 때만 그리고 true, 아니면 비우고 false).
 // boardStarts(data,scope): 상황판의 바로 시작 단추(저장된 팀 수·팀 이름·보상으로). 켜기·끄기는 화면 머리줄의 스위치 하나("팀대항전 쓰기").
+import {savedText} from './where-saved.js';
 import {rewardPicker} from './reward-picker.js';
 import {morph,switchHtml as headSwitchHtml,dockSwitch,restNote,RESUME_HTML,bindResume} from './board-kit.js';
 import {foldHtml,tipHtml,wireCalm} from './calm-ui.js';
@@ -328,7 +329,7 @@ export async function render({root,api,head,toast,isCurrent=()=>true,changed,sav
    <li><code>${esc(s.cmd)}</code> 내 팀과 팀 점수를 봐요</li>
    <li><code>${esc(s.adminCmd)}</code> 팀 점수를 봐요 (두 명령어 모두 팀대항전을 할 때만 답해요)</li>
    <li>DJ·매니저: <code>${esc(s.adminCmd)} 시작 3</code> · <code>${esc(s.adminCmd)} 종료</code> · <code>${esc(s.adminCmd)} 취소</code></li></ul>
-   <p>${esc(scoreHelp(cw,hw))} 매니저가 채팅으로 시작·종료하려면 봇 계정이 DJ의 매니저여야 해요. 팀과 점수는 이 PC에만 저장돼요.${s.enabled===false?' 지금은 채팅 명령어를 꺼 두어서 답하지 않아요.':''}</p></div>`,{key:'teams-cmds',plain:true,sub:s.enabled===false?'채팅 명령어 꺼짐':''});wireCalm(cmdBox);
+   <p>${esc(scoreHelp(cw,hw))} 매니저가 채팅으로 시작·종료하려면 봇 계정이 DJ의 매니저여야 해요. ${savedText('팀과 점수는 이 PC에만 저장돼요.')}${s.enabled===false?' 지금은 채팅 명령어를 꺼 두어서 답하지 않아요.':''}</p></div>`,{key:'teams-cmds',plain:true,sub:s.enabled===false?'채팅 명령어 꺼짐':''});wireCalm(cmdBox);
  }
  // 맨 위 켜기·끄기: 저장된 설정에서 켜짐만 바꿔 바로 저장한다(새 팀대항전 칸에 적던 것은 그대로 둔다)
  function paintOnOff(){

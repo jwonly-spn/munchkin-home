@@ -2,6 +2,7 @@
 // 화면 순서: (머리줄 스위치 "구독자 혜택 쓰기" — 누르면 바로 저장) → 지금 한 줄(기억한 구독자·오늘 보상) → 구독 단계 작은 탭(1·2·3단계: 입장 인사 · 하루 첫 입장 보상 · 미리 보기)
 //  → 저장 줄(바꿨을 때만) → 접는 칸 "어떻게 돌아가나요". 명령어는 없다(저절로 돈다).
 // render(ctx) ctx = {root,api,escape,head,toast,isCurrent,changed?,saved?}
+import {savedText} from './where-saved.js';
 import {switchHtml,paintSwitch,dockSwitch} from './board-kit.js';
 import {foldHtml,wireCalm} from './calm-ui.js';
 import {headTip} from './games-ui.js';
@@ -10,7 +11,7 @@ import {rewardPicker} from './reward-picker.js';
 export const SUB_PLANS=Object.freeze(['1','2','3']);
 // 고를 수 있는 보상(복권·룰렛권·포인트·냥 — 없음이 처음 값, 엔진 SUB_REWARD_KINDS 와 같다)
 export const SUB_KINDS=Object.freeze(['none','lotto','roulette','points','nyang']);
-export const SUB_HELP='스푼 구독(플랜 1~3단계)을 한 청취자가 들어오면 단계마다 다른 인사를 보내고, 하루 첫 입장에 보상을 줘요. 구독 정보는 이 PC에만 남아요.';
+export const SUB_HELP=savedText('스푼 구독(플랜 1~3단계)을 한 청취자가 들어오면 단계마다 다른 인사를 보내고, 하루 첫 입장에 보상을 줘요. 구독 정보는 이 PC에만 남아요.');
 export const SUB_HOW=Object.freeze([
  '들어오면 지정 인사 → 구독자 인사 → 일반 입장 인사 차례로 보내요.',
  '지정 인사 화면에서 "맞는 인사 하나만"을 골랐다면, 지정 인사가 있는 사람에게는 구독자 인사 대신 보상 안내만 보내요.',
@@ -18,7 +19,7 @@ export const SUB_HOW=Object.freeze([
  '다시 들어왔을 때 인사 쉬는 시간(입장 화면)이 지나지 않았으면 인사하지 않아요.',
  '보상은 하루(밤 12시 기준)에 한 번, 그날 처음 들어올 때 줘요. "없음"이면 주지 않아요.',
  '방송 상황판과 청취자 카드에 "구독 N단계"가 작게 보여요.',
- '구독 정보는 이 PC에만 남아요. 청취자 기록을 지우면 함께 지워져요.'
+ savedText('구독 정보는 이 PC에만 남아요. 청취자 기록을 지우면 함께 지워져요.')
 ]);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>Number(v||0).toLocaleString('ko-KR');

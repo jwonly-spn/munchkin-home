@@ -22,4 +22,4 @@ const stop=button('TTS·효과음 정지',async()=>{try{const r=await fetch('/ap
 stop.title='지금 나오는 TTS·효과음을 모두 멈춰요';
 const dockBack=button('송출 창에 붙이기',()=>window.close(),'secondary small');dockBack.title='이 창을 닫고 봇 칸을 송출 창의 제자리로 돌려요';
 tools.append(stop,dockBack);
-document.title=`${separate?'먼치킨 송출':'먼치킨'} · 봇`;
+document.title=`${separate?'먼치킨 LIVE':'먼치킨'} · 봇`;

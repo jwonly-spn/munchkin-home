@@ -1,4 +1,6 @@
-const allowed=k=>/^(spoon\.broadcast-options\.v1|spoon\.broadcast-presets\.v1\.\d+|jun\.focused-chat\.(?:open\.)?\d+|jun\.focused-chat-names\.(?:open\.)?\d+|studio\.quick\.(?:\d+|local)|jun-theme|jun-density|jun-pinned|jun-zoom|jun-help|jun-bot-chat-size|jun\.whatsNew\.seen|jun\.serverPopup\.seen|jun\.s2join\.seenDay|jun\.betaPoster\.(?:day|picked|address)|jun\.s2poster\.hideUntil|jun\.ambassador\.seen|jun\.lastLiveAt|jun-care-[a-z0-9-]+|jun-simple)$/.test(k);
+const allowed=k=>/^(spoon\.broadcast-options\.v1|spoon\.broadcast-presets\.v1\.\d+|jun\.focused-chat\.(?:open\.)?\d+|jun\.focused-chat-names\.(?:open\.)?\d+|studio\.quick\.(?:\d+|local)|jun-theme|jun-density|jun-pinned|jun-zoom|jun-help|jun-bot-chat-size|jun-keys|jun-studio-memo|jun-studio-scenes|jun-feel|jun-feel-greet|jun-topic-favs|jun\.whatsNew\.seen|jun\.serverPopup\.(?:seen|snooze)|jun\.s2join\.seenDay|jun\.betaPoster\.(?:day|picked|address)|jun\.s2poster\.hideUntil|jun\.ambassador\.seen|jun\.lastLiveAt|jun-care-[a-z0-9-]+|jun-simple|jun-desk-dock|jun-desk-theme|jun-reminders|jun-routine|jun-chat-paint|jun-thank-sound|jun-bot-manager-done|jun-tips-seen|jun-first-setup|jun-labs|jun-decor)$/.test(k);
+// 대격변 묶음 4 설정 이사(2026-12-12): 묶음 1~3 이 이 PC 에 저장하는 것(칸 나누기 판·테마·예약 알림·루틴·채팅 단어 색칠·감사 효과음·매니저 표시)과
+//  묶음 4 의 말풍선 본 표시·첫 설정 표시도 백업·PC 옮기기에 함께 들어가게 위 목록에 더했다(엔진 src/ui-preferences.mjs 와 같은 목록).
 const restoreKey='jun.restoreStamp';
 // This token belongs to this document, not to the shared localStorage. A second
 // window must reload even when the first window already applied the restore.
@@ -8,7 +10,7 @@ let baseline={},pending=null,reloading=false;
 //  (메모리 칸 — 켤 때마다 빈 localStorage)이 엔진 화면 설정으로 함께 쓴다. 이 열쇠들만 엔진 값을 받기도 한다:
 //  엔진에 값이 있으면 엔진 값이 이긴다 — 이 화면이 켜진 뒤 직접 쓴(지운) 값만 예외로 올린다. 엔진에 값이 없으면 이 화면 값을 올린다(예전 표시가 처음 한 번 엔진으로 옮겨짐).
 //  다른 열쇠(jun-theme 등)는 예전 그대로(올리기만 — 받기는 백업 복원 때).
-const seenKey=k=>/^(jun\.whatsNew\.seen|jun\.serverPopup\.seen|jun\.s2join\.seenDay|jun\.betaPoster\.(?:day|picked|address)|jun\.s2poster\.hideUntil|jun\.ambassador\.seen|jun\.lastLiveAt|jun-care-[a-z0-9-]+)$/.test(k);
+const seenKey=k=>/^(jun\.whatsNew\.seen|jun\.serverPopup\.(?:seen|snooze)|jun\.s2join\.seenDay|jun\.betaPoster\.(?:day|picked|address)|jun\.s2poster\.hideUntil|jun\.ambassador\.seen|jun\.lastLiveAt|jun-care-[a-z0-9-]+)$/.test(k);
 // 봤음 열쇠마다 마지막으로 맞춘 값(켤 때 값 · 엔진에서 받은 값 · 올린 값). 지금 값이 이것과 다르면 이 화면이 켜진 뒤 직접 쓴(지운) 것.
 const settledSeen={};
 for(const k of Object.keys(localStorage))if(seenKey(k))settledSeen[k]=localStorage.getItem(k);

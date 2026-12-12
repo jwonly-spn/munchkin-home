@@ -28,6 +28,8 @@ import * as kiugi from './kiugi-ui.js';
 import * as mood from './mood-ui.js';
 import * as firstboard from './firstboard-ui.js';
 import * as sticker from './sticker-ui.js';
+import * as flows from './flows-ui.js';
+import * as mkshop from './mkshop-ui.js';
 import * as pick from './pick-ui.js';
 import * as battle from './battle-ui.js';
 import * as subscriber from './subscriber-ui.js';
@@ -64,6 +66,10 @@ export const FEATURE_PAGES=Object.freeze([
  {key:'firstboard',feature:'firstboard',name:'최초 박제판',group:'fun',module:firstboard},
  // 2026-12-09 스티커 도감·스티커별 보상(sticker-ui.js) — 최초 박제판 옆
  {key:'sticker',feature:'sticker',name:'스티커',group:'fun',module:sticker},
+ // 자동화(2026-12-12 대격변 묶음 5 블록 조립 자동화 — flows-ui.js): "이럴 때 → 이렇게" 카드 · 흩어진 스티커 보상·반복 문구·인사도 한 화면에
+ {key:'flows',feature:'flows',name:'자동화',group:'fun',module:flows},
+ // 먼치킨 가게(2026-12-12 대격변 묶음 5 — mkshop-ui.js): DJ끼리 테마·배치·효과음·내 명령어·자동화 묶음 나누기(서버 스위치가 꺼져 있으면 "곧 열려요")
+ {key:'mkshop',feature:'mkshop',name:'먼치킨 가게',group:'fun',module:mkshop},
  // 뽑기판(2026-11-10): 콘텐츠 묶음 — 9~100칸 판을 만들어 청취자가 !뽑기 번호로 연다(추억앨범이 이어진 먼치킨은 앨범에도 실시간으로)
  {key:'pick',feature:'pick',name:'뽑기판',group:'fun',module:pick},
  // 방 대항전(2026-11-06): 콘텐츠 묶음 — 다른 먼치킨 방과 가위바위보(봇 프로그램만 — manager.js BOT_ONLY_PAGES)

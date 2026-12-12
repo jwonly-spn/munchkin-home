@@ -12,6 +12,8 @@ import {nameColor,continuesGroup} from './chat-view.js';
 import {showId} from './listener-id.js';
 // 방 상태 sync(기록 자동 잇기가 기다리게 함)의 짧은 말(2026-12-09)
 import {syncRoomTitle,SYNC_ROOM_STATE} from './sync-ui.js';
+// 채팅 단어 색칠(2026-12-12 대격변 묶음 3 — chat-paint.js): 청취자 줄을 내 단어·질문·명령으로 나눔(띠 색 + 글자 표 + 밑줄)
+import {paintOf,splitHits,mountPaintTools,PAINT_KINDS} from './chat-paint.js';
 
 export const CHAT_MAX=300,SEND_MAX=200;
 // 받기 간격: 줄이 오는 동안 POLL_FAST_MS, QUIET_AFTER_MS 넘게 새 줄이 없으면 POLL_SLOW_MS
@@ -39,6 +41,12 @@ export function chatRow(row,{liveId=null,boot=''}={}){
  return{seq,id,key:`open:${row?.liveId??liveId??''}:${id}`,kind,tag:normTag(row?.tag),nickname:normName(row?.nickname),text:String(row?.text??'').slice(0,300),at:Number.isFinite(at)?at:null,...(kind==='gift'?{amount:Number.isFinite(amount)&&amount>0?Math.floor(amount):0}:{})};
 }
 // 후원 줄의 글: 스푼 수와 한마디(없으면 빈 글) → {amount:'300스푼', note:'“응원해요”'}
+// 축하 순간(대격변 묶음 1): 방금(15초 안) 온 후원 줄마다 mk-feel.js 에 알린다 — 정한 스푼 수(처음 1,000) 이상이면 DJ 화면에만 폭죽. 지난 줄·처음 불러온 줄은 빼고.
+export function celebrateGifts(rows,nowMs=Date.now(),send=detail=>{try{dispatchEvent(new CustomEvent('mk:celebrate',{detail}));}catch{}}){
+ let sent=0;
+ for(const r of rows||[]){if(r?.kind!=='gift'||!(r.amount>0)||!Number.isFinite(r.at))continue;const at=r.at<1e12?r.at*1000:r.at;if(nowMs-at>15000||at-nowMs>60000)continue;send({count:r.amount});sent++;}
+ return sent;
+}
 export function giftText(row,num=v=>Number(v||0).toLocaleString('ko-KR')){return{amount:row?.amount>0?`${num(row.amount)}스푼`:'후원',note:row?.text?`“${row.text}”`:''};}
 // 다음에 받을 때까지 기다릴 시간: 마지막 새 줄에서 quietMs 넘게 지났으면 느리게
 export function pollDelay({now=Date.now(),lastLineAt=0,fast=POLL_FAST_MS,slow=POLL_SLOW_MS,quietMs=QUIET_AFTER_MS}={}){return now-(Number(lastLineAt)||0)>quietMs?Math.max(fast,slow):fast;}
@@ -118,7 +126,7 @@ export function mountBotChat({host,popout=false,fetchImpl=(...a)=>fetch(...a),st
  const head=node(doc,'div','bc-head'),title=node(doc,'h2','bc-title','방송 채팅'),state=node(doc,'span','bc-state','연결 확인 중'),frozen=node(doc,'span','bc-frozen','채팅 얼림');frozen.hidden=true;frozen.title='스푼에서 채팅을 얼려 두었어요. 이 칸에서는 보기만 해요.';
  const tools=node(doc,'div','bc-tools');
  if(!popout){
-  const pop=node(doc,'button','bc-icon','↗');pop.type='button';pop.title='채팅을 새 창으로 크게 보기';pop.setAttribute('aria-label','채팅 새 창으로 보기');pop.addEventListener('click',()=>onPopout?.());
+  const pop=node(doc,'button','bc-icon','↗');pop.type='button';pop.title='채팅을 새 창으로 크게 보기';pop.setAttribute('aria-label','채팅 새 창으로 보기');pop.dataset.chatPopout='1';pop.addEventListener('click',()=>onPopout?.());
   const close=node(doc,'button','bc-icon','✕');close.type='button';close.title='채팅 칸 접기';close.setAttribute('aria-label','채팅 칸 접기');close.addEventListener('click',()=>onClose?.());
   tools.append(pop,close);
  }
@@ -133,7 +141,10 @@ export function mountBotChat({host,popout=false,fetchImpl=(...a)=>fetch(...a),st
  const smaller=node(doc,'button','bc-step','가'),bigger=node(doc,'button','bc-step bc-step-big','가');smaller.type=bigger.type='button';
  smaller.setAttribute('aria-label','채팅 글자 작게');bigger.setAttribute('aria-label','채팅 글자 크게');smaller.title='글자 작게';bigger.title='글자 크게';
  foldButton.setAttribute('role','switch');
- seg.append(allTab,focusTab);sizes.append(sizeButton,smaller,bigger);opts.append(foldButton,sizes);tabs.append(seg,opts);
+ seg.append(allTab,focusTab);sizes.append(sizeButton,smaller,bigger);
+ // [색칠] 단추와 작은 설정 칸(봇 글 접기 옆) — 바꾸면 채팅 줄을 다시 칠한다
+ const paintTools=mountPaintTools({doc,storage:win?.localStorage,win,onChange:()=>{renderAll();if(view==='focus')renderFocus();}});
+ opts.append(foldButton,paintTools.button,sizes);tabs.append(seg,opts,paintTools.panel);
  const chips=node(doc,'div','bc-chips');chips.setAttribute('role','group');chips.setAttribute('aria-label','지정한 사람');chips.hidden=true;
  const log=node(doc,'div','bc-log');log.setAttribute('role','log');log.setAttribute('aria-label','방송 채팅');
  const focusLog=node(doc,'div','bc-log bc-focus-log');focusLog.setAttribute('role','log');focusLog.setAttribute('aria-label','지정한 사람의 채팅');focusLog.hidden=true;
@@ -146,11 +157,13 @@ export function mountBotChat({host,popout=false,fetchImpl=(...a)=>fetch(...a),st
  const why=node(doc,'p','bc-why');row.append(send,count);compose.append(label,input,row,why);
  box.append(head,tabs,chips,log,focusLog,more,status,compose);host.append(box);
 
- const visible=()=>!stopped&&doc.visibilityState!=='hidden'&&!host.hidden&&host.isConnected!==false;
+ // 본 창은 visibilityState 가 늘 visible 이라 본체가 알려 준 windowHidden 도 본다(묶음 9 — 작업 표시줄로 내려도 채팅을 계속 받던 것. 따로 띄운 창은 알림이 없어 예전 그대로).
+ //  방송 중(feed.liveId 있음)이면 내려 두어도 계속 받는다(검토 — 오래 내려 둔 동안의 줄·선물 연출을 놓치지 않게).
+ const visible=()=>!stopped&&doc.visibilityState!=='hidden'&&(win?.studioWindow?.windowHidden?.()!==true||(feed.liveId!==null&&feed.liveId!==undefined))&&!host.hidden&&host.isConnected!==false;
  function personNode(r){
   const who=node(doc,'span','bc-who');
   if(r.kind==='dj'||r.kind==='bot'){who.append(node(doc,'b','bc-name',r.nickname||KIND_LABEL[r.kind]),node(doc,'span','bc-kind',KIND_LABEL[r.kind]));if(r.kind==='bot')who.append(node(doc,'span','bc-run'));return who;}
-  const name=node(doc,'button','bc-name',r.nickname||(r.tag?showId(r.tag):'청취자'));name.type='button';name.title='청취자 카드 보기';
+  const name=node(doc,'button','bc-name',r.nickname||(r.tag?showId(r.tag):'청취자'));name.type='button';name.title='주기·빼기 · 청취자 카드';
   if(r.tag&&openCard)name.addEventListener('click',()=>{Promise.resolve().then(()=>openCard(r)).catch(e=>say(e?.message||'청취자 카드를 열지 못했어요.'));});else name.disabled=!r.tag;
   who.append(name);
   if(r.kind==='gift'){who.append(node(doc,'span','bc-amount',giftText(r).amount));return who;}
@@ -163,7 +176,13 @@ export function mountBotChat({host,popout=false,fetchImpl=(...a)=>fetch(...a),st
   if(r.kind==='listener'&&(r.tag||r.nickname))line.dataset.cn=String(nameColor(r.tag||r.nickname));
   const time=node(doc,'time','bc-time',clock(r.at));const body=node(doc,'div','bc-body');
   const who=personNode(r);if(focused&&r.tag){const dot=node(doc,'i','bc-dot');dot.style.setProperty('--fc-dot',dotColor(r.tag));who.prepend?.(dot);}
-  body.append(who,node(doc,'p','bc-text',r.kind==='gift'?giftText(r).note:r.text));line.append(body,time);
+  const text=node(doc,'p','bc-text');
+  // 청취자 줄만 색칠: 줄 띠(data-paint) + 이름 옆 글자 표 + 맞은 낱말 밑줄(색만으로 나누지 않는다)
+  const mark=r.kind==='listener'?paintOf(r.text,paintTools.get()):{kind:null,hits:[]};
+  if(mark.kind){line.dataset.paint=mark.kind;const tag=node(doc,'span','bc-paint-tag',PAINT_KINDS[mark.kind].tag);tag.dataset.paint=mark.kind;tag.title=PAINT_KINDS[mark.kind].label;who.append(tag);}
+  if(mark.hits.length){for(const part of splitHits(r.text,mark.hits))text.append(part.hit?node(doc,'mark','bc-hit',part.text):doc.createTextNode(part.text));}
+  else text.textContent=r.kind==='gift'?giftText(r).note:r.text;
+  body.append(who,text);line.append(body,time);
   // 봇 글은 한 줄로 줄여 두고, 누르면 그 줄을 펼친다. 접어 둔 묶음의 마지막 줄을 누르면 앞의 봇 글도 함께 펼친다(다시 누르면 접는다).
   if(r.kind==='bot'){line.title='누르면 펼쳐요';line.addEventListener('click',()=>{
    const on=!line.dataset.open;if(on)line.dataset.open='1';else delete line.dataset.open;
@@ -253,7 +272,7 @@ export function mountBotChat({host,popout=false,fetchImpl=(...a)=>fetch(...a),st
     const live=feed.liveId!==null&&feed.liveId!==undefined;
     // 지난 줄을 버렸으면(다른 방송·엔진 다시 켬·방송 끝) 지정 채팅 줄도 새로 시작한다.
     if(reset){unread=0;fresh=0;more.hidden=true;if(live)model.reset(feed.liveId);else model.end();renderAll();for(const r of added)keep(r);renderFocus();paintTabs();}
-    else{if(live)model.reset(feed.liveId);add(added);}
+    else{if(live)model.reset(feed.liveId);add(added);celebrateGifts(added,now());}
    }
   }catch{}finally{busy=false;if(!stopped&&autostart){clearTimeout(timer);timer=setTimeout(()=>void tick(),delay());}}
  }

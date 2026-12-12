@@ -107,7 +107,8 @@ export function setupStudioMode({tools, top, noteHost = null, onChange = () => {
     if (open.hidden === ready) open.hidden = !ready;
     if (ready) {
       text(key, c.button + ':'); text(value, state.label); put(open, 'aria-label', `${c.button}: ${state.label}`);
-      const tip = String(c.off?.studio?.[state.mode] || ''); if (open.title !== tip) open.title = tip;
+      // 뜻 한 줄(사용성 점검 38 — "모드: 최고"가 무엇인지 몰랐다): 모드마다 글이 없으면 c.tip(src/pc-modes.cjs)
+      const tip = String(c.off?.studio?.[state.mode] || c.tip || ''); if (open.title !== tip) open.title = tip;
     }
     if (box.dataset.mode !== state.mode) box.dataset.mode = state.mode;
     const n = lightNote(state, c); text(note, n); text(dismissButton, String(c?.dismiss || '')); if (note.hidden !== !state.light) note.hidden = !state.light;

@@ -3,8 +3,10 @@
 // 맨 위 스위치는 managersOn("매니저에게 맡기기")이다. enabled(기능 자체)는 끄지 않는다 — 끄면 DJ 명령까지 멈춘다.
 // ctx = {root,api,escape,num,head,toast,isCurrent,navigate,openListenerCard}
 // 2026-10-07: 이번 방송 안내 아래에 "매니저 지정" 칸(bot-managers-ui.js — DJ 가 고른 청취자를 스푼 API 봇이 매니저로 알아본다)을 둔다.
+import {savedText} from './where-saved.js';
 import {switchHtml as headSwitchHtml,paintSwitch,dockSwitch} from './board-kit.js';
 import {mountBotManagers} from './bot-managers-ui.js';
+import {mountPcInvite} from './manager-invite-ui.js';
 import {MANAGER_NOTE,MANAGER_FIXED_NOTE} from './manager-note.js';
 import {foldHtml,tipHtml,wireCalm} from './calm-ui.js';
 export const MGR_STYLE_ID='mgr-ui-style';
@@ -145,7 +147,7 @@ export async function render({root,api,escape,head,toast,isCurrent,openListenerC
   <div id="mgr-live"></div>
   <div id="mgr-appoint"></div>
   <section class="panel"><h2>매니저가 할 수 있는 일 ${tipHtml('"매니저에게 맡기기"를 켜 두면 매니저가 채팅 명령으로 여기서 켠 일을 할 수 있어요.')}</h2><ul class="mgr-acts" id="mgr-acts"></ul><p class="mgr-state" id="mgr-state" role="status">누르면 바로 저장돼요.</p></section>
-  <section class="panel"><div class="mgr-head"><div><h2>준 기록 ${tipHtml('DJ와 매니저가 포인트·복권을 준 기록이에요.')}</h2><p class="mgr-sub">이 PC에만 남고 30일이 지나면 지워져요.</p></div>
+  <section class="panel"><div class="mgr-head"><div><h2>준 기록 ${tipHtml('DJ와 매니저가 포인트·복권을 준 기록이에요.')}</h2><p class="mgr-sub">${savedText('이 PC에만 남고 30일이 지나면 지워져요.')}</p></div>
    <div class="mgr-chips" role="group" aria-label="기록 거르기" id="mgr-filter"><button type="button" data-filter="live">이번 방송</button><button type="button" data-filter="all">전체</button></div></div>
    <p class="mgr-usage" id="mgr-usage"></p><ul class="mgr-log" id="mgr-log" aria-live="polite"></ul></section>
   ${foldHtml('채팅에서 쓰는 명령어',`<p class="mgr-sub">DJ와 매니저가 방송 채팅에 적어요.</p><div class="mgr-cmds" id="mgr-cmds"></div>
@@ -161,6 +163,8 @@ export async function render({root,api,escape,head,toast,isCurrent,openListenerC
  const master=root.querySelector('#mgr-enabled');dockSwitch(root,master?.closest?.('.jf-switch'));
  // 매니저 지정 칸(따로 4초마다 새로 읽는다). 화면을 떠나면 함께 멈춘다.
  const stopAppoint=mountBotManagers({box:root.querySelector('#mgr-appoint'),api,escape,toast,isCurrent,openListenerCard});
+ // 매니저 함께 보기(2026-12-12 대격변 더하기 5-③): 매니저 지정 칸 바로 아래(본문 흐름 안). 먼치킨 BOT 은 엔진 길로 — 먼치킨 모바일은 web-mode.js 가 VM 길 칸을 붙인다.
+ const invite=globalThis.MUNCHKIN_WEB?null:mountPcInvite(root.querySelector('#mgr-appoint'),api);
  // ── 저장: 누를 때마다 바로(한 번에 하나씩). 보낼 값은 차례가 왔을 때의 화면 값이다(그 사이 누른 것도 함께 저장).
  // 실패하면 화면을 마지막으로 저장한 값으로 돌리고, 그 뒤에 눌러 둔 저장은 버린다. 다른 곳에서 바뀌었으면 새 값을 받아 온다.
  const save=(message='저장했어요.')=>{
@@ -260,5 +264,5 @@ export async function render({root,api,escape,head,toast,isCurrent,openListenerC
  });
 
  paintSettings();paintLive();paintLog();schedule();
- return()=>{stopped=true;clearTimeout(timer);stopAppoint();};
+ return()=>{stopped=true;clearTimeout(timer);invite?.stop();stopAppoint();};
 }

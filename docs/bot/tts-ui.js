@@ -7,7 +7,7 @@ export function ttsCaptureHint(input){
  return `분리 입력 · PC 소리 사용 중 (${input.pcVolume}%) · 시험 재생은 이 PC에서 나오는 소리만 확인해 줘요. 방송에 실리는지는 입력 신호로도 확인해 주세요.`;
 }
 // 화면에 쓰는 글. 효과음·TTS 화면(통합판은 ttsCaptureText 로 위 안내를 그대로 씀)은 아래 것을 쓴다.
-export const TTS_BOT_CAPTURE='소리는 이 PC에서 나와요. 휴대폰 방송이면 스피커 소리가 마이크로 들어가야 청취자에게 들려요. PC 방송이면 송출 프로그램에서 PC 소리를 켜 주세요.';
+export const TTS_BOT_CAPTURE='소리는 이 PC에서 나와요. 휴대폰 방송이면 스피커 소리가 마이크로 들어가야 청취자에게 들려요. PC 방송이면 먼치킨 LIVE에서 PC 소리를 켜 주세요.';
 export function ttsCaptureText(input,{bot=false}={}){return bot?TTS_BOT_CAPTURE:ttsCaptureHint(input);}
 export function ttsReadyText(tts){
  if(!tts?.enabled)return '후원 읽어 주기가 꺼져 있어요. 켜고 저장하면 후원을 읽어요.';

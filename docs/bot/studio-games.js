@@ -8,7 +8,7 @@
 // 맨 위에서는 아무것도 실행하지 않는다(시험에서 그냥 불러올 수 있게).
 import {showToast,tellBotOffline} from './studio-program.js';
 
-export const GAMES_IDLE_TEXT='먼치킨 봇이 켜져 있고 방송 중일 때 쓸 수 있어요.';
+export const GAMES_IDLE_TEXT='먼치킨 BOT이 켜져 있고 방송 중일 때 쓸 수 있어요.';
 export const START_ASK='한 번 더 누르면 시작해요';
 export const STOP_ASK='한 번 더 누르면 끝나요';
 export const ARM_MS=4000;

@@ -17,10 +17,10 @@ export function bandModel(s, {now = Date.now(), closedDay = null} = {}) {
   const d = s.deadline;
   if (!d || typeof d !== 'object' || d.notice !== true) return null;
   if (closedDay && closedDay === kstDay(now)) return null;
-  const name = d.program === 'studio' ? '먼치킨 송출' : '먼치킨';
-  if (d.passed === true) return {kind: 'passed', title: '이제 먼치킨 계정 로그인이 꼭 필요해요', body: `다음에 ${name}을 켤 때는 로그인해야 켜져요.`, chip: ''};
+  const name = d.program === 'studio' ? '먼치킨 LIVE' : '먼치킨';
+  if (d.passed === true) return {kind: 'passed', title: '이제 먼치킨 계정 로그인이 꼭 필요해요', body: `다음에 ${name}${d.program === 'studio' ? '를' : '을'} 켤 때는 로그인해야 켜져요.`, chip: ''};
   if (!Number.isSafeInteger(d.daysLeft) || d.daysLeft < 0) return null;
-  return {kind: 'soon', title: '12월 31일까지 먼치킨 계정에 로그인해 주세요', body: `1월 1일부터는 로그인해야 ${name}이 켜져요.`, chip: d.daysLeft === 0 ? 'D-day' : `D-${d.daysLeft}`};
+  return {kind: 'soon', title: '12월 31일까지 먼치킨 계정에 로그인해 주세요', body: `1월 1일부터는 로그인해야 ${name}${d.program === 'studio' ? '가' : '이'} 켜져요.`, chip: d.daysLeft === 0 ? 'D-day' : `D-${d.daysLeft}`};
 }
 
 const CSS = `.jun-account-band{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0;padding:7px 14px 7px 20px;border-bottom:1px solid var(--line,#dedee3);border-left:4px solid #d39b16;background:var(--surface,#fff);color:var(--ink,#1d1d1f);font-size:13px;line-height:1.45}
