@@ -4,7 +4,7 @@ const LINK_API = 'https://aksegkhhugqvvaidgvro.supabase.co/functions/v1/spoon-li
 const $ = (id) => document.getElementById(id);
 // 휴대폰 먼치킨(먼치킨.com/bot)의 [스푼 연결하기]로 왔으면 돌아가는 단추를 보인다(표시는 한 번 쓰고 지움)
 const PHONE = (() => { try { const v = localStorage.getItem('mk_bot_return'); localStorage.removeItem('mk_bot_return'); return v === '/bot/'; } catch { return false; } })();
-const AGAIN = PHONE ? '휴대폰 먼치킨에서 "스푼 연결하기"를 다시 눌러 주세요.' : '먼치킨에서 "스푼 연결"을 다시 눌러 주세요.';
+const AGAIN = PHONE ? '먼치킨 모바일에서 "스푼 연결하기"를 다시 눌러 주세요.' : '먼치킨에서 "스푼 연결"을 다시 눌러 주세요.';
 const show = (state, title, message) => {
   document.body.dataset.state = state;
   $('title').textContent = title;
@@ -27,7 +27,7 @@ async function finish() {
     const res = await fetch(LINK_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, state }), signal: ctl.signal, cache: 'no-store' });
     if (res.status === 404) return show('wait', '아직 준비 중이에요', '스푼 연결 기능을 준비하고 있어요. 먼치킨 업데이트 소식을 기다려 주세요.');
     const data = await res.json().catch(() => ({}));
-    if (res.ok && data.ok) return show('ok', '연결됐어요', PHONE ? '아래 단추로 휴대폰 먼치킨으로 돌아가세요.' : '먼치킨 프로그램으로 돌아가세요. 이 창은 닫아도 돼요.');
+    if (res.ok && data.ok) return show('ok', '연결됐어요', PHONE ? '아래 단추로 먼치킨 모바일로 돌아가세요.' : '먼치킨 프로그램으로 돌아가세요. 이 창은 닫아도 돼요.');
     show('fail', '연결하지 못했어요', typeof data.message === 'string' && data.message.length < 200 ? data.message : AGAIN);
   } catch {
     show('fail', '연결하지 못했어요', '인터넷 연결을 확인해 주세요. ' + AGAIN);
@@ -37,4 +37,4 @@ async function finish() {
 if (error === 'access_denied') show('fail', '허용하지 않았어요', '연결하려면 스푼 화면에서 허용해 주세요. ' + AGAIN);
 else if (error) show('fail', '연결하지 못했어요', AGAIN);
 else if (code && state && code.length <= 512 && state.length <= 512) finish();
-else if (PHONE) show('wait', '스푼 연결', '아래 단추로 휴대폰 먼치킨으로 돌아가세요.');
+else if (PHONE) show('wait', '스푼 연결', '아래 단추로 먼치킨 모바일로 돌아가세요.');
