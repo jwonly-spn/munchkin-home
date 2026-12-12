@@ -931,7 +931,7 @@ function topbar() {
       h('a', { href: 'https://www.xn--ok0bp87bn6g.com/', target: '_blank', rel: 'noopener' }, '키우기', h('span', { class: 'sr', text: '(새 창)' }))),
     h('a', { class: 'rn-webbot', href: '../bot/' }, h('span', { text: '먼치킨 ' }), '모바일'),
     h('div', { class: 'mk-auth' }, auth),
-    h('a', { class: 'btn main sm header-get', href: '../#get', text: 'PC 먼치킨 받기' })));
+    h('a', { class: 'btn main sm header-get', href: '../#get', text: '먼치킨 받기' })));
 }
 function footer() {
   if (inApp()) return h('footer', { class: 'foot' }, h('div', { class: 'wrap' },

@@ -102,7 +102,7 @@ ok(albumVer && head.includes(`<script type="module" src="album/album.js?v=${albu
 ok(head.includes('pay.css?v='), 'pay.css 가 있어야 해요(이용권 가격표 모양)');
 
 // 5. 글
-for (const t of ['스푼 방송의', '끝판왕,', 'PC 먼치킨 받기', '먼치킨 모바일 열기', '스푼 공식 API', '정식 사업자', '12월 31일까지 무료', '먼치킨 LIVE(먼치킨 송출)는 먼치킨 이용권에 함께 드리는 무료 덤이에요.', '다른 봇 기록 이어오기 가능!', '카드 한 번만 등록하면,', '스푼(Spoon)이 만든 프로그램이 아니며']) {
+for (const t of ['스푼 방송의', '끝판왕,', '먼치킨 받기', '먼치킨 모바일 열기', '스푼 공식 API', '정식 사업자', '12월 31일까지 무료', '먼치킨 LIVE는 먼치킨 이용권에 함께 드리는 무료 덤이에요.', '다른 봇 기록 이어오기 가능!', '카드 한 번만 등록하면,', '스푼(Spoon)이 만든 프로그램이 아니며']) {
   ok(html.includes(t), `글 "${t}" 이 있어야 해요`);
 }
 for (const [rel, s] of [['index.html', html], ['renew.js', read('renew.js')], ['renew.css', read('renew.css')]]) {
