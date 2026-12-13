@@ -231,7 +231,8 @@ export function mountBotChat({host,popout=false,fetchImpl=(...a)=>fetch(...a),st
   const follow=nearBottom(log);log.querySelector?.('p.bc-empty')?.remove();
   // 접어 둔 봇 글은 "새 채팅 n개"에 세지 않는다
   let shown=0;
-  for(const r of rows){log.append(stampRun(lineNode(r),r));if(!(fold&&r.kind==='bot'))shown++;if(keep(r)&&view!=='focus')unread++;}
+  const fx=rows.length<=5;
+  for(const r of rows){const line=stampRun(lineNode(r),r);if(fx)line.classList?.add('mk-new');log.append(line);if(!(fold&&r.kind==='bot'))shown++;if(keep(r)&&view!=='focus')unread++;}
   while(log.childElementCount>CHAT_MAX)log.firstElementChild.remove();
   if(log.firstElementChild?.dataset?.cont)delete log.firstElementChild.dataset.cont;
   if(follow){log.scrollTop=log.scrollHeight;fresh=0;more.hidden=true;}else if(view==='all'&&shown){fresh+=shown;more.textContent=`새 채팅 ${fresh}개 ↓`;more.hidden=false;}

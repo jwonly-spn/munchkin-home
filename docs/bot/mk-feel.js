@@ -61,7 +61,7 @@ function apply(){
  setSoundState({mode:f.sound,volume:f.volume,live,web:isWeb()});
 }
 
-// ── 스프링(Motion) — 대화상자가 뜰 때 살짝 튀어 오르듯(튀지 않는 스프링: bounce 0.12) ──
+// ── 스프링(Motion) — 대화상자가 뜰 때 살짝 작은 데서 튀어 오르듯(2026-12-13 아이폰 느낌: 0.95 → 1 · bounce 0.2) ──
 let motionLib=null;
 const motion=()=>motionLib||(motionLib=import('./feel/vendor/motion-mini.js').catch(()=>null));
 // 스프링이 끝나면 움직임 부품이 칸에 직접 박아 둔 끝 값(opacity·transform)을 지운다 — 남겨 두면 원래 숨기는 규칙(#toast 는 opacity 0 등)이
@@ -72,7 +72,7 @@ export function clearSpring(el){
  el.__mkSpring=null;
  try{el.style?.removeProperty?.('opacity');el.style?.removeProperty?.('transform');}catch{}
 }
-export async function springIn(el,{y=8,scale=.97,duration=.28,bounce=.12}={},lib=null){
+export async function springIn(el,{y=8,scale=.95,duration=.32,bounce=.2}={},lib=null){
  if(!el||!motionOk())return;
  const m=lib||await motion();if(!m?.animate||!m?.spring)return;
  // 칸이 원래 가진 자리 옮김(#toast 의 translateX(-50%) 등)을 지키며 그 위에서 튀어 오르게 — 'none' 으로 끝내면 가운데에서 비켜난다
@@ -86,9 +86,41 @@ export async function springIn(el,{y=8,scale=.97,duration=.28,bounce=.12}={},lib
  // 그사이 새 스프링이 시작됐으면 그쪽이 지운다
  if(el.__mkSpring===a){el.__mkSpring=null;try{el.style?.removeProperty?.('opacity');el.style?.removeProperty?.('transform');}catch{}}
 }
+// 창이 닫힐 때 툭 사라지지 않게(2026-12-13 움직임 다듬기): 닫히기 직전 모습을 복사해 맨 위 층에 잠깐 두고 작아지며 흐려지게 한 뒤 지운다.
+//  진짜 창은 원래대로 바로 닫힌다(닫힘·지우기·값 읽기 등 화면 코드는 그대로) — 복사본은 누를 수 없고(inert) 화면 읽기에서도 빠진다.
+function ghostClose(d){
+ try{
+  if(!d?.open||!d.isConnected||d.classList.contains('mk-ghost')||d.classList.contains('tour-dialog')||!motionOk()||(()=>{const m=doc.documentElement?.dataset?.pcMode;return Boolean(m)&&m!=='best';})())return;
+  const r=d.getBoundingClientRect();if(!r.width||!r.height)return;
+  const modal=d.matches?.(':modal')===true,cs=globalThis.getComputedStyle?.(d,'::backdrop');
+  const g=d.cloneNode(true),dcs=globalThis.getComputedStyle?.(d);
+  // 복사본은 open 을 떼서 dialog[open] 을 찾는 화면 코드·시험(Esc·Ctrl+S·[확인] 누르기)에 잡히지 않게 — 보이는 모양(display)만 그대로 옮긴다
+  g.removeAttribute('open');g.removeAttribute('id');for(const el of g.querySelectorAll('[id]'))el.removeAttribute('id');
+  // 소리·영상·바깥 화면은 복사하지 않는다(다시 불러오거나 소리가 나지 않게)
+  for(const el of g.querySelectorAll('video,audio,iframe,object,embed'))el.remove();
+  g.classList.add('mk-ghost');g.inert=true;g.setAttribute('aria-hidden','true');g.setAttribute('popover','manual');
+  Object.assign(g.style,{display:dcs?.display&&dcs.display!=='none'?dcs.display:'block',position:'fixed',left:r.left+'px',top:r.top+'px',right:'auto',bottom:'auto',width:r.width+'px',height:r.height+'px',margin:'0',maxWidth:'none',maxHeight:'none'});
+  let veil=null;
+  if(modal&&cs){veil=doc.createElement('div');veil.className='mk-ghost-veil';veil.setAttribute('aria-hidden','true');veil.style.background=cs.background;if(cs.backdropFilter&&cs.backdropFilter!=='none')veil.style.backdropFilter=cs.backdropFilter;doc.body.append(veil);}
+  doc.body.append(g);try{g.showPopover();}catch{}
+  g.scrollTop=d.scrollTop;
+  const opt={duration:150,easing:'cubic-bezier(.55,0,1,.45)',fill:'forwards'};
+  const a=g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(6px) scale(.97)'}],opt);
+  veil?.animate([{opacity:1},{opacity:0}],opt);
+  const done=()=>{g.remove();veil?.remove();};
+  a.finished.then(done,done);setTimeout(done,400);
+ }catch{}
+}
+function watchClose(){
+ const proto=globalThis.HTMLDialogElement?.prototype;
+ if(proto&&!proto.__mkGhost){const close=proto.close;proto.__mkGhost=true;proto.close=function(...args){ghostClose(this);return close.apply(this,args);};}
+ // Esc 로 닫힐 때(close() 를 거치지 않는다) — 막지 않은 cancel 만
+ //  (창 자신의 cancel 듣기가 모두 끝난 뒤 — 맨 뒤에 붙인 듣기에서 막혔는지 보고, 안 막혔으면 닫히기 직전이라 복사한다)
+ doc.addEventListener('cancel',e=>{const d=e.target;if(d?.tagName==='DIALOG')d.addEventListener('cancel',ev=>{if(!ev.defaultPrevented)ghostClose(d);},{once:true});},true);
+}
 function watchDialogs(){
  const seen=new WeakSet();
- const check=d=>{if(d.open&&!seen.has(d)){seen.add(d);void springIn(d);if(d.matches?.(':modal')&&!d.classList.contains('mk-ritual'))playSound('pop');}else if(!d.open){seen.delete(d);clearSpring(d);}};
+ const check=d=>{if(d.classList?.contains('mk-ghost'))return;if(d.open&&!seen.has(d)){seen.add(d);void springIn(d);if(d.matches?.(':modal')&&!d.classList.contains('mk-ritual'))playSound('pop');}else if(!d.open){seen.delete(d);clearSpring(d);}};
  new MutationObserver(list=>{for(const r of list){
   if(r.type==='attributes'&&r.target.tagName==='DIALOG')check(r.target);
   else for(const n of r.addedNodes||[]){if(n.tagName==='DIALOG')check(n);else n.querySelectorAll?.('dialog[open]').forEach(check);}
@@ -106,6 +138,20 @@ function watchToast(){
   void springIn(t,{y:10,scale:1,duration:.24,bounce:.1});
   if(FAIL.test(text))playSound('fail');else if(OK.test(text))playSound('ok');
  }).observe(t,{attributes:true,attributeFilter:['class'],childList:true,characterData:true,subtree:true});
+}
+// 끝맺음 움직임(2026-12-13 움직임 다듬기): 누른 탭이 새로 보이게 한 칸만 살짝 올라오게 · 눌러 연 접는 칸만 속이 내려오게.
+//  화면을 새로 그릴 때(자료가 바뀌어 다시 그림)는 움직이지 않는다 — 누름·열기 순간에만 이름표를 붙였다가 뗀다(CSS mk-feel.css .mk-pane-in · .mk-opening).
+const PANES='.dock-page,.calm-pane,[role=tabpanel]';
+const flash=(el,cls,ms)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);clearTimeout(el.__mkFlash);el.__mkFlash=setTimeout(()=>el.classList.remove(cls),ms);};
+function watchPanes(){
+ doc.addEventListener('click',e=>{
+  const tab=e.target.closest?.('[role=tab],.dock-tab');if(!tab||!motionOk())return;
+  const before=new Set([...doc.querySelectorAll(PANES)].filter(p=>p.getClientRects().length));
+  setTimeout(()=>{for(const p of doc.querySelectorAll(PANES))if(!before.has(p)&&p.getClientRects().length)flash(p,'mk-pane-in',260);},0);
+ },true);
+ // 사람이 제목(summary)을 눌러 연 때만(화면을 그리며 열린 채 넣은 칸·저장해 둔 열림은 움직이지 않는다)
+ doc.addEventListener('click',e=>{const s=e.target.closest?.('summary');if(s?.parentElement?.tagName==='DETAILS')s.parentElement.__mkUser=Date.now();},true);
+ doc.addEventListener('toggle',e=>{const d=e.target;if(d?.tagName==='DETAILS'&&d.open&&Date.now()-(d.__mkUser||0)<600&&motionOk())flash(d,'mk-opening',260);},true);
 }
 // 스위치를 누르면 켬·끔 소리(누른 뒤 바뀔 상태 = 지금의 반대)
 function watchSwitches(){
@@ -181,19 +227,70 @@ function watchRolls(){
  new MutationObserver(list=>{for(const r of list)for(const n of r.addedNodes||[]){if(n.nodeType!==1)continue;if(n.matches?.('[data-roll]'))hook(n);n.querySelectorAll?.('[data-roll]').forEach(hook);}}).observe(doc.body,{subtree:true,childList:true});
 }
 
-// ── 이어지는 화면 전환(View Transitions) — manager.js 가 본문을 바꾸는 순간을 감싼다. 못 쓰는 곳·움직임 줄이기면 그냥 바꾼다 ──
-// change() 가 끝나기를 최대 maxWait ms 기다린다(그보다 오래 걸리는 화면은 기다리지 않고 지금 모습으로 넘어간다 — 화면이 멈춘 것처럼 보이지 않게).
-export function viewSwap(change,{maxWait=220}={}){
- if(typeof doc?.startViewTransition!=='function'||!motionOk()||doc.visibilityState==='hidden')return Promise.resolve().then(change);
- let ran=false,resolveRun;const run=new Promise(r=>{resolveRun=r;});
- const go=()=>{if(!ran){ran=true;resolveRun(Promise.resolve().then(change));}return run;};
+// ── 아이폰 식 스프링(2026-12-13 지원 님 "애플 아이폰을 사용하는 유저들이 극찬하는 그 쫀득한 애니메이션 효과") ──
+//  감쇠 0.82 · 응답 0.38초 스프링을 CSS linear() 로 옮긴 것(끝에서 1.1% 넘쳤다가 자리 잡음 — 약 0.5초, 눈에 띄는 움직임은 앞 0.25초).
+//  mk-feel.css 의 --mk-spring 과 같은 값. 누름은 감쇠 0.65 · 응답 0.3초(--mk-spring-press).
+export const SPRING='linear(0,0.0336,0.1152,0.222,0.3381,0.4527,0.5594,0.6543,0.7358,0.8038,0.859,0.9027,0.9364,0.9617,0.98,0.9929,1.0014,1.0067,1.0097,1.0109,1.011,1.0104,1.0094,1.0081,1.0068,1.0056,1.0045,1.0035,1.0026,1.0019,1)';
+export const SPRING_MS=500;
+const EASE_IN='cubic-bezier(.4,0,1,1)',EASE_OUT='cubic-bezier(.22,1,.36,1)';
+
+// ── 메뉴를 바꿀 때(manager.js navigate — 왼쪽 메뉴 모든 화면 · 설정 창 안 목록 · 펼침 목록 · 기능 찾기) ──
+//  예전 View Transitions 는 새 화면이 다 그려질 때까지(최대 0.22초) 화면을 멈춰 두고, 본문이 설정 창 안으로 옮겨 갈 때는
+//  큰 본문 그림을 작은 창 크기로 늘여 이어 붙여 흐릿하게 번졌다(2026-12-13 지원 님 영상 "날카로운? 버벅이는? 거친? 느낌").
+//  이제: ① 누르는 순간 본문을 숨기고(옛 화면은 바로 비운다) ② 새 화면을 그린 뒤 ③ 새 화면이 8px 아래에서 스프링으로 올라와 착 붙는다.
+//  화면 그림이 늦으면(maxWait 넘게) 자리 표시(뼈대)를 먼저 보여 주고, 다 그려지면 부드럽게 바꾼다.
+//  (옛 화면을 복사본으로 남겨 두는 방식도 해 봤지만 큰 화면은 복사·겹쳐 그리기가 무거워 끊김이 두 배가 돼 뺐다 — 2026-12-13 측정:
+//   이 방식은 첫 반응 0.001초 · 새 화면 0.13초 · 움직이는 동안 끊김이 원래와 같거나 적음)
+//  바꾸기는 하나씩 차례로 한다(아래 swapRun). transform·opacity 만 움직인다. 움직임 줄이기·느린 PC 모드·숨은 창이면 그냥 바꾼다.
+let swapSerial=0,swapRun=Promise.resolve();
+const lightPc=()=>{const m=doc?.documentElement?.dataset?.pcMode;return Boolean(m)&&m!=='best';};
+// 0.25.2 고침(2026-12-13 지원 님 "메뉴 눌렀는데 화면이 아예 사라지네"): 예전에는 누르는 순간 투명 고정 움직임(WAAPI fill:forwards)을 걸고
+//  새 화면이 오면 cancel() 했는데, 공개 빌드(Electron 43)에서는 cancel 한 뒤에도 투명 값이 본문 칸에 남아(움직임 목록에도 안 보임)
+//  새 화면이 올라온 뒤 다시 빈 화면이 됐다(진짜 마우스로 누를 때 거의 늘 — tools 재현: 공개 0.25.1 판 + 가상 기록).
+//  이제 ① 숨기기는 움직임이 아니라 이름표(.mk-swap-hold — mk-feel.css)로 하고 ② 움직임은 끝나면 스스로 사라지는 것만(fill 없음) 쓰고 cancel 하지 않는다
+//  ③ 끝난 뒤 본문이 그래도 투명하면(남은 값) 안쪽 !important 로 보이게 하고 그 창에서는 전환 움직임을 끈다(healContent).
+const swapAnims=el=>(el.getAnimations?.()||[]).filter(a=>a.id==='mk-swap'&&a.playState==='running');
+// 본문이 보여야 할 때 정말 보이는지 보고, 남은 투명 값이 있으면 고친다(움직임 중·숨김 이름표가 있으면 건드리지 않는다)
+export function healContent(el=doc?.getElementById?.('content')){
  try{
-  const vt=doc.startViewTransition(()=>Promise.race([go().catch(()=>{}),new Promise(r=>setTimeout(r,maxWait))]));
-  // 전환이 건너뛰어져도(다른 전환이 시작됨 등) 화면은 꼭 한 번 바꾼다
-  vt?.updateCallbackDone?.catch?.(()=>{}).finally(()=>{void go();});
-  vt?.ready?.catch?.(()=>{});vt?.finished?.catch?.(()=>{});
- }catch{void go();}
- return run;
+  if(!el||el.classList.contains('mk-swap-hold')||swapAnims(el).length)return true;
+  const op=()=>Number(globalThis.getComputedStyle?.(el)?.opacity??1);
+  if(!(op()<0.99))return true;
+  // 남은 값은 움직임 층이라 안쪽 !important 로만 이긴다 — 이 창에서는 전환 움직임을 끄고 늘 보이게(새 움직임을 또 걸면 같은 문제가 남을 수 있어서)
+  el.style.setProperty('opacity','1','important');el.__mkNoSwap=true;
+  return false;
+ }catch{return true;}
+}
+export function viewSwap(change,{maxWait=360}={}){
+ const el=doc?.getElementById?.('content');
+ if(!el||typeof el.animate!=='function'||el.__mkNoSwap||!motionOk()||lightPc()||doc.visibilityState==='hidden')return Promise.resolve().then(change).finally(()=>healContent(el));
+ const serial=++swapSerial;
+ el.classList.add('mk-swap-hold');
+ return new Promise((resolve,reject)=>{
+  let done=false,shown=false;
+  // (움직임의 시작 시각은 새 화면이 처음 그려지는 프레임에 맞춰진다 — WAAPI 가 첫 그리기를 기다렸다 출발하니 무거운 첫 그리기가 움직임을 끊지 않는다)
+  //  앞 움직임은 끊지 않는다 — 새 움직임이 위에 겹쳐 이기고, 앞 것은 끝나면 저절로 사라진다(cancel 이 투명 값을 남기던 일 때문에)
+  const enter=late=>{
+   if(serial!==swapSerial)return;
+   let a=null;
+   try{
+    if(late)a=el.animate([{opacity:0},{opacity:1}],{id:'mk-swap',duration:160,easing:EASE_OUT});
+    else a=el.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{id:'mk-swap',duration:SPRING_MS,easing:SPRING});
+   }catch{}
+   el.classList.remove('mk-swap-hold');
+   const check=()=>{if(serial===swapSerial)healContent(el);};
+   if(a?.finished)a.finished.then(check,check);else check();
+   setTimeout(check,(late?160:SPRING_MS)+400);
+  };
+  const timer=setTimeout(()=>{if(!done&&serial===swapSerial){shown=true;el.classList.add('mk-loading');enter(false);}},maxWait);
+  const fin=()=>{done=true;clearTimeout(timer);if(serial===swapSerial){el.classList.remove('mk-loading');enter(shown);}};
+  // 화면 바꾸기는 하나씩 차례로(예전 View Transitions 도 앞 바꾸기가 끝나야 다음을 했다): 앞 화면 그림이 끝나기를(1.5초까지) 기다렸다 바꾸고,
+  //  그사이 또 눌렀으면 이 바꾸기는 건너뛴다 — 늦게 끝난 앞 화면 그림이 나중 화면을 덮어쓰지 않게(2026-12-13 빠르게 연달아 누르면 키우기가 추억앨범을 덮던 일)
+  const prev=swapRun;
+  const run=Promise.race([prev,new Promise(r=>setTimeout(r,1500))]).then(()=>serial===swapSerial?change():undefined);
+  swapRun=run.catch(()=>{});
+  run.then(v=>{fin();resolve(v);},e=>{fin();reject(e);});
+ });
 }
 
 // ── 정성 있는 빈 화면 ──
@@ -286,7 +383,7 @@ export function mountFeel(){
  apply();
  reduceQuery()?.addEventListener?.('change',apply);
  addEventListener('storage',e=>{if(e.key===STORE){apply();for(const fn of[...listeners]){try{fn(getFeel());}catch{}}}});
- watchDialogs();watchToast();watchSwitches();watchMascot();watchRolls();
+ watchDialogs();watchClose();watchToast();watchSwitches();watchPanes();setTimeout(()=>{doc.documentElement?.classList.add('mk-app-ready');setTimeout(()=>healContent(),100);},1000);watchMascot();watchRolls();
  addEventListener('mk:celebrate',e=>{void celebrate(e.detail||{});});
  void detectOutput().then(apply);
  // 송출이 누를 때 나는 소리를 바꾸면(끼워 넣은 화면만) 바로 따른다

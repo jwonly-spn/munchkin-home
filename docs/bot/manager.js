@@ -195,9 +195,9 @@ async function saveAndWait(){
  }
  toast('저장하지 못했어요. 내용을 확인한 뒤 다시 눌러 주세요.');return false;
 }
-async function navigate(key){if(FAMILY_MENUS.includes(key))key=familyTarget(key,familyLast(key),k=>Object.hasOwn(names,k))||'home';if(PAGES_TRIMMED&&!Object.hasOwn(names,key))key='home';if(!status)return;if(dirty&&!(await leaveGuard()))return;return viewSwap(()=>navigateNow(key));}
-// 화면 바꾸기 본문(대격변 묶음 1 — mk-feel.js viewSwap 이 이어지는 화면 전환으로 감싼다 · 움직임 줄이기·못 쓰는 곳은 그냥 바꿈)
-async function navigateNow(key){stopDashboard();dirty=false;page=key;document.body.dataset.workspacePage=key;selectGroup(Object.keys(groups).find(g=>groups[g].includes(menuOf(key))));rememberFamily(key);loaded=null;++loadSerial;const visit=++navigationId,isCurrent=()=>navigationId===visit&&page===key;$('#content').innerHTML='<section class="panel"><p class="muted">불러오는 중이에요.</p></section>';$('#page-title').textContent=names[key];paintPinned();paintWindowItem();document.querySelectorAll('#navigation [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===menuOf(key)));paintFamily(key);revealNav();try{if(key==='home')await home();else if(key==='access')await renderAccessAdmin({root:$('#content'),api,escape,num,head,toast,isCurrent});else if(key==='phonebot')await (await lazyPhoneBot()).renderPhoneBot({root:$('#content'),escape,head,toast,isCurrent});else if(key==='phoneremote'){const stop=await (await lazyPhoneRemote()).renderPhoneRemote({root:$('#content'),escape,head,toast,isCurrent});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='quickdeck'){const stop=await (await lazyQuickDeck()).renderQuickDeck({root:$('#content'),api,escape,head,toast,isCurrent,navigate});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='spoonlink')await renderSpoonLink({root:$('#content'),escape,head,toast,isCurrent,review:REVIEW_BUILD,bot:BOT_PROGRAM,links:LINKS_OPEN});else if(key==='album'){const stop=await renderAlbum({root:$('#content'),api,head,toast,isCurrent,navigate});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='toolbox')renderToolbox($('#content'),{head,toast});else if(key==='device'){const stop=renderDevice($('#content'),{head,tools,navigate});if(isCurrent())stopDashboard=stop;else stop();}else if(key==='play'){const stop=renderContentBoard($('#content'),{names,navigate,toast,api,pages:FEATURE_PAGES,isCurrent});if(isCurrent())stopDashboard=stop;else stop();}else if(key==='manual'&&status.imported)await renderManual({root:$('#content'),api,head,toast,isCurrent,navigate});else if(key==='contents'&&status.imported)await renderContents({root:$('#content'),api,escape,head,toast,isCurrent});else if(key==='openlinks'){const tab=linksTab,filter=linksFilter;linksTab=null;linksFilter='';await renderRecordLinks({root:$('#content'),api,escape,head,toast,isCurrent,tab,filter});}else if(!status.imported)blockedPage(key);else if(Object.hasOwn(FEATURE_PAGE_MAP,key))await featurePage(key,isCurrent);else if(key==='shield')stopDashboard=await renderShield({root:$('#content'),api,escape,num,head,toast,isCurrent});else if(key==='bank')await bank(isCurrent);else if(key==='walk')await renderWalk({root:$('#content'),api,escape,num,head,saveBar,changed,toast,isCurrent,onSaved:()=>{if(isCurrent())dirty=false;}});else if(key==='roulette')await renderRoulette({root:$('#content'),api,escape,num,head,saveBar,changed,toast,isCurrent,ask,onSaved:()=>{if(isCurrent())dirty=false;}});else if(['fortune','sync'].includes(key))await modulePage(key,isCurrent);else if(key==='activity')await activity(isCurrent);else await corePage(key,isCurrent);if(key==='roulette'&&isCurrent()&&status.imported&&!$('#content .blocked-page')){const preview=document.createElement('button');preview.type='button';preview.textContent='저장한 확률로 미리 돌려 보기';preview.onclick=()=>tools.show('probability');$('#content .page-head').append(preview);}}catch(e){if(!isCurrent())return;$('#content').innerHTML=head(names[key])+`<section class="panel error">${escape(e.message)}</section>`;}if(isCurrent())window.dispatchEvent(new CustomEvent('jun-page',{detail:{key}}));}
+async function navigate(key){if(FAMILY_MENUS.includes(key))key=familyTarget(key,familyLast(key),k=>Object.hasOwn(names,k))||'home';if(PAGES_TRIMMED&&!Object.hasOwn(names,key))key='home';if(!status)return;if(dirty&&!(await leaveGuard()))return;document.querySelectorAll('#navigation [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===menuOf(key)));return viewSwap(()=>navigateNow(key));}
+// 화면 바꾸기 본문(대격변 묶음 1 — mk-feel.js viewSwap 이 화면 전환으로 감싼다 · 움직임 줄이기·못 쓰는 곳은 그냥 바꿈 · 2026-12-13: 왼쪽 메뉴 표시는 누르는 순간 navigate 가 먼저 옮긴다)
+async function navigateNow(key){stopDashboard();dirty=false;page=key;document.body.dataset.workspacePage=key;selectGroup(Object.keys(groups).find(g=>groups[g].includes(menuOf(key))));rememberFamily(key);loaded=null;++loadSerial;const visit=++navigationId,isCurrent=()=>navigationId===visit&&page===key;$('#content').innerHTML='<section class="panel"><p class="muted">불러오는 중이에요.</p></section>';$('#page-title').textContent=names[key];window.dispatchEvent(new CustomEvent('jun-page-start',{detail:{key}}));paintPinned();paintWindowItem();document.querySelectorAll('#navigation [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===menuOf(key)));paintFamily(key);revealNav();try{if(key==='home')await home();else if(key==='access')await renderAccessAdmin({root:$('#content'),api,escape,num,head,toast,isCurrent});else if(key==='phonebot')await (await lazyPhoneBot()).renderPhoneBot({root:$('#content'),escape,head,toast,isCurrent});else if(key==='phoneremote'){const stop=await (await lazyPhoneRemote()).renderPhoneRemote({root:$('#content'),escape,head,toast,isCurrent});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='quickdeck'){const stop=await (await lazyQuickDeck()).renderQuickDeck({root:$('#content'),api,escape,head,toast,isCurrent,navigate});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='spoonlink')await renderSpoonLink({root:$('#content'),escape,head,toast,isCurrent,review:REVIEW_BUILD,bot:BOT_PROGRAM,links:LINKS_OPEN});else if(key==='album'){const stop=await renderAlbum({root:$('#content'),api,head,toast,isCurrent,navigate});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='toolbox')renderToolbox($('#content'),{head,toast});else if(key==='device'){const stop=renderDevice($('#content'),{head,tools,navigate});if(isCurrent())stopDashboard=stop;else stop();}else if(key==='play'){const stop=renderContentBoard($('#content'),{names,navigate,toast,api,pages:FEATURE_PAGES,isCurrent});if(isCurrent())stopDashboard=stop;else stop();}else if(key==='manual'&&status.imported)await renderManual({root:$('#content'),api,head,toast,isCurrent,navigate});else if(key==='contents'&&status.imported)await renderContents({root:$('#content'),api,escape,head,toast,isCurrent});else if(key==='openlinks'){const tab=linksTab,filter=linksFilter;linksTab=null;linksFilter='';await renderRecordLinks({root:$('#content'),api,escape,head,toast,isCurrent,tab,filter});}else if(!status.imported)blockedPage(key);else if(Object.hasOwn(FEATURE_PAGE_MAP,key))await featurePage(key,isCurrent);else if(key==='shield')stopDashboard=await renderShield({root:$('#content'),api,escape,num,head,toast,isCurrent});else if(key==='bank')await bank(isCurrent);else if(key==='walk')await renderWalk({root:$('#content'),api,escape,num,head,saveBar,changed,toast,isCurrent,onSaved:()=>{if(isCurrent())dirty=false;}});else if(key==='roulette')await renderRoulette({root:$('#content'),api,escape,num,head,saveBar,changed,toast,isCurrent,ask,onSaved:()=>{if(isCurrent())dirty=false;}});else if(['fortune','sync'].includes(key))await modulePage(key,isCurrent);else if(key==='activity')await activity(isCurrent);else await corePage(key,isCurrent);if(key==='roulette'&&isCurrent()&&status.imported&&!$('#content .blocked-page')){const preview=document.createElement('button');preview.type='button';preview.textContent='저장한 확률로 미리 돌려 보기';preview.onclick=()=>tools.show('probability');$('#content .page-head').append(preview);}}catch(e){if(!isCurrent())return;$('#content').innerHTML=head(names[key])+`<section class="panel error">${escape(e.message)}</section>`;}if(isCurrent())window.dispatchEvent(new CustomEvent('jun-page',{detail:{key}}));}
 // 지금 화면의 메뉴가 메뉴 칸 밖으로 밀려 있으면(찾기·단축키로 옮겼을 때) 메뉴 칸 안에서만 굴려 보이게 한다.
 function revealNav(){const nav=$('#navigation'),active=nav?.querySelector('.active');if(!active||nav.scrollHeight<=nav.clientHeight)return;const top=active.offsetTop-nav.offsetTop;if(top<nav.scrollTop||top+active.offsetHeight>nav.scrollTop+nav.clientHeight)nav.scrollTop=Math.max(0,top-nav.clientHeight/2);}
 // 기록을 준비하기 전에는 열 수 없는 화면: 무엇을 하면 되는지와 그리로 가는 단추 하나.
@@ -859,9 +859,31 @@ async function startupNews(info){
   const showChip=()=>{const c=chip();if(!c||shown)return;if(!c.dataset.wired){c.dataset.wired='1';c.addEventListener('click',open);}c.hidden=false;};
   await untilOffAir(showChip);
   if(shown)return;
-  if(!(await startupGate.turn('news'))){showChip();return;}
+  if(!(await startupGate.turn('news'))){
+   // 2026-12-13 지원 님 "그냥 이벤트 창 먼저 뜨고 닫으면 업데이트 창이 뜨게 하면 안돼?": 서버 안내 창이 자리를 잡았으면 닫힌 뒤 바로 이어서 띄운다(칩은 그동안만)
+   //  이벤트 창 단추로 바깥 화면(이용권·디스코드)을 열었으면 그 화면을 가리지 않게 이 창으로 돌아온 뒤 · 그사이 다른 큰 창이 떠 있으면 칩으로만
+   if(startupGate.used==='server'){showChip();if(await afterServerPopup()&&!shown&&!document.querySelector(BIG_OPEN))open();return;}
+   showChip();return;
+  }
   open();
  }catch{}
+}
+// 서버 안내 창이 떠 있는 동안(닫히면 {acted}) — 업데이트 소식이 그 뒤를 잇는다(2026-12-13)
+let serverPopupOpen=null;
+const BIG_OPEN='dialog[open], .wn-back, .s2p-back, .mgp-back, .bp-back, .amb-back, .svp-mark, [role="dialog"][aria-modal="true"]';
+// 서버 안내 창이 닫힐 때까지 기다린다 → 기다렸으면 true(그 창이 이번 켤 때 자리를 잡지 않았거나 띄우지 못했으면 false)
+async function afterServerPopup(){
+ for(let i=0;i<30&&!serverPopupOpen&&startupGate.used==='server';i++)await new Promise(r=>setTimeout(r,100));
+ if(!serverPopupOpen)return false;
+ const r=await serverPopupOpen.catch(()=>null);
+ if(r?.acted)await untilWindowBack();
+ return true;
+}
+// 단추로 바깥 화면(브라우저 · 휴대폰은 새 탭)을 열었으면 이 창으로 돌아올 때까지(잠깐 뒤에도 이 창에 있으면 바로)
+async function untilWindowBack(){
+ await new Promise(r=>setTimeout(r,1500));
+ if(!document.hidden&&document.hasFocus?.()!==false)return;
+ await new Promise(r=>{const f=()=>{if(document.hidden)return;window.removeEventListener('focus',f);document.removeEventListener('visibilitychange',f);r();};window.addEventListener('focus',f);document.addEventListener('visibilitychange',f);});
 }
 // 시즌 2 포스터: 띄울 때가 되면 → 방송이 끝난 뒤 → 켤 때 차례(못 뜨면 다음에 켤 때)
 async function startupPoster(){
@@ -875,9 +897,12 @@ async function startupPoster(){
 }
 // 업데이트 없이 띄우는 안내 창(2026-12-03 server-popup.js — 사용자 "앞으로는 업데이트 안해도 우리가 원할 때 마다 안내창을 띄우고 바꿀 수 있도록"):
 //  본체에 서버 안내 창 목록을 묻고(studioWindow.popups('list') — 봇 프로그램만) → 키우기 상태가 필요한 것이 있으면 f/kiugi/state 도 → 띄울 것 하나(popupChoice)
-//  → 방송이 끝난 뒤 → 켤 때 차례('server' — 업데이트 소식 다음) → 다른 큰 창이 떠 있으면 놓아준다 → 본 것으로 적고 띄운다.
+//  → 방송이 끝난 뒤 → 켤 때 차례('server' — 업데이트 소식 앞 · 닫히면 소식이 이어서 · 2026-12-13) → 다른 큰 창이 떠 있으면 놓아준다 → 본 것으로 적고 띄운다.
 //  단추 동작: map-join = 키우기 화면 단추와 같은 f/kiugi/map join · kiugi-site = 본체 openKiugi · page:<화면> = 그 화면으로(있는 화면만). 봇 채팅에는 아무것도 보내지 않는다.
 //  2026-12-12(대격변 — 지원 님 이벤트): 먼치킨 창 · 먼치킨 LIVE 안 먼치킨 화면(embed 다리) · 먼치킨 모바일(web-bridge)에서 같은 길로 뜬다 · 단추 discord(본체가 정한 초대 주소만)·pay(이용권 신청 화면) · 이 판이 모르는 동작은 [확인](닫기)으로.
+//  2026-12-13(지원 님 "이벤트 안내창 LIVE랑 휴대폰에도 띄워줘"): 먼치킨 LIVE 본 창이 직접 띄운다(server-popup-studio.js) → LIVE 안 먼치킨 화면(?embed=1)과 LIVE 와 이어진 먼치킨 창은
+//   LIVE 가 띄울 수 있는 안내(server-popup.js liveCan)면 건너뛴다(두 번 뜨지 않게). LIVE 가 못 하는 안내(키우기 대상·map-join·page:)는 지금처럼 띄운다.
+async function liveShellOnline(){try{const r=await fetch('/api/bot/studio-together',{cache:'no-store'});if(!r.ok)return false;return(await r.json())?.link?.online===true;}catch{return false;}}
 async function startupServerPopup(){
  const decided=startupGate.hold('server');
  try{
@@ -891,7 +916,11 @@ async function startupServerPopup(){
    let pass=null;if(m.needsPass(popups)&&typeof window.studioWindow?.account==='function'){try{pass=await window.studioWindow.account('pass');if(pass&&pass.applies!==false&&pass.fresh===false)pass=await window.studioWindow.account('pass',{refresh:true});}catch{}}
    return m.popupChoice(popups,{state,pass,remote:m.remoteSeen(popups)});};
   let pick=await ask();if(!pick)return;
+  // LIVE 안 먼치킨 화면: LIVE 본 창이 띄울 수 있는 안내면 맡긴다(LIVE 가 못 하는 키우기·화면 이동 안내만 여기서)
+  if(isEmbed()){if(m.liveCan?.(pick))return;}
   const t=Date.now();await untilOffAir();if(Date.now()-t>60000){pick=await ask();if(!pick)return;}
+  // 먼치킨 LIVE 가 이 먼치킨과 이어져 켜져 있으면 LIVE 본 창이 띄운다(server-popup-studio.js — 2026-12-13) · 먼치킨 창은 건너뛴다(두 번 뜨지 않게 · 휴대폰 먼치킨은 묻지 않는다)
+  if(!document.documentElement?.hasAttribute?.('data-web')&&m.liveCan?.(pick)&&await liveShellOnline())return;
   const took=await startupGate.turn('server');decided();if(!took)return;
   if(document.querySelector('dialog[open], .wn-back, .s2p-back, .mgp-back, .bp-back, .amb-back, .svp-mark, [role="dialog"][aria-modal="true"]')){startupGate.release('server');return;}
   m.markPopupSeen(pick.id);if(key)void Promise.resolve(list('seen',{key,id:pick.id})).catch(()=>{});
@@ -903,7 +932,8 @@ async function startupServerPopup(){
    if(action==='pay'){if(typeof window.studioWindow?.account!=='function')throw Error('여기서는 이용권 화면을 열 수 없어요.');const r=await window.studioWindow.account('web',{go:'apply'});if(r&&r.ok===false)throw Error(String(r.error||'이용권 화면을 열지 못했어요. 잠시 뒤 다시 눌러 주세요.'));return;}
    const key=action.startsWith('page:')?action.slice(5):'';if(key&&Object.hasOwn(names,key))void navigate(key);
   };
-  await m.showServerPopup(pick,{act});
+  serverPopupOpen=m.showServerPopup(pick,{act});
+  await serverPopupOpen;
  }catch{}finally{decided();}
 }
 // 영토 지도 참가 안내 창(2026-12-03 s2-join-poster.js — 사용자 "지도에 참가중이지 않고 키우기만 쓰는 사람들 대상으로 안내창이 떴으면 좋겠어"):

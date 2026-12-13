@@ -809,6 +809,9 @@ body[data-program=studio] #prepProgress li[data-done="0"] .wg-check-val{font-siz
 body[data-program=studio] #prepProgress .wg-check-nm{font-weight:600}
 /* 아이콘 줄이 위 탭 줄로 나갔으니 왼쪽 칸은 칸 하나(예전 72px 줄 자리 없음) */
 body[data-program=studio] #dock .dock-body>.dock-col.dock-stack{grid-template-columns:minmax(0,1fr)!important}
+/* 봇 칸을 다른 열로 옮긴 배치(방송 설정 칸 혼자 — .wg-has-rail)도 같다(2026-12-13 0.25.0 고침 — 지원 님 화면 사진): 탭 줄은 위로 나갔는데 칸 안에 72px 줄 자리가 남아
+   칸 머리(⠿ 제목 · 크게 보기 · ✕)가 그 좁은 자리에 세로로 끼어 글자가 겹쳐 보였다 → 칸 하나 = 위 머리 · 아래 판 */
+body[data-program=studio] #dock .dock-panel.wg-has-rail{grid-template-columns:minmax(0,1fr)}
 /* 노란 경고 범벅 없애기(시안6 5절 "경고는 한 화면에 하나"): 준비 줄 · 토픽 안내(시청 화면 계정 칸은 2026-12-12 부터 처음부터 회색 — 위 계정 묶음) */
 body[data-program=studio] #dock #prepProgress .wg-checks li[data-done="0"]{background:transparent}
 body[data-program=studio] #dock #topicOptions:not(:has(input:checked)) #topicMessage{color:var(--muted)}

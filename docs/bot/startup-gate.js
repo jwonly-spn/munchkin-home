@@ -13,8 +13,10 @@ export const LAST_LIVE_KEY = 'jun.lastLiveAt';
 // 'amb'(2026-11-28 먼치킨 엠베서더 축하 창 — ambassador-poster.js, 엠베서더로 뽑힌 뒤 한 번): 매니저 큰 창 다음, 업데이트 소식 앞
 // 'map'(2026-12-03 영토 지도 참가 안내 창 — s2-join-poster.js, 키우기는 켰는데 지도에 참가 안 한 방에 하루 한 번): 업데이트 소식 다음, 베타 모집 앞
 //  (베타 모집 창도 하루 한 번이라 뒤에 두면 신청 안 한 방에서는 늘 베타가 차례를 잡는다 — 지도는 한 번 누르면 끝나서 앞에 둔다)
-// 'server'(2026-12-03 업데이트 없이 띄우는 안내 창 — server-popup.js, 운영자가 서버에 넣은 것): 업데이트 소식 다음, 지도 참가 안내 앞
-export const ORDER = Object.freeze(['manager', 'amb', 'news', 'server', 'map', 'beta', 'poster', 'help']);
+// 'server'(2026-12-03 업데이트 없이 띄우는 안내 창 — server-popup.js, 운영자가 서버에 넣은 것): 엠베서더 축하 다음, 업데이트 소식 앞
+//  (2026-12-13 지원 님 "봇 처음 켰을 때 이벤트 팝업 안 뜨더라" → "그냥 이벤트 창 먼저 뜨고 닫으면 업데이트 창이 뜨게 하면 안돼?":
+//   업데이트한 뒤 처음 켜면 소식 창이 하나뿐인 자리를 잡아 이벤트 창이 늘 밀렸다. 이제 이벤트 창이 먼저, 닫히면 소식이 바로 이어서 — manager.js startupNews afterServerPopup)
+export const ORDER = Object.freeze(['manager', 'amb', 'server', 'news', 'map', 'beta', 'poster', 'help']);
 const LIVE_STATES = new Set(['live', 'reconnecting']);
 
 // 방송 중인가(엔진 /api/open-room 답) — 끊겨 다시 잇는 중·잃은 방송을 붙잡고 있는 중도 방송으로 본다

@@ -422,7 +422,7 @@ body[data-program=bot] .set-seg{display:inline-flex;padding:3px;border-radius:99
 body[data-program=bot] .set-seg button{min-height:34px;padding:6px 16px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:14px;font-weight:700;box-shadow:none}
 body[data-program=bot] .set-seg button[aria-pressed=true]{background:var(--wg-paper,var(--surface));color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 body[data-program=bot] .set-switch{position:relative;width:46px;height:28px;min-height:0!important;padding:0!important;border:0;border-radius:999px;background:var(--line2,#C9CDD4);box-shadow:none}
-body[data-program=bot] .set-switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+body[data-program=bot] .set-switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform var(--mk-spring-press-ms,.15s) var(--mk-spring-press,ease)}
 body[data-program=bot] .set-switch[aria-checked=true]{background:var(--accent-fill,#6B46E5)}
 body[data-program=bot] .set-switch[aria-checked=true] i{transform:translateX(18px)}
 @media (prefers-reduced-motion:reduce){body[data-program=bot] .set-switch i{transition:none}}

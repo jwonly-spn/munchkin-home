@@ -28,7 +28,7 @@ const $ = (selector) => document.querySelector(selector);
 // 같은 글이면 다시 쓰지 않는다(묶음 9 가볍게 — 상태를 1초마다 그릴 때 글이 그대로여도 다시 써서 화면을 다시 그리던 것)
 const txt = (el, value) => { const v = value == null ? "" : String(value); if (el && el.textContent !== v) el.textContent = v; };
 const EXPECTED_APP_ID = "spoon-personal-studio";
-const EXPECTED_APP_VERSION = "0.25.0";   // 판을 올릴 때 app/package.json 과 같게(시험 tests/split/app-version.test.mjs)
+const EXPECTED_APP_VERSION = "0.25.2";   // 판을 올릴 때 app/package.json 과 같게(시험 tests/split/app-version.test.mjs)
 // 화면 파일과 프로그램 판이 다를 때(2026-11-06 — 예전 글은 이제 없는 "START.cmd"를 다시 실행하라고 했다)
 const OLD_PROGRAM_TEXT = "이 화면이 프로그램과 판이 달라요. 먼치킨 LIVE를 완전히 끈 뒤 다시 켜 주세요.";
 const ui = {

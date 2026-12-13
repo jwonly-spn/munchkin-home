@@ -230,7 +230,7 @@ function installFlyouts(nav){
   const def=FLYOUTS[item.dataset.deskKey];if(!def)return;
   const m=await load().catch(()=>null);if(!m)return;
   const rows=def.pick(m);if(!rows.length)return;
-  close();openKey=item.dataset.deskKey;
+  const fresh=!fly;close();openKey=item.dataset.deskKey;
   const name=item.querySelector('span')?.textContent||def.title;
   fly=node('div','desk-fly');fly.setAttribute('role','menu');fly.setAttribute('aria-label',name);
   fly.append(node('p','desk-fly-title',name));
@@ -248,6 +248,14 @@ function installFlyouts(nav){
   fly.addEventListener('mouseenter',()=>clearTimeout(hideTimer));fly.addEventListener('mouseleave',later);
   fly.addEventListener('keydown',e=>{if(e.key==='Escape'){close();item.focus();}});
   document.body.append(fly);
+  // 처음 펼칠 때만 메뉴 쪽에서 살짝 밀려 나오며 스프링으로 자리 잡는다(옆 메뉴로 옮겨 갈 때는 바로 바뀐다 — 2026-12-13 지원 님 "툭 나타남")
+  const h=document.documentElement;
+  if(fresh&&h.dataset.motion!=='reduce'&&(!h.dataset.pcMode||h.dataset.pcMode==='best')&&fly.animate){
+   const spring=getComputedStyle(h).getPropertyValue('--mk-spring').trim()||'cubic-bezier(.22,1,.36,1)';
+   fly.style.transformOrigin='left top';
+   fly.animate([{opacity:0},{opacity:1}],{duration:140,easing:'cubic-bezier(.22,1,.36,1)'});
+   fly.animate([{transform:'translateX(-6px) scale(.97)'},{transform:'none'}],{duration:500,easing:spring});
+  }
  }
  const bind=item=>{
   if(!FLYOUTS[item.dataset.deskKey])return;

@@ -65,6 +65,39 @@ export function setDevicePart(p){if(PART_OF[p])part=p;return part;}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
+// ── 설정 창 열고 닫기 움직임(2026-12-13 지원 님 "아이폰 … 쫀득한 애니메이션") ──
+//  열 때: 뒤가 스르르 어두워지고 창이 살짝 작은 데서 스프링으로 커지며 제자리(끝에서 1% 넘쳤다 자리 잡음 — mk-feel.css --mk-spring).
+//  닫을 때: 더 빠르고 넘침 없이 — 본문은 이미 제자리로 돌아가니, 창 겉모습만 복사해(속은 비움) 작아지며 흐려지게 한 뒤 지운다.
+//  움직임 줄이기(html[data-motion=reduce])·느린 PC 모드면 그냥 열고 닫는다.
+const moveOk=doc=>{const h=doc?.documentElement;if(!h||h.dataset?.motion==='reduce')return false;const m=h.dataset?.pcMode;return !m||m==='best';};
+const springOf=doc=>{try{return globalThis.getComputedStyle(doc.documentElement).getPropertyValue('--mk-spring').trim()||'cubic-bezier(.22,1,.36,1)';}catch{return'cubic-bezier(.22,1,.36,1)';}};
+function popIn(box){
+ const doc=box.ownerDocument,back=box.querySelector('.set-back'),card=box.querySelector('.set-box');
+ if(!moveOk(doc)||typeof card?.animate!=='function')return;
+ back?.animate([{opacity:0},{opacity:1}],{duration:200,easing:'cubic-bezier(.22,1,.36,1)'});
+ card.animate([{opacity:0},{opacity:1}],{duration:160,easing:'cubic-bezier(.22,1,.36,1)'});
+ card.animate([{transform:'translateY(10px) scale(.96)'},{transform:'none'}],{duration:500,easing:springOf(doc)});
+}
+function popOut(box,shot=null){
+ const doc=box.ownerDocument,card=box.querySelector('.set-box');
+ if(!moveOk(doc)||typeof card?.animate!=='function'||box.hidden)return;
+ try{
+  const g=box.cloneNode(true);
+  g.classList.add('mk-ghost');g.inert=true;g.setAttribute('aria-hidden','true');
+  for(const el of g.querySelectorAll('[id],[role=dialog],[aria-modal]')){el.removeAttribute('id');el.removeAttribute('role');el.removeAttribute('aria-modal');}
+  // 속(설정 화면)은 이미 새 화면으로 바뀌는 중이라 비우고, ✕·뒤·Esc 로 닫을 때 찍어 둔 모습(shot)이 있으면 그것을 넣어 창이 빈 채로 닫히지 않게
+  const slot=g.querySelector('.set-slot');slot?.replaceChildren();
+  if(shot&&slot){shot.id='content';slot.append(shot);}// 모양 규칙(.set-slot>#content)을 받게 — 이 복사본은 문서 맨 뒤라 진짜 본문 칸이 늘 먼저 찾힌다
+  const pane=box.querySelector('.set-side'),gp=g.querySelector('.set-side');if(pane&&gp)gp.scrollTop=pane.scrollTop;
+  doc.body.append(g);
+  const opt={duration:150,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'};
+  g.querySelector('.set-back')?.animate([{opacity:1},{opacity:0}],opt);
+  const a=g.querySelector('.set-box')?.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(4px) scale(.97)'}],opt);
+  const done=()=>g.remove();
+  if(a)a.finished.then(done,done);setTimeout(done,400);
+ }catch{}
+}
+
 // ── 설정 창: 설정 화면이면 #content 를 창 안 오른쪽으로 옮기고, 아니면 제자리로 돌려놓는다 ──
 export function installSettingsWindow({root,names,navigate,getPage,doc=globalThis.document}={}){
  if(!root||!doc?.body)return()=>{};
@@ -82,13 +115,21 @@ export function installSettingsWindow({root,names,navigate,getPage,doc=globalThi
   box.addEventListener('click',e=>{
    if(e.target.closest?.('[data-set-close]')){close();return;}
    const b=e.target.closest?.('[data-set-id]');if(!b)return;
+   // 고른 줄 표시는 누르는 순간 옮긴다(화면이 바뀌기를 기다리지 않게)
+   for(const x of box.querySelectorAll('.set-list [aria-current]'))x.removeAttribute('aria-current');b.setAttribute('aria-current','page');
    const p=b.dataset.setPage,pt=b.dataset.setPart;
    if(pt)setDevicePart(pt);
-   if(p!==getPage()||pt)void navigate(p);
+   // 저장 안 한 변경 묻기에서 취소하면 화면이 그대로니, 끝난 뒤 실제 화면 기준으로 목록 표시를 다시 그린다
+   if(p!==getPage()||pt)Promise.resolve(navigate(p)).catch(()=>{}).finally(()=>list());
   });
   return box;
  };
- const close=()=>{void navigate(prev&&!isSettingsPage(prev)?prev:'home');};
+ // 닫을 때(✕·뒤 어두운 곳·Esc): 닫히는 창에 남길 지금 모습을 찍어 둔다(설정 화면은 작아 복사가 가볍다)
+ let shot=null;
+ const close=()=>{
+  try{shot=moveOk(doc)?root.cloneNode(true):null;if(shot){for(const n of shot.querySelectorAll('[id]'))n.removeAttribute('id');for(const n of shot.querySelectorAll('video,audio,iframe,object,embed'))n.remove();}}catch{shot=null;}
+  void navigate(prev&&!isSettingsPage(prev)?prev:'home');
+ };
  const waiting=()=>Boolean(doc.querySelector('#navigation [data-page="spoonlink"] .wait-tag'));
  const list=()=>{
   if(!box)return;
@@ -99,22 +140,24 @@ export function installSettingsWindow({root,names,navigate,getPage,doc=globalThi
   }).join('')).join(''):`<p class="set-empty">${SETTINGS_TEXT.empty}</p>`;
   const nav=box.querySelector('.set-list');if(nav.innerHTML!==html)nav.innerHTML=html;
  };
- const sync=()=>{
+ // early = 화면을 그리기 시작할 때(jun-page-start — 창을 누르는 순간 열고 닫아 그리는 동안 빈 칸이 보이지 않게, 2026-12-13)
+ const sync=(early=false)=>{
   const key=getPage(),want=isSettingsPage(key)&&Object.hasOwn(names,key);
   if(want){
    build();
    if(!open){
     spot=doc.createComment('설정 창이 열린 동안 #content 자리');root.before(spot);
     box.querySelector('.set-slot').append(root);box.hidden=false;doc.body.dataset.setOpen='1';open=true;
+    popIn(box);
     q='';box.querySelector('.set-find').value='';
     // 밖(기능 찾기 등)에서 이 PC 화면을 열면 화면·밝기·움직임부터(찾기 낱말이 그 칸 것) — 창 목록에서 고른 것은 창이 열린 동안만
-    if(key==='device'&&part!=='view'){setDevicePart('view');void navigate('device');}
+    if(key==='device'&&part!=='view'){setDevicePart('view');if(!early)void navigate('device');}
    }
    box.querySelector('.set-pane').scrollTop=0;
    list();
   }else{
    prev=key;
-   if(open){spot?.replaceWith(root);spot=null;box.hidden=true;delete doc.body.dataset.setOpen;open=false;}
+   if(open){popOut(box,shot);shot=null;spot?.replaceWith(root);spot=null;box.hidden=true;delete doc.body.dataset.setOpen;open=false;}
   }
  };
  const onKey=e=>{
@@ -127,9 +170,10 @@ export function installSettingsWindow({root,names,navigate,getPage,doc=globalThi
  const onPage=()=>sync();
  const obs=new MutationObserver(()=>{if(open)list();});
  obs.observe(root,{childList:true});
- addEventListener('jun-page',onPage);doc.addEventListener('keydown',onKey);
+ const onStart=()=>sync(true);
+ addEventListener('jun-page',onPage);addEventListener('jun-page-start',onStart);doc.addEventListener('keydown',onKey);
  sync();
- return()=>{obs.disconnect();removeEventListener('jun-page',onPage);doc.removeEventListener('keydown',onKey);};
+ return()=>{obs.disconnect();removeEventListener('jun-page',onPage);removeEventListener('jun-page-start',onStart);doc.removeEventListener('keydown',onKey);};
 }
 // 예전 이름(manager.js 는 이 이름으로 부른다)
 export const installSettingsNav=installSettingsWindow;

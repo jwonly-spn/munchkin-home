@@ -2,11 +2,16 @@
    색·모서리·글자 크기는 tokens.css 이름만 쓴다(이 파일은 tokens.css 앞에 둔다 — 디자인 규칙 시험). 그림자 없음(A5-8).
    시간: 눌림 100~150ms · 작은 창 150~200ms · 큰 창 200~300ms · 화면 300ms 안. 나갈 때는 들어올 때의 7할. 들어올 때 감속, 나갈 때 가속.
    움직임 줄이기(html[data-motion=reduce] — 윈도우 설정 또는 DJ 가 끔)면 모든 움직임을 한 번에 끈다(맨 아래). */
-:root{--mk-ease-out:cubic-bezier(.22,1,.36,1);--mk-ease-in:cubic-bezier(.55,0,1,.45);--mk-press:120ms;--mk-pop:180ms;--mk-view:260ms}
+:root{--mk-ease-out:cubic-bezier(.22,1,.36,1);--mk-ease-in:cubic-bezier(.55,0,1,.45);--mk-press:120ms;--mk-pop:180ms;--mk-view:260ms;
+ /* 아이폰 식 스프링(2026-12-13 지원 님 "애플 아이폰을 사용하는 유저들이 극찬하는 그 쫀득한 애니메이션 효과"): 감쇠 0.82·응답 0.38초 → 끝에서 1% 넘쳤다 자리 잡음(0.5초 · mk-feel.js SPRING 과 같은 값)
+    누름 스프링: 감쇠 0.65·응답 0.3초 — 떼면 살짝 튕기며 돌아온다 */
+ --mk-spring:linear(0,0.0336,0.1152,0.222,0.3381,0.4527,0.5594,0.6543,0.7358,0.8038,0.859,0.9027,0.9364,0.9617,0.98,0.9929,1.0014,1.0067,1.0097,1.0109,1.011,1.0104,1.0094,1.0081,1.0068,1.0056,1.0045,1.0035,1.0026,1.0019,1);--mk-spring-ms:500ms;
+ --mk-spring-press:linear(0,0.0499,0.1701,0.3244,0.4863,0.6379,0.7689,0.8745,0.954,1.0093,1.0439,1.0621,1.068,1.0655,1.0578,1.0475,1.0364,1.026,1.0168,1.0094,1.0038,0.9998,0.9973,0.9959,0.9954,0.9955,0.996,0.9967,0.9974,0.9981,1);--mk-spring-press-ms:480ms}
 
 /* ── 눌림 반응: 누르는 순간 3% 작아졌다가 떼면 돌아온다(scale 속성 — 단추가 원래 쓰는 transform 과 겹치지 않는다) ── */
-body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(button,.ui-btn,[role=button],summary):not(:disabled):not([aria-disabled=true]):not([data-no-press]){transition-property:scale,background-color,border-color,color,opacity,box-shadow;transition-duration:var(--mk-press);transition-timing-function:var(--mk-ease-out)}
-body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(button,.ui-btn,[role=button]):not(:disabled):not([aria-disabled=true]):not([data-no-press]):active{scale:.97}
+/*  누를 때는 90ms 로 바로 줄고, 뗄 때는 누름 스프링으로 튕기듯 돌아온다(2026-12-13 — 줄어드는 길과 돌아오는 길의 곡선을 나눔) */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(button,.ui-btn,[role=button],summary):not(:disabled):not([aria-disabled=true]):not([data-no-press]){transition-property:scale,background-color,border-color,color,opacity,box-shadow;transition-duration:var(--mk-spring-press-ms),var(--mk-press),var(--mk-press),var(--mk-press),var(--mk-press),var(--mk-press);transition-timing-function:var(--mk-spring-press),var(--mk-ease-out),var(--mk-ease-out),var(--mk-ease-out),var(--mk-ease-out),var(--mk-ease-out)}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) :is(button,.ui-btn,[role=button]):not(:disabled):not([aria-disabled=true]):not([data-no-press]):active{scale:.97;transition-duration:90ms,var(--mk-press),var(--mk-press),var(--mk-press),var(--mk-press),var(--mk-press);transition-timing-function:var(--mk-ease-out)}
 /* 스위치는 손잡이가 움직이니 단추 전체는 덜 줄인다 */
 body:is(.manager-app,.studio-app,.card-window,.cue-window) [role=switch]:not(:disabled):active{scale:.985}
 
@@ -49,13 +54,40 @@ body:is(.manager-app,.studio-app,.card-window,.cue-window) [role=switch]:not(:di
 .mk-roll>.mk-roll-new{animation:mk-roll-in 320ms var(--mk-ease-out) both}
 @keyframes mk-roll-in{from{translate:0 .55em;opacity:0}to{translate:0 0;opacity:1}}
 
-/* ── 이어지는 화면 전환(View Transitions — manager.js navigate): 본문 칸만 살짝 밀려 바뀐다 ── */
-body.manager-app #content{view-transition-name:mk-content}
-::view-transition-old(root),::view-transition-new(root){animation:none}
-::view-transition-old(mk-content){animation:mk-view-out 140ms var(--mk-ease-in) both}
-::view-transition-new(mk-content){animation:mk-view-in var(--mk-view) var(--mk-ease-out) both}
-@keyframes mk-view-out{to{opacity:0;translate:0 -6px}}
-@keyframes mk-view-in{from{opacity:0;translate:0 8px}}
+/* ── 메뉴를 바꿀 때(mk-feel.js viewSwap — 옛 화면 복사본이 그리는 동안 살짝 흐린 채 남고 → 새 화면이 8px 아래에서 스프링으로 올라오며 복사본은 사라짐) ──
+   예전 View Transitions(화면을 멈추고 그림을 늘여 잇던 방식 — 설정 창이 크게 번지던 원인)는 2026-12-13 뺐다.
+   화면 그림이 0.26초 넘게 걸리면 "불러오는 중" 칸이 자리 표시(뼈대)로 보인다(.mk-loading — 흐르는 반짝임 없이 고요하게). */
+/* 메뉴를 누르는 순간 새 화면이 올라올 때까지 본문을 숨기는 이름표(mk-feel.js viewSwap — 0.25.2: 투명 고정 움직임 대신 · 움직임 줄이기면 안 붙는다) */
+body.manager-app #content.mk-swap-hold{opacity:0}
+body.manager-app #content.mk-loading>section.panel:only-child{position:relative;min-height:168px;color:transparent}
+body.manager-app #content.mk-loading>section.panel:only-child>*{opacity:0}
+body.manager-app #content.mk-loading>section.panel:only-child::before{content:"";position:absolute;inset:22px 24px auto;height:112px;border-radius:10px;background:linear-gradient(var(--line,#E5E7EB) 0 0) 0 0/38% 16px no-repeat,linear-gradient(var(--line,#E5E7EB) 0 0) 0 36px/86% 12px no-repeat,linear-gradient(var(--line,#E5E7EB) 0 0) 0 60px/72% 12px no-repeat,linear-gradient(var(--line,#E5E7EB) 0 0) 0 84px/60% 12px no-repeat;opacity:.7}
+
+/* ── 열고 닫기의 끝맺음(2026-12-13 움직임 다듬기 — 지원 님 "애니메이션? 모션? 효과들 디테일이 많이 부족하네") ──
+   창(대화 상자): 뜰 때는 mk-feel.js springIn 이 살짝 올라오게 · 뒤 어두운 막도 스르르 깔린다 · 닫힐 때(대부분 닫자마자 지워진다)는 mk-feel.js 가
+   닫히기 직전 모습을 잠깐 복사해(.mk-ghost) 작아지며 흐려지게 한 뒤 지운다(150ms, 들어올 때의 7할 — 진짜 창은 그대로 바로 닫힌다). 알림(#toast)도 숨을 때 흐려지며 내려간다. transform·opacity 만 — 움직임 줄이기면 맨 아래 규칙이 끈다. */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) dialog:not(.tour-dialog)[open]::backdrop{transition:opacity 220ms var(--mk-ease-out)}
+.mk-ghost,.mk-ghost *{pointer-events:none!important}
+.mk-ghost-veil{position:fixed;inset:0;z-index:2147483645;pointer-events:none}
+@starting-style{body:is(.manager-app,.studio-app,.card-window,.cue-window) dialog:not(.tour-dialog)[open]::backdrop{opacity:0}}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) #toast{transition:opacity 160ms var(--mk-ease-in),translate 160ms var(--mk-ease-in),overlay 160ms allow-discrete,display 160ms allow-discrete}
+body:is(.manager-app,.studio-app,.card-window,.cue-window) #toast:not(.show){translate:0 8px}
+body.desk-manager #toast:not(.show){translate:0 -6px}
+/* 접는 칸을 열면 속이 살짝 내려오며 나타난다(mk-feel.js 가 눌러 연 칸에만 .mk-opening — 화면을 새로 그릴 때는 움직이지 않는다) */
+details.mk-opening>:not(summary){animation:mk-fold-in var(--mk-spring-ms) var(--mk-spring) both}
+@keyframes mk-fold-in{from{opacity:0;translate:0 -4px}}
+/* 화면 안 작은 탭(calm-ui tabs)·송출 왼쪽 칸 탭을 바꾸면 새 칸이 살짝 올라오며 바뀐다 */
+body:is(.manager-app,.studio-app,.card-window,.cue-window) .mk-pane-in{animation:mk-pane-in var(--mk-spring-ms) var(--mk-spring) both}
+@keyframes mk-pane-in{from{opacity:0;translate:0 6px}}
+/* 방송 채팅에 새 줄이 들어오면 아래에서 살짝 올라온다(새로 들어온 줄만 — bot-chat-ui.js add) */
+.bot-chat-box .bc-line.mk-new{animation:mk-line-in var(--mk-spring-ms) var(--mk-spring) both}
+@keyframes mk-line-in{from{opacity:0;translate:0 6px}}
+/* 창을 처음 열 때 메뉴·위 줄·본문이 차례로 스르르(한 번만 — 본문이 설정 창으로 옮겨 갈 때 다시 돌지 않게 mk-feel.js 가 1초 뒤 html.mk-app-ready 를 붙여 끈다) */
+html:not(.mk-app-ready) body.manager-app :is(.desk-nav,.workspace>header,#content){animation:mk-app-in var(--mk-spring-ms) var(--mk-spring) both}
+body.manager-app .workspace>header{animation-delay:50ms}
+body.manager-app #content{animation-delay:100ms}
+html:not(.mk-app-ready) body.studio-app>main{animation:mk-app-in var(--mk-spring-ms) var(--mk-spring) both}
+@keyframes mk-app-in{from{opacity:0;translate:0 6px}}
 
 /* ── 정성 있는 빈 화면: 고양이 그림 + 한 줄 + (있으면) 단추 하나 ── */
 .mk-empty{display:grid;justify-items:center;gap:8px;padding:28px 16px;text-align:center;color:var(--muted)}
@@ -69,7 +101,7 @@ body.manager-app #content{view-transition-name:mk-content}
 .mk-greet b{display:block;font-size:var(--text-md,15px)}
 .mk-greet span{display:block;color:var(--muted);font-size:var(--text-sm,13px);line-height:1.5}
 .mk-greet button{align-self:start;min-height:0;padding:2px 6px;border:0;background:none;color:var(--muted);font-size:16px;line-height:1}
-.mk-greet.is-in{animation:mk-greet-in 260ms var(--mk-ease-out) both}
+.mk-greet.is-in{animation:mk-greet-in var(--mk-spring-ms) var(--mk-spring) both}
 .mk-greet.is-out{animation:mk-greet-out 180ms var(--mk-ease-in) both}
 @media (max-width:560px){.mk-greet{left:12px;right:12px;width:auto}.mk-greet button{min-width:44px;min-height:44px;align-self:center}}
 @keyframes mk-greet-in{from{opacity:0;translate:0 12px}}
@@ -134,7 +166,6 @@ html[data-glass=on] body.manager-app.desk-manager[data-theme=on]{background:colo
 /* ── 움직임 줄이기: 모든 움직임을 한 번에 끈다(윈도우 "애니메이션 효과" 끔이거나 DJ 가 움직임 화면에서 끔) ── */
 html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=reduce] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 html[data-motion=reduce] :active{scale:none!important}
-html[data-motion=reduce] ::view-transition-group(*),html[data-motion=reduce] ::view-transition-old(*),html[data-motion=reduce] ::view-transition-new(*){animation:none!important}
 .mk-feel-switch{min-width:64px}
 .mk-feel-switch[aria-checked=true]{border-color:var(--accent);color:var(--accent)}
 .mk-feel-vol{display:inline-flex;align-items:center;gap:8px;margin-right:6px;color:var(--muted);font-size:var(--text-sm,13px)}
