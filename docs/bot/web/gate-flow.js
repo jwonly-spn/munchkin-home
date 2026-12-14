@@ -233,8 +233,8 @@ export const IMPORT_ACCEPT = '.munchkin,.json';
 export const IMPORT_TIMEOUT_MS = 15 * 60000;
 export const RECORDS_TITLE = '먼치킨 BOT 기록이 있나요?';
 export const RECORDS_MENU = 'PC 기록 옮겨 오기';
-export const RECORDS_TEXT = '먼치킨 BOT을 쓰고 있었다면 이사 파일을 올려 주세요. 통장·애청지수·키우기·설정 같은 기록을 먼치킨 모바일로 옮겨요.';
-export const RECORDS_ONE_WAY = 'PC 기록은 그대로 남아요. 옮긴 뒤 먼치킨 모바일에 쌓이는 기록은 PC 로 가지 않아요.';
+export const RECORDS_TEXT = '같은 먼치킨 회원과 스푼 계정으로 PC 먼치킨을 켜면 기록이 저절로 이어져요.\n기록이 서로 다르면 PC에서 어떤 기록을 쓸지 골라 주세요.';
+export const RECORDS_ONE_WAY = 'PC를 켤 수 없을 때는 미리 만들어 둔 이사 파일로 옮길 수 있어요.';
 // 이사 파일 만드는 곳 = PC 설정 이사 창(app/public/settings-move-ui.js "이사 파일 (전부)" · [이사 파일 만들기] · 파일 이름 "먼치킨 기록 옮기기 …") — 2026-12-12 사용성 점검 51: 백업 창은 그 창으로 보내기만
 export const RECORDS_HOW = Object.freeze([
   '먼치킨 BOT을 켜요.',
