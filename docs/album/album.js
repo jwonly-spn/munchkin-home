@@ -29,8 +29,8 @@ const TICKET_RE = /^[-_A-Za-z0-9]{43}$/;
 const LOGIN_ID_RE = /^[a-z0-9_]{4,20}$/;
 const LABEL_RE = /^[가-힣a-z0-9](?:[가-힣a-z0-9-]{0,13}[가-힣a-z0-9])?$/;
 const NO_SESSION = new Set(['signup', 'login', 'ticket']);
-// 2026-12-08 요금제 이름(사용자 "그대로"): 요금 코드는 그대로 두고 보이는 이름만 — PLUS = 먼치킨 봇만·추억앨범만 · PRO = 먼치킨 + 추억앨범 + 휴대폰 먼치킨(서버 bakje-billing PLANS 와 같은 글)
-const PLAN_NAME = { munchkin: '먼치킨 PLUS (봇)', album: '먼치킨 PLUS (추억앨범)', bundle: '먼치킨 PRO', 'add-album': 'PRO로 올리기 (추억앨범 더하기)', 'add-munchkin': 'PRO로 올리기 (먼치킨 봇 더하기)' };
+// 신청 코드는 그대로 두고 PLUS와 PLUS 추억앨범을 구분해요.
+const PLAN_NAME = { munchkin: '먼치킨 PLUS', album: '먼치킨 PLUS 추억앨범', bundle: '먼치킨 PRO', 'add-album': 'PRO로 올리기 (추억앨범 더하기)', 'add-munchkin': 'PRO로 올리기 (PLUS 더하기)' };
 const PLAN_STATE = { paid: '확인됐어요', rejected: '거절됐어요', canceled: '취소했어요', pending: '확인 기다리는 중', test: '테스트 결제(실제 결제 아님)' };
 // 카드 결제(2026-11-23, 포트원 V2 → KG이니시스 결제창): 서버 info.card = {show, canPay, mode, storeId, channelKey}.
 //  show = 모두에게 [카드로 결제]를 보임 · canPay = 실제로 결제창을 열 수 있음(테스트 채널 동안은 심사 계정·운영자만 — 서버가 정함). 아니면 단추를 끄고 CARD_CLOSED.
@@ -65,7 +65,7 @@ const SUB_AMB_OFF = '엠베서더라서 정기결제를 껐어요.';
 const SUB_STOPPED = { card: SUB_FAILS, customer: SUB_FAILS, price: '이용권 가격이 바뀌어 정기결제가 멈췄어요.', album: '추억앨범을 찾을 수 없어 정기결제가 멈췄어요.', key: '등록한 카드가 지워져 정기결제가 멈췄어요.' };
 // 이용권·결제 화면 맨 위 띠(2026-11-23 사용자 글 그대로) — 유료가 시작되는 때(2027-01-01 0시 한국, 서버 munchkinPaidFrom 이 있으면 그 값) 뒤엔 안 보인다
 const PAID_FROM = Date.parse('2027-01-01T00:00:00+09:00');
-const PAID_BANNER = '유료화는 1월 1일부터이며, 이전에 결제한 내역은 자동으로 1월 1일부터 사용됩니다.';
+const PAID_BANNER = 'BOT·LIVE 기본은 무료예요. 미리 결제한 이용권은 2027년 1월 1일부터 시작해요.';
 const KAKAO_ERRORS = {
   cancel: '카카오 로그인을 그만뒀어요.',
   fail: '카카오 로그인을 하지 못했어요. 다시 해 주세요.',
@@ -86,8 +86,8 @@ const HOME = !document.getElementById('app') && Boolean(document.getElementById(
 const ALBUM_URL = HOME ? 'album/' : './';
 // 12월 무료 추억앨범 띠·단추가 여는 곳(2026-12-09): 첫 페이지에서는 album/ 신청 화면으로 · 추억앨범 페이지 안에서는 onclick 으로 go('apply')
 const FREE_PAGE = HOME ? 'album/#go=apply' : '#go=apply';
-// 처음 HTML 의 가격 글(첫 페이지 #mk-pay · 추억앨범 #app) — 서버 가격을 아직 못 받았거나 못 받으면 이것을 그대로 보인다(첫 그리기 전에 떠 둔다)
-const STATIC_PRICES = (() => { const ul = document.querySelector('#mk-pay ul, #app .boot-prices ul'); return ul ? ul.cloneNode(true) : null; })();
+// 추억앨범 #app의 초기 가격표 — 서버 가격을 아직 못 받았거나 못 받으면 이것을 그대로 보인다(첫 그리기 전에 떠 둔다)
+const STATIC_PRICES = (() => { const ul = document.querySelector('#app .boot-prices ul'); return ul ? ul.cloneNode(true) : null; })();
 
 // ---------- 저장 ----------
 const store = (pick) => ({
@@ -1168,7 +1168,7 @@ function homeView() {
       beta ? h('p', { class: 'rn-mini' }, brLines('지금은 베타 테스트 중이라 신청을 받지 않아요.')) : null),
     // 8. 이용권(2026-11-23 사용자 "추억앨범 화면에서도 결제 창·회원가입·로그인" — 로그인 전에도 종류·기간·금액이 보인다) — #pay 모양은 ../renew.css
     h('section', { class: 'h-scene h-solo h-wide pay-home', id: 'pay', 'aria-labelledby': 'pay-title' }, h('div', { class: 'wrap' },
-      h('div', { class: 'h-head' }, h('h2', { id: 'pay-title', tabindex: '-1', text: '이용권' }), h('p', { class: 'h-one' }, brLines('추억앨범만 쓰면 먼치킨 PLUS예요. 먼치킨 봇·휴대폰 먼치킨과 함께 쓰면 먼치킨 PRO예요.'))),
+      h('div', { class: 'h-head' }, h('h2', { id: 'pay-title', tabindex: '-1', text: '이용권' }), h('p', { class: 'h-one' }, brLines('BOT·LIVE 기본은 무료예요. 앨범만 추가하려면 PLUS 추억앨범을, PLUS와 먼치킨 모바일도 함께 쓰려면 PRO를 골라요.'))),
       h('div', { class: 'h-pic' }, h('div', { class: 'pt pay-box', id: 'mk-pay' }, payBox())))),
     // 9. 자주 묻는 질문 · 결제 전에 확인해 보세요
     h('section', { class: 'rn-sec rn-faq', id: 'faq', 'aria-labelledby': 'faq-t' }, h('div', { class: 'rn-wrap rn-faq-in' },
@@ -1352,7 +1352,7 @@ const AMB_NOTE = '먼치킨 엠베서더라서 먼치킨·추억앨범·송출�
 const isAmb = () => Boolean(S.session && S.info?.ambassador === true);
 // 12월 무료(2026-12-09): 로그인했고 서버가 무료 기간이라고 하면(info.freeAlbum) 엠베서더가 아니어도 같은 칸으로 돈 없이 바로 만든다
 const freeAlbumNow = () => Boolean(S.session && S.info?.freeAlbum === true);
-const FREE_NOTE = '12월 31일까지는 누구나 추억앨범을 돈 없이 바로 만들 수 있어요. 1월 1일부터는 이용권이 있어야 새 글을 올릴 수 있어요. 만든 앨범과 글은 그대로 남아요.';
+const FREE_NOTE = '12월 31일까지는 누구나 추억앨범을 돈 없이 바로 만들 수 있어요. 1월 1일부터는 PLUS 추억앨범이나 PRO로 새 글을 올릴 수 있어요. 만든 앨범과 글은 그대로 남아요.';
 // 운영자 계정(서버 info.admin — 합침 고침 라운드 1 · 1/1 미리 해 보기 ③ #11): 봇·송출은 서버가 늘 이용권 있음으로 답한다(munchkin-pass) — 내 정보도 "없음" 대신 이 한 줄
 const ADMIN_LINE = '운영자 · 무료';
 const isAdmin = () => Boolean(S.session && S.info?.admin === true);
@@ -1968,9 +1968,9 @@ function planModel(info, d, { owner = false, albumOk = true, addons = {} } = {})
   const P = info.prices || {}, Y = info.year || {};
   const bundleSale = P.munchkin > 0 && P.album > 0 ? pct(P.munchkin + P.album, P.bundle) : 0;
   // 고를 수 있는 이용권(이 차례로): 추억앨범만(앨범이 있으면 연장) · 먼치킨만 · 먼치킨 + 추억앨범 · (먼치킨을 쓰는 중이면) 먼치킨 끝나는 날에 맞춰 추억앨범 더하기 · (앨범 주인) 먼치킨 더하기
-  const plans = [['album', owner ? 'PLUS 추억앨범 연장' : 'PLUS 추억앨범', albumOk && P.album > 0], ['munchkin', 'PLUS 먼치킨 봇', munchkinOpen(info)],
+  const plans = [['album', owner ? 'PLUS 추억앨범 연장' : 'PLUS 추억앨범', albumOk && P.album > 0], ['munchkin', 'PLUS', munchkinOpen(info)],
     ['bundle', ['PRO', sale(bundleSale)], albumOk && P.bundle > 0]];
-  if (addons['add-album']) plans.push(['add-album', 'PRO로 올리기(먼치킨 끝나는 날까지)', owner || albumOk]);
+  if (addons['add-album']) plans.push(['add-album', 'PRO로 올리기(PLUS 끝나는 날까지)', owner || albumOk]);
   if (owner && addons['add-munchkin']) plans.push(['add-munchkin', 'PRO로 올리기(앨범 끝나는 날까지)', true]);
   const any = plans.some(([, , ok]) => ok);
   if (!plans.some(([k, , ok]) => k === d.plan && ok)) d.plan = (plans.find(([, , ok]) => ok) || plans[0])[0];
@@ -2003,8 +2003,8 @@ function planBlock(m, d, anchor) {
     // 아낀 돈: 1년 할인 표시와 같은 기준 — 먼치킨 + 추억앨범은 따로 한 달씩 낼 때((먼치킨 + 추억앨범 월값) × 12)와 비교(2026-11-23)
     !m.quote && d.months === 12 && m.sepYear > m.amount ? h('p', { class: 'small good', text: `먼치킨·추억앨범을 따로 한 달씩 내는 것보다 ${won(m.sepYear - m.amount)} 아껴요 (한 달 ${won(Math.round(m.amount / 12))}꼴)` })
       : !m.quote && d.months === 12 && !m.sepYear && m.full > m.amount ? h('p', { class: 'small good', text: `한 달씩보다 ${won(m.full - m.amount)} 아껴요 (한 달 ${won(Math.round(m.amount / 12))}꼴)` }) : null,
-    d.plan === 'bundle' ? h('p', { class: 'hint', text: '먼치킨 PRO는 먼치킨 봇 + 추억앨범 + 휴대폰 먼치킨이에요. 봇 이용권도 같은 기간만큼 함께 늘어나요.' }) : null,
-    d.plan === 'munchkin' ? h('p', { class: 'hint', text: '먼치킨 PLUS(봇 프로그램만)예요. 추억앨범은 만들지 않아요.' }) : null,
+    d.plan === 'bundle' ? h('p', { class: 'hint', text: '먼치킨 PRO는 PLUS의 모든 기능과 추억앨범, 먼치킨 모바일을 함께 써요. AI 그림은 곧 나와요.' }) : null,
+    d.plan === 'munchkin' ? h('p', { class: 'hint', text: '무료 기능에 녹화·재방송, 지난 방송 통계, 자동화 조합과 무제한 명령어를 더하는 PLUS예요. 추억앨범은 만들지 않아요.' }) : null,
     m.amount > 0 ? null : h('p', { class: 'hint', text: '이 이용권은 아직 준비 중이에요.' })
   ];
 }
@@ -2065,7 +2065,7 @@ function payActions({ amount, body, ready, notReady, wantAlbum, key }) {
 //  값·할인은 신청 화면·첫 페이지 가격표와 같은 planModel(서버 가격 — 숫자를 새로 박지 않는다). 신청 단추는 카드마다 하나:
 //  로그인 전이면 로그인 창(가입 길은 그 안과 아래 작은 글), 로그인했으면 고른 종류·기간 그대로 신청 화면(주소·앨범 이름 → 결제).
 //  먼치킨.com 첫 페이지(HOME)는 priceTable(카드 셋)을 따로 쓴다 — 여기는 추억앨범 페이지만.
-const ALBUM_PLANS = [['album', '먼치킨 PLUS', '추억앨범', '내이름.먼치킨.com 추억앨범'], ['bundle', '먼치킨 PRO', '', '추억앨범 + 먼치킨 봇 + 휴대폰 먼치킨 · 송출은 무료 덤']];
+const ALBUM_PLANS = [['album', '먼치킨 PLUS', '추억앨범', '내이름.먼치킨.com 추억앨범'], ['bundle', '먼치킨 PRO', '', 'PLUS의 모든 기능 + 추억앨범 + 먼치킨 모바일']];
 function albumApply(k) {
   S.draft.plan = k; saveDraft();
   if (!S.session) { S.next = 'apply'; openSheet('login'); return; }
@@ -2108,7 +2108,7 @@ function payBox() {
     const label = k === 'album' && owns ? '연장하기' : '신청하기';
     return h('article', { class: 'card pt-card' + (k === 'album' ? ' pt-main' : '') },
       // 먼치킨 + 추억앨범: 둘 다 쓰는 분께만 이득이라 그렇게 적는다(따로 내는 것보다 싼 만큼 — bundleSale)
-      k === 'bundle' && ok && m.bundleSale > 0 ? h('p', { class: 'pt-badge soft', text: '먼치킨도 쓴다면' }) : null,
+      k === 'bundle' && ok && m.bundleSale > 0 ? h('p', { class: 'pt-badge soft', text: 'PLUS도 쓴다면' }) : null,
       h('h3', null, name, tag ? [' ', h('span', { class: 'chip', text: tag })] : null),
       h('p', { class: 'hint', text: desc }),
       h('p', { class: 'pt-price' }, h('b', { text: ok ? won(m.amount) : '—' }), h('span', { text: year ? ' / 1년' : ' / 월' })),
@@ -2118,7 +2118,7 @@ function payBox() {
   const c = src.card;
   const munchkinOk = okOf(at('munchkin', d.months), 'munchkin');
   out.push(h('div', { class: 'pt-top' }, toggle), wayNote(way), h('div', { class: 'pt-grid two' }, ALBUM_PLANS.map(cardOf)),
-    munchkinOk ? h('p', { class: 'pt-more' }, '먼치킨 봇만 필요하신가요?', h('br', { class: 'br-s' }), linkBtn('먼치킨 PLUS 봇 신청하기', () => albumApply('munchkin'))) : null,
+    munchkinOk ? h('p', { class: 'pt-more' }, '앨범 없이 녹화·재방송을 쓰고 싶나요?', h('br', { class: 'br-s' }), linkBtn('먼치킨 PLUS 신청하기', () => albumApply('munchkin'))) : null,
     h('p', { class: 'hint pt-how', text: c?.show ? (c.mode === 'live' ? '결제는 카드나 계좌이체로 해요.' : CARD_CLOSED) : '결제는 계좌이체로 해요.' }),
     join());
   return out;
@@ -2212,10 +2212,10 @@ function applyView() {
     if (albumBlocked) cards.push(h('article', { class: 'card' }, h('p', { class: 'notice', text: pendingNew.pay === 'card'
       ? `${pendingNew.newAlbum.label}.${SUFFIX} 신청의 카드 결제를 아직 마치지 않았어요. 다른 주소로 새로 신청하려면 그 신청을 먼저 취소해 주세요.`
       : `${pendingNew.newAlbum.label}.${SUFFIX} 신청이 확인을 기다리고 있어요. 다른 주소로 새로 신청하려면 그 신청을 먼저 취소해 주세요.` })));
-    else if (albumFree) cards.push(h('h3', { class: 'sub', text: '먼치킨 봇 이용권' }), h('article', { class: 'card' },
+    else if (albumFree) cards.push(h('h3', { class: 'sub', text: '먼치킨 PLUS 이용권' }), h('article', { class: 'card' },
       h('p', { class: 'notice', text: '추억앨범은 위에서 먼저 무료로 만들어 주세요. 만든 뒤에는 1월부터 쓸 기간을 연장으로 미리 살 수 있어요.' })));
     else if (!albumClosed) cards.push(h('article', { class: 'card' }, h('h3', { text: '1·2. 주소 이름·앨범 이름' }),
-      h('p', { class: 'notice', text: '먼치킨 PLUS 봇은 앨범이 필요 없어요. 추억앨범도 함께 쓰려면 아래 3번에서 "PRO"를 골라 주세요.' })));
+      h('p', { class: 'notice', text: '먼치킨 PLUS는 앨범이 필요 없어요. 추억앨범도 함께 쓰려면 아래 3번에서 "PRO"를 골라 주세요.' })));
   } else {
     // 1. 주소 이름 · 2. 앨범 이름
     const out = statusEl();
@@ -2487,7 +2487,7 @@ async function start() {
 }
 // ---------- 먼치킨.com 첫 페이지 ----------
 // 첫 페이지의 설명과 단추 이름은 초기 HTML을 그대로 쓰고 가격·신청 가능 여부만 서버 답으로 갱신해요.
-const PT_CARDS = [...document.querySelectorAll('#mk-pay .pt-card[data-plan]')].map((card) => card.cloneNode(true));
+const PT_CARDS = [...document.querySelectorAll('#mk-pay .pt-card')].map((card) => card.cloneNode(true));
 const PT_DIFFERENCE = $('#mk-pay .pt-difference');
 function ptApply(k) {
   S.draft.plan = k; saveDraft();
@@ -2508,6 +2508,7 @@ function priceTable(src) {
   const toggle = waySeg(d, '#mk-pay');
   const cardOf = (template) => {
     const card = template.cloneNode(true), k = card.dataset.plan;
+    if (!k) return card; // 무료 칸은 기간을 바꿔도 받기 링크를 그대로 둬요.
     const m = at(k, d.months), y = at(k, 12), ok = okOf(m, k);
     card.classList.toggle('on', S.ptPick === k);
     $('.pt-price b', card).textContent = ok ? won(m.amount) : '—';
@@ -2517,7 +2518,7 @@ function priceTable(src) {
     const link = $('a.btn', card);
     const label = ok ? link.textContent : '준비 중';
     link.replaceWith(h('button', { class: link.className, type: 'button', text: label, disabled: !ok,
-      'aria-label': `${$('.plan-name', card).textContent} ${WAY_NAME[way]} ${label}`, onclick: () => ptApply(k) }));
+      'aria-label': `${$('.plan-name', card).textContent} ${WAY_NAME[way]} ${ok ? '신청' : label}`, onclick: () => ptApply(k) }));
     return card;
   };
   const out = [];
@@ -2593,7 +2594,7 @@ function paintHome() {
   if (!src?.prices && !S.payDone) {
     if (S.session) ensureInfo(); else ensurePub();
     // 가격표의 [신청하기](album/ 로 가는 처음 링크)를 이 페이지에서 로그인 창을 여는 단추로
-    if (!S.session) box.querySelectorAll('.pt-card a.btn').forEach((a) => {
+    if (!S.session) box.querySelectorAll('.pt-card[data-plan] a.btn').forEach((a) => {
       const plan = a.closest('.pt-card').dataset.plan;
       a.replaceWith(h('button', { class: a.className, type: 'button', text: a.textContent, 'aria-label': a.getAttribute('aria-label'), onclick: () => ptApply(plan) }));
     });

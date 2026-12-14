@@ -6,7 +6,7 @@
 <link rel="canonical" href="https://xn--s22bu18a0ub.com/"><link rel="icon" href="mk-favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="mk-logo.svg"><link rel="apple-touch-icon" href="mk-logo-180.png">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="preload" href="fonts/mk-text.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/mk-head.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=12"><link rel="stylesheet" href="pay.css?v=4"><link rel="stylesheet" href="renew.css?v=25"><script src="renew.js?v=6" defer></script><script src="fonts/rest.js?v=1" defer></script><script type="module" src="album/album.js?v=47"></script>
+<link rel="stylesheet" href="site.css?v=12"><link rel="stylesheet" href="pay.css?v=4"><link rel="stylesheet" href="renew.css?v=26"><script src="renew.js?v=6" defer></script><script src="fonts/rest.js?v=1" defer></script><script type="module" src="album/album.js?v=48"></script>
 </head>
 <body class="rn rn-home"><a class="skip" href="#main">본문으로 바로 가기</a><svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
@@ -36,7 +36,7 @@
 <div class="rn-hero-copy">
 <h1 id="hero-title">스푼 방송,<br>채팅은 먼치킨에게.</h1>
 <p class="rn-lead">PC로 방송하고, 휴대폰만으로도 봇을 켜요.</p>
-<p class="rn-free-date">2026년 12월 31일까지 무료예요.</p>
+<p class="rn-free-date">BOT·LIVE 기본은 무료예요.</p>
 <div class="rn-cta"><div class="get" id="get"><a class="rn-btn rn-btn-pc" data-dl href="https://github.com/jwonly-spn/jun-live/releases/download/v0.25.2/Munchkin-Setup-0.25.2.exe"><svg class="ico" aria-hidden="true"><use href="#i-win"/></svg><span data-dl-label>PC용 받기</span></a>
 <div class="pc-note rn-pc-note" data-pc-note hidden><p class="pc-note-title">먼치킨은 Windows PC 프로그램이에요</p><p>휴대폰으로 방송해도 괜찮아요.<br class="br-s">PC에 먼치킨만 켜 두면 돼요.<br class="br-s">PC에서 먼치킨.com을 열어 받아 주세요.</p><div class="pc-note-actions"><button type="button" class="btn main" data-copy><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>주소 복사</button><button type="button" class="btn line" data-share hidden><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>카톡이나 디스코드로 보내기</button></div><p class="pc-note-status" role="status" aria-live="polite"></p></div></div>
 <a class="rn-btn rn-btn-ph" href="bot/"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>먼치킨 모바일 열기</a></div>
@@ -69,7 +69,7 @@
 </div>
 </div></section>
 <div class="rn-status"><div class="rn-wrap rn-status-in">
-<ul aria-label="믿을 수 있는 까닭"><li><svg aria-hidden="true"><use href="#i-check"/></svg>BOT · 스푼 공식 Open API</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>정식 사업자</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>12월 31일까지 무료</li></ul>
+<ul aria-label="믿을 수 있는 까닭"><li><svg aria-hidden="true"><use href="#i-check"/></svg>BOT · 스푼 공식 Open API</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>정식 사업자</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>BOT·LIVE 기본 무료</li></ul>
 <p class="version">먼치킨 0.25.2 · Windows 10·11 (64비트) · 108MB</p>
 <div class="rn-meter" aria-hidden="true"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g b"></i><i class="y b"></i><i></i><i></i></div>
 </div></div>
@@ -222,7 +222,7 @@
 <div><p class="rn-tag"><i class="rn-dot" aria-hidden="true"></i>먼치킨 LIVE</p>
 <h2 id="live-t">PC 하나로 일반 소통 방송도,<br>라이브콜 방송도.</h2>
 <p class="rn-sub">송출 프로그램을 따로 켤 필요 없어요.<br class="br-s">방송 준비부터 채팅, 신청곡, 박제까지 <span class="nw">창 하나에서</span> 해요.</p></div>
-<p class="rn-note">먼치킨 LIVE는 먼치킨 이용권에 함께 드리는 무료 덤이에요.</p>
+<p class="rn-note">PC 송출과 라이브콜은 무료예요.<br class="br-s">녹화·재방송은 PLUS와 PRO에서 써요.</p>
 </div>
 <div class="rn-drag">
 <figure class="rn-win rn-drag-win">
@@ -293,43 +293,72 @@
 
 <!-- 8. 이용권 — 가격과 신청 상태는 album.js에서 갱신해요. -->
 <section class="h-scene h-solo h-wide" id="pay" aria-labelledby="pay-title"><div class="wrap">
-<div class="h-head h-rv"><h2 id="pay-title">이용권</h2><p class="h-one">2026년 12월 31일까지 무료예요.<br class="br-s">미리 결제해도 2027년 1월 1일부터 기간을 세요.</p></div>
+<div class="h-head h-rv"><h2 id="pay-title">이용권</h2><p class="h-one">BOT·LIVE 기본 기능은 2027년에도 무료예요.<br class="br-s">유료 기능은 2026년 12월 31일까지 무료로 써요.<br class="br-s">미리 결제해도 2027년 1월 1일부터 기간을 세요.</p></div>
 <div class="h-pic h-rv"><div class="pt" id="mk-pay">
-<p class="pt-difference">PLUS와 PRO의 차이는 <strong>월 2,000원</strong>이에요.<br class="br-s">PRO는 봇과 추억앨범, 먼치킨 모바일을 모두 포함해요.</p>
+<p class="pt-difference">PLUS와 PRO의 차이는 <strong>월 2,000원</strong>이에요.<br class="br-s">PRO는 PLUS에 추억앨범과 먼치킨 모바일을 더해요.</p>
 <div class="pt-grid">
-<article class="card pt-card" data-plan="album">
-<h3>방송 추억을 모아 둘 때</h3><p class="plan-name">PLUS 추억앨범</p>
-<p class="hint">내 앨범에 방송 기록과 편지를 모아요.<br class="br-s">봇과 PC 송출은 포함되지 않아요.</p>
-<p class="pt-price"><b>3,000원</b><span> / 월</span></p><p class="pt-sub">1년 결제 시 30,000원</p>
-<a class="btn block line" href="album/" aria-label="PLUS 추억앨범 신청">앨범 신청</a></article>
+<article class="card pt-card pt-free">
+<h3 class="plan-name">무료</h3><p class="pt-use">처음부터 끝까지 방송할 때</p>
+<ul class="hint">
+<li>PC 송출·라이브콜</li>
+<li>제목·공지·배경 바꾸기</li>
+<li>입장 인사·후원 감사</li>
+<li>명령어 10개까지</li>
+<li>기본 게임</li>
+<li>이번 방송 요약만 보기</li>
+</ul>
+<p class="pt-price"><b>0원</b></p><p class="pt-sub">이용권 없이 계속 무료</p>
+<a class="btn block line" href="#get">먼치킨 받기</a></article>
 <article class="card pt-card pt-best" data-plan="munchkin">
-<h3>PC에서 봇을 쓸 때</h3><p class="plan-name">PLUS 봇</p>
-<p class="hint">입장 인사와 신청곡을 봇에 맡겨요.<br class="br-s">PC 송출도 무료로 쓸 수 있어요.</p>
+<h3 class="plan-name">PLUS</h3><p class="pt-use">무료 기능에 더해지는 6가지</p>
+<ul class="hint" aria-label="무료 기능에 더해지는 여섯 가지">
+<li>녹화·재방송</li>
+<li>자동화 조합·명령어 무제한</li>
+<li>지난 방송 통계<br>같은 시간 비교 <span class="pt-soon">곧 나와요</span></li>
+<li>채팅·선물 다시보기 <span class="pt-soon">곧 나와요</span></li>
+<li>방송 설정 묶음 저장 <span class="pt-soon">곧 나와요</span></li>
+<li>기록 서버 보관 <span class="pt-soon">곧 나와요</span></li>
+</ul>
 <p class="pt-price"><b>3,000원</b><span> / 월</span></p><p class="pt-sub">1년 결제 시 30,000원</p>
-<a class="btn block main" href="album/" aria-label="PLUS 봇 신청">봇 신청</a></article>
+<a class="btn block main" href="album/" aria-label="PLUS 신청">PLUS 신청</a></article>
 <article class="card pt-card" data-plan="bundle">
-<h3>PC 없이도 봇을 켤 때</h3><p class="plan-name">PRO</p>
-<p class="hint">PC 봇·추억앨범·송출이 모두 들어 있어요.<br class="br-s">휴대폰만으로도 봇을 켤 수 있어요.</p>
+<h3 class="plan-name">PRO</h3><p class="pt-use">PC 없이도 봇을 켤 때</p>
+<ul class="hint">
+<li>PLUS의 모든 기능</li>
+<li>내 추억앨범</li>
+<li>PC를 꺼도 휴대폰으로 봇 켜기</li>
+<li>AI 그림 <span class="pt-soon">곧 나와요</span></li>
+</ul>
 <p class="pt-price"><b>5,000원</b><span> / 월</span></p><p class="pt-sub">1년 결제 시 50,000원</p>
 <a class="btn block line" href="album/" aria-label="PRO 신청">PRO 신청</a></article>
+<article class="card pt-card" data-plan="album">
+<h3 class="plan-name">PLUS 추억앨범</h3><p class="pt-use">추억앨범만 필요할 때</p>
+<ul class="hint">
+<li>내 이름으로 만든 앨범 주소</li>
+<li>최초 박제판과 방송 기록 모으기</li>
+<li>청취자와 편지·댓글 나누기</li>
+</ul>
+<p class="pt-price"><b>3,000원</b><span> / 월</span></p><p class="pt-sub">1년 결제 시 30,000원</p>
+<a class="btn block line" href="album/" aria-label="PLUS 추억앨범 신청">앨범 신청</a></article>
 </div>
 <p class="once-note">한 번 결제하면 30일 동안 써요.<br class="br-s">지금은 로그인 후 계좌이체로 신청할 수 있어요.</p>
 </div></div>
 <div class="h-pic h-rv h-goods" id="goods">
 <h3 id="goods-t">이용권 상품 안내</h3>
 <details class="g-fold" id="goods-fold"><summary>상품 안내 · 결제 방법 · 환불 자세히 보기</summary>
-<p class="g-lead">먼치킨 이용권은 먼치킨 프로그램과 추억앨범 사이트를 정한 기간 동안 쓰는 디지털 이용권이에요.</p>
+<p class="g-lead">BOT·LIVE 기본 기능은 이용권 없이 무료로 써요.<br class="br-s">이용권을 신청하면 정한 기간 동안 선택한 추가 기능을 써요.</p>
 <div class="g-main">
 <ul class="g-plans">
-<li><div class="g-top"><b>먼치킨 PLUS · 먼치킨 봇</b><span>1개월 3,000원 · 1년 30,000원</span></div><p>Windows PC 채팅 봇 프로그램 먼치킨을 써요.<br class="br-s">입장·감사 인사, 단축 명령어, 신청곡, 후원 효과음·TTS, 출석, 애청지수, 금지어 알림, 방송 요약 리포트, 후원 통장, 초성퀴즈, 키우기, 뽑기판이 들어 있어요.</p></li>
-<li><div class="g-top"><b>먼치킨 PLUS · 추억앨범</b><span>1개월 3,000원 · 1년 30,000원</span></div><p>나만의 추억앨범 사이트(내이름.먼치킨.com)를 써요.<br class="br-s">최초 박제판과 방송 추억을 모아 두고, 청취자가 댓글을 달아요.</p></li>
-<li><div class="g-top"><b>먼치킨 PRO</b><span>1개월 5,000원 · 1년 50,000원</span></div><p>먼치킨 봇과 추억앨범을 함께 쓰고, 휴대폰 먼치킨(먼치킨.com/bot)도 써요.<br class="br-s">휴대폰 먼치킨은 PC를 켜지 않아도 휴대폰에서 먼치킨 봇을 켜는 기능이에요.</p></li>
+<li><div class="g-top"><b>무료 · BOT·LIVE 기본</b><span>0원</span></div><p>PC 송출과 라이브콜을 쓰고 제목·공지·배경을 바꿀 수 있어요.<br class="br-s">입장 인사와 후원 감사, 명령어 10개까지, 기본 게임도 무료예요.<br class="br-s">방송 요약은 이번 방송 것만 볼 수 있어요.</p></li>
+<li><div class="g-top"><b>먼치킨 PLUS</b><span>1개월 3,000원 · 1년 30,000원</span></div><p>무료 기능에 녹화·재방송과 지난 방송 통계가 더해져요.<br class="br-s">여러 동작을 조합해 자동화하고 명령어를 개수 제한 없이 만들 수 있어요.<br class="br-s">지난 방송과 같은 시간까지 비교하기, 채팅·선물 다시보기와 캡처는 곧 나와요.<br class="br-s">방송 설정을 묶음 저장해 한 번에 바꾸는 기능과 PC를 바꿔도 기록을 이어 보는 서버 보관 기능도 곧 나와요.</p></li>
+<li><div class="g-top"><b>먼치킨 PRO</b><span>1개월 5,000원 · 1년 50,000원</span></div><p>PLUS의 모든 기능과 추억앨범, 먼치킨 모바일을 함께 써요.<br class="br-s">PC를 꺼도 휴대폰에서 봇을 켤 수 있어요.<br class="br-s">첫 후원자 판 등에 쓰는 AI 그림은 곧 나와요.</p></li>
+<li><div class="g-top"><b>먼치킨 PLUS 추억앨범</b><span>1개월 3,000원 · 1년 30,000원</span></div><p>추억앨범만 추가하는 이용권이에요.<br class="br-s">나만의 주소(내이름.먼치킨.com)에 최초 박제판과 방송 추억을 모으고 청취자와 편지·댓글을 주고받아요.</p></li>
 </ul>
 <h4 class="g-sub" id="goods-ways">결제 방법은 세 가지예요</h4>
 <ul class="g-plans g-ways" aria-labelledby="goods-ways">
-<li><div class="g-top"><b>1개월 이용권 (1회 결제)</b><span>먼치킨 PLUS 3,000원 · 먼치킨 PRO 5,000원</span></div><p>한 번만 결제되고 30일 뒤 이용이 끝나요.<br class="br-s">자동결제되지 않아요.</p></li>
-<li><div class="g-top"><b>1개월 정기결제 (매월 자동결제)</b><span>먼치킨 PLUS 월 3,000원 · 먼치킨 PRO 월 5,000원</span></div><p>정기결제를 시작할 때 첫 달 값이 바로 결제되고, 그 뒤로는 이용 기간이 끝나기 3일 전에 한 달 값이 카드로 자동 결제돼요.<br class="br-s">2027년 1월 1일 전에 시작하면 이용 기간은 2027년 1월 1일부터 30일이에요.<br class="br-s">결제 7일 전에 날짜와 금액을 알려 드려요.<br class="br-s">언제든 [내 정보 › 이용권 › 정기결제 끄기]로 끌 수 있고, 꺼도 이미 결제한 기간은 끝까지 쓸 수 있어요.<br class="br-s">할부는 안 돼요.</p></li>
-<li><div class="g-top"><b>1년 이용권 (1회 결제)</b><span>먼치킨 PLUS 30,000원 · 먼치킨 PRO 50,000원</span></div><p>1년 이용권은 한 번만 결제하는 상품이에요.<br class="br-s">1년(12개월) 동안 쓸 수 있고, 자동으로 연장되거나 다시 결제되지 않아요.</p></li>
+<li><div class="g-top"><b>1개월 이용권 (1회 결제)</b><span>PLUS·PLUS 추억앨범 각 3,000원 · PRO 5,000원</span></div><p>한 번만 결제되고 30일 뒤 이용이 끝나요.<br class="br-s">자동결제되지 않아요.</p></li>
+<li><div class="g-top"><b>1개월 정기결제 (매월 자동결제)</b><span>PLUS·PLUS 추억앨범 각 월 3,000원 · PRO 월 5,000원</span></div><p>정기결제를 시작할 때 첫 달 값이 바로 결제되고, 그 뒤로는 이용 기간이 끝나기 3일 전에 한 달 값이 카드로 자동 결제돼요.<br class="br-s">2027년 1월 1일 전에 시작하면 이용 기간은 2027년 1월 1일부터 30일이에요.<br class="br-s">결제 7일 전에 날짜와 금액을 알려 드려요.<br class="br-s">언제든 [내 정보 › 이용권 › 정기결제 끄기]로 끌 수 있고, 꺼도 이미 결제한 기간은 끝까지 쓸 수 있어요.<br class="br-s">할부는 안 돼요.</p></li>
+<li><div class="g-top"><b>1년 이용권 (1회 결제)</b><span>PLUS·PLUS 추억앨범 각 30,000원 · PRO 50,000원</span></div><p>1년 이용권은 한 번만 결제하는 상품이에요.<br class="br-s">1년(12개월) 동안 쓸 수 있고, 자동으로 연장되거나 다시 결제되지 않아요.</p></li>
 </ul>
 </div>
 <dl class="g-info">
@@ -337,7 +366,7 @@
 <div><dt>결제 수단</dt><dd>1회 결제는 카드나 계좌이체로, 정기결제는 카드로만 해요.<br class="br-s">카드 결제는 KG이니시스 심사가 끝나면 열려요.<br class="br-s">지금은 계좌이체(1회 결제)로 결제해요.</dd></div>
 <div><dt>할부</dt><dd>정기결제는 할부가 안 돼요.<br class="br-s">1년 이용권은 5만 원 이상이면 할부가 되고, BC카드는 3개월, 그 밖의 카드는 6개월까지예요.</dd></div>
 <div><dt>받는 방법</dt><dd>결제가 확인되면 먼치킨 계정에 이용권이 바로 들어가요.<br class="br-s">계좌이체는 입금을 확인하면 들어가요(최대 24시간).<br class="br-s">먼치킨 프로그램은 이 페이지에서 무료로 받고, 같은 계정으로 로그인해서 써요.<br class="br-s">추억앨범은 신청한 주소로 바로 만들어져요.</dd></div>
-<div><dt>함께 드리는 것</dt><dd>먼치킨 봇이 든 이용권에는 먼치킨 송출과 SoundDeck을 무료로 함께 드려요.<br class="br-s">이용권 값에는 들어 있지 않아요.</dd></div>
+<div><dt>함께 드리는 것</dt><dd>PLUS와 PRO에는 SoundDeck을 무료로 함께 드려요.<br class="br-s">이용권 값에는 들어 있지 않아요.</dd></div>
 <div><dt>환불</dt><dd>1회 결제 이용권은 이용 기간이 시작된 날부터 3일 안에는 모두 돌려 드려요.<br class="br-s">3일이 지나면 남은 날만큼 돌려 드려요(1년 이용권은 할인 전 값으로 셈).<br class="br-s">정기결제는 결제일부터 7일 안이고 결제한 뒤 한 번도 쓰지 않았다면 그 회차를 모두 돌려 드려요.<br class="br-s">그 밖에는 그 회차는 돌려 드리지 않고, 다음 결제부터 끌 수 있어요.<br class="br-s">자세한 내용은 <a href="/terms.html">이용약관 4번·14번</a>에 있어요.</dd></div>
 </dl>
 </details>
@@ -348,9 +377,11 @@
 <section class="rn-sec rn-faq" id="faq" aria-labelledby="faq-t"><div class="rn-wrap rn-faq-in">
 <div class="rn-faq-head"><h2 id="faq-t">자주 묻는 질문</h2><img class="rn-cat rn-cat-faq" src="art/cat-c.webp" width="420" height="419" alt="" aria-hidden="true" loading="lazy"></div>
 <div class="rn-folds">
-<details><summary>지금 무료로 쓸 수 있나요?</summary><p>먼치킨은 2026년 12월 31일까지 무료예요.<br class="br-s">먼치킨만 쓰는 분은 신청하지 않아도 돼요.<br class="br-s">2027년 1월 1일부터 유료예요.<br class="br-s">이용권은 지금 <a href="#pay">이용권 칸</a>에서 신청할 수 있고, 그 전에 결제한 이용권은 1월 1일부터 자동으로 쓰여요.<br class="br-s">계좌이체는 지금 되고, 카드 결제는 KG이니시스 심사가 끝나면 열려요.</p></details>
-<details><summary>휴대폰으로 방송해도 되나요?</summary><p>네. Windows PC에 먼치킨을 켜 두면 휴대폰 방송에서도 인사, 게임, 통장이 움직여요.<br class="br-s">효과음과 <abbr title="글을 소리로 읽어 주는 기능">TTS</abbr>는 PC에서 나와요.<br class="br-s">먼치킨은 DJ의 PC에서 움직이니, 방송할 때 PC와 먼치킨을 함께 켜 두세요.<br class="br-s">PC를 켜기 어려우면 <a href="bot/">먼치킨 모바일</a>로 휴대폰에서 봇을 켤 수 있어요.</p></details>
-<details><summary>추억앨범은 지금 신청할 수 있나요?</summary><p>네. <a href="album/">먼치킨.com/album</a>에서 누구나 신청할 수 있어요.<br class="br-s">결제가 확인되면 앨범이 바로 만들어지고, 이용 기간은 1월 1일부터 시작해요.<br class="br-s"><a href="https://xn--hu5bi2af5y.com/" target="_blank" rel="noopener">한이준 추억앨범<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a>에서 어떤 모습인지 먼저 만나 보세요.</p></details>
+<details><summary>이용권 없이도 방송할 수 있나요?</summary><p>BOT·LIVE 기본은 2027년 1월 1일 이후에도 무료예요.<br class="br-s">PC 송출과 라이브콜, 입장 인사와 후원 감사, 명령어 10개까지, 기본 게임과 이번 방송 요약을 쓸 수 있어요.</p></details>
+<details><summary>어떤 이용권을 고르면 되나요?</summary><p>녹화·재방송, 지난 방송 통계, 자동화 조합과 무제한 명령어가 필요하면 PLUS를 골라요.<br class="br-s">PLUS에 추억앨범과 휴대폰으로 봇 켜기까지 더하려면 PRO를 골라요.<br class="br-s">앨범만 필요하면 PLUS 추억앨범을 골라요.<br class="br-s">아직 준비 중인 기능은 <a href="#pay">이용권 칸</a>에 ‘곧 나와요’로 표시했어요.</p></details>
+<details><summary>유료 이용권은 언제부터 시작하나요?</summary><p>유료 기능은 2026년 12월 31일까지 무료로 쓸 수 있어요.<br class="br-s">2027년 1월 1일부터는 추가 기능에만 이용권이 필요해요.<br class="br-s">이용권은 지금 <a href="#pay">이용권 칸</a>에서 신청할 수 있고, 그 전에 결제한 이용권은 1월 1일부터 자동으로 쓰여요.<br class="br-s">계좌이체는 지금 되고, 카드 결제는 KG이니시스 심사가 끝나면 열려요.</p></details>
+<details><summary>휴대폰으로 방송해도 되나요?</summary><p>네.<br class="br-s">Windows PC에 먼치킨을 켜 두면 휴대폰 방송에서도 인사, 게임, 통장이 움직여요.<br class="br-s">효과음과 <abbr title="글을 소리로 읽어 주는 기능">TTS</abbr>는 PC에서 나와요.<br class="br-s">먼치킨은 DJ의 PC에서 움직이니, 방송할 때 PC와 먼치킨을 함께 켜 두세요.<br class="br-s">PC를 켜기 어려우면 PRO에 포함된 <a href="bot/">먼치킨 모바일</a>로 휴대폰에서 봇을 켤 수 있어요.</p></details>
+<details><summary>추억앨범은 지금 신청할 수 있나요?</summary><p>네.<br class="br-s"><a href="album/">먼치킨.com/album</a>에서 누구나 신청할 수 있어요.<br class="br-s">2026년 12월 31일까지는 무료로 만들 수 있어요.<br class="br-s">2027년 1월 1일부터는 PLUS 추억앨범이나 PRO로 새 글을 올릴 수 있어요.<br class="br-s"><a href="https://xn--hu5bi2af5y.com/" target="_blank" rel="noopener">한이준 추억앨범<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a>에서 어떤 모습인지 먼저 만나 보세요.</p></details>
 <details><summary>새 버전은 어떻게 받나요?</summary><p>먼치킨을 켜면 새 버전으로 저절로 업데이트돼요.<br class="br-s">공지와 자세한 업데이트 소식은 <a href="https://discord.gg/XjfyZDfBtW" target="_blank" rel="noopener">먼치킨 디스코드<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a>에서 만나요.</p></details>
 <details><summary>처음에 무엇부터 하면 되나요?</summary><ol class="rn-steps"><li><b>받고, 로그인하기</b><span>먼치킨을 설치하고 먼치킨 계정으로 로그인해요.<br class="br-s">먼치킨 BOT과 먼치킨 LIVE가 같이 깔려요.</span></li><li><b>스푼 연결하기</b><span>BOT은 스푼 화면에서 연결을 허용해요.<br class="br-s">LIVE는 스푼 웹 화면에서 로그인해요.</span></li><li><b>방송에서 먼치킨을 꼭 매니저로 지정하기</b><span>청취자 목록 › 먼치킨 › 매니저 지정.<br class="br-s">매니저여야 인사·감사가 제대로 나가요.</span></li></ol><p class="rn-mini">PC로 방송하면 먼치킨 BOT 왼쪽 [송출]에서 먼치킨 LIVE를 켜요.<br class="br-s">휴대폰으로 쓰려면 먼치킨.com/bot 에서 먼치킨 모바일을 열어요.</p></details>
 <details id="install-help"><summary><span id="ih-title" tabindex="-1">받을 때 경고가 나와도 놀라지 마세요</span></summary>

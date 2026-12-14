@@ -23,7 +23,7 @@ const BOT_COMMON = [
   {sel: '.desk-nav-item', text: '전체 메뉴', title: '전체 메뉴', body: '모든 화면을 묶음별로 한눈에 봐요. 맨 위 찾기 칸에 "룰렛"처럼 적어도 돼요. 키보드 Ctrl+K 로도 열려요.'},
   {sel: '.desk-nav-item', text: '추억앨범', title: '추억앨범', body: '내 방송의 박제판·추억을 모아 두는 나만의 사이트예요. 여기서 신청하고, 최초 박제판이 저절로 올라가는지 봐요.'},
   // 유용한 도구(2026-11-28, 봇 프로그램만): 추억앨범 바로 아래 칸
-  {sel: '.desk-nav-item', text: '유용한 도구', title: '유용한 도구', body: '먼치킨 LIVE와 SoundDeck(효과음판)을 받는 곳이에요. 먼치킨 이용권에 함께 드리는 무료 덤이에요.'},
+  {sel: '.desk-nav-item', text: '유용한 도구', title: '유용한 도구', body: '먼치킨 LIVE와 SoundDeck(효과음판)을 받는 곳이에요. 먼치킨 LIVE의 PC 송출과 라이브콜은 무료예요.'},
   {sel: '.ch-rail', title: '봇 연결', body: '봇이 방송에 안 들어오거나 "스푼 다시 연결"이 필요할 때 눌러요. 고칠 일이 있으면 빨간 점이 떠요. 한 번 누르면 하는 방법까지 안내해요.'},
   {sel: '.desk-help-btn', title: '도움', body: '처음 준비 순서를 보는 [사용 안내]와, 기능 쓰는 법을 묻는 [물어보기]가 여기 있어요.'},
   {sel: '#wg-seat', title: '방송 중 표시', body: '방송 중이면 빨간 ON AIR 등과 방송 시간이 보여요. 마우스를 올리면 입장 알림·매니저·봇 채팅 상태가 나와요. 옆의 노란 점은 손볼 일이 있다는 뜻이에요.'},
@@ -41,10 +41,10 @@ const BOT_COMMON = [
   {sel: 'body:not([data-program=bot]) #more-toggle', title: '더 보기 ⋯', body: '어두운 화면 · 화면 크게 보기 · 백업 · 문제 보고 파일 만들기가 여기 있어요.'},
 ];
 const BOT_PAGES = {
-  // 유용한 도구(2026-11-28 — toolbox-ui.js): 카드 두 장 · 무료 덤 줄
+  // 유용한 도구(2026-11-28 — toolbox-ui.js): 카드 두 장 · 이용권 안내
   toolbox: [
     {sel: '.tbx-cards', title: '받을 수 있는 도구', body: '먼치킨 LIVE는 PC에서 바로 스푼 방송을 켜요. SoundDeck 은 단축키 한 번으로 효과음과 배경 음악을 틀어요. [받기]를 누르면 브라우저에서 먼치킨.com 이 열려요.'},
-    {sel: '.tbx-bonus', title: '무료 덤', body: '유용한 도구는 먼치킨 이용요금과 별개로 드리는 무료 덤(1+1)이에요. [자세히 보기]를 누르면 먼치킨.com/tools 이용 안내가 열려요.'},
+    {sel: '.tbx-bonus', title: '무료 기본 기능', body: '먼치킨 LIVE의 PC 송출과 라이브콜은 무료예요. [자세히 보기]를 누르면 먼치킨.com/tools 이용 안내가 열려요.'},
     ...BOT_COMMON.slice(0, 5),
   ],
   home: [

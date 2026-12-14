@@ -944,6 +944,7 @@ body.rn .sheet-head{--focus:#16171a}body.rn .sheet-head h2,body.rn .sheet-head b
 .rn-get-note{flex-basis:100%;margin-top:2px}
 
 /* 첫 페이지의 이용권 비교. 추억앨범의 두 상품 표는 공용 모양을 유지해요. */
+.rn-home #get{scroll-margin-top:calc(var(--header-height) + 80px)}
 .rn-home #pay{padding:56px 0 52px;scroll-margin-top:calc(var(--header-height) - 76px)}
 .rn-home #pay .h-head{display:flex;align-items:center;gap:28px}
 .rn-home #pay .h-head .h-one{margin:0;font-size:16px;line-height:1.55}
@@ -951,11 +952,13 @@ body.rn .sheet-head{--focus:#16171a}body.rn .sheet-head h2,body.rn .sheet-head b
 .rn-home #pay .h-goods{display:block;padding-top:26px}
 .rn-home #pay .pt-difference{background:var(--rail);padding:15px 20px;border-radius:12px;font-size:18px;font-weight:580;letter-spacing:-.025em}
 .rn-home #pay .pt-difference strong{color:var(--sig);font-weight:800}
-.rn-home #pay .pt-grid{padding-top:4px}
-.rn-home #pay .pt-card{border-radius:16px;padding:27px 26px 25px;gap:0}
+.rn-home #pay .pt-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-top:4px}
+.rn-home #pay .pt-card{border-radius:16px;padding:24px 20px 21px;gap:0;order:0}
 .rn-home #pay .pt-card h3{display:block;font-size:clamp(20px,1.74vw,25px);line-height:1.35;letter-spacing:-.03em}
-.rn-home #pay .plan-name{font-weight:800;font-size:18px;color:var(--sig);margin:7px 0 14px}
-.rn-home #pay .pt-card .hint{font-size:16px;line-height:1.6;color:var(--mid);margin:0 0 22px;letter-spacing:-.03em}
+.rn-home #pay .pt-use{font-weight:700;font-size:16px;color:var(--sig);margin:7px 0 14px}
+.rn-home #pay .pt-card .hint{display:grid;gap:6px;list-style:disc;padding-left:16px;font-size:15px;line-height:1.5;color:var(--mid);margin:0 0 22px;letter-spacing:-.03em;word-break:keep-all}
+.rn-home #pay .pt-card li::marker{color:var(--dim);font-size:.8em}
+.rn-home #pay .pt-soon{display:inline-block;white-space:nowrap;background:var(--rail);color:var(--mid);padding:1px 6px;border-radius:5px;font-size:13px;font-weight:650;vertical-align:1px}
 .rn-home #pay .pt-price{margin:auto 0 0}
 .rn-home #pay .pt-price b{font-size:35px}
 .rn-home #pay .pt-sub{margin:5px 0 20px;font-size:15px}
@@ -968,6 +971,7 @@ body.rn .sheet-head{--focus:#16171a}body.rn .sheet-head h2,body.rn .sheet-head b
 .rn-home #pay .pt-top .seg.ways button.on{background:var(--text);color:#fff}
 .rn-home #pay .pt>.once-note{margin:0;color:var(--dim);line-height:1.55;font-size:15px}
 @media(max-width:1100px){
+  .rn-home #pay .pt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .rn-home #pay .pt-card{padding:20px 17px}
   .rn-home #pay .pt-card .hint{font-size:14px}
 }
@@ -985,7 +989,7 @@ body.rn .sheet-head{--focus:#16171a}body.rn .sheet-head h2,body.rn .sheet-head b
   .rn-home #pay .pt,.rn-home #pay .pt-grid{gap:14px;padding:0}
   .rn-home #pay .pt-card{padding:20px;display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:center}
   .rn-home #pay .pt-card h3{font-size:21px;grid-column:1/-1}
-  .rn-home #pay .plan-name{grid-column:1/-1;margin:4px 0 9px;font-size:16px}
+  .rn-home #pay .pt-use{grid-column:1/-1;margin:4px 0 9px;font-size:16px}
   .rn-home #pay .pt-card .hint{grid-column:1/-1;margin-bottom:16px;font-size:15px}
   .rn-home #pay .pt-price{margin:0}
   .rn-home #pay .pt-price b{font-size:27px}
@@ -993,6 +997,9 @@ body.rn .sheet-head{--focus:#16171a}body.rn .sheet-head h2,body.rn .sheet-head b
   .rn-home #pay .pt-sub{margin:3px 0 0}
   .rn-home #pay .pt-card .btn{grid-row:4/6;grid-column:2;width:auto;min-width:106px;font-size:15px;min-height:46px;padding:0 14px;align-self:center}
   .rn-home #pay .pt-top .seg.ways button{gap:4px;letter-spacing:-.04em}
+}
+@media(max-width:680px){
+  .rn-home #pay .pt-grid{grid-template-columns:1fr}
 }
 @media(max-width:390px){
   .rn-home #pay .pt-top .seg.ways{gap:5px}

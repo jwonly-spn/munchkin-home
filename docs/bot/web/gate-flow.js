@@ -9,7 +9,7 @@ const REASONS = new Set(['login', 'spoon', 'logout', 'manager', 'pass']);
 
 // 유료화 시각(2027-01-01 0시 한국 — 서버·PC munchkin-pass.cjs·album.js 와 같은 값) · 그 전 띠 글(사용자 글 그대로)
 export const PAID_FROM = Date.parse('2027-01-01T00:00:00+09:00');
-export const PAID_BANNER = '유료화는 1월 1일부터이며, 이전에 결제한 내역은 자동으로 1월 1일부터 사용됩니다.';
+export const PAID_BANNER = '먼치킨 모바일은 2027년 1월 1일부터 PRO로 써요. 미리 결제한 이용권은 그날부터 시작해요.';
 
 // 스푼 연결 단계 글 = 봇 시작 화면(app/public/bot-shell.js LINK_HERO_*) 그대로 — 시험이 같은지 본다
 export const LINK_HERO_TITLE = '스푼 연결만 하면 끝나요';
@@ -174,9 +174,9 @@ function dayText(until, now) {
   return `${u.year !== n.year ? u.year + '년 ' : ''}${u.month}월 ${u.day}일`;
 }
 // 휴대폰 먼치킨 = 먼치킨 PRO(월 5,000원 — 먼치킨 + 추억앨범 + 휴대폰 먼치킨) · 엠베서더 · 운영자만(12/8 사용자 결정 · 12월도 같음).
-//  PLUS = 먼치킨만 또는 추억앨범만(월 3,000원). 먼치킨.com 결제의 요금 코드는 그대로 — PRO = bundle(먼치킨 + 추억앨범)
+//  PLUS 또는 PLUS 추억앨범(월 3,000원). 먼치킨.com 결제의 요금 코드는 그대로 — PRO = bundle(먼치킨 + 추억앨범)
 export const PASS_TITLE = '먼치킨 PRO 이용권이 필요해요';
-export const PASS_NEED_TEXT = 'PRO는 월 5,000원이에요. PC 봇과 추억앨범, 먼치킨 모바일이 포함돼요.';
+export const PASS_NEED_TEXT = 'PRO는 월 5,000원이에요. PLUS의 모든 기능과 추억앨범, 먼치킨 모바일이 포함돼요.';
 export const PASS_PRO_LABEL = 'PRO 보기';
 // 공개 전(API.md v0.7 pass.closed — 운영자만 열림): 서버 403 closed 글과 같은 말
 export const CLOSED_TITLE = '먼치킨 모바일은 아직 준비 중이에요';

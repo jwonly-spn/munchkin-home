@@ -12,12 +12,12 @@ export const STUDIO_GET_URL='https://xn--s22bu18a0ub.com/tools/#studio';
 //  SoundDeck 은 판 번호 없는 주소(2026-11-28 밤 — 사이트가 늘 새 판을 이 이름으로 둔다 · SoundDeck 이 스스로 업데이트하므로 화면에 판 번호 글을 쓰지 않는다).
 export const SOUNDDECK_URL='https://xn--s22bu18a0ub.com/tools/SoundDeck.zip';
 
-// 무료 덤 줄은 먼치킨.com/tools "유용한 도구 이용 안내"와 같은 말(약관 3·4·10번)
+// 이용권 안내는 먼치킨.com/tools "유용한 도구 이용 안내"와 같은 말(약관 3·4·10번)
 export const TOOLBOX_TEXT=Object.freeze({
  title:'유용한 도구',
  lead:'방송할 때 필요한 도구, 먼치킨이 함께 드려요.',
- bonus:'유용한 도구는 먼치킨 이용요금과 별개로 드리는 무료 덤(1+1)이에요.',
- dates:'2026년 12월 31일까지는 누구나 무료로 써요. 2027년 1월 1일부터는 먼치킨 이용권이 있는 분께 드려요.',
+ bonus:'먼치킨 LIVE의 PC 송출과 라이브콜은 무료예요.',
+ dates:'녹화·재방송과 SoundDeck은 2026년 12월 31일까지 무료로 쓰고, 2027년 1월 1일부터는 PLUS나 PRO로 써요.',
  inside:'이 먼치킨 안에 들어 있어요. 위쪽 [송출(PC 방송)]을 누르면 바로 열려요.',
  opened:'브라우저에서 먼치킨.com 을 열었어요.',
  failed:'브라우저를 열지 못했어요. 잠시 뒤 다시 눌러 주세요.'
