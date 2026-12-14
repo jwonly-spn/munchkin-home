@@ -176,7 +176,7 @@ function dayText(until, now) {
 // 휴대폰 먼치킨 = 먼치킨 PRO(월 5,000원 — 먼치킨 + 추억앨범 + 휴대폰 먼치킨) · 엠베서더 · 운영자만(12/8 사용자 결정 · 12월도 같음).
 //  PLUS = 먼치킨만 또는 추억앨범만(월 3,000원). 먼치킨.com 결제의 요금 코드는 그대로 — PRO = bundle(먼치킨 + 추억앨범)
 export const PASS_TITLE = '먼치킨 PRO 이용권이 필요해요';
-export const PASS_NEED_TEXT = '먼치킨 모바일은 먼치킨 PRO 이용권으로 쓸 수 있어요. PRO 는 먼치킨·추억앨범·먼치킨 모바일을 함께 쓰는 월 5,000원 이용권이에요.';
+export const PASS_NEED_TEXT = 'PRO는 월 5,000원이에요. PC 봇과 추억앨범, 먼치킨 모바일이 포함돼요.';
 export const PASS_PRO_LABEL = 'PRO 보기';
 // 공개 전(API.md v0.7 pass.closed — 운영자만 열림): 서버 403 closed 글과 같은 말
 export const CLOSED_TITLE = '먼치킨 모바일은 아직 준비 중이에요';
@@ -209,7 +209,7 @@ export function passLine(pass, now = Date.now()) {
   if (freeNow(p, now)) return FREE_LINE;
   // 끝난 이용권이면 VM 이 ok=false 와 함께 끝난 때를 준다(API.md 1절) · 1/1 0시가 지난 누구나 무료 답도 막힌 글
   if (p.ok !== true || freeAnswer(p)) {
-    if (p.plan === 'plus') return '지금 이용권은 먼치킨 PLUS예요.';
+    if (p.plan === 'plus') return '지금은 PLUS를 사용하고 있어요.';
     return Number.isFinite(until) && until > 0 && until <= now ? `PRO 이용권이 ${dayText(until, now)}에 끝났어요.` : '아직 PRO 이용권이 없어요.';
   }
   if (p.kind === 'ambassador') return '엠베서더라 무료예요.';

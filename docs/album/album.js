@@ -2486,10 +2486,9 @@ async function start() {
   ssoRemember();
 }
 // ---------- 먼치킨.com 첫 페이지 ----------
-// 첫 페이지 가격표(2026-11-23 시안 — 사용자 "이거 저기 있는게 좋은거야?" 뒤 제안): 맨 위 [1개월 | 1년] → 카드 셋(추억앨범만 · 먼치킨만 ★추천 · 먼치킨 + 추억앨범)
-//  → 위 띠. 값·할인은 신청 화면과 같은 planModel(두 벌 만들지 않기). [신청하기]: 로그인 전이면 로그인, 먼치킨만이면 이 자리 아래 결제 칸(payActions),
-//  추억앨범이 들어가면 album/#go=apply&plan=…&months=… 로.
-const PT_PLANS = [['album', '먼치킨 PLUS', '추억앨범', '나만의 추억앨범 사이트'], ['munchkin', '먼치킨 PLUS', '먼치킨 봇', 'PC 채팅 봇 · 송출은 무료 덤'], ['bundle', '먼치킨 PRO', '', '봇 + 추억앨범 + 휴대폰 먼치킨 · 송출은 무료 덤']];
+// 첫 페이지의 설명과 단추 이름은 초기 HTML을 그대로 쓰고 가격·신청 가능 여부만 서버 답으로 갱신해요.
+const PT_CARDS = [...document.querySelectorAll('#mk-pay .pt-card[data-plan]')].map((card) => card.cloneNode(true));
+const PT_DIFFERENCE = $('#mk-pay .pt-difference');
 function ptApply(k) {
   S.draft.plan = k; saveDraft();
   // 로그인 전이면 고른 것을 기억해 두고 로그인 뒤 continueNext 가 여기로 다시 부른다(2026-11-28 흐름 점검)
@@ -2506,20 +2505,20 @@ function priceTable(src) {
   const year = d.months === 12, way = wayOf(d);
   const at = (k, months) => planModel(src, { plan: k, months }, { albumOk });
   const okOf = (m, k) => Boolean(m.plans.find(([kk]) => kk === k)?.[2]);
-  // 1년 단추의 작은 표시: 종류마다 1년 할인 가운데 가장 큰 것(내림 — planModel 그대로)
-  const best = Math.max(0, ...PT_PLANS.map(([k]) => { const m = at(k, 12); return okOf(m, k) ? m.yearSale : 0; }));
-  // 결제 방법 세 갈래(2026-12-11 KG 카드 심사 — [1개월 이용권 · 1회 결제] [1개월 정기결제 · 매월 자동결제] [1년 이용권 · 1회 결제])
-  const toggle = waySeg(d, '#mk-pay', best > 0 ? [' ', h('span', { class: 'chip sale', text: `최대 ${best}% 할인` })] : null);
-  const cardOf = ([k, name, tag, desc]) => {
+  const toggle = waySeg(d, '#mk-pay');
+  const cardOf = (template) => {
+    const card = template.cloneNode(true), k = card.dataset.plan;
     const m = at(k, d.months), y = at(k, 12), ok = okOf(m, k);
-    const off = year ? m.yearSale : k === 'bundle' ? m.bundleSale : 0;
-    return h('article', { class: 'card pt-card' + (k === 'munchkin' ? ' pt-best' : '') + (S.ptPick === k ? ' on' : '') },
-      k === 'munchkin' ? h('p', { class: 'pt-badge', text: '★ 추천' }) : null,
-      h('h3', null, name, tag ? [' ', h('span', { class: 'chip', text: tag })] : null),
-      h('p', { class: 'hint', text: desc }),
-      h('p', { class: 'pt-price' }, h('b', { text: ok ? won(m.amount) : '—' }), h('span', { text: year ? ' / 1년' : ' / 월' })),
-      h('p', { class: 'pt-sub' }, ok ? (year ? `한 달 ${won(Math.round(m.amount / 12))}꼴` : way === 'sub' ? '매월 자동결제' : `1년 결제 시 ${won(y.amount)}`) : '준비 중이에요', off > 0 && ok ? [' ', h('span', { class: 'chip sale', text: `${off}% 할인` })] : null),
-      h('button', { class: 'btn block ' + (k === 'munchkin' ? 'main' : 'line'), type: 'button', text: ok ? '신청하기' : '준비 중', disabled: !ok, 'aria-label': `${name}${tag ? ' ' + tag : ''} ${WAY_NAME[way]} 신청하기`, onclick: () => ptApply(k) }));
+    card.classList.toggle('on', S.ptPick === k);
+    $('.pt-price b', card).textContent = ok ? won(m.amount) : '—';
+    $('.pt-price span', card).textContent = year ? ' / 1년' : ' / 월';
+    const sub = $('.pt-sub', card);
+    sub.textContent = !ok ? '준비 중이에요' : year ? `한 달 ${won(Math.round(m.amount / 12))}꼴` : way === 'sub' ? '매월 자동결제' : `1년 결제 시 ${won(y.amount)}`;
+    const link = $('a.btn', card);
+    const label = ok ? link.textContent : '준비 중';
+    link.replaceWith(h('button', { class: link.className, type: 'button', text: label, disabled: !ok,
+      'aria-label': `${$('.plan-name', card).textContent} ${WAY_NAME[way]} ${label}`, onclick: () => ptApply(k) }));
+    return card;
   };
   const out = [];
   if (S.payDone) out.push(payResult());
@@ -2532,7 +2531,21 @@ function priceTable(src) {
     if (bankWait.length) out.push(h('div', { class: 'stack pt-wait' }, h('h3', { text: '확인을 기다리는 신청' }), bankWait.map((o) => orderCard(o, S.info))));
     if (cardWait) out.push(h('p', { class: 'notice' }, h('span', { text: `카드 결제를 기다리는 신청이 ${cardWait}개 있어요.` }), linkBtn('신청 화면에서 보기', () => go('apply'))));
   }
-  out.push(h('div', { class: 'pt-top' }, toggle), wayNote(way), h('div', { class: 'pt-grid' }, PT_PLANS.map(cardOf)));
+  const prices = src.prices || {};
+  if (PT_DIFFERENCE && prices.album > 0 && prices.album === prices.munchkin && prices.bundle > prices.album) {
+    $('strong', PT_DIFFERENCE).textContent = '월 ' + won(prices.bundle - prices.album);
+    out.push(PT_DIFFERENCE);
+  }
+  out.push(h('div', { class: 'pt-grid' }, PT_CARDS.map(cardOf)),
+    h('div', { class: 'pt-top' }, h('span', { text: '이용 기간과 결제 방법' }), toggle));
+  const cardOpen = src.card?.show && src.card.mode === 'live';
+  const login = S.session ? '' : '로그인 후 ';
+  const how = cardOpen ? '카드나 계좌이체' : '계좌이체';
+  if (way === 'once') {
+    out.push(h('p', { class: 'once-note' }, brLines(`한 번 결제하면 30일 동안 써요. 지금은 ${login}${how}로 신청할 수 있어요.`)));
+  } else {
+    out.push(wayNote(way));
+  }
   // 먼치킨만 [신청하기]를 누른 뒤(로그인함): 이 자리에서 결제 — 1회 결제는 신청 화면과 같은 payActions(카드/계좌이체), "1개월 정기결제"는 subActions(카드만)
   if (S.session && S.ptPick === 'munchkin' && S.draft.plan === 'munchkin') {
     const m = at('munchkin', d.months);
@@ -2544,10 +2557,11 @@ function priceTable(src) {
       sub ? subActions(args) : payActions(args)));
     setTimeout(refreshOrderBtn, 0);
   }
-  const c = src.card;
-  out.push(paidBanner(), S.session ? renewSoonBand(S.info) : null,
-    !S.session ? h('p', { class: 'hint', text: '신청과 결제(카드·계좌이체)는 먼치킨 계정으로 로그인한 뒤에 해요.' }) : null,
-    !S.session && c?.show && c.mode !== 'live' ? h('p', { class: 'hint', text: CARD_CLOSED }) : null);
+  if (S.session) out.push(renewSoonBand(S.info));
+  if (way !== 'once' && !S.session) {
+    out.push(h('p', { class: 'hint', text: '신청과 결제(카드·계좌이체)는 먼치킨 계정으로 로그인한 뒤에 해요.' }));
+    if (src.card?.show && !cardOpen) out.push(h('p', { class: 'hint' }, brLines(CARD_CLOSED)));
+  }
   return out;
 }
 // 머리줄: 로그인 전 [로그인] [회원가입] · 로그인하면 [내 정보](album/ 내 정보)
@@ -2559,7 +2573,11 @@ function homeAuth() {
 }
 function paintHome() {
   $('#mk-auth')?.replaceChildren(...[homeAuth()].flat());
-  $('#mk-free')?.replaceChildren(...[freeStrip()].filter(Boolean));
+  // #pay로 들어왔을 때 뒤늦게 생긴 무료 앨범 띠만큼 이용권이 밀리지 않게 해요.
+  const strip = $('#mk-free'), free = freeStrip();
+  const keepPay = free && !strip.firstElementChild && location.hash === '#pay' && $('#pay').getBoundingClientRect().top >= 0;
+  strip.replaceChildren(...(free ? [free] : []));
+  if (keepPay) $('#pay').scrollIntoView({ block: 'start' });
   // 첫 화면 추억앨범 칸: 설명 글 아래(미리 보기 단추 위)에 12월 무료 단추(옛 베타 단추 자리)
   const albumCopy = $('#album .album-copy');
   if (albumCopy) {
@@ -2575,8 +2593,10 @@ function paintHome() {
   if (!src?.prices && !S.payDone) {
     if (S.session) ensureInfo(); else ensurePub();
     // 가격표의 [신청하기](album/ 로 가는 처음 링크)를 이 페이지에서 로그인 창을 여는 단추로
-    //  카드 순서는 PT_PLANS 와 같아요(추억앨범만 · 먼치킨만 · 먼치킨 + 추억앨범) — 로그인 뒤 그 신청으로 이어지게 ptApply 로(2026-11-28 흐름 점검)
-    if (!S.session) box.querySelectorAll('.pt-card a.btn').forEach((a, i) => a.replaceWith(h('button', { class: a.className, type: 'button', text: a.textContent, 'aria-label': a.getAttribute('aria-label'), onclick: () => (PT_PLANS[i] ? ptApply(PT_PLANS[i][0]) : openSheet('login')) })));
+    if (!S.session) box.querySelectorAll('.pt-card a.btn').forEach((a) => {
+      const plan = a.closest('.pt-card').dataset.plan;
+      a.replaceWith(h('button', { class: a.className, type: 'button', text: a.textContent, 'aria-label': a.getAttribute('aria-label'), onclick: () => ptApply(plan) }));
+    });
     return;
   }
   box.replaceChildren(...priceTable(src).flat(Infinity).filter((x) => x != null && x !== false));

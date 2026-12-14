@@ -86,3 +86,43 @@ body[data-program=bot] .g-h1[tabindex="-1"]:focus-visible { outline: none !impor
 /* PC 기록 옮기기(web-import.js 칸 — 처음 흐름 모양) */
 .g-import { display: flex; flex-direction: column; gap: 14px; }
 .g-h2 { margin: 0; font-size: var(--wg-t-md); font-weight: 750; word-break: keep-all; }
+
+/* PRO 이용권 안내에만 사용 예시를 나란히 보여 줘요. */
+.g-pass .g-h1 { font-size: 23px; }
+.g-pass .g-lead { font-size: 16px; line-height: 1.58; letter-spacing: -.025em; }
+.g-example { margin: 5px 0 2px; background: #f3f3f6; border: 1px solid #e5e5ec; color: #202026; border-radius: 18px; padding: 18px; }
+.g-example figcaption { font-weight: 750; font-size: 18px; display: flex; align-items: center; justify-content: space-between; }
+.g-example figcaption span { font-size: 13px; color: #626372; font-weight: 550; }
+.g-sequence, .g-sequence span { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.g-sequence { margin: 16px 0; font-size: 15px; font-weight: 650; }
+.g-sequence i { font-style: normal; color: #767783; }
+.g-sequence span:last-child { color: #563cba; }
+.g-sequence svg { height: 21px; width: 21px; stroke: currentColor; stroke-width: 1.75; fill: none; stroke-linecap: round; }
+.g-example-chat { padding: 15px 14px 18px; background: var(--wg-paper); border-radius: 13px; }
+.g-example-chat p { text-align: center; margin: 0 0 16px; font-size: 13px; color: #686874; }
+.g-example-chat > div { display: flex; gap: 10px; }
+.g-example-chat img { border-radius: 50%; }
+.g-example-chat strong { font-size: 14px; }
+.g-example-chat small { padding: 3px 5px; background: #e7f5ec; color: #146c3e; border-radius: 5px; font-size: 12px; margin-left: 6px; font-weight: 650; }
+.g-example-reply { font-weight: 550; font-size: 16px; margin-top: 6px; }
+body[data-theme=on] .g-example { background: var(--wg-wall); border-color: var(--wg-wall-2); color: var(--wg-ink); }
+body[data-theme=on] .g-example :is(figcaption span, i, p) { color: var(--wg-ink-2); }
+body[data-theme=on] .g-sequence span:last-child { color: var(--wg-accent-ink); }
+body[data-theme=on] .g-example-chat small { background: var(--wg-ok-soft); color: var(--wg-ok); }
+@media (max-width: 365px) {
+  .g-example { padding: 12px; }
+  .g-sequence { font-size: 13px; }
+  .g-pass .g-lead, .g-example-reply { font-size: 14px; }
+  .g-pass .g-h1 { font-size: 21px; }
+}
+@media (min-width: 880px) {
+  .g-wrap.g-pass { max-width: 920px; padding-top: 40px; }
+  .g-pass .g-steps { margin: 30px 0 58px; gap: 12px; }
+  .g-pass .g-step-name { font-size: 15px; }
+  .g-pass .g-card { display: grid; grid-template-columns: 1fr 1fr; column-gap: 60px; align-items: center; }
+  .g-pass .g-h1 { font-size: 28px; }
+  .g-pass .g-lead { font-size: 17px; margin-bottom: 14px; }
+  .g-pass .g-card > :not(.g-example) { grid-column: 1; }
+  .g-pass .g-example { grid-row: 1 / 5; grid-column: 2; padding: 25px; margin: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; }
+  .g-example-chat { padding: 22px; }
+}

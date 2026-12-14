@@ -102,8 +102,11 @@ ok(albumVer && head.includes(`<script type="module" src="album/album.js?v=${albu
 ok(head.includes('pay.css?v='), 'pay.css 가 있어야 해요(이용권 가격표 모양)');
 
 // 5. 글
-for (const t of ['스푼 방송의', '끝판왕,', '먼치킨 받기', '먼치킨 모바일 열기', '스푼 공식 API', '정식 사업자', '12월 31일까지 무료', '먼치킨 LIVE는 먼치킨 이용권에 함께 드리는 무료 덤이에요.', '다른 봇 기록 이어오기 가능!', '카드 한 번만 등록하면,', '스푼(Spoon)이 만든 프로그램이 아니며']) {
+for (const t of ['스푼 방송,<br>채팅은 먼치킨에게.', 'PC로 방송하고, 휴대폰만으로도 봇을 켜요.', 'PC용 받기', '먼치킨 받기', '먼치킨 모바일 열기', '스푼 공식 API', '정식 사업자', '12월 31일까지 무료', '먼치킨 LIVE는 먼치킨 이용권에 함께 드리는 무료 덤이에요.', '다른 봇 기록 이어오기 가능!', '카드 한 번만 등록하면,', '스푼(Spoon)이 만든 프로그램이 아니며']) {
   ok(html.includes(t), `글 "${t}" 이 있어야 해요`);
+}
+for (const [i, [key, label]] of [['album', '앨범 신청'], ['munchkin', '봇 신청'], ['bundle', 'PRO 신청']].entries()) {
+  ok(cards[i]?.includes(`data-plan="${key}"`) && cards[i].includes(`>${label}</a>`), `이용권과 신청 단추 확인: ${key} · ${label}`);
 }
 for (const [rel, s] of [['index.html', html], ['renew.js', read('renew.js')], ['renew.css', read('renew.css')]]) {
   for (const bad of ['절세', '누구나 절세', '누구나 비용']) ok(!s.includes(bad), `${rel} 에 "${bad}" 가 있으면 안 돼요`);
