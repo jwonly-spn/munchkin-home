@@ -55,7 +55,7 @@ export const LISTENER_COMMANDS = Object.freeze([
 ]);
 // 먼치킨 모바일(휴대폰 웹봇 — 휴대폰 스푼 앱으로 방송하고 봇만 이 화면으로 쓰는 DJ)에 맞춘 글(2026-12-12 지원 님 "어차피 못쓰는데 왜 있지 싶은건 전부 없애"):
 //  PC 폴더 기록 가져오기·송출(먼치킨 LIVE)·이미 쓰는 중인 먼치킨 모바일 안내·왼쪽 메뉴·키보드·소리 상태·문제 신고 파일 이야기는 빼고 휴대폰 화면 말로.
-export const PHONE_RECORDS_TEXT = '스푼을 연결하면 먼치킨이 새 기록을 저절로 만들어 둬요. 먼치킨 BOT에서 쓰던 기록은 ⋯ 메뉴의 ‘PC 기록 옮겨 오기’로 가져올 수 있어요.';
+export const PHONE_RECORDS_TEXT = '같은 먼치킨 회원과 스푼 계정으로 PC 먼치킨을 켜면 기록이 저절로 이어져요.\n기록이 서로 다르면 PC에서 어떤 기록을 쓸지 골라 주세요.\nPC를 켤 수 없을 때는 미리 만들어 둔 이사 파일로 옮길 수 있어요.';
 export const PHONE_WATCH_TIPS = Object.freeze([
   '아래 [홈]에서 후원 감사·지금 방에 있는 사람·바로 시작을 한눈에 봐요. 다른 화면은 아래 [콘텐츠]·[청취자]·[전체]에서 열어요.',
   '아래 [채팅]으로 방송 채팅을 읽고, 봇 이름으로 글을 보낼 수 있어요.',
@@ -90,8 +90,8 @@ export function helpHtml(escape = BASIC, {discord = false, support = false, prog
   const list = (items) => `<ul>${items.map((t) => `<li>${escape(t)}</li>`).join('')}</ul>`;
   const goButton = (r) => (r.page && r.go ? `<button type="button" data-help-page="${escape(r.page)}">${escape(r.go)}</button>` : '');
   const done = (s) => Boolean(progress && typeof progress === 'object' && progress[s.key] === true);
-  const stepText = (s) => (phone && s.key === 'records' ? PHONE_RECORDS_TEXT : s.text);
-  const steps = FIRST_STEPS.map((s, i) => `<li class="help-step"${done(s) ? ' data-done="true"' : ''}><span class="help-n" aria-hidden="true">${done(s) ? '✓' : i + 1}</span><div><b>${escape(s.title)}</b>${done(s) ? ' <span class="help-done">끝냈어요</span>' : ''}<p>${escape(stepText(s))}</p>${done(s) ? '' : goButton(s)}</div></li>`).join('');
+  const stepText = (s) => (phone && s.key === 'records' ? PHONE_RECORDS_TEXT.split('\n').map((line) => escape(line)).join('<br>') : escape(s.text));
+  const steps = FIRST_STEPS.map((s, i) => `<li class="help-step"${done(s) ? ' data-done="true"' : ''}><span class="help-n" aria-hidden="true">${done(s) ? '✓' : i + 1}</span><div><b>${escape(s.title)}</b>${done(s) ? ' <span class="help-done">끝냈어요</span>' : ''}<p>${stepText(s)}</p>${done(s) ? '' : goButton(s)}</div></li>`).join('');
   const checks = TROUBLE_CHECKS.map((s) => `<li><b>${escape(s.title)}</b> ${escape(s.text)} ${goButton(s)}</li>`).join('');
   const commands = LISTENER_COMMANDS.map(([c, d]) => `<li><code>${escape(c)}</code> ${escape(d)}</li>`).join('');
   const ways = phone ? '' : MORE_WAYS.map((w) => `<h4>${escape(w.title)}</h4><p>${escape(w.text)}</p>`).join('');
