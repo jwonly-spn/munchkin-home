@@ -188,8 +188,15 @@ for (const f of ['bank', 'lottery', 'tax', 'chatbot', 'tools', 'moving']) {
   ok(notice.includes('먼치킨 BOT</dt><dd>스푼 공식 Open API') && notice.includes('2026년 10월 7일에 스푼 운영 승인을 받았어요.'), '받기 근처에 BOT의 연결 방식과 운영 승인일이 있어야 해요');
   ok(notice.includes('먼치킨 LIVE</dt>') && notice.includes('비공식 PC 송출') && notice.includes('스푼의 승인을 받지 않았어요.'), '받기 근처에 LIVE의 비공식 안내가 있어야 해요');
   ok(footer.includes('먼치킨 BOT은 스푼 운영 승인을 받았어요.') && footer.includes('스푼의 승인 없이'), '바닥글에 BOT과 LIVE의 승인 여부를 구분해요');
+  const request = '스푼은 언제든 개발사(뉴비랩)에 배포 중단을 요청할 수 있고, 요청이 오면 먼치킨 LIVE 제공이 중단될 수 있어요.';
+  const clause = '스푼은 언제든 개발사인 뉴비랩에 먼치킨 LIVE의 배포 중단을 요청할 수 있어요. 뉴비랩이 이 요청을 받으면 먼치킨 LIVE 제공이 중단될 수 있어요.';
+  for (const [where, source] of [['받기', notice], ['바닥글', footer], ['도구', toolsPage], ['계정 약관', terms], ...liveDocs]) {
+    const copy = source.replace(/<br>/g, ' ').replace(/<[^>]*>/g, '');
+    ok(copy.includes(request) || copy.includes(clause), where + '에 스푼이 개발사에 배포 중단을 요청할 경우의 안내가 있어야 해요');
+    ok(!/스푼의? (정책|조치|요청이나 조치)|계정 (정지|위험)|이용에 유의/.test(copy), where + '에 예전 LIVE 주의 문구가 남아 있어요');
+  }
   for (const [file, doc] of liveDocs) {
-    ok(doc.includes('먼치킨 LIVE') && doc.includes('비공식') && doc.includes('스푼 정책') && doc.includes('스푼의 승인을 받지 않'), file + '에 LIVE의 승인 여부와 정책 변경 안내가 있어야 해요');
+    ok(doc.includes('먼치킨 LIVE') && doc.includes('비공식') && doc.includes('스푼의 승인을 받지 않'), file + '에 LIVE의 승인 여부가 있어야 해요');
     for (const [where, source] of [['받기', notice], ['바닥글', footer], ['도구', toolsPage], ['계정 약관', terms], ['계정 방침', privacy], ...liveDocs]) {
       ok(source.includes('href="/' + file + '"'), where + '에서 ' + file + '로 갈 수 있어야 해요');
     }
