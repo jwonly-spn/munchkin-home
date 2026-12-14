@@ -81,6 +81,21 @@ body.rn .rn-pc-note .pc-note-status:empty{margin:0}
 .rn-hero-copy .rn-cta{margin-top:30px;gap:12px}
 .rn-hero-copy .rn-btn{min-width:183px;font-size:18px}
 .rn-home:not(.rn-past-hero) .rn-top :is(.rn-webbot,.header-get){display:none}
+/* 내려받기 전에 두 프로그램의 승인 범위를 구분해요. */
+.rn-programs{max-width:570px;margin-top:26px;border-top:1px solid var(--line);font-size:15px;line-height:1.6;letter-spacing:-.02em;color:var(--mid)}
+.rn-programs dl,.rn-programs dd{margin:0}
+.rn-programs dl{display:grid;gap:12px;padding:16px 0 12px}
+.rn-programs dl>div{display:grid;grid-template-columns:100px 1fr;gap:10px}
+.rn-programs dt{font-weight:750;color:var(--text)}
+.rn-programs p{margin:0;color:var(--dim);font-size:14px}
+.rn-programs-foot{padding:16px 0;border-block:1px solid var(--line);line-height:1.75}
+.rn-programs a,.site-footer .rn-programs-foot a{color:var(--sig);font-weight:650;text-underline-offset:3px;white-space:nowrap}
+.site-footer .rn-programs-foot a{display:inline;padding:0;margin:0}
+@media(max-width:720px){
+  .rn-programs{margin-top:20px;font-size:14px}
+  .rn-programs dl>div{grid-template-columns:1fr;gap:2px}
+  .rn-programs dt{font-size:15px}
+}
 /* 후원부터 실드 적용까지 한 번에 보여 줘요. */
 .rn-feed{display:flex;flex-direction:column;padding:19px 22px;gap:14px}
 .rn-feed .rn-st{font-size:14px}

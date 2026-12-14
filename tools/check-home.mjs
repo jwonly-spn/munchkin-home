@@ -102,7 +102,7 @@ ok(albumVer && head.includes(`<script type="module" src="album/album.js?v=${albu
 ok(head.includes('pay.css?v='), 'pay.css 가 있어야 해요(이용권 가격표 모양)');
 
 // 5. 글
-for (const t of ['스푼 방송,<br>채팅은 먼치킨에게.', 'PC로 방송하고, 휴대폰만으로도 봇을 켜요.', 'PC용 받기', '먼치킨 받기', '먼치킨 모바일 열기', '스푼 공식 API', '정식 사업자', '12월 31일까지 무료', '먼치킨 LIVE는 먼치킨 이용권에 함께 드리는 무료 덤이에요.', '다른 봇 기록 이어오기 가능!', '카드 한 번만 등록하면,', '스푼(Spoon)이 만든 프로그램이 아니며']) {
+for (const t of ['스푼 방송,<br>채팅은 먼치킨에게.', 'PC로 방송하고, 휴대폰만으로도 봇을 켜요.', 'PC용 받기', '먼치킨 받기', '먼치킨 모바일 열기', 'BOT · 스푼 공식 Open API', '정식 사업자', '12월 31일까지 무료', '먼치킨 LIVE는 먼치킨 이용권에 함께 드리는 무료 덤이에요.', '다른 봇 기록 이어오기 가능!', '카드 한 번만 등록하면,', '스푼(Spoon)이 만든 프로그램이 아니며']) {
   ok(html.includes(t), `글 "${t}" 이 있어야 해요`);
 }
 for (const [i, [key, label]] of [['album', '앨범 신청'], ['munchkin', '봇 신청'], ['bundle', 'PRO 신청']].entries()) {
@@ -181,9 +181,22 @@ for (const f of ['bank', 'lottery', 'tax', 'chatbot', 'tools', 'moving']) {
 {
   const terms = read('terms.html'), privacy = read('privacy.html');
   ok(terms.length > 0 && privacy.length > 0, 'docs/terms.html · docs/privacy.html 을 읽지 못했어요');
+  const toolsPage = read('tools/index.html');
+  const liveDocs = ['live-terms.html', 'live-privacy.html'].map((f) => [f, read(f)]);
+  const notice = markup.match(/<aside class="rn-programs"[\s\S]*?<\/aside>/)?.[0] || '';
+  const footer = markup.match(/<footer[\s\S]*?<\/footer>/)?.[0] || '';
+  ok(notice.includes('먼치킨 BOT</dt><dd>스푼 공식 Open API') && notice.includes('2026년 10월 7일에 스푼 운영 승인을 받았어요.'), '받기 근처에 BOT의 연결 방식과 운영 승인일이 있어야 해요');
+  ok(notice.includes('먼치킨 LIVE</dt>') && notice.includes('비공식 PC 송출') && notice.includes('스푼의 승인을 받지 않았어요.'), '받기 근처에 LIVE의 비공식 안내가 있어야 해요');
+  ok(footer.includes('먼치킨 BOT은 스푼 운영 승인을 받았어요.') && footer.includes('스푼의 승인 없이'), '바닥글에 BOT과 LIVE의 승인 여부를 구분해요');
+  for (const [file, doc] of liveDocs) {
+    ok(doc.includes('먼치킨 LIVE') && doc.includes('비공식') && doc.includes('스푼 정책') && doc.includes('스푼의 승인을 받지 않'), file + '에 LIVE의 승인 여부와 정책 변경 안내가 있어야 해요');
+    for (const [where, source] of [['받기', notice], ['바닥글', footer], ['도구', toolsPage], ['계정 약관', terms], ['계정 방침', privacy], ...liveDocs]) {
+      ok(source.includes('href="/' + file + '"'), where + '에서 ' + file + '로 갈 수 있어야 해요');
+    }
+  }
   // 한 항목(li·td·doc-lead)에 붙은 문장은 줄로 나눠요
-  for (const [f, doc] of [['terms.html', terms], ['privacy.html', privacy]]) {
-    const items = [...doc.matchAll(/<(li|td|p class="doc-lead")[^>]*>([\s\S]*?)<\/(li|td|p)>/g)].map((m) => m[2]);
+  for (const [f, doc] of [['terms.html', terms], ['privacy.html', privacy], ...liveDocs]) {
+    const items = [...doc.matchAll(/<(li|td|p)\b[^>]*>([\s\S]*?)<\/(li|td|p)>/g)].map((m) => m[2]);
     ok(items.length > 10, `${f}: 항목이 10개보다 많아야 해요 — 지금 ${items.length}개`);
     const glued = items.filter((t) => /[가-힣)"][.?!](<\/b>)? [가-힣(<"]/.test(t));
     ok(glued.length === 0, `${f}: 한 항목에 문장이 붙어 있어요(줄을 나눠요): ${glued.map((t) => t.slice(0, 40)).join(' | ')}`);
