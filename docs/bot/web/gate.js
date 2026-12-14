@@ -367,15 +367,33 @@ function managerView() {
 const paidBanner = () => (Date.now() < F.PAID_FROM ? para('g-band', F.PAID_BANNER) : null);
 // 12/31 까지 누구나 무료(PRO 없는 분) — 한 줄 + 작은 [PRO 보기](스푼 연결·준비됨 화면)
 const freeBox = (pass) => (F.freeNow(pass) ? [para('g-band', F.FREE_LINE), button(F.PASS_PRO_LABEL, () => { location.href = F.PRO_APPLY_URL; }, 'g-link small')] : null);
+// 이용권 안내의 입장 인사 예시에는 실제 방송 정보가 들어가지 않아요.
+function passExample() {
+  const figure = h('figure', {class: 'g-example'});
+  figure.innerHTML = `
+    <figcaption>PC를 꺼 둔 날 <span>사용 예시</span></figcaption>
+    <div class="g-sequence">
+      <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10M9 7l6 6m0-6-6 6"/></svg>PC 꺼짐</span>
+      <i aria-hidden="true">→</i>
+      <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="1.5" width="14" height="21" rx="2.5"/><path d="M11 19h2"/></svg>휴대폰으로 봇 켜기</span>
+    </div>
+    <div class="g-example-chat">
+      <p>청취자A님이 입장했어요.</p>
+      <div><img src="/munchkin-64.png" width="32" height="32" alt="">
+        <div><strong>먼치킨</strong><small>매니저</small><div class="g-example-reply">청취자A님, 어서 오세요!</div></div>
+      </div>
+    </div>`;
+  return figure;
+}
 function passView() {
   const me = S.me || {};
   const line = F.passLine(me.pass);
   return [
     title(F.PASS_TITLE),
-    para('g-lead', F.PASS_NEED_TEXT),
-    line ? para('g-small', line) : null,
+    para('g-lead', [line, F.PASS_NEED_TEXT].filter(Boolean).join(' ')),
     paidBanner(),
     note(),
+    passExample(),
     button(F.PASS_PRO_LABEL, () => { location.href = F.PRO_APPLY_URL; }),
     button('다시 확인하기', () => void busy(refresh), 'g-btn line')
   ];
@@ -435,6 +453,7 @@ function paint(moved = false) {
   const who = S.member && web.token() ? h('div', {class: 'g-who'}, h('span', null, (S.member.nickname || '먼치킨 회원') + ' 님'),
     button('로그아웃', () => void busy(async () => { await logout(); decide(); }), 'g-link small')) : null;
   const view = VIEWS[S.step];
+  root.classList.toggle('g-pass', S.step === 'pass');
   // 다시 그리면 제목이 새로 만들어진다 → 제목에 있던 초점은 새 제목으로 옮긴다(일 끝난 뒤 다시 그릴 때 초점이 페이지 맨 위로 날아가지 않게)
   const titleFocused = Boolean(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('g-h1'));
   root.replaceChildren(...[

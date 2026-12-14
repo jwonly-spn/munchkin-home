@@ -73,8 +73,8 @@ const mkPay = block(html, 'mk-pay');
 ok(pay.includes('id="mk-pay"'), '#mk-pay 는 #pay 안에 있어야 해요');
 ok(pay.includes('id="pay-title"'), '#pay-title(이용권 제목)은 #pay 안에 있어야 해요');
 const cards = mkPay.split(/<article\b/).slice(1);
-ok(cards.length === 3 && cards.every((c) => /^[^>]*class="[^"]*\bpt-card\b/.test(c)), `#mk-pay 안에 pt-card 가 3개 있어야 해요 — 지금 ${classCount(mkPay, 'pt-card')}개`);
-ok(cards.length === 3 && cards.every((c) => c.includes('<a class="btn')), '#mk-pay 의 pt-card 마다 <a class="btn …> [신청하기] 가 있어야 해요');
+ok(cards.length === 4 && cards.every((c) => /^[^>]*class="[^"]*\bpt-card\b/.test(c)), `#mk-pay 안에 pt-card 가 4개 있어야 해요 — 지금 ${classCount(mkPay, 'pt-card')}개`);
+ok(cards.length === 4 && cards.every((c) => c.includes('<a class="btn')), '#mk-pay 의 pt-card 마다 <a class="btn …> 받기나 신청 단추가 있어야 해요');
 ok(count(markup, /<details\b[^>]*\bdata-ih\b/g) === 3, `설치 그림 안내 details[data-ih] 가 3개 있어야 해요 — 지금 ${count(markup, /<details\b[^>]*\bdata-ih\b/g)}개`);
 ok(block(html, 'install-help').includes('id="ih-title"'), '#ih-title 은 #install-help 안에 있어야 해요');
 ok(count(markup, /\bdata-pc-note\b/g) >= 2, `data-pc-note 가 2개 이상 있어야 해요 — 지금 ${count(markup, /\bdata-pc-note\b/g)}개`);
@@ -102,8 +102,17 @@ ok(albumVer && head.includes(`<script type="module" src="album/album.js?v=${albu
 ok(head.includes('pay.css?v='), 'pay.css 가 있어야 해요(이용권 가격표 모양)');
 
 // 5. 글
-for (const t of ['스푼 방송의', '끝판왕,', '먼치킨 받기', '먼치킨 모바일 열기', '스푼 공식 API', '정식 사업자', '12월 31일까지 무료', '먼치킨 LIVE는 먼치킨 이용권에 함께 드리는 무료 덤이에요.', '다른 봇 기록 이어오기 가능!', '카드 한 번만 등록하면,', '스푼(Spoon)이 만든 프로그램이 아니며']) {
+for (const t of ['스푼 방송,<br>채팅은 먼치킨에게.', 'PC로 방송하고, 휴대폰만으로도 봇을 켜요.', 'PC용 받기', '먼치킨 받기', '먼치킨 모바일 열기', 'BOT · 스푼 공식 Open API', '정식 사업자', 'BOT·LIVE 기본은 무료예요.', '녹화·재방송은 PLUS와 PRO에서 써요.', '다른 봇 기록 이어오기 가능!', '카드 한 번만 등록하면,', '스푼(Spoon)이 만든 프로그램이 아니며']) {
   ok(html.includes(t), `글 "${t}" 이 있어야 해요`);
+}
+for (const [i, [key, label]] of [['munchkin', 'PLUS 신청'], ['bundle', 'PRO 신청'], ['album', '앨범 신청']].entries()) {
+  ok(cards[i + 1]?.includes(`data-plan="${key}"`) && cards[i + 1].includes(`>${label}</a>`), `이용권과 신청 단추 확인: ${key} · ${label}`);
+}
+ok(cards[0]?.includes('href="#get">먼치킨 받기</a>') && !cards[0].includes('data-plan=') && cards[0].includes('명령어 10개까지'), '맨 앞 무료 칸에는 명령어 한도와 받기 링크가 있어야 해요');
+ok(count(cards[1] || '', /<li>/g) === 6 && ['녹화·재방송', '자동화 조합·명령어 무제한', '지난 방송 통계'].every(t => cards[1].includes(t)), 'PLUS의 여섯 가지 기능을 안내해요');
+for (const feature of ['같은 시간 비교', '다시보기', '묶음 저장', '서버 보관', 'AI 그림']) {
+  const card = cards[feature === 'AI 그림' ? 2 : 1];
+  ok(card?.includes(feature + ' <span class="pt-soon">곧 나와요</span>'), feature + '에 출시 예정 표시가 있어야 해요');
 }
 for (const [rel, s] of [['index.html', html], ['renew.js', read('renew.js')], ['renew.css', read('renew.css')]]) {
   for (const bad of ['절세', '누구나 절세', '누구나 비용']) ok(!s.includes(bad), `${rel} 에 "${bad}" 가 있으면 안 돼요`);
@@ -178,9 +187,29 @@ for (const f of ['bank', 'lottery', 'tax', 'chatbot', 'tools', 'moving']) {
 {
   const terms = read('terms.html'), privacy = read('privacy.html');
   ok(terms.length > 0 && privacy.length > 0, 'docs/terms.html · docs/privacy.html 을 읽지 못했어요');
+  const toolsPage = read('tools/index.html');
+  const liveDocs = ['live-terms.html', 'live-privacy.html'].map((f) => [f, read(f)]);
+  const notice = markup.match(/<aside class="rn-programs"[\s\S]*?<\/aside>/)?.[0] || '';
+  const footer = markup.match(/<footer[\s\S]*?<\/footer>/)?.[0] || '';
+  ok(notice.includes('먼치킨 BOT</dt><dd>스푼 공식 Open API') && notice.includes('2026년 10월 7일에 스푼 운영 승인을 받았어요.'), '받기 근처에 BOT의 연결 방식과 운영 승인일이 있어야 해요');
+  ok(notice.includes('먼치킨 LIVE</dt>') && notice.includes('비공식 PC 송출') && notice.includes('스푼의 승인을 받지 않았어요.'), '받기 근처에 LIVE의 비공식 안내가 있어야 해요');
+  ok(footer.includes('먼치킨 BOT은 스푼 운영 승인을 받았어요.') && footer.includes('스푼의 승인 없이'), '바닥글에 BOT과 LIVE의 승인 여부를 구분해요');
+  const request = '스푼은 언제든 개발사(뉴비랩)에 배포 중단을 요청할 수 있고, 요청이 오면 먼치킨 LIVE 제공이 중단될 수 있어요.';
+  const clause = '스푼은 언제든 개발사인 뉴비랩에 먼치킨 LIVE의 배포 중단을 요청할 수 있어요. 뉴비랩이 이 요청을 받으면 먼치킨 LIVE 제공이 중단될 수 있어요.';
+  for (const [where, source] of [['받기', notice], ['바닥글', footer], ['도구', toolsPage], ['계정 약관', terms], ...liveDocs]) {
+    const copy = source.replace(/<br>/g, ' ').replace(/<[^>]*>/g, '');
+    ok(copy.includes(request) || copy.includes(clause), where + '에 스푼이 개발사에 배포 중단을 요청할 경우의 안내가 있어야 해요');
+    ok(!/스푼의? (정책|조치|요청이나 조치)|계정 (정지|위험)|이용에 유의/.test(copy), where + '에 예전 LIVE 주의 문구가 남아 있어요');
+  }
+  for (const [file, doc] of liveDocs) {
+    ok(doc.includes('먼치킨 LIVE') && doc.includes('비공식') && doc.includes('스푼의 승인을 받지 않'), file + '에 LIVE의 승인 여부가 있어야 해요');
+    for (const [where, source] of [['받기', notice], ['바닥글', footer], ['도구', toolsPage], ['계정 약관', terms], ['계정 방침', privacy], ...liveDocs]) {
+      ok(source.includes('href="/' + file + '"'), where + '에서 ' + file + '로 갈 수 있어야 해요');
+    }
+  }
   // 한 항목(li·td·doc-lead)에 붙은 문장은 줄로 나눠요
-  for (const [f, doc] of [['terms.html', terms], ['privacy.html', privacy]]) {
-    const items = [...doc.matchAll(/<(li|td|p class="doc-lead")[^>]*>([\s\S]*?)<\/(li|td|p)>/g)].map((m) => m[2]);
+  for (const [f, doc] of [['terms.html', terms], ['privacy.html', privacy], ...liveDocs]) {
+    const items = [...doc.matchAll(/<(li|td|p)\b[^>]*>([\s\S]*?)<\/(li|td|p)>/g)].map((m) => m[2]);
     ok(items.length > 10, `${f}: 항목이 10개보다 많아야 해요 — 지금 ${items.length}개`);
     const glued = items.filter((t) => /[가-힣)"][.?!](<\/b>)? [가-힣(<"]/.test(t));
     ok(glued.length === 0, `${f}: 한 항목에 문장이 붙어 있어요(줄을 나눠요): ${glued.map((t) => t.slice(0, 40)).join(' | ')}`);
@@ -199,7 +228,10 @@ for (const f of ['bank', 'lottery', 'tax', 'chatbot', 'tools', 'moving']) {
   ok(/<b>1개월 이용권\(1회 결제\)<\/b>[\s\S]*<b>1개월 정기결제\(매월 자동결제\)<\/b>[\s\S]*<b>1년 이용권/.test(itemOf(terms, 'li', '결제 방법은 세 가지예요.')), '약관 3번: 결제 방법 세 가지(1개월 이용권(1회 결제) · 1개월 정기결제(매월 자동결제) · 1년 이용권) 순서');
   ok(/카드 번호 대신 결제 회사\(포트원\)가 만든 결제용 번호\(빌링키\)를 암호화해서 보관해요/.test(terms) && /먼치킨은 받지 않아요/.test(itemOf(terms, 'li', '빌링키)를 암호화')), '약관 14번: 빌링키 줄(카드 번호 대신 · 암호화 · 카드 번호는 먼치킨이 받지 않음)');
   ok(/사이트와 먼치킨 프로그램 알림/.test(itemOf(terms, 'li', '결제 7일 전')) && !/메일/.test(itemOf(terms, 'li', '결제 7일 전')), '약관 14번: 결제 7일 전 알림은 사이트·먼치킨 프로그램 알림(메일 아님)');
-  ok(terms.includes('유용한 도구(먼치킨 송출·SoundDeck 등 — 먼치킨.com/tools 에 안내)는 먼치킨 이용권에 함께 드리는 무료 덤이에요.'), '약관 3번: 유용한 도구 무료 덤 줄');
+  ok(terms.includes('SoundDeck 값은 이용권 값에 들어 있지 않아요.'), '약관 3번: SoundDeck 무료 제공 안내');
+  for (const [file, source] of [['상품 안내', block(html, 'goods')], ['계정 약관', terms], ['LIVE 약관', read('live-terms.html')]]) {
+    ok(['무료', '명령어 10개까지', '녹화·재방송', '먼치킨 PLUS', '먼치킨 PRO', '먼치킨 PLUS 추억앨범', 'AI 그림', '곧 나와요'].every(t => source.includes(t)), file + '에 무료와 유료 등급, 출시 예정 기능을 안내해요');
+  }
   // 방침: 정기결제 줄 · 보관(끄거나 멈추거나 탈퇴하면 지움) · 포트원 맡김 · 편지함 · 베타테스터
   const subRow = itemOf(privacy, 'tr', '정기결제(매월 자동결제)를 켤 때');
   ok(subRow && ['빌링키', '암호화', '가려진 끝 4자리', '다음 결제일', '회차', '결제가 안 된 횟수'].every((t) => subRow.includes(t)) && subRow.includes('먼치킨 서버가 결제 회사로 넘기기만 하고 저장하지 않아요'),

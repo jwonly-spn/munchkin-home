@@ -59,3 +59,15 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-r
   .doc th { white-space: normal; }
   .doc thead { display: none; }
 }
+
+/* LIVE 전용 문서와 공통 문서에서 이어지는 링크 */
+.live-doc, .doc-lead a[href^="/live-"] { --link: #146c3e; }
+@media (prefers-color-scheme: dark) {
+  .live-doc, .doc-lead a[href^="/live-"] { --link: #8de4b3; }
+}
+.live-doc .top-links a { display: flex; align-items: center; min-height: 44px; }
+.live-doc .doc-lead { max-width: none; }
+.live-doc .doc th { white-space: normal; }
+@media (min-width: 641px) {
+  .live-doc .doc th:first-child { width: 9em; }
+}
