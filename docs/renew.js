@@ -3,6 +3,11 @@
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // 연말 무료 체험은 한국 시각으로 1월 1일 전까지만 안내해요.
+  if (Date.now() < Date.parse('2027-01-01T00:00:00+09:00')) {
+    for (const line of document.querySelectorAll('[data-trial]')) line.hidden = false;
+  }
+
   // 핵심 기능 10가지 탭
   const tablist = document.getElementById('feat-tabs');
   if (tablist) {

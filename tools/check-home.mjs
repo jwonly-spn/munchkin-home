@@ -5,6 +5,7 @@
 //   album.js 가 채우는 자리(#mk-auth · #mk-free · #album .album-copy/.album-note · #pay 안 #mk-pay 가격표),
 //   끝 인라인 스크립트(휴대폰이면 "PC에서 받기" · 받기 누르면 설치 그림 펼치기 · 주소 복사·보내기), 장면 id, 글.
 import fs from 'node:fs';
+import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -114,6 +115,18 @@ for (const feature of ['같은 시간 비교', '채팅·선물 다시보기와 �
   ok(cards[1]?.includes(feature) && !cards[1]?.includes('곧 나와요'), 'PLUS에서 바로 쓸 수 있는 ' + feature + ' 안내');
 }
 ok(cards[2]?.includes('추억앨범') && cards[2]?.includes('먼치킨 모바일'), 'PRO에는 앨범과 모바일이 필요해요');
+const storageNote = '서버에는 통계·묶음 설정·건수만, 채팅 원문은 PC에만 보관해요.';
+ok(cards[1]?.includes(storageNote), 'PLUS 요금표에 서버와 PC 보관 범위를 구분해요');
+const priceHeader = block(html, 'pay').split('id="mk-pay"')[0];
+ok(priceHeader.includes('기본 기능은 계속 무료') && !priceHeader.replace(/<span data-trial hidden>.*?<\/span>/g, '').includes('12월'), '체험 문구는 기본적으로 숨겨요');
+for (const [date, show] of [['2026-12-20', true], ['2026-12-31T23:59:59', true], ['2027-01-01T00:00:00', false], ['2027-01-02', false]]) {
+  const now = Date.parse((date.includes('T') ? date : date+'T12:00:00')+'+09:00');
+  const line = {hidden:true};
+  const document = {querySelectorAll: selector => selector==='[data-trial]' ? [line] : []};
+  const intro = read('renew.js').split('// 핵심 기능 10가지 탭')[0];
+  vm.runInNewContext(intro+'})();', {document, Date:{now:()=>now,parse:Date.parse}, matchMedia:()=>({matches:true})});
+  ok(line.hidden===!show, date+' 한국 시간에 맞춰 체험 안내를 표시해요');
+}
 const freeFeatures = ["PC 송출·라이브콜","제목·공지·배경 변경","직접 박제","기본 입장 인사·후원 감사 각 1개","명령어 10개까지","명령어 옮기기","초성퀴즈·OX·밸런스·룰렛·주사위","키우기 시즌 2·펀딩·순위 알림","통장 전체(포인트·잔액·이자·실드)","오늘 방송 요약과 반응 진단"];
 const plusFeatures = ["캐치마인드·인생게임·러시안 룰렛","추억의 뽑기판 등 나머지 게임","낚시·타자 대결·예약·반복","리액션 뽑기·배경 슬라이드·후원 경매","첫 방문·재방문·단골 인사","후원 감사 세부 조건","자동화(틀·말로 만들기·블록)","명령어 무제한","자동 박제·사운드덱","지난 방송 통계와 진단","같은 시간 비교","채팅·선물 다시보기와 캡처","녹화·재방송","방송 설정 묶음 저장","기록 서버 보관·복원"];
 const checkPlans = (name, basic, extra) => {
