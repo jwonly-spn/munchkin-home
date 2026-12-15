@@ -102,7 +102,7 @@ ok(albumVer && head.includes(`<script type="module" src="album/album.js?v=${albu
 ok(head.includes('pay.css?v='), 'pay.css 가 있어야 해요(이용권 가격표 모양)');
 
 // 5. 글
-for (const t of ['스푼 방송,<br>채팅은 먼치킨에게.', 'PC로 방송하고, 휴대폰만으로도 봇을 켜요.', 'PC용 받기', '먼치킨 받기', '먼치킨 모바일 열기', 'BOT · 스푼 공식 Open API', '정식 사업자', 'BOT·LIVE 기본은 무료예요.', '녹화·재방송은 PLUS와 PRO에서 써요.', '다른 봇 기록 이어오기 가능!', '카드 한 번만 등록하면,', '스푼(Spoon)이 만든 프로그램이 아니며']) {
+for (const t of ['스푼 방송,<br>채팅은 먼치킨에게.', 'PC로 방송하고, 휴대폰만으로도 봇을 켜요.', 'PC용 받기', '먼치킨 받기', '먼치킨 모바일 열기', 'BOT · 스푼 공식 Open API', '정식 사업자', 'BOT·LIVE 기본은 무료예요.', '녹화·재방송은 PLUS와 PRO에서 써요.', '쓰던 명령어와 답장,','직접 복사한 명령어와 답장','설정 파일과 청취자 기록은 옮길 수 없어요.','id="first-live"', '카드 한 번만 등록하면,', '스푼(Spoon)이 만든 프로그램이 아니며']) {
   ok(html.includes(t), `글 "${t}" 이 있어야 해요`);
 }
 for (const [i, [key, label]] of [['munchkin', 'PLUS 신청'], ['bundle', 'PRO 신청'], ['album', '앨범 신청']].entries()) {
@@ -144,7 +144,7 @@ for (const [rel, s] of [['index.html', html], ['renew.js', read('renew.js')], ['
   for (const c of ['!실드', '!룰렛', '!뽑기', '!펀딩', '!메뉴']) ok(bankTab.split(c).length > 2, `통장 시스템 탭에 ${c} 예시가 있어야 해요`);
   ok(html.includes('자동 신청곡 재생과 자동 박제 기능도 있어요.') && html.includes('먼치킨 봇을 완벽히 아는 AI 챗봇이 언제든 문의에 답해 드려요.'), '사용자가 정한 글(LIVE · AI 챗봇)이 있어야 해요');
   for (const t of ['입장 인사', '감사 인사', '단축 명령어', '후원 효과음', '후원 TTS', '애청지수', 'VIP 등급', '금지어 알림', '방송 요약 리포트', '운세·궁합']) ok(block(html, 'basic').includes(`<li>${t}</li>`), `기본 기능에 "${t}" 이 있어야 해요`);
-  for (const t of ['에디봇', 'ZIZI', '에디냥']) ok(block(html, 'move').includes(`<b>${t}</b>`), `다른 봇 이어오기에 "${t}" 이 있어야 해요`);
+  for (const t of ['구니', '에디봇', 'ZIZI', '에디냥']) ok(block(html, 'move').includes(`<b>${t}</b>`), `다른 봇 이어오기에 "${t}" 이 있어야 해요`);
 }
 // 6. 장면 고양이 그림
 for (const f of ['bank', 'lottery', 'tax', 'chatbot', 'tools', 'moving']) {
@@ -198,7 +198,7 @@ for (const f of ['bank', 'lottery', 'tax', 'chatbot', 'tools', 'moving']) {
   const clause = '스푼은 언제든 개발사인 뉴비랩에 먼치킨 LIVE의 배포 중단을 요청할 수 있어요. 뉴비랩이 이 요청을 받으면 먼치킨 LIVE 제공이 중단될 수 있어요.';
   for (const [where, source] of [['받기', notice], ['바닥글', footer], ['도구', toolsPage], ['계정 약관', terms], ...liveDocs]) {
     const copy = source.replace(/<br>/g, ' ').replace(/<[^>]*>/g, '');
-    ok(copy.includes(request) || copy.includes(clause), where + '에 스푼이 개발사에 배포 중단을 요청할 경우의 안내가 있어야 해요');
+    ok(['받기', '바닥글'].includes(where) ? copy.includes('스푼이 언제든 개발사에 배포 중단을 요청할 수 있고, 요청이 오면 중단될 수 있어요.') : copy.includes(request) || copy.includes(clause), where + '에 스푼이 개발사에 배포 중단을 요청할 경우의 안내가 있어야 해요');
     ok(!/스푼의? (정책|조치|요청이나 조치)|계정 (정지|위험)|이용에 유의/.test(copy), where + '에 예전 LIVE 주의 문구가 남아 있어요');
   }
   for (const [file, doc] of liveDocs) {
