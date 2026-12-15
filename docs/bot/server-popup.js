@@ -12,6 +12,7 @@
 //    먼치킨 LIVE 본 창은 server-popup-studio.js(2026-12-13 — LIVE 안 먼치킨 화면은 안 띄움 · LIVE 가 이어져 켜져 있으면 봇 창도 안 띄움). 뜰 때 스프링 한 번 + 뜨는 소리(pop) 외에 계속 움직이는 효과·소리 없음.
 import { ensureCss as ensureS2Css } from './s2-poster.js';
 import { needsMapJoin, kstDay } from './s2-join-poster.js';
+import { LETTERS, renderLetter } from './server-letters.js';
 
 export const SEEN_KEY = 'jun.serverPopup.seen';
 // [오늘은 그만 보기](12/12 밤 지원 님 "이벤트 창 닫을 때 오늘은 더이상 보지않기도 만들어"): 안내 번호 → 그 한국 날짜(이 기기에만)
@@ -151,6 +152,10 @@ const linesOf = (doc, cls, text) => { const p = el(doc, 'p', cls); for (const t 
 
 // 창을 그린다 → {box, close, goButton}. act(action) — 단추를 누른 때(던지면 까닭을 보이고 다시 누를 수 있다) · onClose({acted})
 export function renderServerPopup(popup, { doc = globalThis.document, act = null, onClose = null, snooze = null } = {}) {
+  if (Object.hasOwn(LETTERS, popup.art)) {
+    return renderLetter(LETTERS[popup.art], {doc, onClose, labels: POPUP_TEXT,
+      snoozeToday: popup.repeat === 'every' && typeof snooze === 'function' ? () => snooze(popup.id) : null});
+  }
   ensureCss(doc);
   const season = popup.theme === 'season';
   const back = el(doc, 'div', season ? 's2p-back svp-mark' : 'svp-back svp-mark');
