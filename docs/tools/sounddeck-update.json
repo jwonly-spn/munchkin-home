@@ -1,15 +1,15 @@
 {
   "app": "SoundDeck",
-  "version": "2.2.0",
-  "created": "2026-12-11T16:11:18Z",
-  "url": "https://xn--s22bu18a0ub.com/tools/SoundDeck-2.2.0.zip",
-  "sha256": "a4fa6e41d5f2ff27673b456154354207af7b5c7d7388bdb918b0c036b2417c12",
-  "size": 214700,
+  "version": "2.3.0",
+  "created": "2026-12-15T03:30:50Z",
+  "url": "https://xn--s22bu18a0ub.com/tools/SoundDeck-2.3.0.zip",
+  "sha256": "f09d40286059138564666f5784f1731e2b91a18456ab1deb286c63b294b74fa8",
+  "size": 223856,
   "files": [
     {
       "name": "SoundDeck.exe",
-      "sha256": "485f50e550f0e5d9e43e094886b72608bf055ea5bd26a12b769ed2cc5bd72b46",
-      "size": 338944
+      "sha256": "609a519535a1cdb57ba4918fb177acb3fbe5056db93c8076f92136ab2f97bfae",
+      "size": 358400
     },
     {
       "name": "SoundDeck.exe.config",
@@ -28,9 +28,9 @@
     },
     {
       "name": "사용안내.txt",
-      "sha256": "c7cd06b645f8cbef1d955f9cab2e7667789dac68535f06096e0c71dd544a3774",
-      "size": 6301
+      "sha256": "4d1fcaa95af87f37cc419d2a0a49416e2fd1f20502cf41096ae8a4937ed9ede2",
+      "size": 7049
     }
   ],
-  "notes": "새 디자인이에요. 밝게/어둡게를 위 단추 한 번으로 바꾸고, 새 고양이 로고가 들어갔어요."
+  "notes": "2027년 1월 1일부터 먼치킨 PLUS(봇)나 PRO로 SoundDeck을 함께 써요."
 }
