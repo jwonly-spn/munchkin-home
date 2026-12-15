@@ -109,11 +109,29 @@ for (const [i, [key, label]] of [['munchkin', 'PLUS 신청'], ['bundle', 'PRO �
   ok(cards[i + 1]?.includes(`data-plan="${key}"`) && cards[i + 1].includes(`>${label}</a>`), `이용권과 신청 단추 확인: ${key} · ${label}`);
 }
 ok(cards[0]?.includes('href="#get">먼치킨 받기</a>') && !cards[0].includes('data-plan=') && cards[0].includes('명령어 10개까지'), '맨 앞 무료 칸에는 명령어 한도와 받기 링크가 있어야 해요');
-ok(count(cards[1] || '', /<li>/g) === 6 && ['녹화·재방송', '자동화 조합·명령어 무제한', '지난 방송 통계'].every(t => cards[1].includes(t)), 'PLUS의 여섯 가지 기능을 안내해요');
-ok(!/AI\s*그림/i.test(pay), '이용권 칸에 AI 그림이 있으면 안 돼요');
-for (const feature of ['같은 시간 비교', '다시보기', '묶음 저장', '서버 보관']) {
-  ok(cards[1]?.includes(feature + ' <span class="pt-soon">곧 나와요</span>'), feature + '에 출시 예정 표시가 있어야 해요');
+ok(cards[1]?.includes('녹화·재방송') && cards[1].includes('지난 방송 통계'), 'PLUS 기록 기능');
+for (const feature of ['같은 시간 비교', '채팅·선물 다시보기와 캡처', '묶음 저장', '서버 보관']) {
+  ok(cards[1]?.includes(feature) && !cards[1]?.includes('곧 나와요'), 'PLUS에서 바로 쓸 수 있는 ' + feature + ' 안내');
 }
+ok(cards[2]?.includes('추억앨범') && cards[2]?.includes('먼치킨 모바일'), 'PRO에는 앨범과 모바일이 필요해요');
+const freeFeatures = ["PC 송출·라이브콜","제목·공지·배경 변경","직접 박제","기본 입장 인사·후원 감사 각 1개","명령어 10개까지","명령어 옮기기","초성퀴즈·OX·밸런스·룰렛·주사위","키우기 시즌 2·펀딩·순위 알림","통장 전체(포인트·잔액·이자·실드)","오늘 방송 요약과 반응 진단"];
+const plusFeatures = ["캐치마인드·인생게임·러시안 룰렛","추억의 뽑기판 등 나머지 게임","낚시·타자 대결·예약·반복","리액션 뽑기·배경 슬라이드·후원 경매","첫 방문·재방문·단골 인사","후원 감사 세부 조건","자동화(틀·말로 만들기·블록)","명령어 무제한","자동 박제·사운드덱","지난 방송 통계와 진단","같은 시간 비교","채팅·선물 다시보기와 캡처","녹화·재방송","방송 설정 묶음 저장","기록 서버 보관·복원"];
+const checkPlans = (name, basic, extra) => {
+  for (const [here,other,items] of [[basic,extra,freeFeatures],[extra,basic,plusFeatures]]) {
+    for (const t of items) ok(here.includes(t) && !other.includes(t), name+' 등급이 잘못됐어요 · '+t);
+  }
+};
+checkPlans('이용권 표',cards[0],cards[1]);
+const lineWith = (s,marker) => s.split('\n').find(t=>t.includes(marker)) || '';
+checkPlans('이용권 설명',lineWith(html,'무료 · BOT·LIVE 기본'),lineWith(html,'<b>먼치킨 PLUS</b>'));
+checkPlans('자주 묻는 질문',lineWith(html,'이용권 없이도 방송할 수 있나요?'),lineWith(html,'어떤 이용권을 고르면 되나요?'));
+for (const file of ['terms.html','live-terms.html']){
+  const s=read(file);
+  checkPlans(file,lineWith(s,'<b>무료</b>'),lineWith(s,'<b>먼치킨 PLUS</b>'));
+  ok(s.includes('2026년 12월 16일'),file+' 수정 날짜');
+}
+for (const s of [html,read('terms.html'),read('live-terms.html'),read('tools/index.html')])
+  ok(!/AI\s*그림|곧 나와요|구니|에디봇|에디냥|ZIZI/i.test(s),'제외한 기능·다른 봇 이름·예고 문구 확인');
 for (const [rel, s] of [['index.html', html], ['renew.js', read('renew.js')], ['renew.css', read('renew.css')]]) {
   for (const bad of ['절세', '누구나 절세', '누구나 비용']) ok(!s.includes(bad), `${rel} 에 "${bad}" 가 있으면 안 돼요`);
 }
@@ -144,7 +162,7 @@ for (const [rel, s] of [['index.html', html], ['renew.js', read('renew.js')], ['
   for (const c of ['!실드', '!룰렛', '!뽑기', '!펀딩', '!메뉴']) ok(bankTab.split(c).length > 2, `통장 시스템 탭에 ${c} 예시가 있어야 해요`);
   ok(html.includes('자동 신청곡 재생과 자동 박제 기능도 있어요.') && html.includes('먼치킨 봇을 완벽히 아는 AI 챗봇이 언제든 문의에 답해 드려요.'), '사용자가 정한 글(LIVE · AI 챗봇)이 있어야 해요');
   for (const t of ['입장 인사', '감사 인사', '단축 명령어', '후원 효과음', '후원 TTS', '애청지수', 'VIP 등급', '금지어 알림', '방송 요약 리포트', '운세·궁합']) ok(block(html, 'basic').includes(`<li>${t}</li>`), `기본 기능에 "${t}" 이 있어야 해요`);
-  for (const t of ['구니', '에디봇', 'ZIZI', '에디냥']) ok(block(html, 'move').includes(`<b>${t}</b>`), `다른 봇 이어오기에 "${t}" 이 있어야 해요`);
+  ok(block(html, 'move').includes('명령어 옮기기') && block(html,'move').includes('기록 가져오기'), '옮기는 방법을 안내해요');
 }
 // 6. 장면 고양이 그림
 for (const f of ['bank', 'lottery', 'tax', 'chatbot', 'tools', 'moving']) {
@@ -230,7 +248,7 @@ for (const f of ['bank', 'lottery', 'tax', 'chatbot', 'tools', 'moving']) {
   ok(/사이트와 먼치킨 프로그램 알림/.test(itemOf(terms, 'li', '결제 7일 전')) && !/메일/.test(itemOf(terms, 'li', '결제 7일 전')), '약관 14번: 결제 7일 전 알림은 사이트·먼치킨 프로그램 알림(메일 아님)');
   ok(terms.includes('SoundDeck 값은 이용권 값에 들어 있지 않아요.'), '약관 3번: SoundDeck 무료 제공 안내');
   for (const [file, source] of [['상품 안내', block(html, 'goods')], ['계정 약관', terms], ['LIVE 약관', read('live-terms.html')]]) {
-    ok(['무료', '명령어 10개까지', '녹화·재방송', '먼치킨 PLUS', '먼치킨 PRO', '먼치킨 PLUS 추억앨범', '곧 나와요'].every(t => source.includes(t)), file + '에 무료와 유료 등급, 출시 예정 기능을 안내해요');
+    ok(['무료', '명령어 10개까지', '녹화·재방송', '먼치킨 PLUS', '먼치킨 PRO', '먼치킨 PLUS 추억앨범', '같은 시간 비교', '다시보기', '묶음 저장', '기록 서버 보관'].every(t => source.includes(t)), file + '에 무료와 유료 등급, PLUS 기록 기능을 안내해요');
   }
   // 방침: 정기결제 줄 · 보관(끄거나 멈추거나 탈퇴하면 지움) · 포트원 맡김 · 편지함 · 베타테스터
   const subRow = itemOf(privacy, 'tr', '정기결제(매월 자동결제)를 켤 때');
