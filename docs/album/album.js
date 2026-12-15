@@ -2003,7 +2003,7 @@ function planBlock(m, d, anchor) {
     // 아낀 돈: 1년 할인 표시와 같은 기준 — 먼치킨 + 추억앨범은 따로 한 달씩 낼 때((먼치킨 + 추억앨범 월값) × 12)와 비교(2026-11-23)
     !m.quote && d.months === 12 && m.sepYear > m.amount ? h('p', { class: 'small good', text: `먼치킨·추억앨범을 따로 한 달씩 내는 것보다 ${won(m.sepYear - m.amount)} 아껴요 (한 달 ${won(Math.round(m.amount / 12))}꼴)` })
       : !m.quote && d.months === 12 && !m.sepYear && m.full > m.amount ? h('p', { class: 'small good', text: `한 달씩보다 ${won(m.full - m.amount)} 아껴요 (한 달 ${won(Math.round(m.amount / 12))}꼴)` }) : null,
-    d.plan === 'bundle' ? h('p', { class: 'hint', text: '먼치킨 PRO는 PLUS의 모든 기능과 추억앨범, 먼치킨 모바일을 함께 써요. AI 그림은 곧 나와요.' }) : null,
+    d.plan === 'bundle' ? h('p', { class: 'hint', text: '먼치킨 PRO는 PLUS의 모든 기능과 추억앨범, 먼치킨 모바일을 함께 써요.' }) : null,
     d.plan === 'munchkin' ? h('p', { class: 'hint', text: '무료 기능에 녹화·재방송, 지난 방송 통계, 자동화 조합과 무제한 명령어를 더하는 PLUS예요. 추억앨범은 만들지 않아요.' }) : null,
     m.amount > 0 ? null : h('p', { class: 'hint', text: '이 이용권은 아직 준비 중이에요.' })
   ];
