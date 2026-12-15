@@ -18,16 +18,25 @@
     };
     const show = (idx, play) => {
       tabs.forEach((t, k) => { const on = k === idx; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; panels[k].hidden = !on; });
-      if (play) replay(panels[idx]);
+      if (!play) return;
+      const panel = panels[idx];
+      replay(panel);
+      const intro = panel.querySelector('.rn-say p')?.getBoundingClientRect();
+      if (intro && intro.top >= innerHeight) {
+        const top = tabs[idx].getBoundingClientRect().top - document.querySelector('.rn-top').offsetHeight - 12;
+        const amount = Math.min(top, intro.bottom - innerHeight + 24);
+        if (amount > 0) window.scrollBy({ top: amount, behavior: still ? 'instant' : 'smooth' });
+      }
     };
     tabs.forEach((t, k) => t.addEventListener('click', () => show(k, true)));
     tablist.addEventListener('keydown', (e) => {
       const cur = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
-      const next = { ArrowRight: cur + 1, ArrowDown: cur + 1, ArrowLeft: cur - 1, ArrowUp: cur - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      const cols = tabs.filter((t) => t.offsetTop === tabs[0].offsetTop).length;
+      const next = { ArrowRight: cur + 1, ArrowDown: cur + cols, ArrowLeft: cur - 1, ArrowUp: cur - cols, Home: 0, End: tabs.length - 1 }[e.key];
       if (next == null) return;
       e.preventDefault();
       const n = (next + tabs.length) % tabs.length;
-      show(n, true); tabs[n].focus();
+      tabs[n].focus(); show(n, true);
     });
     // 주소 끝에 #탭 이름(…#p-bank)이 있으면 그 탭부터
     const from = panels.findIndex((p) => p && '#' + p.id === location.hash);

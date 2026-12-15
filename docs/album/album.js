@@ -606,8 +606,26 @@ const STEPS = {
       if (!age.box.checked) { say(kst, AGE14_NEED, true); age.box.focus(); return; }
       kakaoLogin(true);
     };
-    const id = input('s-id', { name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', maxlength: '20' });
-    id.addEventListener('input', (e) => { if (e.isComposing) return; const v = id.value.toLowerCase().replace(/[^a-z0-9_]/g, ''); if (v !== id.value) id.value = v; });
+    const id = input('s-id', { name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false' });
+    const format = '영어 소문자·숫자·_만 사용 (4~20자)';
+    const idField = field('s-id', '아이디', id, format);
+    const hint = idField.querySelector('.hint');
+    hint.setAttribute('aria-live', 'polite');
+    function checkId(submit = false) {
+      const invalid = [...new Set(id.value.match(/[^a-z0-9_]/gu) || [])].map(c => /\s/.test(c) ? '공백' : c);
+      const valid = LOGIN_ID_RE.test(id.value);
+      const warn = !valid && (submit || invalid.length > 0 || id.value.length > 20);
+      id.setAttribute('aria-invalid', String(warn));
+      if (invalid.length) {
+        const chars = invalid.slice(0, 6).join(', ') + (invalid.length > 6 ? ' 외' : '');
+        hint.replaceChildren('다음 글자를 고쳐 주세요 (' + chars + ')', h('br'), format);
+      } else {
+        hint.textContent = warn ? '아이디는 4~20자로 입력해 주세요.' : format;
+      }
+      return valid;
+    }
+    id.addEventListener('input', e => { if (!e.isComposing) checkId(); });
+    id.addEventListener('compositionend', () => checkId());
     const pw = pwInput('s-pw', 'new-password'), pw2 = pwInput('s-pw2', 'new-password');
     const nk = input('s-nick', { maxlength: '12', autocomplete: 'nickname', spellcheck: 'false' });
     const all = h('input', { type: 'checkbox', id: 'agree-all' });
@@ -622,8 +640,8 @@ const STEPS = {
     const btn = h('button', { class: 'btn main block', type: 'submit', text: '가입하기' });
     const form = h('form', { class: 'stack', onsubmit: (e) => {
       e.preventDefault();
-      const loginId = id.value.trim().toLowerCase();
-      if (!LOGIN_ID_RE.test(loginId)) { say(st, '아이디는 영어 소문자·숫자·_ 로 4~20자예요.', true); id.focus(); return; }
+      if (!checkId(true)) { id.focus(); return; }
+      const loginId = id.value;
       const bad = checkNewPassword(pw, pw2);
       if (bad) { say(st, bad, true); return; }
       const nick = nickOf(nk.value);
@@ -639,7 +657,7 @@ const STEPS = {
         afterLogin('가입했어요');
       });
     } },
-      field('s-id', '아이디', id, '영어 소문자·숫자·_ 로 4~20자'),
+      idField,
       field('s-pw', '비밀번호', pw, '8자 이상'),
       field('s-pw2', '비밀번호 확인', pw2),
       field('s-nick', '닉네임', nk, '한글·영문·숫자·_ 로 2~12자, 추억앨범 댓글에 보여요'),
@@ -651,7 +669,7 @@ const STEPS = {
     return {
       title: '회원가입', back: 'login', focus: x.kakaoAge ? age.box : id,
       body: [
-        h('p', { class: 'lead-s', text: '먼치킨 계정을 만들어요. 먼치킨 프로그램과 추억앨범에서 같이 써요.' }),
+        h('p', { class: 'lead-s' }, '먼치킨 계정을 만들어요.', h('br'), '먼치킨 프로그램과 추억앨범에서 같이 써요.'),
         age.wrap,
         S.members?.kakao ? [kakaoButton('카카오로 시작하기', kakaoJoin), kst, orLine('또는 아이디로 가입')] : kst,
         form

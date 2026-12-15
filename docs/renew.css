@@ -45,6 +45,8 @@ body.rn .free-strip{border-radius:0}
 .rn-btn-pc:hover{background:#e8463c}
 .rn-btn-ph{background:var(--dock);border-color:#5a5f69;color:var(--text)}
 .rn-btn-ph:hover{background:var(--dock-hi)}
+.rn-mobile-get{display:grid;gap:6px;text-align:center}
+.rn-mobile-note{color:var(--mid);font-size:13px;font-weight:560}
 .rn-cta{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin-top:36px}
 .rn-cta .get{display:grid;gap:10px;justify-items:start}
 body.rn .rn-pc-note{max-width:420px;margin:0;padding:16px 18px;background:var(--dock);border:1px solid var(--line);border-left:2px solid var(--live);border-radius:var(--r);color:var(--mid);font-size:16px;text-align:left}
@@ -402,7 +404,8 @@ body.rn .h-foot-note{color:var(--foot-ink-2)}
 }
 /* 휴대폰 폭: 휴대폰 단추가 먼저 · 빨간색 */
 @media (max-width:600px){
-  .rn-cta .rn-btn-ph{order:-1;background:var(--live-btn);border-color:transparent;color:#fff}
+  .rn-cta .rn-mobile-get{order:-1}
+  .rn-cta .rn-btn-ph{background:var(--live-btn);border-color:transparent;color:#fff}
   .rn-cta .rn-btn-pc{background:var(--dock);border-color:#5a5f69;color:var(--text)}
 }
 @media (prefers-reduced-motion:reduce){
