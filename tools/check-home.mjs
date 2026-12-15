@@ -110,9 +110,9 @@ for (const [i, [key, label]] of [['munchkin', 'PLUS 신청'], ['bundle', 'PRO �
 }
 ok(cards[0]?.includes('href="#get">먼치킨 받기</a>') && !cards[0].includes('data-plan=') && cards[0].includes('명령어 10개까지'), '맨 앞 무료 칸에는 명령어 한도와 받기 링크가 있어야 해요');
 ok(count(cards[1] || '', /<li>/g) === 6 && ['녹화·재방송', '자동화 조합·명령어 무제한', '지난 방송 통계'].every(t => cards[1].includes(t)), 'PLUS의 여섯 가지 기능을 안내해요');
-for (const feature of ['같은 시간 비교', '다시보기', '묶음 저장', '서버 보관', 'AI 그림']) {
-  const card = cards[feature === 'AI 그림' ? 2 : 1];
-  ok(card?.includes(feature + ' <span class="pt-soon">곧 나와요</span>'), feature + '에 출시 예정 표시가 있어야 해요');
+ok(!/AI\s*그림/i.test(pay), '이용권 칸에 AI 그림이 있으면 안 돼요');
+for (const feature of ['같은 시간 비교', '다시보기', '묶음 저장', '서버 보관']) {
+  ok(cards[1]?.includes(feature + ' <span class="pt-soon">곧 나와요</span>'), feature + '에 출시 예정 표시가 있어야 해요');
 }
 for (const [rel, s] of [['index.html', html], ['renew.js', read('renew.js')], ['renew.css', read('renew.css')]]) {
   for (const bad of ['절세', '누구나 절세', '누구나 비용']) ok(!s.includes(bad), `${rel} 에 "${bad}" 가 있으면 안 돼요`);
@@ -230,7 +230,7 @@ for (const f of ['bank', 'lottery', 'tax', 'chatbot', 'tools', 'moving']) {
   ok(/사이트와 먼치킨 프로그램 알림/.test(itemOf(terms, 'li', '결제 7일 전')) && !/메일/.test(itemOf(terms, 'li', '결제 7일 전')), '약관 14번: 결제 7일 전 알림은 사이트·먼치킨 프로그램 알림(메일 아님)');
   ok(terms.includes('SoundDeck 값은 이용권 값에 들어 있지 않아요.'), '약관 3번: SoundDeck 무료 제공 안내');
   for (const [file, source] of [['상품 안내', block(html, 'goods')], ['계정 약관', terms], ['LIVE 약관', read('live-terms.html')]]) {
-    ok(['무료', '명령어 10개까지', '녹화·재방송', '먼치킨 PLUS', '먼치킨 PRO', '먼치킨 PLUS 추억앨범', 'AI 그림', '곧 나와요'].every(t => source.includes(t)), file + '에 무료와 유료 등급, 출시 예정 기능을 안내해요');
+    ok(['무료', '명령어 10개까지', '녹화·재방송', '먼치킨 PLUS', '먼치킨 PRO', '먼치킨 PLUS 추억앨범', '곧 나와요'].every(t => source.includes(t)), file + '에 무료와 유료 등급, 출시 예정 기능을 안내해요');
   }
   // 방침: 정기결제 줄 · 보관(끄거나 멈추거나 탈퇴하면 지움) · 포트원 맡김 · 편지함 · 베타테스터
   const subRow = itemOf(privacy, 'tr', '정기결제(매월 자동결제)를 켤 때');
