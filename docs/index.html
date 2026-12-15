@@ -41,9 +41,10 @@
 <div class="pc-note rn-pc-note" data-pc-note hidden><p class="pc-note-title">먼치킨은 Windows PC 프로그램이에요</p><p>휴대폰으로 방송해도 괜찮아요.<br class="br-s">PC에 먼치킨만 켜 두면 돼요.<br class="br-s">PC에서 먼치킨.com을 열어 받아 주세요.</p><div class="pc-note-actions"><button type="button" class="btn main" data-copy><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>주소 복사</button><button type="button" class="btn line" data-share hidden><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>카톡이나 디스코드로 보내기</button></div><p class="pc-note-status" role="status" aria-live="polite"></p></div></div>
 <a class="rn-btn rn-btn-ph" href="bot/"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>먼치킨 모바일 열기</a></div>
 <aside class="rn-programs" aria-label="BOT과 LIVE의 스푼 연결 방식">
+<p><a href="#first-live">첫 방송 준비 순서</a>　·　<a href="#move">다른 봇에서 옮기기</a></p>
 <dl>
-<div><dt>먼치킨 BOT</dt><dd>스푼 공식 Open API로 연결해요.<br class="br-s">2026년 10월 7일에 스푼 운영 승인을 받았어요.</dd></div>
-<div><dt>먼치킨 LIVE</dt><dd>뉴비랩이 직접 만들어 배포하는 비공식 PC 송출 프로그램이에요.<br class="br-s">스푼 웹 로그인 방식으로 연결하며, 스푼의 승인을 받지 않았어요.<br class="br-s">스푼은 언제든 개발사(뉴비랩)에 배포 중단을 요청할 수 있고, <span class="nw">요청이 오면 먼치킨 LIVE 제공이 중단될 수 있어요.</span></dd></div>
+<div><dt>먼치킨 BOT</dt><dd>스푼 공식 Open API로 채팅을 맡겨요.<br class="br-s">2026년 10월 7일에 스푼 운영 승인을 받았어요.</dd></div>
+<div><dt>먼치킨 LIVE</dt><dd>PC에서 방송과 봇을 함께 쓰려면 LIVE만 켜세요.<br class="br-s">뉴비랩의 비공식 PC 송출 프로그램이에요.<br class="br-s">스푼 웹 로그인 방식으로 연결하며, 스푼의 승인을 받지 않았어요.<br class="br-s">스푼이 언제든 개발사에 배포 중단을 요청할 수 있고, 요청이 오면 중단될 수 있어요.</dd></div>
 </dl>
 <p>LIVE는 BOT과 별도로 운영해요.<br class="br-s"><a href="/live-terms.html">LIVE 이용약관</a>과 <a href="/live-privacy.html">LIVE 개인정보 처리방침</a>이 적용돼요.</p>
 </aside>
@@ -273,8 +274,9 @@
 
 <!-- 6. 다른 봇 기록 이어오기 -->
 <section class="rn-sec rn-move" id="move" aria-labelledby="move-t"><div class="rn-wrap rn-move-in">
-<div><h2 id="move-t">다른 봇을 쓰고 계셔도<br>걱정 없어요!</h2><p class="rn-sub rn-move-how"><b>다른 봇 기록 이어오기 가능!</b><br class="br-s">애청지수·룰렛·실드, 처음부터 다시 쌓을 필요 없어요.<br class="br-s">먼치킨 홈의 [다른 봇 기록 가져오기]만 누르면 그대로 옮겨져요.</p></div>
+<div><h2 id="move-t">쓰던 명령어와 답장,<br>한 번에 옮겨요</h2><p class="rn-sub rn-move-how">BOT이나 LIVE에서 Ctrl + K를 누르고<br class="br-s">‘구니’를 찾아 명령어 옮기기를 열어요.<br class="br-s">한 줄에 하나씩 <b>!명령어 답장</b>을 붙여 넣고,<br class="br-s">옮길 줄을 고른 뒤 권한을 확인하고 저장해요.</p><p class="rn-mini">무료로 내 명령어를 10개까지 쓸 수 있어요.<br class="br-s">에디봇·ZIZI·에디냥 기록은 BOT 홈의 ‘다른 봇 기록 가져오기’에서 옮겨요.</p></div>
 <ul class="rn-bots">
+<li><b>구니</b><span>직접 복사한 명령어와 답장<br class="br-s">설정 파일과 청취자 기록은 옮길 수 없어요.</span></li>
 <li><b>에디봇</b><span>애청지수 · 룰렛 · 실드</span></li>
 <li><b>ZIZI</b><span>애청지수 · 룰렛 · 실드</span></li>
 <li><b>에디냥</b><span>애청지수 · 룰렛 · 실드 + 인사 · 단축 명령어 · 펀딩</span></li>
@@ -383,7 +385,12 @@
 <details><summary>휴대폰으로 방송해도 되나요?</summary><p>네.<br class="br-s">Windows PC에 먼치킨을 켜 두면 휴대폰 방송에서도 인사, 게임, 통장이 움직여요.<br class="br-s">효과음과 <abbr title="글을 소리로 읽어 주는 기능">TTS</abbr>는 PC에서 나와요.<br class="br-s">먼치킨은 DJ의 PC에서 움직이니, 방송할 때 PC와 먼치킨을 함께 켜 두세요.<br class="br-s">PC를 켜기 어려우면 PRO에 포함된 <a href="bot/">먼치킨 모바일</a>로 휴대폰에서 봇을 켤 수 있어요.</p></details>
 <details><summary>추억앨범은 지금 신청할 수 있나요?</summary><p>네.<br class="br-s"><a href="album/">먼치킨.com/album</a>에서 누구나 신청할 수 있어요.<br class="br-s">2026년 12월 31일까지는 무료로 만들 수 있어요.<br class="br-s">2027년 1월 1일부터는 PLUS 추억앨범이나 PRO로 새 글을 올릴 수 있어요.<br class="br-s"><a href="https://xn--hu5bi2af5y.com/" target="_blank" rel="noopener">한이준 추억앨범<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a>에서 어떤 모습인지 먼저 만나 보세요.</p></details>
 <details><summary>새 버전은 어떻게 받나요?</summary><p>먼치킨을 켜면 새 버전으로 저절로 업데이트돼요.<br class="br-s">공지와 자세한 업데이트 소식은 <a href="https://discord.gg/XjfyZDfBtW" target="_blank" rel="noopener">먼치킨 디스코드<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a>에서 만나요.</p></details>
-<details><summary>처음에 무엇부터 하면 되나요?</summary><ol class="rn-steps"><li><b>받고, 로그인하기</b><span>먼치킨을 설치하고 먼치킨 계정으로 로그인해요.<br class="br-s">먼치킨 BOT과 먼치킨 LIVE가 같이 깔려요.</span></li><li><b>스푼 연결하기</b><span>BOT은 스푼 화면에서 연결을 허용해요.<br class="br-s">LIVE는 스푼 웹 화면에서 로그인해요.</span></li><li><b>방송에서 먼치킨을 꼭 매니저로 지정하기</b><span>청취자 목록 › 먼치킨 › 매니저 지정.<br class="br-s">매니저여야 인사·감사가 제대로 나가요.</span></li></ol><p class="rn-mini">PC로 방송하면 먼치킨 BOT 왼쪽 [송출]에서 먼치킨 LIVE를 켜요.<br class="br-s">휴대폰으로 쓰려면 먼치킨.com/bot 에서 먼치킨 모바일을 열어요.</p></details>
+<details><summary>처음에 무엇부터 하면 되나요?</summary>
+<ol class="rn-steps" id="first-live" tabindex="-1">
+<li><b>PC로 방송할 땐 LIVE 열기</b><span>Windows에 설치하면 BOT과 LIVE가 함께 깔려요.<br class="br-s">LIVE에서 ‘이 PC에서 방송과 봇 함께’를 고르고 먼치킨에 로그인해요.</span></li>
+<li><b>방송할 스푼 계정 연결하기</b><span>스푼 웹에서 로그인하고 닉네임을 확인해요.<br class="br-s">추천 기능을 쓰면 입장 인사와 후원 감사가 준비돼요.</span></li>
+<li><b>홈에서 방송 준비하기</b><span>소리와 토픽을 고르고 방송 제목을 적어요.<br class="br-s">공개 범위와 미리보기를 확인한 뒤 스튜디오에서 ‘방송 시작’을 눌러요.</span></li>
+</ol><p class="rn-mini"><b>봇만 필요하다면</b><br class="br-s">BOT에서 스푼 연결을 허용해요.<br class="br-s">방송의 청취자 목록에서 먼치킨을 매니저로 지정해 주세요.<br class="br-s">PC가 없다면 <a href="bot/">먼치킨 모바일</a>을 열어요.</p></details>
 <details id="install-help"><summary><span id="ih-title" tabindex="-1">받을 때 경고가 나와도 놀라지 마세요</span></summary>
 <div class="rn-ih">
 <div class="ih-intro">
@@ -502,7 +509,7 @@
 <details><summary>정식 사업자인가요?</summary><p>뉴비랩(NEWVIE Lab) · 사업자등록번호 748-15-02934 · <a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=7481502934" target="_blank" rel="noopener">공정거래위원회에서 확인할 수 있어요<span class="sr">(새 창)</span></a>.</p></details>
 <details><summary>통신판매업을 신고했나요?</summary><p>신고번호 제2026-대구수성구-1478호</p></details>
 <details><summary>현금영수증을 받을 수 있나요?</summary><p>계좌이체로 결제할 때 개인(소득공제)이나 사업자(지출증빙) 현금영수증을 신청해요.<br class="br-s">자세한 세금 처리는 세무사나 국세청(☎126)에 물어봐 주세요.</p></details>
-<details><summary>BOT과 LIVE는 스푼에 어떻게 연결하나요?</summary><p>먼치킨 BOT은 스푼 운영 승인을 받았고, 스푼 공식 Open API로 연결해요.<br class="br-s">먼치킨 LIVE는 스푼 웹 로그인으로 연결하는 비공식 PC 송출 프로그램이에요.<br class="br-s">스푼의 승인을 받지 않았어요.<br class="br-s">스푼은 언제든 개발사(뉴비랩)에 배포 중단을 요청할 수 있고, 요청이 오면 먼치킨 LIVE 제공이 중단될 수 있어요.<br class="br-s">LIVE는 BOT과 별도로 운영해요.<br class="br-s"><a href="/live-terms.html">LIVE 이용약관</a>과 <a href="/live-privacy.html">LIVE 개인정보 처리방침</a>이 적용돼요.</p></details>
+<details><summary>BOT과 LIVE는 스푼에 어떻게 연결하나요?</summary><p>먼치킨 BOT은 스푼 운영 승인을 받았고, 스푼 공식 Open API로 연결해요.<br class="br-s">먼치킨 LIVE는 스푼 웹 로그인으로 연결하는 비공식 PC 송출 프로그램이에요.<br class="br-s">스푼의 승인을 받지 않았어요.<br class="br-s">스푼이 언제든 개발사에 배포 중단을 요청할 수 있고, 요청이 오면 중단될 수 있어요.<br class="br-s">LIVE는 BOT과 별도로 운영해요.<br class="br-s"><a href="/live-terms.html">LIVE 이용약관</a>과 <a href="/live-privacy.html">LIVE 개인정보 처리방침</a>이 적용돼요.</p></details>
 <details><summary>물어볼 곳이 있나요?</summary><p>고객안내 0505-008-0032 · 디스코드 「먼치킨 DJ 모임」</p></details>
 </div>
 </div></section>
@@ -517,7 +524,7 @@
 </div></section>
 </main><footer class="site-footer"><div class="wrap"><div class="footer-top"><a class="brand" href="./"><img src="mk-logo.svg" width="26" height="26" alt="">먼치킨</a><nav class="footer-links" aria-label="바닥 메뉴"><a href="/terms.html" target="_blank" rel="noopener">이용약관<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a><a href="/privacy.html" target="_blank" rel="noopener">개인정보처리방침<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a><a href="https://discord.gg/XjfyZDfBtW" target="_blank" rel="noopener">디스코드<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a></nav></div>
 <div class="rn-programs-foot">
-<p>먼치킨 BOT은 스푼 운영 승인을 받았어요.<br class="br-s">먼치킨 LIVE는 뉴비랩이 스푼의 승인 없이 직접 개발해 배포하는 비공식 PC 송출 프로그램이에요.<br class="br-s">스푼은 언제든 개발사(뉴비랩)에 배포 중단을 요청할 수 있고, 요청이 오면 먼치킨 LIVE 제공이 중단될 수 있어요.<br class="br-s">LIVE는 BOT과 별도로 운영해요.<br class="br-s"><a href="/live-terms.html">LIVE 이용약관</a>과 <a href="/live-privacy.html">LIVE 개인정보 처리방침</a>이 적용돼요.</p>
+<p>먼치킨 BOT은 스푼 운영 승인을 받았어요.<br class="br-s">먼치킨 LIVE는 뉴비랩이 스푼의 승인 없이 직접 개발해 배포하는 비공식 PC 송출 프로그램이에요.<br class="br-s">스푼이 언제든 개발사에 배포 중단을 요청할 수 있고, 요청이 오면 중단될 수 있어요.<br class="br-s">LIVE는 BOT과 별도로 운영해요.<br class="br-s"><a href="/live-terms.html">LIVE 이용약관</a>과 <a href="/live-privacy.html">LIVE 개인정보 처리방침</a>이 적용돼요.</p>
 </div>
 <p class="h-foot-note">화면 속 이름과 노래 제목은 모두 지어낸 예시예요.<br class="br-s">룰렛, 뽑기판, 펀딩, 메뉴판 내용은 DJ가 미리 정해요.<br class="br-s">챗봇 대화는 실제 문의를 줄여 옮겼어요(이름은 지웠어요).</p><p class="indep">먼치킨은 스푼(Spoon)이 만든 프로그램이 아니며, 스푼과 <span class="nw">제휴 관계가</span> 없는 독립 서비스예요.</p><details class="foot-biz"><summary>사업자 정보</summary><p><span>뉴비랩 (NEWVIE Lab)</span><span>대표 이지원</span><span>사업자등록번호 748-15-02934</span><span>통신판매업 신고번호 제2026-대구수성구-1478호</span></p><p><span>대구광역시 수성구 동대구로 336</span><span>전화번호 0505-008-0032</span><span>likegorogoro@naver.com</span></p></details><p class="copyright">© MUNCHKIN · 작은 친구, 더 즐거운 방송.</p></div></footer>
 <script>
