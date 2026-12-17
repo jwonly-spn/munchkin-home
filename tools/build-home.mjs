@@ -25,16 +25,23 @@ if (current.includes('rn-home') || process.argv.includes('--studio')) {
     const file = process.argv[pos+1] || '';
     const version = /^Munchkin-Studio-Setup-(\d+\.\d+\.\d+)\.exe$/.exec(path.basename(file))?.[1];
     if (!version) throw Error('무무스튜디오 설치 파일 이름을 확인해 주세요.');
+    // --studio-product 0.1.0은 무무 제품 번호, version은 서명된 업데이트 파일의 번호.
+    const productPos=process.argv.indexOf('--studio-product');
+    const product=productPos<0?version:process.argv[productPos+1];
+    if(!/^\d+\.\d+\.\d+$/.test(product||''))throw Error('무무 제품 버전을 확인해 주세요.');
     const stat = fs.statSync(file);
     if (!stat.isFile() || !stat.size) throw Error('무무스튜디오 설치 파일을 찾지 못했어요.');
     const url = 'https://github.com/jwonly-spn/munchkin-studio-updates/releases/download/v'+version+'/'+path.basename(file);
     const link = /data-dl="studio" href="[^"]*"/g;
     const label = /무무스튜디오 \d+\.\d+\.\d+ · Windows 10·11 \(64비트\) · \d+MB/g;
     if (current.match(link)?.length !== 2 || current.match(label)?.length !== 1) throw Error('무무 받기 단추와 판 표시를 확인해 주세요.');
-    const next = current.replace(link, 'data-dl="studio" href="'+url+'"')
-      .replace(label, '무무스튜디오 '+version+' · Windows 10·11 (64비트) · '+Math.round(stat.size/1048576)+'MB');
+    const marker=/<span class="rn-mumu-version"(?: data-update-build="[0-9.]+")?>/g;
+    if(current.match(marker)?.length!==1)throw Error('무무 버전 표시가 필요해요.');
+    const meta=product===version?'':' data-update-build="'+version+'"';
+    const next = current.replace(marker,'<span class="rn-mumu-version"'+meta+'>').replace(link, 'data-dl="studio" href="'+url+'"')
+      .replace(label, '무무스튜디오 '+product+' · Windows 10·11 (64비트) · '+Math.round(stat.size/1048576)+'MB');
     if (next !== current) fs.writeFileSync(index, next);
-    console.log('무무스튜디오 '+version+' 받기와 용량 확인');
+    console.log('무무스튜디오 '+product+' 받기와 용량 확인');
   }
 } else {
 let body = fs.readFileSync(SOURCE, 'utf8').replace(/^﻿/, '');

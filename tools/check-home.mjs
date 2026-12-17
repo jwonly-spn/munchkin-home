@@ -52,7 +52,8 @@ const downloads = [...markup.matchAll(/<a [^>]*\bdata-dl="(bot|studio)" href="([
 const studio = downloads.filter(m => m[1] === 'studio');
 const studioVer = /무무스튜디오 (\d+\.\d+\.\d+) · Windows 10·11 \(64비트\) · \d+MB/.exec(markup)?.[1];
 const botUrl = 'https://github.com/jwonly-spn/jun-live/releases/download/v'+ver+'/Munchkin-Setup-'+ver+'.exe';
-const studioUrl = 'https://github.com/jwonly-spn/munchkin-studio-updates/releases/download/v'+studioVer+'/Munchkin-Studio-Setup-'+studioVer+'.exe';
+const studioBuild = /<span class="rn-mumu-version" data-update-build="(\d+\.\d+\.\d+)">무무스튜디오 /.exec(markup)?.[1] || studioVer;
+const studioUrl = 'https://github.com/jwonly-spn/munchkin-studio-updates/releases/download/v'+studioBuild+'/Munchkin-Studio-Setup-'+studioBuild+'.exe';
 ok(downloads.length === links.length + 2 && count(markup, /<a [^>]*\bdata-dl\b/g) === downloads.length, 'BOT과 무무의 모든 받기 단추에 프로그램을 구분해 표시해 주세요.');
 ok(downloads.filter(m => m[1] === 'bot').every(m => m[2] === botUrl), 'BOT은 BOT 저장소의 설치 파일로 연결해요.');
 ok(studioVer && studio.length === 2 && studio.every(m => m[2] === studioUrl), '무무스튜디오 전용 받기 2개와 판 표시가 일치해야 해요.');
