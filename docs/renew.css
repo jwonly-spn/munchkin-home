@@ -1013,3 +1013,36 @@ body.rn .sheet-head{--focus:#16171a}body.rn .sheet-head h2,body.rn .sheet-head b
   .rn-home #pay .pt-card .hint,.rn-home #pay .pt-difference{font-size:14px}
   .rn-home #pay .pt-card .btn{min-width:88px;padding:0 10px}
 }
+/* Separate Windows downloads. Keep the mobile web app first on phones. */
+.rn-home .rn-cta{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 12px;
+  max-width:490px
+}
+.rn-home .rn-last .rn-cta{margin-inline:auto}
+.rn-home .rn-cta .get{min-width:0;gap:6px;justify-items:stretch;scroll-margin-top:110px}
+.rn-home .rn-cta .rn-btn{min-width:0;padding-inline:12px;gap:8px}
+.rn-dl-for{font-size:14px;color:var(--mid);line-height:1.5;text-align:center;word-break:keep-all}
+.rn-home .rn-cta .rn-mobile-get{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.rn-home .rn-cta .rn-btn-ph{width:auto;min-height:46px;font-size:16px;padding-inline:18px}
+.rn-home .rn-cta .rn-mobile-note{text-align:left}
+.rn-home .rn-cta .rn-btn:focus-visible{outline:3px solid var(--sig);outline-offset:3px}
+.rn-home .rn-cta .get:target .rn-btn{outline:3px solid var(--sig);outline-offset:3px}
+.rn-home .rn-cta .pc-note-actions .btn{white-space:normal;min-height:44px;height:auto}
+.rn-home .rn-cta .pc-note-actions{flex-direction:column}
+.rn-home .rn-status .version{line-height:1.6;padding-block:10px}
+.rn-home #install-help [data-setup-name],.rn-home .ih-safe b{overflow-wrap:anywhere;white-space:normal}
+@media(min-width:901px) and (max-width:1030px){
+  .rn-home .rn-cta .rn-btn{font-size:15px;gap:6px;padding-inline:8px}
+  .rn-dl-for{font-size:13px}
+}
+@media(max-width:720px){
+  .rn-home .rn-cta{grid-template-columns:1fr;gap:10px;max-width:none}
+  .rn-home .rn-cta .rn-mobile-get{display:grid;gap:4px}
+  .rn-home .rn-cta .rn-btn-ph{width:100%;min-height:52px}
+  .rn-home .rn-cta .rn-mobile-note{text-align:center}
+  .rn-home .rn-cta .get{gap:4px}
+  .rn-dl-for{font-size:13px}
+  .rn-home .rn-cta .rn-pc-note{max-width:none}
+  .rn-home .rn-cta .pc-note-actions{flex-direction:row}
+  .rn-home .rn-cta .pc-note-actions .btn{padding-inline:12px}
+}

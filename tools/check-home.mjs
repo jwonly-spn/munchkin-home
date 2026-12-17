@@ -48,8 +48,17 @@ const ver = [...setupVers][0];
 const verTexts = [...html.matchAll(/먼치킨 (\d+\.\d+\.\d+) · Windows 10·11 \(64비트\) · (\d+)MB(?: · 무료 베타)?/g)];
 ok(verTexts.length >= 1, '판 글(먼치킨 <판> · Windows 10·11 (64비트) · <N>MB, 끝에 " · 무료 베타"는 있어도 없어도 됨)이 1개 이상 있어야 해요');
 ok(verTexts.every((m) => m[1] === ver), `판 글의 판(${[...new Set(verTexts.map((m) => m[1]))].join(', ')})이 받기 링크 판(${ver})과 같아야 해요`);
-const dlCount = count(html, /<a [^>]*\bdata-dl\b/g);
-ok(dlCount === links.length, `받기 링크마다 data-dl 이 붙어야 해요 — 링크 ${links.length}개, data-dl ${dlCount}개`);
+const downloads = [...markup.matchAll(/<a [^>]*\bdata-dl="(bot|studio)" href="([^"]+)"/g)];
+const studio = downloads.filter(m => m[1] === 'studio');
+const studioVer = /무무스튜디오 (\d+\.\d+\.\d+) · Windows 10·11 \(64비트\) · \d+MB/.exec(markup)?.[1];
+const botUrl = 'https://github.com/jwonly-spn/jun-live/releases/download/v'+ver+'/Munchkin-Setup-'+ver+'.exe';
+const studioUrl = 'https://github.com/jwonly-spn/munchkin-studio-updates/releases/download/v'+studioVer+'/Munchkin-Studio-Setup-'+studioVer+'.exe';
+ok(downloads.length === links.length + 2 && count(markup, /<a [^>]*\bdata-dl\b/g) === downloads.length, 'BOT과 무무의 모든 받기 단추에 프로그램을 구분해 표시해 주세요.');
+ok(downloads.filter(m => m[1] === 'bot').every(m => m[2] === botUrl), 'BOT은 BOT 저장소의 설치 파일로 연결해요.');
+ok(studioVer && studio.length === 2 && studio.every(m => m[2] === studioUrl), '무무스튜디오 전용 받기 2개와 판 표시가 일치해야 해요.');
+ok(block(html,'mumu').includes(studioUrl) && block(html,'mumu').includes('data-pc-note') && /\/#mumu/.test(html), '무무스튜디오에는 휴대폰에서 보낼 전용 주소와 안내가 있어야 해요.');
+ok(count(block(html,'install-help'), /data-setup-name/g) === 4 && html.includes('Munchkin-Studio-Setup') && html.includes('a.href.split'), '설치 안내에 받은 프로그램의 파일 이름을 표시해요.');
+ok(!/함께 깔려요|같이 깔려요/.test(markup), '무무를 별도로 받는 안내와 맞지 않는 문구가 있어요.');
 
 // 2. 있어야 하는 id
 for (const id of ['mk-auth', 'mk-free', 'pay', 'pay-title', 'mk-pay', 'goods', 'album', 'install-help', 'ih-title', 'get', 'features', 'feat-tabs', 'live', 'live-video', 'pick', 'basic', 'move', 'autopay', 'faq', 'sure', 'feed']) {
@@ -86,7 +95,7 @@ const tail = html.slice(html.lastIndexOf('<script>'));
 for (const bit of ["classList.add('not-pc')", '[data-pc-note]', '.get [data-dl-label]', '.header-get', 'details[data-ih]', '[data-dl]', '[data-copy]', '[data-share]', 'a[href="#install-help"]']) {
   ok(tail.includes(bit), `끝 인라인 스크립트에 ${bit} 가 있어야 해요`);
 }
-ok(count(markup, /\bdata-dl-label\b/g) === links.length - 1, `받기 단추(머리줄 빼고)마다 data-dl-label 이 있어야 해요 — 받기 링크 ${links.length}개, data-dl-label ${count(markup, /\bdata-dl-label\b/g)}개`);
+ok(count(markup, /\bdata-dl-label\b/g) === downloads.length - 1, '받기 단추(머리줄 빼고)마다 data-dl-label 이 있어야 해요.');
 
 // 4. css · js 판
 const head = html.slice(0, html.indexOf('</head>'));
@@ -103,7 +112,7 @@ ok(albumVer && head.includes(`<script type="module" src="album/album.js?v=${albu
 ok(head.includes('pay.css?v='), 'pay.css 가 있어야 해요(이용권 가격표 모양)');
 
 // 5. 글
-for (const t of ['스푼 방송,<br>채팅은 먼치킨에게.', 'PC로 방송하고, 휴대폰만으로도 봇을 켜요.', 'PC용 받기', '먼치킨 받기', '먼치킨 모바일 열기', 'BOT · 스푼 공식 Open API', '정식 사업자', 'BOT·LIVE 기본은 무료예요.', '녹화·재방송은 PLUS와 PRO에서 써요.', '쓰던 명령어와 답장,','직접 복사한 명령어와 답장','설정 파일과 청취자 기록은 옮길 수 없어요.','id="first-live"', '카드 한 번만 등록하면,', '스푼(Spoon)이 만든 프로그램이 아니며']) {
+for (const t of ['스푼 방송,<br>채팅은 먼치킨에게.', 'PC로 방송하고, 휴대폰만으로도 봇을 켜요.', '먼치킨 BOT 받기', '무무스튜디오 받기', '먼치킨 받기', '먼치킨 모바일 열기', 'BOT · 스푼 공식 Open API', '정식 사업자', 'BOT·LIVE 기본은 무료예요.', '녹화·재방송은 PLUS와 PRO에서 써요.', '쓰던 명령어와 답장,','직접 복사한 명령어와 답장','설정 파일과 청취자 기록은 옮길 수 없어요.','id="first-live"', '카드 한 번만 등록하면,', '스푼(Spoon)이 만든 프로그램이 아니며']) {
   ok(html.includes(t), `글 "${t}" 이 있어야 해요`);
 }
 for (const [i, [key, label]] of [['munchkin', 'PLUS 신청'], ['bundle', 'PRO 신청'], ['album', '앨범 신청']].entries()) {

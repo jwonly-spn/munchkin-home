@@ -1,5 +1,6 @@
 // 먼치킨 소개·다운로드 페이지(먼치킨.com)를 만든다.
-// 원본은 claude.ai 페이지용 `다운로드페이지\jun-live-download.html`(doctype·head 없이 쓰는 모양)이라,
+// 현재 첫 화면은 docs/index.html이 원본이다. 무무만 바꾸려면 --studio <공개한 설치 파일 경로>.
+// 예전 페이지 원본은 claude.ai 페이지용 `다운로드페이지\jun-live-download.html`(doctype·head 없이 쓰는 모양)이라,
 // 여기서 앞쪽 <title>·<meta>·<link> 를 head 로 옮기고 claude.ai 가 넣어 주던 기본 틀(글자 모양·여백·[hidden])을 직접 넣어 docs/index.html 로 쓴다.
 // 사용: node tools/build-home.mjs
 import fs from 'node:fs';
@@ -14,6 +15,28 @@ export const HOME = 'https://xn--s22bu18a0ub.com/';   // 먼치킨.com
 // 키우기.com — 인증서가 나오기 전에는 https 가 열리지 않아 http 로 건다(인증서가 나와 https 강제가 켜지면 http 는 https 로 저절로 넘어간다, 2026-10-08)
 export const KIUGI = 'https://xn--ok0bp87bn6g.com/'; // 2026-11-08 Cloudflare 로 https
 
+// 새 첫 화면을 예전 통합 설치 안내로 덮어쓰지 않는다. BOT의 판은 기존 공개 도구가 관리한다.
+const index = path.join(DOCS, 'index.html');
+const current = fs.existsSync(index) ? fs.readFileSync(index, 'utf8') : '';
+if (current.includes('rn-home') || process.argv.includes('--studio')) {
+  if (!current.includes('rn-home')) throw Error('무무 받기를 넣은 첫 화면이 필요해요.');
+  const pos = process.argv.indexOf('--studio');
+  if (pos !== -1) {
+    const file = process.argv[pos+1] || '';
+    const version = /^Munchkin-Studio-Setup-(\d+\.\d+\.\d+)\.exe$/.exec(path.basename(file))?.[1];
+    if (!version) throw Error('무무스튜디오 설치 파일 이름을 확인해 주세요.');
+    const stat = fs.statSync(file);
+    if (!stat.isFile() || !stat.size) throw Error('무무스튜디오 설치 파일을 찾지 못했어요.');
+    const url = 'https://github.com/jwonly-spn/munchkin-studio-updates/releases/download/v'+version+'/'+path.basename(file);
+    const link = /data-dl="studio" href="[^"]*"/g;
+    const label = /무무스튜디오 \d+\.\d+\.\d+ · Windows 10·11 \(64비트\) · \d+MB/g;
+    if (current.match(link)?.length !== 2 || current.match(label)?.length !== 1) throw Error('무무 받기 단추와 판 표시를 확인해 주세요.');
+    const next = current.replace(link, 'data-dl="studio" href="'+url+'"')
+      .replace(label, '무무스튜디오 '+version+' · Windows 10·11 (64비트) · '+Math.round(stat.size/1048576)+'MB');
+    if (next !== current) fs.writeFileSync(index, next);
+    console.log('무무스튜디오 '+version+' 받기와 용량 확인');
+  }
+} else {
 let body = fs.readFileSync(SOURCE, 'utf8').replace(/^﻿/, '');
 // 맨 앞의 <title>·<meta>·<link> 줄은 head 로 옮긴다
 const head = [];
@@ -87,3 +110,4 @@ for (const f of ['index.html']) {
   if (left.length && !process.argv.includes('--allow-placeholders')) throw Error(`${f} 에 자리표시가 남아 있어요: ${left.join(' ')} — 채운 뒤 다시 만들어요(시험만이면 --allow-placeholders).`);
 }
 console.log('docs/index.html', html.length, 'bytes · head', head.length, '줄');
+}
