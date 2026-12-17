@@ -1,0 +1,64 @@
+#autopay[hidden]{display:none!important}
+#pay,#refund-info,#goods-ways,#choose{scroll-margin-top:74px}
+.sale-status,.sale-guide{color:#363b52;background:#f1f3ff;padding:20px 24px;border-radius:16px;line-height:1.65;text-align:left;font-size:16px;word-break:keep-all}
+.sale-status{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;margin:12px auto 24px}
+.sale-status b{color:#303a84}.sale-status a,.refund-links a{color:#404597;font-weight:710;text-underline-offset:4px;text-decoration:underline;display:inline-flex;min-height:44px;align-items:center}
+.sale-status span{flex:1 1 320px}
+.sale-guide{margin:24px auto 4px;background:#f6f7fb;color:#464958;line-height:1.65}
+.sale-guide h3{margin:0 0 10px;font-size:19px;color:#16171a}.sale-guide p{margin:10px 0}.sale-guide p+h3{margin-top:25px}
+.refund-links{display:flex;gap:0 22px;flex-wrap:wrap}
+.rn-home #pay .pt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.rn-home #pay .pt-card{padding:24px;border-radius:20px;background:white;border:1px solid #e1e2e8}
+.rn-home #pay .pt-card[data-plan="bundle"]{background:#f4f5ff;border-color:#c5c9f7}
+.rn-home #pay .pt-card .plan-name{font-size:27px;letter-spacing:-.03em}
+.rn-home #pay .pt-card .hint{line-height:1.64;font-size:15px}
+.rn-home #pay .pt-card .pt-use{min-height:0}
+.rn-home #pay .pt-card .btn{min-height:48px}
+.rn-home #pay .pt-top{margin:14px 0;justify-content:space-between;display:flex}
+.rn-home #pay .pt-top .ways{max-width:840px}
+.rn-home #pay .once-note{font-size:16px;text-align:left}
+#pay .g-main{display:block}
+#pay .g-plans{border:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#pay .g-plans li{border:0;padding:20px 22px;border-radius:16px;background:#f6f7fa;min-width:0}
+#pay .g-top{display:grid;text-align:left;gap:6px}
+#pay .g-top b{font-size:18px}#pay .g-top span{font-weight:650;color:#4c5090}
+#pay .g-plans p,#pay .g-info dd{font-size:16px;line-height:1.7;color:#505466;text-align:left}
+#pay .g-ways li{background:#f2f4ff}
+#pay .g-sub{margin:38px 0 12px;font-size:25px;letter-spacing:-.04em}
+#pay .way-status{font-size:16px;color:#44498b;margin-bottom:18px}
+#pay .g-info{margin-top:26px;gap:0}
+#pay .g-info>div{padding:19px 0;border-top:1px solid #e4e6eb}
+#pay .g-info dt{color:#16171a}
+#pay .g-info a{color:#3a4189}
+#pay .g-info .refund-links{margin-top:8px}
+#pay .pt-pay,.rn-home #pay .pt-pay{max-width:700px;margin:24px auto;background:white;border:1px solid #dcdee9;border-radius:20px;padding:26px;text-align:left}
+.site-footer .foot-biz{margin:26px 0 18px;padding-top:22px;display:block;border-top:1px solid #d5d8e2;color:#454954;font-size:15px}
+.site-footer .foot-biz h3{margin:0 0 10px;font-size:17px;color:#1c1c24}
+.site-footer .foot-biz p{margin:4px 0;font-size:15px;color:#454954;display:flex;flex-wrap:wrap;gap:3px 18px;line-height:1.7}
+.site-footer .foot-biz span{display:inline-block;overflow-wrap:anywhere;white-space:normal}
+.site-footer .foot-biz span:before{content:none!important}
+.site-footer,.rn .site-footer{background:#f6f7fa;color:#414656}
+.site-footer .footer-links{flex-wrap:wrap;gap:6px 16px}
+.site-footer .footer-links a{min-height:44px;display:inline-flex;align-items:center}
+.seg.ways{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg.ways button{min-height:53px}
+.seg.ways button .way-how{display:block}
+.sub-agree input{min-width:20px;min-height:20px;accent-color:#41448f}
+.sub-agree{padding:14px 10px;border-radius:12px;background:#f1f3ff;color:#202331}
+.sub-consent{line-height:1.65}
+@media(max-width:940px){.rn-home #pay .pt-grid,#pay .g-plans{grid-template-columns:1fr;gap:14px}.rn-home #pay .pt-top{display:block}.rn-home #pay .pt-top .seg.ways{max-width:none}
+.rn-home #pay .pt-card{padding:22px}.rn-home #pay .pt-card .pt-use,.rn-home #pay .pt-card .hint{min-height:0}
+#pay .g-info>div{grid-template-columns:1fr;gap:6px}.sale-status,.sale-guide{padding:16px 18px}
+.site-footer .foot-biz p{display:grid;gap:1px}.site-footer .foot-biz span{margin:0}
+.rn-home #pay .pt-pay{padding:18px 15px}.site-footer .footer-top{flex-wrap:wrap}.site-footer .footer-links{justify-content:flex-start}
+}
+@media(max-width:620px){.seg.ways,.rn-home #pay .pt-top .seg.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.seg.ways button,.rn-home #pay .pt-top .seg.ways button{font-size:14px;padding:10px 2px;flex-direction:column;white-space:normal;line-height:1.45;word-break:keep-all;text-align:center;min-width:0}
+.seg.ways .way-how,.rn-home #pay .pt-top .seg.ways button .way-how{font-size:13px}
+#pay .g-plans li{padding:16px}#pay .g-info dd,.sale-guide{word-break:keep-all;overflow-wrap:anywhere}
+#pay .pt-top>span{display:block}.rn-home #pay .pt-grid{padding:0}.refund-links{gap:0 15px}
+}
+#mk-pay,#pay .pt-pay,#plan-card,.sub-consent,.sub-agree,.pt-pay form,.pt-pay form>*{min-width:0;max-width:100%}
+#mk-pay .big,#plan-card .big,form button.big,.rn-home #pay .pt-pay button.big{white-space:normal;overflow-wrap:anywhere;word-break:keep-all;height:auto;min-height:52px;line-height:1.45;padding:14px 16px}
+#mk-pay .way-status{font-weight:600;line-height:1.65;margin:12px 0;color:#44498b}
+.rn-top{background-color:white}
+@media(max-width:620px){#mk-pay .ways button .way-how{margin-top:4px}.seg.ways button{justify-content:center}}

@@ -9,45 +9,7 @@
   }
 
   // 핵심 기능 10가지 탭
-  const tablist = document.getElementById('feat-tabs');
-  if (tablist) {
-    const tabs = [...tablist.querySelectorAll('[role="tab"]')];
-    const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
-    let timers = [];
-    const replay = (panel) => {
-      timers.forEach(clearTimeout); timers = [];
-      const chat = panel.querySelector('[data-chat]'); if (!chat || still) return;
-      const rows = [...chat.children];
-      rows.forEach((r) => { r.style.visibility = 'hidden'; r.classList.remove('rn-in'); });
-      rows.forEach((r, k) => timers.push(setTimeout(() => { r.style.visibility = ''; r.classList.add('rn-in'); }, 120 + k * 480)));
-    };
-    const show = (idx, play) => {
-      tabs.forEach((t, k) => { const on = k === idx; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; panels[k].hidden = !on; });
-      if (!play) return;
-      const panel = panels[idx];
-      replay(panel);
-      const intro = panel.querySelector('.rn-say p')?.getBoundingClientRect();
-      if (intro && intro.top >= innerHeight) {
-        const top = tabs[idx].getBoundingClientRect().top - document.querySelector('.rn-top').offsetHeight - 12;
-        const amount = Math.min(top, intro.bottom - innerHeight + 24);
-        if (amount > 0) window.scrollBy({ top: amount, behavior: still ? 'instant' : 'smooth' });
-      }
-    };
-    tabs.forEach((t, k) => t.addEventListener('click', () => show(k, true)));
-    tablist.addEventListener('keydown', (e) => {
-      const cur = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
-      const cols = tabs.filter((t) => t.offsetTop === tabs[0].offsetTop).length;
-      const next = { ArrowRight: cur + 1, ArrowDown: cur + cols, ArrowLeft: cur - 1, ArrowUp: cur - cols, Home: 0, End: tabs.length - 1 }[e.key];
-      if (next == null) return;
-      e.preventDefault();
-      const n = (next + tabs.length) % tabs.length;
-      tabs[n].focus(); show(n, true);
-    });
-    // 주소 끝에 #탭 이름(…#p-bank)이 있으면 그 탭부터
-    const from = panels.findIndex((p) => p && '#' + p.id === location.hash);
-    show(from >= 0 ? from : 0, false);
-  }
-
+  // 제품별 미리보기는 dj.js에서 처리해요.
   // 라이브콜 영상
   const video = document.getElementById('live-video'), vBtn = document.getElementById('live-pause');
   if (video) {

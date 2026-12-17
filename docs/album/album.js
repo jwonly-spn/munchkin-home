@@ -37,7 +37,7 @@ const PLAN_STATE = { paid: '확인됐어요', rejected: '거절됐어요', cance
 //  카드 번호는 KG 결제창이 받는다. 결제하는 분 이름·휴대폰·이메일은 결제창으로만 넘기고 어디에도 저장하지 않는다(PAYER — 이 페이지의 메모리에만).
 const PORTONE_SDK = 'https://cdn.portone.io/v2/browser-sdk.esm.js';
 const CARD_TEST = '🧪 테스트 결제예요 — 실제로 돈이 나가지 않고 이용권도 생기지 않아요';
-const CARD_CLOSED = '카드 결제는 KG이니시스 심사가 끝나면 열려요. 지금은 계좌이체로 결제할 수 있어요.';
+const CARD_CLOSED = '카드 결제와 정기결제는 준비 중이에요. 지금은 계좌이체로 결제할 수 있어요.';
 const CARD_WAIT = '카드 결제를 아직 마치지 않았어요.';
 const CARD_FAIL = '결제를 마치지 못했어요. 다시 결제하거나 신청을 취소해 주세요.';
 const CARD_CHECK = '결제를 확인하고 있어요. 잠시 뒤 [결제 다시 확인]을 눌러 주세요.';
@@ -46,7 +46,7 @@ const CARD_CHECK = '결제를 확인하고 있어요. 잠시 뒤 [결제 다시 
 //  카드 번호는 KG 카드 등록 창만 받는다. 화면이 서버로 보내는 것은 빌링키 글자 하나와 결제하는 분 셋뿐(저장하지 않음).
 //  휴대폰 돌아옴의 billingKey 는 주소에서 떼어 메모리에서 한 번 쓰고 버린다(localStorage·sessionStorage·console 에 두지 않음).
 //  끄는 곳은 켜는 곳과 같은 화면(내 정보 › 이용권 바로 아래 자동 갱신 칸)·확인 한 번.
-const SUB_PLANS = ['munchkin', 'album', 'bundle'];   // 정기결제(코드 이름 sub·자동 갱신) 이용권(더하기 add-* 는 빼기) × 1개월(12/9 KG 검수 — 1년은 한 번만 결제)
+const SUB_PLANS = ['munchkin', 'bundle']; // 신규 정기결제. 기존 album 구독 표시·해지·환불은 별도 유지.
 // 화면 글은 "정기결제"(2026-12-11 KG 카드 심사 — 결제 방법 [1개월 이용권 · 1회 결제] [1개월 정기결제 · 매월 자동결제] [1년 이용권 · 1회 결제]를 따로 고름).
 //  코드·서버 이름(sub·renew·자동 갱신)은 그대로 둔다.
 // 동의 글 판(전체 검토 고침 8): 이 화면이 보여 주는 동의 글(subConsent) 판 — 서버 bakje-billing SUB_AGREE_VER 와 같은 글자. 동의 글을 고치면 같이 올린다
@@ -65,7 +65,7 @@ const SUB_AMB_OFF = '엠베서더라서 정기결제를 껐어요.';
 const SUB_STOPPED = { card: SUB_FAILS, customer: SUB_FAILS, price: '이용권 가격이 바뀌어 정기결제가 멈췄어요.', album: '추억앨범을 찾을 수 없어 정기결제가 멈췄어요.', key: '등록한 카드가 지워져 정기결제가 멈췄어요.' };
 // 이용권·결제 화면 맨 위 띠(2026-11-23 사용자 글 그대로) — 유료가 시작되는 때(2027-01-01 0시 한국, 서버 munchkinPaidFrom 이 있으면 그 값) 뒤엔 안 보인다
 const PAID_FROM = Date.parse('2027-01-01T00:00:00+09:00');
-const PAID_BANNER = 'BOT·LIVE 기본은 무료예요. 미리 결제한 이용권은 2027년 1월 1일부터 시작해요.';
+const PAID_BANNER = 'BOT·무무스튜디오 기본은 무료예요. 미리 결제한 이용권은 2027년 1월 1일부터 시작해요.';
 const KAKAO_ERRORS = {
   cancel: '카카오 로그인을 그만뒀어요.',
   fail: '카카오 로그인을 하지 못했어요. 다시 해 주세요.',
@@ -153,7 +153,7 @@ const S = {
   appDone: '',                   // 'ok' · 오류 글
   appAge: false,                 // 먼치킨 안의 카카오 창: 처음 가입이라 "만 14세 이상이에요" 체크가 필요함(서버 #bjlogin-error=age14)
   next: null,                    // 로그인한 뒤 갈 화면
-  draft: { label: '', name: '', plan: 'album', months: 1, album: '', sub: false, ...(parse(ss.get('mk_draft')) || {}) },   // sub = 결제 방법 "1개월 정기결제"(months 1 일 때만)
+  draft: { label: '', name: '', plan: 'bundle', months: 1, album: '', sub: false, ...(parse(ss.get('mk_draft')) || {}) },   // sub = 결제 방법 "1개월 정기결제"(months 1 일 때만)
   labelOk: null,                 // {label, host} — album-name 이 쓸 수 있다고 한 것
   pub: null,                     // 로그인 전 이용권·가격(세션 없이 묻는 prices — 서버가 주면) · 못 받으면 {failed: true}
   payDone: null,                 // 카드 결제 결과 {state: checking·paid·test, order, sub?}
@@ -168,6 +168,9 @@ ss.del('mk_beta_preview');       // 옛 베타 신청 미리 보기 기억(2026-
 const PAYER = { name: '', phone: '', email: '' };
 if (RETURN.plan) S.draft.plan = RETURN.plan;
 if (RETURN.months) { S.draft.months = RETURN.months; S.draft.sub = RETURN.months === 1 && RETURN.way === 'sub'; }
+// 단독 상품 링크나 임시 선택으로 유료 신청을 이어가지 않아요.
+const oldChoice = S.draft.plan === 'album';
+if (oldChoice) { S.draft.plan = 'bundle'; S.draft.months = 1; S.draft.sub = false; }
 if (!TICKET_RE.test(S.session)) { S.session = ''; S.me = null; }
 const saveDraft = () => ss.set('mk_draft', JSON.stringify(S.draft));
 
@@ -960,14 +963,15 @@ function footer() {
   return h('footer', { class: 'site-footer' }, h('div', { class: 'wrap' },
     h('div', { class: 'footer-top' },
       h('a', { class: 'brand', href: '../' }, h('img', { src: '../mk-logo.svg', alt: '', width: '26', height: '26' }), '먼치킨'),
-      h('nav', { class: 'footer-links', 'aria-label': '바닥 메뉴' }, out(TERMS, '이용약관'), out(PRIVACY, '개인정보처리방침'), out('https://discord.gg/XjfyZDfBtW', '디스코드'))),
-    S.view === 'home' ? h('p', { class: 'h-foot-note' }, brLines('화면 속 이름과 글은 모두 지어낸 예시예요. 스푼 포스트 사진만 한이준 실제 포스트예요.')) : null,
+      h('nav', { class: 'footer-links', 'aria-label': '바닥 메뉴' }, out(TERMS, '이용약관'), out(PRIVACY, '개인정보처리방침'), out('/live-terms.html', '무무스튜디오 이용약관'), out('/live-privacy.html', '무무스튜디오 개인정보 처리방침'), out('https://discord.gg/XjfyZDfBtW', '디스코드'))),
+    S.view === 'home' ? h('p', { class: 'h-foot-note' }, brLines('서아와 팬들의 이름과 사연은 예시예요. 프로필과 일상 사진은 AI로 만들었어요.')) : null,
     h('p', { class: 'indep' }, '먼치킨과 추억앨범은 스푼(Spoon)이 만든 서비스가 아니며, 스푼과 ', h('span', { class: 'nw', text: '제휴 관계가' }), ' 없는 독립 서비스예요.'),
-    // 운영자 사업자 정보 — 평소엔 접어 두고 누르면 펼침
-    h('details', { class: 'foot-biz' },
-      h('summary', { text: '사업자 정보' }),
+    // 사업자 정보는 열지 않아도 바로 읽을 수 있게 둬요.
+    h('section', { class: 'foot-biz' },
+      h('h3', { text: '사업자 정보' }),
       h('p', null, ['뉴비랩 (NEWVIE Lab)', '대표 이지원', '사업자등록번호 748-15-02934', '통신판매업 신고번호 제2026-대구수성구-1478호'].map((t) => h('span', { text: t }))),
-      h('p', null, ['대구광역시 수성구 동대구로 336', '전화번호 0505-008-0032', 'likegorogoro@naver.com'].map((t) => h('span', { text: t })))),
+      h('p', null, ['대구광역시 수성구 동대구로 336', '전화번호 0505-008-0032', 'likegorogoro@naver.com'].map((t) => h('span', { text: t }))),
+      h('p', null, h('span', { text: '호스팅 서비스 제공자 · GitHub, Inc. (GitHub Pages)' }))),
     h('p', { class: 'copyright', text: '© MUNCHKIN · 작은 친구, 더 즐거운 방송.' })));
 }
 const sectionHead = (eyebrow, title, lead) => h('div', { class: 'head' }, eyebrow ? h('p', { class: 'eyebrow', text: eyebrow }) : null, h('h2', { text: title }), lead ? h('p', { class: 'lead', text: lead }) : null);
@@ -999,7 +1003,7 @@ function renewSoonBand(info) {
 function renewChoices(info) {
   const ents = info?.ents || {}, t = serverNow(), owns = (info?.albums || []).length > 0;
   const has = (p) => Number(ents[p]) > t;
-  return SUB_PLANS.filter((k) => info?.prices?.[k] > 0 && (k === 'munchkin' ? has('munchkin') : k === 'album' ? owns && has('album') : owns && has('munchkin') && has('album')));
+  return SUB_PLANS.filter((k) => info?.prices?.[k] > 0 && (k === 'munchkin' ? has('munchkin') : owns && has('munchkin') && has('album')));
 }
 // 새 앨범 신청 문(2026-11-23 모두에게 염): 로그인했으면 서버 albumOpen 대로, 로그인 전에는 열린 것으로 본다(서버 기본이 열림 — 운영자가 끄면 로그인 뒤 안내)
 const albumBeta = () => (S.info ? S.info.albumOpen !== true : S.pub?.prices ? S.pub.albumOpen === false : false);
@@ -1027,16 +1031,17 @@ const betaBox = () => h('div', { class: 'card beta-box' },
 //   · 눌러 보는 앨범의 피드 사진(feed-cafe.webp — 사용자가 준 카페 사진, 2026-11-27 "ai로 만든이미지 너무 별로야" → AI 그림 feed-cat 은 뺌).
 //  글은 코드에서 확인한 것만(박제관 docs/app.js · 약관 · 봇 features/firstboard.mjs·pick.mjs). 송출의 "자동 박제"(후원 모션 찍기)는 앨범에 올라가지 않는다 —
 //  여기서 말하는 자동 박제는 봇의 최초 박제판 이름 넣기다. 박제 편지 종류는 예전 글을 고칠 때만 있다 → "박제편지 사진은 박제판으로 올려요".
-const shot = (name, w, hh, alt, lazy = true) => h('img', { src: `shots/${name}.webp`, width: String(w), height: String(hh), alt, decoding: 'async', loading: lazy ? 'lazy' : null });
+const photoShots = new Set(["letter-phone","letter-list","letter-bg-photo","letter-bg-text","album-home","demo-boards","album-calendar","pick-phone","feed-mdc","spoon-post"]);
+const shot = (name, w, hh, alt, lazy = true) => h('img', { src: photoShots.has(name) ? '../media/radio-'+name+'.jpg' : 'shots/'+name+'.webp', width: String(w), height: String(hh), alt, decoding: 'async', loading: lazy ? 'lazy' : null });
 const previewLink = (cls = 'btn line') => h('a', { class: cls, href: PREVIEW_URL, target: '_blank', rel: 'noopener' },
-  '한이준 추억앨범 미리 보기', h('span', { class: 'sr', text: '(새 창)' }), icon('ext'));
+  '실제 앨범 둘러보기', h('span', { class: 'sr', text: '(새 창)' }), icon('ext'));
 // 함께 쓰는 이용권 보기: 이용권 칸에서 [먼치킨 + 추억앨범]을 골라 둔 채로 내려간다
 function showBundle() {
   S.draft.plan = 'bundle'; saveDraft(); paint();
   setTimeout(() => { const p = $('#pay'); p?.scrollIntoView({ behavior: 'smooth', block: 'start' }); $('#pay-title')?.focus({ preventScroll: true }); }, 50);
 }
-// 추억앨범만 한 달 값(서버 가격을 받았으면 그것으로)
-const albumMonth = () => { const p = (S.session ? S.info : S.pub)?.prices?.album; return Number(p) > 0 ? Number(p) : 3000; };
+// 앨범을 포함하는 PRO 월 요금
+const albumMonth = () => { const p = (S.session ? S.info : S.pub)?.prices?.bundle; return Number(p) > 0 ? Number(p) : 5000; };
 // 처음 화면 = 추억앨범 상품 페이지(2026-12-12 새 옷 — 지원 님 "유용한 도구 탭이랑 추억앨범 탭도 먼치킨.com 메인 디자인이랑 같이, 이번에 업데이트 된 기능들 까지 상세 설명에 넣어서").
 //  옷은 첫 페이지와 같은 밝은 옷(../renew.css 의 rn- 이름 + ../sub.css). 흐름: 첫 화면(눌러 보는 앨범) → 상태 줄 → 편지함(12/9 새로) → 스푼 포스트 vs 추억앨범
 //   → 먼치킨 봇과 함께 쓰면(최초 박제판 저절로 · 뽑기판 LIVE) → 댓글·악플 → 이것도 → 세 단계 → 이용권 → 자주 묻는 질문 · 결제 전에 확인 → 마지막.
@@ -1049,10 +1054,10 @@ function homeView() {
   if (S.session && !S.info) ensureInfo();
   const beta = albumBeta() && !mine;
   const month = won(albumMonth());
-  const applyBtn = (cls) => h('button', { class: cls, type: 'button', onclick: () => go('apply') }, icon('album'), mine ? '연장·신청하기' : '추억앨범 신청하기');
+  const applyBtn = (cls) => h('button', { class: cls, type: 'button', onclick: () => { S.draft.plan = 'bundle'; saveDraft(); go('apply'); } }, icon('album'), mine ? 'PRO 신청하기' : '추억앨범 신청하기');
   const cta = (cls = 'rn-btn rn-btn-pc') => (beta ? previewLink(cls) : applyBtn(cls));
   const freeBox = mine ? null : freeCta();
-  const previewBtn2 = () => h('a', { class: 'rn-btn rn-btn-ph', href: PREVIEW_URL, target: '_blank', rel: 'noopener' }, '한이준 추억앨범 미리 보기', h('span', { class: 'sr', text: '(새 창)' }), icon('ext'));
+  const previewBtn2 = () => h('a', { class: 'rn-btn rn-btn-ph', href: PREVIEW_URL, target: '_blank', rel: 'noopener' }, '실제 앨범 둘러보기', h('span', { class: 'sr', text: '(새 창)' }), icon('ext'));
   const sec = (id, cls, ...kids) => h('section', { class: ('rn-sec sub-sec ' + cls).trim(), id, 'aria-labelledby': id + '-t' }, h('div', { class: 'rn-wrap' }, kids));
   const head = (id, tag, title, sub) => h('div', { class: 'sub-head' }, tag ? h('p', { class: 'rn-tag', text: tag }) : null, h('h2', { id: id + '-t' }, title), sub ? h('p', { class: 'rn-sub' }, brLines(sub)) : null);
   const two = (a, b) => [a, h('br'), b];
@@ -1061,7 +1066,7 @@ function homeView() {
   const card = cardCanPay();
   const faqs = [...(beta ? [['지금 신청할 수 있나요?', '아직은 베타 테스트 중이라 신청을 받지 않아요. 추후 공개할 예정이에요. 어떤 모습인지는 한이준 추억앨범(한이준.com)에서 미리 볼 수 있어요.']] : []),
     ['휴대폰만 있어도 되나요?', '네, 가입과 신청, 글 올리기까지 휴대폰에서 다 할 수 있어요. 먼치킨 계정으로 로그인만 하면 돼요.'],
-    ['먼치킨 프로그램을 안 써도 되나요?', '네, 추억앨범만 신청해도 돼요. 먼치킨 봇을 함께 쓰면 최초 박제판이 저절로 올라가고, 뽑기판도 앨범에서 실시간으로 보여요.'],
+    ['먼치킨 프로그램을 안 써도 되나요?', '네, PRO로 만든 앨범은 프로그램을 켜지 않아도 볼 수 있어요. 먼치킨 봇을 함께 쓰면 최초 박제판이 저절로 올라가고, 뽑기판도 앨범에서 실시간으로 보여요.'],
     ['주소는 어떻게 정하나요?', '신청할 때 주소 이름을 적어요. 먼치라고 적으면 먼치.먼치킨.com이 돼요. 이미 쓰는 이름이면 다른 이름으로 정해요.'],
     ['청취자도 가입해야 하나요?', '앨범은 누구나 볼 수 있어요. 댓글을 달 때만 가입하면 돼요.'],
     ['편지는 언제 받고, 언제 지워지나요?', '편지는 DJ가 방송 중일 때만 받아요. 방송이 끝나면 저절로 지워져요. 로그인한 사람만 받을지, 누구나 받을지는 DJ가 편지함 설정에서 정해요.'],
@@ -1085,34 +1090,34 @@ function homeView() {
         h('p', { class: 'rn-lead' }, brLines('박제판과 일상 사진을 인스타그램처럼 모아 두는 나만의 사이트예요.'), h('br', { class: 'br-s' }), '주소는 ', h('b', { class: 'nw', text: '내이름.먼치킨.com' }), '이에요.'),
         freeBox,
         h('div', { class: 'rn-cta' }, cta(freeBox ? 'rn-btn rn-btn-ph' : 'rn-btn rn-btn-pc'), beta ? null : previewBtn2()),
-        h('p', { class: 'rn-mini' }, beta ? brLines(BETA_TEXT) : ['먼치킨 PLUS 추억앨범 ', h('b', { text: `한 달 ${month}` }), '부터예요.'])),
+        h('p', { class: 'rn-mini' }, beta ? brLines(BETA_TEXT) : ['추억앨범은 ', h('b', { text: 'PRO · 월 ' + month }), '에 포함돼요.'])),
       albumDemo())),
     h('div', { class: 'rn-status' }, h('div', { class: 'rn-wrap rn-status-in' },
       h('ul', { 'aria-label': '추억앨범 한눈에' }, [freeOn() ? '12월 31일까지 누구나 무료' : '내이름.먼치킨.com 주소', '사진 10장까지 · 비율 그대로', '사진 넣는 편지함'].map((t) => h('li', null, chk(), t))))),
     // 2. 편지함(2026-12-09 새로 — 봇·송출 0.24.17 · 박제관 bakje-letter: 사진 1장 · 글 300자 TEXT_MAX · 방송 중에만 · 끝나면 지움)
     //  2026-12-12 지원 님 "스푼의 편지함은 사진도 못넣고 글자수 제한도 작은데 우리는 사진도 넣을 수 있고 글자수 제한도 널널하고 송출 프로그램과 함께 쓰면 배사로도 바로 변경가능하다 … 예시 이미지들과 함께 어필하자"
     //  스푼 편지함 글자 수는 확인하지 못해 숫자를 쓰지 않는다(사진을 못 넣는 것만 — 기획\추억앨범편지함-20261209\설계.md).
-    //  사진: 기획\추억앨범편지함-20261209\사진(사이트 쓰기 창 · 송출 시험 창 목록 · [배경으로]가 만든 배경 그림 두 장) — 이름은 지어낸 것.
+
     sec('letter', '',
-      head('letter', '12월 새 기능 · 추억앨범 편지함', two('사진 한 장과 긴 사연이,', '방송 배경이 돼요.'), '청취자가 내 앨범에서 사진 한 장과 글 300자까지 보내요. 먼치킨 LIVE와 함께 쓰면 [배경으로] 한 번에 방송 배경 사진(배사)이 바뀌어요.'),
+      head('letter', '추억앨범 편지함', two('사진 한 장과 긴 사연이,', '방송 배경이 돼요.'), '청취자가 내 앨범에서 사진 한 장과 글 300자까지 보내요. 무무스튜디오와 함께 쓰면 [배경으로] 한 번에 방송 배경 사진(배사)이 바뀌어요.'),
       h('ul', { class: 'a-vsl', 'aria-label': '편지함 비교' },
         h('li', null, h('b', { text: '스푼 편지함' }), h('span', { text: '글만 보낼 수 있어요' })),
         h('li', { class: 'on' }, h('b', { text: '추억앨범 편지함' }), h('span', { text: '사진 한 장 + 글 300자 · 배경으로 바로' }))),
       h('ol', { class: 'a-flow' },
-        h('li', null, h('div', { class: 'a-flow-pic a-flow-phone' }, shot('letter-phone', 390, 844, '휴대폰의 편지 보내기 창. 보내는 이름(먼치킨 닉네임·익명·직접 쓰기), 사진 한 장, 글 칸(39/300), 편지지 색과 보내기 단추가 있어요.')),
+        h('li', null, h('div', { class: 'a-flow-pic a-flow-phone' }, shot('letter-phone', 390, 844, '여울 님이 한강 노을 사진과 함께 서아에게 사연을 쓰는 예시')),
           h('b', { text: '청취자는 앨범에서 보내요' }), h('span', null, brLines('사진 한 장과 글 300자까지예요. 이름은 닉네임·익명·직접 쓰기 중에 골라요.'))),
-        h('li', null, h('div', { class: 'a-flow-pic a-flow-win' }, shot('letter-list', 472, 551, '먼치킨 LIVE 왼쪽 편지함 칸. 추억앨범 편지함 탭에 새 편지 2통 표시가 있고, 편지마다 사진·이름·글 첫 줄·받은 시각이 보여요.')),
-          h('b', { text: 'DJ는 먼치킨 LIVE에서 받아요' }), h('span', null, brLines('방송 화면 옆 편지함에 바로 들어와요. 새 편지는 숫자로 알려 줘요.'))),
+        h('li', null, h('div', { class: 'a-flow-pic a-flow-win' }, shot('letter-list', 472, 551, 'MUMU Studio에서 여울 님의 노을 사진과 다른 편지를 확인하는 예시')),
+          h('b', { text: 'DJ는 무무스튜디오에서 받아요' }), h('span', null, brLines('방송 화면 옆 편지함에 바로 들어와요. 새 편지는 숫자로 알려 줘요.'))),
         h('li', null, h('div', { class: 'a-flow-pic a-flow-bg' },
-            shot('letter-bg-photo', 540, 960, '[배경으로]를 누르면 만들어지는 방송 배경 첫 장. 청취자가 보낸 밤하늘 사진이 세로 화면을 채우고, 왼쪽 위에 "먼치님이 보낸 사진" 이름표가 있어요.'),
-            shot('letter-bg-text', 540, 960, '방송 배경 둘째 장. 분홍 편지지에 "먼치님의 편지" 제목과 사연 네 줄, 오른쪽 위에 보낸 사진이 작게 붙어 있어요.')),
+            shot('letter-bg-photo', 540, 960, '여울 님이 보낸 한강 노을 사진을 방송 배경으로 적용한 모습'),
+            shot('letter-bg-text', 540, 960, '분홍 편지지에 담은 여울 님의 사연과 한강 노을 사진')),
           h('b', { text: '[배경으로] 한 번이면 배사로' }), h('span', null, brLines('사진과 함께 글이 길면 두 장으로 만들어요. [다음 장]으로 넘기고, 다 보면 [원래 배경으로]를 눌러요.')))),
       h('ul', { class: 'sub-grid', 'aria-label': '편지함 알아 둘 것' },
         point('방송 중에만 받아요', '방송이 끝나면 편지는 저절로 지워져요.'),
         point('받을 사람은 DJ가 정해요', '로그인한 사람만, 또는 누구나 받을지 편지함 설정에서 골라요.'),
         point('휴대폰으로 방송해도 돼요', '추억앨범에서 [사진 저장]을 누르면 사진첩에 들어가요. 스푼 앱에서 배경으로 골라요.'),
         point('채팅 !편지', '청취자가 !편지 를 치면 봇이 편지함 주소를 알려 줘요.')),
-      h('p', { class: 'rn-mini' }, brLines('배경으로 바로 바꾸기는 먼치킨 LIVE(PC 방송)에서 돼요. 화면 속 이름과 글은 지어낸 예시예요.'))),
+      h('p', { class: 'rn-mini' }, brLines('배경으로 바로 바꾸기는 무무스튜디오(PC 방송)에서 돼요. 화면 속 이름과 글은 지어낸 예시예요.'))),
     // 3. 스푼 포스트 vs 추억앨범(사용자 말 그대로의 불편 — 새 주장은 넣지 않는다)
     sec('post', 'sub-alt',
       h('div', { class: 'sub-split' },
@@ -1122,21 +1127,21 @@ function homeView() {
             point('사진 10장까지', '스푼 포스트는 3장까지예요.'),
             point('비율 그대로', '사진을 자르지 않고 그대로 보여 줘요.'),
             point('내 이름 주소', '내이름.먼치킨.com 하나로 모든 추억을 모아요.')),
-          h('p', { class: 'rn-mini' }, brLines('왼쪽은 한이준 실제 포스트, 오른쪽은 같은 글을 올린 예시 화면이에요.'))),
+          h('p', { class: 'rn-mini' }, brLines('같은 사진과 글을 올렸을 때의 예시예요.'))),
         h('div', { class: 'a-vs2' },
-          h('figure', null, h('div', { class: 'a-vs-spoon' }, shot('spoon-post', 516, 586, '스푼 포스트 화면. 글 여러 줄 아래에 사진 두 장이 나란히 잘려 보여요.')),
+          h('figure', null, h('div', { class: 'a-vs-spoon' }, shot('spoon-post', 516, 586, '스푼 포스트에서 방송 책상과 노을 사진 두 장이 나란히 보이는 예시')),
             h('figcaption', null, h('b', { text: '스푼 포스트' }), h('span', { text: '사진 3장까지 · 잘려 보여요' }))),
-          h('figure', null, h('div', { class: 'a-vs-card' }, shot('feed-mdc', 787, 1436, '추억앨범 피드의 게시물 예시. 왼쪽 스푼 포스트와 같은 글을 올린 모습이에요. MDC AWARDS 포스터가 자르지 않고 그대로 보이고, 아래에 하트와 글이 모두 보여요.')),
+          h('figure', null, h('div', { class: 'a-vs-card' }, shot('feed-mdc', 787, 1436, '추억앨범에서 노을 사진과 글을 함께 보는 예시')),
             h('figcaption', null, h('b', { text: '추억앨범' }), h('span', { text: '사진 10장까지 · 비율 그대로' })))))),
     // 4. 먼치킨 봇과 함께 쓰면 — 후원 → 박제판 칸에 닉네임 → 앨범 게시물(봇 features/firstboard.mjs) + 뽑기판 LIVE(pick.mjs)
     sec('auto', '',
       head('auto', '먼치킨 봇과 함께 쓰면', two('후원이 오면,', '앨범이 저절로 채워져요.'), '같은 스푼 수의 최초 박제판 칸에 봇이 닉네임을 적고, 그 판이 앨범 게시물에 저절로 올라가요.'),
       h('div', { class: 'sub-stage a-stage' },
-        flowOnce(h('div', { class: 'a-chain', role: 'img', 'aria-label': '예시. 청취자A 님이 100스푼을 후원하면 최초 박제판의 100스푼 칸에 청취자A가 적히고, 그 판이 앨범 게시물로 올라가 채운 칸이 3칸에서 4칸으로 바뀌어요.' },
-          h('div', { class: 'a-step' }, h('div', { class: 'stagebox' }, h('div', { class: 'giftcard' }, '청취자A', h('b', { text: '100스푼' }))), h('p', { text: '후원이 오면' })),
+        flowOnce(h('div', { class: 'a-chain', role: 'img', 'aria-label': '예시. 여울 님이 100스푼을 후원하면 최초 박제판의 100스푼 칸에 여울가 적히고, 그 판이 앨범 게시물로 올라가 채운 칸이 3칸에서 4칸으로 바뀌어요.' },
+          h('div', { class: 'a-step' }, h('div', { class: 'stagebox' }, h('div', { class: 'giftcard' }, '여울', h('b', { text: '100스푼' }))), h('p', { text: '후원이 오면' })),
           h('i', { class: 'a-arrow', 'aria-hidden': 'true', text: '→' }),
           h('div', { class: 'a-step' }, h('div', { class: 'stagebox' }, h('div', { class: 'board' },
-            [[50, '청취자B'], [100, '청취자A', 'new'], [300, ''], [500, '']].map(([n, name, cls]) => h('i', { class: cls || null }, String(n), h('b', { text: name }))))),
+            [[50, '소금빵'], [100, '여울', 'new'], [300, ''], [500, '']].map(([n, name, cls]) => h('i', { class: cls || null }, String(n), h('b', { text: name }))))),
             h('p', { text: '박제판 칸에 닉네임' })),
           h('i', { class: 'a-arrow', 'aria-hidden': 'true', text: '→' }),
           h('div', { class: 'a-step' }, h('div', { class: 'stagebox' }, h('div', { class: 'tilecard' },
@@ -1144,9 +1149,9 @@ function homeView() {
             h('div', { class: 'meta' }, h('b', { text: '12월 박제판' }), h('div', { class: 'bar' }, h('s')),
               h('span', { class: 'cnt' }, h('span', { class: 'b4', text: '3 / 8칸' }), h('span', { class: 'a5', text: '4 / 8칸' }))))),
             h('p', { text: '앨범에 올라가요' }))))),
-      // 뽑기판 예시 사진(2026-12-12 다시 — 지원 님 "모바일처럼 보이게 한 예시 이미지중에 전혀 모바일 환경 같지 않은 비율"): 박제관 미리 보기(가짜 자료)를 390×844 휴대폰 크기로 찍음 · 지어낸 판·"먼치"·청취자A~ (기획\앨범도구새옷-20261212\도구\pick-shot.cjs)
+
       h('div', { class: 'sub-split sub-split-rev a-pick2' },
-        h('figure', { class: 'rn-mobile-view' }, h('div', { class: 'rn-phone-in' }, shot('pick-phone', 780, 1688, '휴대폰 화면 예시. 먼치 추억앨범 프로필 아래에 겨울 100칸 뽑기가 LIVE로 떠 있고, 상품마다 남은 수와 열린 칸·꽝이 보여요.'))),
+        h('figure', { class: 'rn-mobile-view' }, h('div', { class: 'rn-phone-in' }, shot('pick-phone', 780, 1688, '서아의 추억앨범에 12월 행운 뽑기 36칸이 열린 예시'))),
         h('div', null,
           h('h3', { class: 'a-h3', text: '청취자가 뽑기판을 앨범에서 실시간으로 봐요' }),
           h('p', { class: 'rn-sub' }, brLines('먼치킨 봇에서 뽑기판을 시작하면 앨범 프로필 아래에 "지금 뽑기판 LIVE"가 떠요. 칸이 열릴 때마다 몇 초 안에 바뀌어요.')),
@@ -1166,8 +1171,8 @@ function homeView() {
         h('figure', { class: 'a-talk2' },
           h('div', { class: 'sheet' },
             h('div', { class: 'sheet-post' },
-              h('img', { src: 'shots/feed-cafe.webp', width: '810', height: '1080', alt: '', decoding: 'async', loading: 'lazy' }),
-              h('div', null, h('b', { text: '먼치' }), h('span', { text: '카페에 왔다가 생각나서 글 써 봐요.' }))),
+              h('div',{class:'radio-cafe photo-mini',role:'img','aria-label':'딸기 케이크와 라테'}),
+              h('div', null, h('b', { text: '서아' }), h('span', { text: '딸기 케이크 먹으면서 선곡 중 🍓' }))),
             h('div', { class: 'sheet-count', text: '댓글 5개 중 3개' }),
             demoThread(2)),
           h('figcaption', { class: 'rn-cap' }, brLines('예시 화면이에요. 이름은 지어낸 거예요.'))))),
@@ -1186,8 +1191,8 @@ function homeView() {
       beta ? h('p', { class: 'rn-mini' }, brLines('지금은 베타 테스트 중이라 신청을 받지 않아요.')) : null),
     // 8. 이용권(2026-11-23 사용자 "추억앨범 화면에서도 결제 창·회원가입·로그인" — 로그인 전에도 종류·기간·금액이 보인다) — #pay 모양은 ../renew.css
     h('section', { class: 'h-scene h-solo h-wide pay-home', id: 'pay', 'aria-labelledby': 'pay-title' }, h('div', { class: 'wrap' },
-      h('div', { class: 'h-head' }, h('h2', { id: 'pay-title', tabindex: '-1', text: '이용권' }), h('p', { class: 'h-one' }, brLines('BOT·LIVE 기본은 무료예요. 앨범만 추가하려면 PLUS 추억앨범을, PLUS와 먼치킨 모바일도 함께 쓰려면 PRO를 골라요.'))),
-      h('div', { class: 'h-pic' }, h('div', { class: 'pt pay-box', id: 'mk-pay' }, payBox())))),
+      h('div', { class: 'h-head' }, h('h2', { id: 'pay-title', tabindex: '-1', text: '이용권' }), h('p', { class: 'h-one' }, brLines('기본 기능은 무료예요. 추억앨범은 PRO에 포함돼요.'))),
+      h('div', { class: 'h-pic' }, h('div', { class: 'pt pay-box', id: 'mk-pay' }, payBox()), saleGuide()))),
     // 9. 자주 묻는 질문 · 결제 전에 확인해 보세요
     h('section', { class: 'rn-sec rn-faq', id: 'faq', 'aria-labelledby': 'faq-t' }, h('div', { class: 'rn-wrap rn-faq-in' },
       h('div', { class: 'rn-faq-head' }, h('h2', { id: 'faq-t', text: '자주 묻는 질문' }), h('img', { class: 'rn-cat rn-cat-faq', src: '../art/cat-c.webp', width: '420', height: '419', alt: '', 'aria-hidden': 'true', loading: 'lazy' })),
@@ -1197,11 +1202,11 @@ function homeView() {
     h('section', { class: 'rn-sec rn-last', 'aria-labelledby': 'end-t' }, h('div', { class: 'rn-wrap' },
       h('h2', { id: 'end-t' }, '오늘 방송의 추억부터,', h('br'), '모아 볼까요?'),
       h('div', { class: 'rn-cta' }, cta(), beta ? null : previewBtn2()),
-      h('p', { class: 'rn-mini' }, brLines(beta ? BETA_TEXT : `먼치킨 PLUS 추억앨범은 한 달 ${month}부터예요.`))))
+      h('p', { class: 'rn-mini' }, brLines(beta ? BETA_TEXT : '추억앨범은 PRO(월 ' + month + ')에 포함돼요.'))))
   ];
 }
 // ── 눌러 보는 앨범(첫 화면 휴대폰 틀): 탭 네 개 + 하트. 서버에 아무것도 보내지 않는다 — 고른 탭·하트는 이 화면에만 남는다(다시 그려도 그대로).
-//  피드 = 사용자가 준 카페 사진(shots/feed-cafe.webp) + 지어낸 DJ "먼치"의 글·댓글. 게시물·박제판·달력 = 실제 한이준 추억앨범 화면(shots/album-*.webp)에서 탭 줄 아래만.
+
 //  댓글 모양은 실제 추억앨범(박제관 docs/app.js commentItem): 이름 앞 작은 그림 + 이름 뒤 배지(DJ = 앨범 주인·이용권 결제 회원 / 리스너 = 결제하지 않은 회원) + 답글.
 const DEMO_SVG = {
   feed: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M4 20h16"/>',
@@ -1222,11 +1227,11 @@ function demoIco(name) {
 const demoRole = (r) => h('span', { class: 'dc-role r-' + r, 'aria-hidden': 'true' }, demoIco(r === 'fan' ? 'headphones' : 'mic'));
 // 예시 댓글(모두 지어낸 이름): r = owner 앨범 주인 · dj 이용권을 결제한 다른 DJ · fan 리스너
 const DEMO_COMMENTS = [
-  { r: 'fan', nick: '청취자A', ago: '1시간 전', text: '저 지금 퇴근길 지하철이요 ㅠㅠ 커피 맛있겠다',
-    re: [{ r: 'owner', nick: '먼치', ago: '54분 전', text: '조심히 들어가요! 이따 방송에서 봐요 ㅎㅎ' }] },
-  { r: 'dj', nick: 'DJ B', ago: '47분 전', text: '저는 오늘 방송 준비 중이에요 ㅎㅎ 카페 분위기 좋다' },
-  { r: 'fan', nick: '청취자B', ago: '32분 전', text: '방금 일어났어요… 모자 귀엽다 ㅋㅋ' },
-  { r: 'fan', nick: '청취자C', ago: '10분 전', text: '과제하다가 잠깐 구경 왔어요!' }
+  { r: 'fan', nick: '여울', ago: '1시간 전', text: '퇴근길 노을 봤어요? 오늘은 잔잔한 곡 한 표!',
+    re: [{ r: 'owner', nick: '서아', ago: '54분 전', text: '사진 봤어요 ㅎㅎ 오늘 배경으로 써도 돼요?' }] },
+  { r: 'dj', nick: '하루끝', ago: '47분 전', text: '저번에 들려준 그 피아노곡 또 듣고 싶어요' },
+  { r: 'fan', nick: '소금빵', ago: '32분 전', text: '저기 딸기 케이크 진짜 맛있는데 ㅋㅋ' },
+  { r: 'fan', nick: '윤슬', ago: '10분 전', text: '오늘도 열한 시에 출석할게요 ☾' }
 ];
 function demoComment(c) {
   return h('li', { class: 'dc-item' },
@@ -1239,9 +1244,8 @@ function demoComment(c) {
 // n 을 주면 앞에서 n 개만(답글은 함께) — 댓글 칸의 큰 종이는 리스너·주인 답글·다른 DJ 세 개만 보여 준다
 const demoThread = (n = DEMO_COMMENTS.length) => h('ul', { class: 'dc-list' }, DEMO_COMMENTS.slice(0, n).map(demoComment));
 const DEMO_TABS = [['feed', '피드'], ['posts', '게시물'], ['boards', '박제판'], ['cal', '달력']];
-const DEMO_REAL = '앨범 이름은 지어낸 예시예요. 안의 사진은 실제 한이준 추억앨범 화면이에요.';
-// 박제판 탭 사진(demo-boards.webp)은 실제 화면(album-boards.webp)에서 사진마다 왼쪽 위 닉네임 글자만 지어낸 이름으로 바꾼 것(2026-11-27 검토 — 지어낸 "먼치" 앨범 안에 실제 후원자 닉네임이 보이지 않게)
-const DEMO_CAPS = { feed: '예시 화면이에요. 이름은 지어낸 거예요. 화면을 내리면 댓글이 보여요.', posts: DEMO_REAL, boards: '앨범 이름과 사진 왼쪽 위 닉네임은 지어낸 예시예요. 사진은 실제 한이준 추억앨범의 박제판이에요.', cal: DEMO_REAL };
+const DEMO_REAL = '가상의 DJ 서아와 팬들의 앨범 예시예요.';
+const DEMO_CAPS = {feed:'가상의 DJ 서아의 앨범이에요. 아래로 내려 댓글도 읽어 보세요.',posts:DEMO_REAL,boards:DEMO_REAL,cal:DEMO_REAL};
 const DEMO = { tab: 'feed', heart: false };
 function albumDemo() {
   const HEARTS = 24, ALL = 73;
@@ -1257,20 +1261,20 @@ function albumDemo() {
   const crop = (k, name, w, hh, alt) => h('div', { class: 'ab-crop c-' + k }, shot(name, w, hh, alt, false));
   const panels = {
     feed: [
-      h('div', { class: 'ab-post-h' }, h('img', { src: '../munchkin-64.png', width: '26', height: '26', alt: '' }), h('b', { text: '먼치' }), '2시간 전'),
-      h('div', { class: 'ab-photo' }, shot('feed-cafe', 810, 1080, '카페 탁자 위에 아이스 커피 한 잔과 검은 모자가 놓여 있는 사진', false)),
+      h('div', { class: 'ab-post-h' }, h('img', { src: '../media/dj-rina.png', width: '26', height: '26', alt: '' }), h('b', { text: '서아' }), '2시간 전'),
+      h('div', { class: 'ab-photo' }, h('div',{class:'radio-cafe',role:'img','aria-label':'창가에 놓인 딸기 케이크와 아이스 라테'})),
       h('div', { class: 'ab-act' }, heart, h('button', { type: 'button', class: 'ab-talk', 'aria-label': '댓글 보기', onclick: () => {
         const list = view.querySelector('.ab-cm');
         if (list) view.scrollTo({ top: list.offsetTop - view.offsetTop - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       } }, demoIco('talk'))),
       h('div', { class: 'ab-txt' },
         h('b', { 'aria-live': 'polite' }, '하트 ', post, '개'),
-        h('div', null, h('b', { text: '먼치' }), ' 카페에 왔다가 생각나서 글 써 봐요.', h('br'), '다들 지금 뭐 하고 있어요? 댓글로 알려 주세요!'),
+        h('div', null, h('b', { text: '서아' }), ' 딸기 케이크 먹으면서 선곡 중 🍓', h('br'), '오늘 첫 곡 뭐 들을까요?'),
         h('div', { class: 'ab-cm', text: '댓글 5개' })),
       demoThread()],
-    posts: [crop('posts', 'album-home', 786, 1056, '최초 박제판 세 장. 판 이름과 채운 칸(8/10칸, 8/8칸, 15/16칸), 종료와 D-7 표시가 보여요.')],
-    boards: [crop('boards', 'demo-boards', 786, 1020, '박제판 사진 여섯 장이 세 장씩 두 줄로 놓여 있고, 사진마다 왼쪽 위에 밤톨, 달무리, 구름빵 같은 닉네임이 적혀 있어요.')],
-    cal: [crop('cal', 'album-calendar', 786, 944, '2026년 11월 달력의 날짜 칸마다 그날 올린 박제판 사진이 작게 들어 있어요.')]
+    posts: [crop('posts', 'album-home', 786, 1056, '서아가 올린 카페, 방송 책상, 바닷가 사진과 글 세 개')],
+    boards: [crop('boards', 'demo-boards', 786, 1020, '여울, 소금빵, 달콩 등 여섯 닉네임이 붙은 박제판 예시')],
+    cal: [crop('cal', 'album-calendar', 786, 944, '12월 달력에 날짜별 사진이 보이는 예시')]
   };
   const view = h('div', { class: 'ab-view', tabindex: '0', role: 'region', 'aria-label': '앨범 미리 보기' });
   const tabs = DEMO_TABS.map(([k, name]) => h('button', { type: 'button', role: 'tab', id: 'ab-tab-' + k, 'aria-controls': 'ab-pan-' + k, dataset: { k } }, demoIco(k), name));
@@ -1295,15 +1299,15 @@ function albumDemo() {
   return h('figure', { class: 'demo' },
     h('p', { class: 'demo-hint', text: '탭과 하트를 눌러 보세요' }),
     h('div', { class: 'phone' }, h('div', { class: 'scr' },
-      h('div', { class: 'ab-bar' }, h('b', { text: '먼치 추억앨범' }), h('span', { text: '먼치킨 계정으로 로그인' })),
+      h('div', { class: 'ab-bar' }, h('b', { text: '서아의 추억앨범' }), h('span', { text: '먼치킨 계정으로 로그인' })),
       h('div', { class: 'ab-prof' },
-        h('span', { class: 'ab-av' }, h('img', { src: '../munchkin-256.png', width: '72', height: '72', alt: '' })),
-        h('div', null, h('b', { text: '먼치' }),
-          h('div', { class: 'ab-nums' }, h('span', null, h('b', { text: '3' }), '게시물'), h('span', null, h('b', { text: '8' }), '박제판'), h('span', null, all, '하트')))),
-      h('div', { class: 'ab-bio', text: '매일 밤 11시, 먼치의 작은 라디오예요.' }),
+        h('span', { class: 'ab-av' }, h('img', { src: '../media/dj-rina.png', width: '72', height: '72', alt: '' })),
+        h('div', null, h('b', { text: '서아' }),
+          h('div', { class: 'ab-nums' }, h('span', null, h('b', { text: '3' }), '게시물'), h('span', null, h('b', { text: '6' }), '박제판'), h('span', null, all, '하트')))),
+      h('div', { class: 'ab-bio', text: '밤 11시, 잠들기 전 한 곡 더 ☾' }),
       h('div', { class: 'ab-tabs', role: 'tablist', 'aria-label': '추억앨범 탭' }, tabs),
       view)),
-    h('img', { class: 'art demo-pal', src: '../art/album.webp', width: '581', height: '720', alt: '', decoding: 'async' }),
+
     cap);
 }
 // 봇 세 걸음 그림의 움직임: 화면에 들어올 때 한 번 시작해 두 바퀴만 돌고 멈춘다(CSS .flow.go — 다시 그려져도 다시 돌지 않는다)
@@ -1370,7 +1374,7 @@ const AMB_NOTE = '먼치킨 엠베서더라서 먼치킨·추억앨범·송출�
 const isAmb = () => Boolean(S.session && S.info?.ambassador === true);
 // 12월 무료(2026-12-09): 로그인했고 서버가 무료 기간이라고 하면(info.freeAlbum) 엠베서더가 아니어도 같은 칸으로 돈 없이 바로 만든다
 const freeAlbumNow = () => Boolean(S.session && S.info?.freeAlbum === true);
-const FREE_NOTE = '12월 31일까지는 누구나 추억앨범을 돈 없이 바로 만들 수 있어요. 1월 1일부터는 PLUS 추억앨범이나 PRO로 새 글을 올릴 수 있어요. 만든 앨범과 글은 그대로 남아요.';
+const FREE_NOTE = '12월 31일까지는 누구나 추억앨범을 돈 없이 바로 만들 수 있어요. 1월 1일부터는 PRO로 새 글을 올릴 수 있어요. 만든 앨범과 글은 그대로 남아요.';
 // 운영자 계정(서버 info.admin — 합침 고침 라운드 1 · 1/1 미리 해 보기 ③ #11): 봇·송출은 서버가 늘 이용권 있음으로 답한다(munchkin-pass) — 내 정보도 "없음" 대신 이 한 줄
 const ADMIN_LINE = '운영자 · 무료';
 const isAdmin = () => Boolean(S.session && S.info?.admin === true);
@@ -1549,7 +1553,7 @@ async function finishCard(id) {
     S.payDone = { state: r.state, order: r.order }; S.payNote = null;
     dropCardBody(id);
     PAYER.name = PAYER.phone = PAYER.email = '';   // 결제를 마쳤으면 결제하는 분 칸도 비운다
-    S.draft = { label: '', name: '', plan: 'album', months: 1, album: '', sub: false }; saveDraft(); S.labelOk = null;
+    S.draft = { label: '', name: '', plan: 'bundle', months: 1, album: '', sub: false }; saveDraft(); S.labelOk = null;
     toast(r.state === 'test' ? '테스트 결제를 마쳤어요' : '결제했어요');
   } else if (r.state === 'failed') cardStopped(id, r.message || CARD_FAIL);
   else {
@@ -1584,7 +1588,7 @@ async function payReturn(p) {
 //   key(내 정보 [정기결제 켜기] — 지금 결제 없음) → "지금은 결제하지 않아요." + 예전 글
 function subConsent(q) {
   const soon = q.soon === true || q.nextAt - serverNow() < SUB_SOON;
-  const next = h('li', null, '다음 결제: ', soon ? h('b', { text: `곧(${monthDay(q.nextAt)})` }) : [h('b', { text: monthDay(q.nextAt, true) }), ' · 결제 7일 전에 알려 드려요.']);
+  const next = h('li', null, '다음 결제: ', soon ? h('b', { text: `곧(${monthDay(q.nextAt)})` }) : [h('b', { text: monthDay(q.nextAt, true) }), ' · 결제 7일 전에 날짜와 금액을 알려 드려요.']);
   const tail = [h('li', { text: '내 정보 › 이용권 › [정기결제 끄기]로 언제든 끌 수 있고, 끄면 남은 기간은 그대로 써요.' }),
     h('li', { text: '가격이 오르면 30일 전에 알려 드리고, 동의하지 않으면 정기결제가 멈춰요.' })];
   if (q.start === 'pay') return h('ul', { class: 'hint stack sub-consent' },
@@ -1624,7 +1628,7 @@ function loadQuote(k, body) {
 const subQuoteView = (q) => (q?.amount ? subConsent(q) : q?.error ? h('p', { class: 'status bad', text: q.error }) : h('p', { class: 'status', text: '불러오는 중이에요…' }));
 // 정기결제 (필수) 동의 체크 글(2026-12-11 KG 카드 심사) — 결제 칸(subActions)과 내 정보 [정기결제 켜기] 창이 같이 쓴다
 const SUB_AGREE_TEXT = '결제 금액, 결제 주기, 해지 방법을 확인했으며 매월 자동결제에 동의합니다.';
-const SUB_CLOSED = '정기결제는 KG이니시스 카드 심사가 끝나면 열려요.';
+const SUB_CLOSED = '정기결제는 준비 중이에요.';
 //  동의는 본 금액·이용권 그대로일 때만 — 이용권·기간·앨범(qKey)이 바뀌면 체크를 다시 끈다(다른 금액에 한 동의가 남지 않게)
 let subAgreeKey = '';
 function subAgreeBox(id, terms, qKey) {
@@ -1639,14 +1643,14 @@ function subAgreeBox(id, terms, qKey) {
 //  body = 서버에 보낼 신청 내용(months 1) · ready = 지금 신청할 수 있나 · key = 칸 이름을 나누는 글자
 function subActions({ amount, body, ready, notReady, key }) {
   orderReady = ready; orderBtnRef = null; payBtnRef = null; subReady = () => true; subDraw = null;
-  const lead = h('p', { class: 'sub-lead' }, h('b', { text: won(amount) }), h('span', { text: ' · 매월 자동결제 (첫 달은 오늘 결제)' }));
+  const lead = h('p', { class: 'sub-lead' }, h('b', { text: won(amount) }), h('span', { text: !subCanPay() ? ' · 정기결제 준비 중' : ' · 매월 자동결제 (첫 달은 오늘 결제)' }));
   const btnText = `카드 등록하고 ${won(amount)} 결제 · 정기결제 시작`;
   if (isAmb()) return [lead, h('p', { class: 'notice', text: '엠베서더는 무료라 정기결제가 필요 없어요.' })];
   if (subNow(S.info)) return [lead, h('p', { class: 'notice' }, brLines('정기결제 중이에요. 내 정보에서 끌 수 있어요.')),
     h('button', { class: 'btn line block', type: 'button', text: '내 정보 보기', onclick: () => go('me') })];
   const how = h('p', { class: 'hint' }, brLines('정기결제는 카드로만 해요. 계좌이체는 1회 결제(1개월 이용권·1년 이용권)에서 할 수 있어요.'));
   if (!subCanPay()) return [lead,
-    h('button', { class: 'btn line block', type: 'button', text: btnText, disabled: true, 'aria-describedby': 'sub-closed-' + key }),
+    h('button', { class: 'btn line block', type: 'button', text: '정기결제 준비 중', disabled: true, 'aria-describedby': 'sub-closed-' + key }),
     h('p', { class: 'hint', id: 'sub-closed-' + key, text: SUB_CLOSED }), how];
   const st = statusEl();
   const payer = payerBox(key, st, true);
@@ -1704,7 +1708,7 @@ async function subDone(k, from) {
     // 첫 결제까지 마침 — 카드 1회 결제를 마친 때와 같게(결제하는 분 칸·신청 내용 비움)
     S.subAgree = false; S.subNote = from === 'back' ? { text: '정기결제를 시작했어요.' } : null;
     PAYER.name = PAYER.phone = PAYER.email = '';
-    S.draft = { label: '', name: '', plan: 'album', months: 1, album: '', sub: false }; saveDraft(); S.labelOk = null;
+    S.draft = { label: '', name: '', plan: 'bundle', months: 1, album: '', sub: false }; saveDraft(); S.labelOk = null;
     if (from !== 'back') S.payDone = { state: k.state === 'test' ? 'test' : 'paid', order: k.order, sub: k.sub };
     toast(k.state === 'test' ? '테스트 결제를 마쳤어요' : '결제했어요');
   } else if (ok) {
@@ -1819,6 +1823,7 @@ function subBox(info) {
     // 엠베서더가 된 뒤 남은 구독: 결제하지 않고 다음 결제 차례에 서버가 저절로 끔(지금 꺼도 됨) — 카드 바꾸기는 서버가 막아 단추를 뺌
     if (isAmb()) body = [h('p', { class: 'notice', role: 'note', text: SUB_AMB_NOTE }), st, h('div', { class: 'row-btns' }, off)];
     else body = [
+      live.plan === 'album' ? h('p', {text:'먼치킨 PLUS 추억앨범 · 기존 이용권'}) : null,
       // 실패 띠: 다음 시도 날짜는 서버 nextAt 그대로("내일"은 실패한 날에만 맞아서 — 전체 검토 고침 11 ②)
       live.state === 'failing' && live.nextAt ? h('p', { class: 'notice bad', role: 'note', text: `${monthDay(live.nextAt - DAY)} 자동 결제가 안 됐어요. ${monthDay(live.nextAt)}에 다시 해요(남은 ${live.triesLeft}번). 카드를 바꿀 수 있어요.` }) : null,
       // "켜짐 · 다음 결제 ○월 ○일 · ○○원 · ○○카드 ****1234" — 상태는 초록 굵게(.good), 카드 이름은 한 줄로(.nobr)
@@ -1965,7 +1970,7 @@ const wayOf = (d) => (d.months === 12 ? 'year' : d.sub ? 'sub' : 'once');
 // 결제 방법을 바꾸면 정기결제 (필수) 동의 체크는 꺼진다(다시 고르면 다시 읽고 체크 — 2026-12-11 검토)
 const setWay = (d, w) => { if (wayOf(d) !== w) S.subAgree = false; d.months = w === 'year' ? 12 : 1; d.sub = w === 'sub'; };
 // "1개월 정기결제" 안내(첫 달은 시작할 때 바로 결제 — 동의 글 sub-2 와 같은 뜻 · 약관 3번·14번 · 첫 페이지 상품 안내와 같은 글)
-const SUB_WAY_NOTE = '1개월 정기결제는 카드로 매월 자동결제돼요. 정기결제를 시작할 때 첫 달 값이 바로 결제되고, 그 뒤로는 이용 기간이 끝나기 3일 전에 다음 한 달 값이 결제돼요. 1월 1일 전에 시작하면 이용 기간은 1월 1일부터 30일이에요. 내 정보 › 이용권 › [정기결제 끄기]로 언제든 끌 수 있어요.';
+const SUB_WAY_NOTE = '1개월 정기결제는 카드로 매월 자동결제돼요. 정기결제를 시작할 때 첫 달 값이 바로 결제되고, 그 뒤로는 이용 기간이 끝나기 3일 전에 다음 한 달 값이 결제돼요. 2027년 1월 1일 전에 시작하면 이용 기간은 2027년 1월 1일부터 30일이에요. 결제 7일 전에 날짜와 금액을 알려 드려요. 내 정보 › 이용권 › [정기결제 끄기]로 언제든 끌 수 있고, 이미 결제한 기간은 끝까지 이용해요. 정기결제는 할부가 안 돼요.';
 // 고르기 단추 셋(1년 단추 옆 할인 표시는 yearChip) — 고르면 그 칸(anchor)이 제자리에 있게(pickKeep)
 function waySeg(d, anchor, yearChip) {
   const seg = segOf(WAYS.map(([v, name, how]) => [v, [h('span', { class: 'way-name' }, name, v === 'year' ? yearChip : null), ' ', h('span', { class: 'way-how', text: how })]]),
@@ -1984,10 +1989,10 @@ const munchkinOpen = (info) => info.prices?.munchkin > 0 && Date.now() >= (Numbe
 // 고를 수 있는 이용권과 금액. info = 서버 info(로그인) 또는 prices(로그인 전) · d = S.draft(고른 것 — 고를 수 없으면 plan·months 를 고친다)
 function planModel(info, d, { owner = false, albumOk = true, addons = {} } = {}) {
   const P = info.prices || {}, Y = info.year || {};
-  const bundleSale = P.munchkin > 0 && P.album > 0 ? pct(P.munchkin + P.album, P.bundle) : 0;
-  // 고를 수 있는 이용권(이 차례로): 추억앨범만(앨범이 있으면 연장) · 먼치킨만 · 먼치킨 + 추억앨범 · (먼치킨을 쓰는 중이면) 먼치킨 끝나는 날에 맞춰 추억앨범 더하기 · (앨범 주인) 먼치킨 더하기
-  const plans = [['album', owner ? 'PLUS 추억앨범 연장' : 'PLUS 추억앨범', albumOk && P.album > 0], ['munchkin', 'PLUS', munchkinOpen(info)],
-    ['bundle', ['PRO', sale(bundleSale)], albumOk && P.bundle > 0]];
+
+  // 신규 신청은 PLUS·PRO와 기존 이용자의 기간 맞추기만 제공해요.
+  const plans = [['munchkin', 'PLUS', munchkinOpen(info)],
+    ['bundle', 'PRO', albumOk && P.bundle > 0]];
   if (addons['add-album']) plans.push(['add-album', 'PRO로 올리기(PLUS 끝나는 날까지)', owner || albumOk]);
   if (owner && addons['add-munchkin']) plans.push(['add-munchkin', 'PRO로 올리기(앨범 끝나는 날까지)', true]);
   const any = plans.some(([, , ok]) => ok);
@@ -1997,10 +2002,10 @@ function planModel(info, d, { owner = false, albumOk = true, addons = {} } = {})
   const quote = addons[d.plan] || null;
   const amount = quote ? quote.amount : d.months === 12 ? (Y[d.plan] || 0) : (P[d.plan] || 0) * d.months;
   const full = (P[d.plan] || 0) * 12;
-  // 1년 할인: 먼치킨 + 추억앨범은 따로 한 달씩 낼 때(먼치킨 + 추억앨범 월값 × 12)와 비교(2026-11-23 사용자 "30%할인으로"), 나머지는 그 종류 월값 × 12
-  const sepYear = d.plan === 'bundle' && P.munchkin > 0 && P.album > 0 ? (P.munchkin + P.album) * 12 : 0;
-  const yearSale = sepYear ? pct(sepYear, Y.bundle || 0) : pct(full, Y[d.plan] || 0);
-  return { plans, quote, amount, full, sepYear, yearSale, bundleSale, any };
+  // 같은 상품의 월 요금 12회와 비교해요.
+
+  const yearSale = pct(full, Y[d.plan] || 0);
+  return { plans, quote, amount, full, yearSale, any };
 }
 // 종류·기간을 바꾸면 위 칸이 접히거나 펼쳐질 수 있으니, 그 칸(anchor)이 화면에서 제자리에 있게 하고 고른 단추에 초점을 돌려준다
 const pickKeep = (anchor, seg, apply) => (v) => {
@@ -2018,9 +2023,9 @@ function planBlock(m, d, anchor) {
       : waySeg(d, anchor, sale(m.yearSale)),
     h('p', { class: 'amount', text: won(m.amount) }),
     m.quote ? null : wayNote(wayOf(d)),
-    // 아낀 돈: 1년 할인 표시와 같은 기준 — 먼치킨 + 추억앨범은 따로 한 달씩 낼 때((먼치킨 + 추억앨범 월값) × 12)와 비교(2026-11-23)
-    !m.quote && d.months === 12 && m.sepYear > m.amount ? h('p', { class: 'small good', text: `먼치킨·추억앨범을 따로 한 달씩 내는 것보다 ${won(m.sepYear - m.amount)} 아껴요 (한 달 ${won(Math.round(m.amount / 12))}꼴)` })
-      : !m.quote && d.months === 12 && !m.sepYear && m.full > m.amount ? h('p', { class: 'small good', text: `한 달씩보다 ${won(m.full - m.amount)} 아껴요 (한 달 ${won(Math.round(m.amount / 12))}꼴)` }) : null,
+
+
+      !m.quote && d.months === 12 && m.full > m.amount ? h('p', { class: 'small good', text: `한 달씩보다 ${won(m.full - m.amount)} 아껴요 (한 달 ${won(Math.round(m.amount / 12))}꼴)` }) : null,
     d.plan === 'bundle' ? h('p', { class: 'hint', text: '먼치킨 PRO는 PLUS의 모든 기능과 추억앨범, 먼치킨 모바일을 함께 써요.' }) : null,
     d.plan === 'munchkin' ? h('p', { class: 'hint', text: '무료 기능에 녹화·재방송, 지난 방송 통계, 자동화 조합과 무제한 명령어를 더하는 PLUS예요. 추억앨범은 만들지 않아요.' }) : null,
     m.amount > 0 ? null : h('p', { class: 'hint', text: '이 이용권은 아직 준비 중이에요.' })
@@ -2039,7 +2044,7 @@ function payActions({ amount, body, ready, notReady, wantAlbum, key }) {
     if (!ready()) throw notReady();
     const r = await billCall('order', body());
     toast('신청했어요. 계좌로 이체해 주세요');
-    S.draft = { label: '', name: '', plan: 'album', months: 1, album: '', sub: false }; saveDraft(); S.labelOk = null;
+    S.draft = { label: '', name: '', plan: 'bundle', months: 1, album: '', sub: false }; saveDraft(); S.labelOk = null;
     // 먼치킨.com 첫 페이지에서 신청했으면 이 자리(이용권 칸)에 계좌·입금자명·[입금했어요] 카드를 바로 보여 준다
     //  (2026-11-28 사용자 "굳이 추억앨범 페이지에서 다시 열리던데 이거 좀 최적화 안되나?" — 예전엔 album/ 신청 화면으로 넘겼다)
     if (HOME) {
@@ -2083,16 +2088,31 @@ function payActions({ amount, body, ready, notReady, wantAlbum, key }) {
 //  값·할인은 신청 화면·첫 페이지 가격표와 같은 planModel(서버 가격 — 숫자를 새로 박지 않는다). 신청 단추는 카드마다 하나:
 //  로그인 전이면 로그인 창(가입 길은 그 안과 아래 작은 글), 로그인했으면 고른 종류·기간 그대로 신청 화면(주소·앨범 이름 → 결제).
 //  먼치킨.com 첫 페이지(HOME)는 priceTable(카드 셋)을 따로 쓴다 — 여기는 추억앨범 페이지만.
-const ALBUM_PLANS = [['album', '먼치킨 PLUS', '추억앨범', '내이름.먼치킨.com 추억앨범'], ['bundle', '먼치킨 PRO', '', 'PLUS의 모든 기능 + 추억앨범 + 먼치킨 모바일']];
+const ALBUM_PLANS = [['munchkin', '먼치킨 PLUS', '', '방송 자동화와 녹화·재방송 · 앨범 미포함'], ['bundle', '먼치킨 PRO', '', 'PLUS의 모든 기능 + 추억앨범 + 먼치킨 모바일']];
 function albumApply(k) {
-  S.draft.plan = k; saveDraft();
+  if (!SUB_PLANS.includes(k)) return;
+  S.subAgree = false; S.draft.plan = k; saveDraft();
   if (!S.session) { S.next = 'apply'; openSheet('login'); return; }
   go('apply');
 }
+function saleGuide() {
+  const dest = (id, label) => h('a', {href: TERMS + '#' + id, target:'_blank', rel:'noopener', text:label});
+  return h('section', {class:'sale-guide'},
+    h('h3', {text:'신청 전에 확인하세요'}),
+    h('p', null, brLines('카드 결제와 정기결제는 준비 중이에요. 지금은 1회 결제만 계좌이체로 신청할 수 있어요.')),
+    h('p', null, brLines('1개월 1회 결제는 30일, 1년 1회 결제는 12개월 동안 써요. 둘 다 자동 연장되거나 다시 결제되지 않아요. 정기결제는 할부가 안 돼요. 1년권 5만 원 이상은 BC카드 3개월, 그 밖의 카드는 6개월까지 할부할 수 있어요.')),
+    h('p', null,brLines(SUB_WAY_NOTE)),
+    h('p', null,brLines('결제 확인 후 먼치킨 계정에 적용해요. 계좌이체는 입금 확인 후 최대 24시간 걸려요. 2026년 12월 31일까지 유료 기능은 무료예요. 미리 결제한 이용권은 2027년 1월 1일부터 시작해요.')),
+    h('h3',{text:'환불 조건'}),
+    h('p',null,brLines('1회 결제는 이용 시작일부터 3일 안에 전액, 이후에는 남은 날만큼 돌려 드려요. 1년권은 할인 전 값으로 계산해요.')),
+    h('p',null,brLines('정기결제는 결제일부터 7일 안이고 한 번도 쓰지 않았으면 그 회차 전액을 돌려 드려요. 그 밖에는 그 회차는 환불되지 않고 다음 결제부터 끌 수 있어요.')),
+    h('nav',{class:'refund-links','aria-label':'환불 약관'},dest('refund','약관 4번 · 1회 결제'),dest('renew','약관 14번 · 정기결제')));
+}
+
 function payBox() {
   const src = S.session ? S.info : S.pub;
   if (S.session) ensureInfo(); else ensurePub();
-  const out = [paidBanner(), S.session ? renewSoonBand(S.info) : null];
+  const out = [paidBanner(), h('p',{class:'way-status',text:'카드 결제와 정기결제는 준비 중이에요. 지금은 계좌이체로 1회 결제만 신청할 수 있어요.'}), S.session ? renewSoonBand(S.info) : null];
   if (isAmb()) return [...out, h('p', { class: 'notice', text: AMB_NOTE }), h('button', { class: 'btn line block', type: 'button', text: '내 정보 보기', onclick: () => go('me') })];
   if (S.payDone) out.push(payResult());
   const join = () => S.session ? null : h('p', { class: 'pt-join' }, '계정이 없나요?', h('br', { class: 'br-s' }), linkBtn('1분이면 가입해요', () => openSheet('signup')));
@@ -2112,7 +2132,7 @@ function payBox() {
   if (![1, 12].includes(d.months)) d.months = 1;
   const year = d.months === 12, way = wayOf(d);
   const albumOk = src.albumOpen !== false;
-  const owns = Boolean(S.session && S.info?.albums?.length);
+
   // 카드마다 따로 계산한다(S.draft.plan 은 건드리지 않는다 — #go=apply&plan=munchkin 으로 온 사람의 고른 것 그대로)
   const at = (k, months) => planModel(src, { plan: k, months }, { albumOk });
   const okOf = (m, k) => Boolean(m.plans.find(([kk]) => kk === k)?.[2]);
@@ -2121,22 +2141,22 @@ function payBox() {
   const toggle = waySeg(d, '#mk-pay', best > 0 ? [' ', h('span', { class: 'chip sale', text: `최대 ${best}% 할인` })] : null);
   const cardOf = ([k, name, tag, desc]) => {
     const m = at(k, d.months), y = at(k, 12), ok = okOf(m, k);
-    // 할인 표시(사실만): 1년이면 그 종류의 1년 할인, 1개월이면 먼치킨 + 추억앨범이 따로 내는 것보다 싼 만큼
-    const off = year ? m.yearSale : k === 'bundle' ? m.bundleSale : 0;
-    const label = k === 'album' && owns ? '연장하기' : '신청하기';
-    return h('article', { class: 'card pt-card' + (k === 'album' ? ' pt-main' : '') },
-      // 먼치킨 + 추억앨범: 둘 다 쓰는 분께만 이득이라 그렇게 적는다(따로 내는 것보다 싼 만큼 — bundleSale)
-      k === 'bundle' && ok && m.bundleSale > 0 ? h('p', { class: 'pt-badge soft', text: 'PLUS도 쓴다면' }) : null,
+
+    const off = year ? m.yearSale : 0;
+    const label = way === 'sub' && !subCanPay() ? '정기결제 안내' : '신청하기';
+    return h('article', { class: 'card pt-card' + (k === 'bundle' ? ' pt-main' : '') },
+
+
       h('h3', null, name, tag ? [' ', h('span', { class: 'chip', text: tag })] : null),
       h('p', { class: 'hint', text: desc }),
       h('p', { class: 'pt-price' }, h('b', { text: ok ? won(m.amount) : '—' }), h('span', { text: year ? ' / 1년' : ' / 월' })),
-      h('p', { class: 'pt-sub' }, ok ? (year ? `한 달 ${won(Math.round(m.amount / 12))}꼴` : way === 'sub' ? '매월 자동결제' : `1년 결제 시 ${won(y.amount)}`) : '준비 중이에요', off > 0 && ok ? [' ', h('span', { class: 'chip sale', text: `${off}% 할인` })] : null),
-      h('button', { class: 'btn block ' + (k === 'album' ? 'main' : 'line'), type: 'button', text: ok ? label : '준비 중', disabled: !ok, 'aria-label': `${name}${tag ? ' ' + tag : ''} ${WAY_NAME[way]} ${ok ? label : '준비 중'}`, onclick: () => albumApply(k) }));
+      h('p', { class: 'pt-sub' }, ok ? (year ? `한 달 ${won(Math.round(m.amount / 12))}꼴` : way === 'sub' ? (subCanPay() ? '매월 자동결제' : '매월 자동결제 · 준비 중') : `1년 결제 시 ${won(y.amount)}`) : '준비 중이에요', off > 0 && ok ? [' ', h('span', { class: 'chip sale', text: `${off}% 할인` })] : null),
+      h('button', { class: 'btn block ' + (k === 'bundle' ? 'main' : 'line'), type: 'button', text: ok ? label : '준비 중', disabled: !ok, 'aria-label': `${name}${tag ? ' ' + tag : ''} ${WAY_NAME[way]} ${ok ? label : '준비 중'}`, onclick: () => albumApply(k) }));
   };
   const c = src.card;
-  const munchkinOk = okOf(at('munchkin', d.months), 'munchkin');
+
   out.push(h('div', { class: 'pt-top' }, toggle), wayNote(way), h('div', { class: 'pt-grid two' }, ALBUM_PLANS.map(cardOf)),
-    munchkinOk ? h('p', { class: 'pt-more' }, '앨범 없이 녹화·재방송을 쓰고 싶나요?', h('br', { class: 'br-s' }), linkBtn('먼치킨 PLUS 신청하기', () => albumApply('munchkin'))) : null,
+
     h('p', { class: 'hint pt-how', text: c?.show ? (c.mode === 'live' ? '결제는 카드나 계좌이체로 해요.' : CARD_CLOSED) : '결제는 계좌이체로 해요.' }),
     join());
   return out;
@@ -2165,16 +2185,16 @@ function applyView() {
   const card = cardOn(), canPay = cardCanPay();
   payBtnRef = null;
   // 맨 위 띠(유료화 1월 1일부터 — 2026-11-23 · 그 아래 자동 갱신 7일 안 띠) · 머리(parts[1] — 아래에서 바꿀 수 있음)
-  const parts = [[paidBanner(), renewSoonBand(info)], sectionHead(owner ? '추억앨범 연장' : '추억앨범 신청', owner ? '추억앨범 연장하기' : '추억앨범 신청하기',
+  const parts = [[paidBanner(), renewSoonBand(info)], sectionHead(owner ? '추억앨범 연장' : '추억앨범 신청', owner ? '추억앨범이 포함된 PRO 신청하기' : '추억앨범 신청하기',
     owner ? '쓰고 있는 기간이 남아 있으면 그 끝에 이어서 늘어나요. 한 달 = 30일.'
       : canPay ? '주소 이름·앨범 이름·기간을 고르고 카드로 결제하면 앨범이 바로 만들어져요. 계좌이체도 돼요.' : '주소 이름·앨범 이름·기간을 고르고 계좌로 이체하면, 운영자가 확인한 뒤 앨범이 바로 만들어져요.')];
-  // 카드 결제를 막 마쳤으면 그 결과를 맨 위에
+  if (oldChoice) parts.push(h('p', {class:'notice', text:'추억앨범 단독 상품은 신규 판매가 끝났어요. 이용권과 결제 방법을 다시 확인해 주세요.'}));
   if (S.payDone) parts.push(payResult());
 
   // 확인을 기다리는 신청
   if (pending.length) parts.push(h('div', { class: 'stack' }, h('h3', { class: 'sub', text: '확인을 기다리는 신청' }), pending.map((o) => orderCard(o, info))));
   if (!info.open) { parts.push(h('div', { class: 'card' }, h('p', { class: 'notice', text: '신청을 준비하고 있어요. 조금 뒤에 다시 와 주세요.' }))); return h('section', { class: 'sect narrow' }, parts); }
-  // 2026-11-23 사용자: 아래쪽 "먼치킨(봇 프로그램) 이용권만" 구역을 없애고, 3번 칸에서 [추억앨범만 · 먼치킨만 · 먼치킨 + 추억앨범]을 고른다.
+  // 기본 PLUS와 앨범이 포함된 PRO를 구분해요.
   //  albumClosed = 새 앨범 신청을 받지 않음(운영자가 albumOpen:false) · albumBlocked = 새 앨범 신청이 이미 기다리는 중 → 그때는 먼치킨만 고를 수 있다
   const albumClosed = !owner && info.albumOpen !== true;
   const albumBlocked = !owner && Boolean(pendingNew);
@@ -2202,6 +2222,12 @@ function applyView() {
   const d = S.draft;
   const addons = info.addons || {};
   // 종류·기간·금액·할인은 첫 화면 이용권 칸과 같은 planModel
+  if (d.plan === 'bundle' && !albumOk && !owner) {
+    const why = albumFree ? '먼저 무료 추억앨범을 만들어 주세요. 만든 뒤 내 정보에서 PRO를 신청할 수 있어요.' : albumBlocked ? '이미 신청한 앨범이 있어요. 신청 내역을 확인해 주세요.' : '지금은 새 앨범을 만들 수 없어 PRO 신청을 기다려 주세요.';
+    parts.push(h('article',{class:'card'},h('h3',{text:'먼치킨 PRO'}),h('p',{class:'notice',text:why}),
+      munchkinOk ? h('button',{type:'button',class:'btn line block',text:'앨범 없이 PLUS 보기',onclick:()=>{d.plan='munchkin';d.sub=false;S.subAgree=false;saveDraft();paint()}}):null),saleGuide());
+    return h('section',{class:'sect narrow'},parts);
+  }
   const m = planModel(info, d, { owner, albumOk, addons });
   const { quote, amount } = m;
   const album = owner ? (albums.find((a) => a.id === d.album) || albums[0]) : null;
@@ -2251,7 +2277,7 @@ function applyView() {
     if (d.label) setTimeout(() => checkLabel(d.label, out), 0);
   }
   // 3. 이용권·기간
-  cards.push(h('article', { class: 'card', id: 'plan-card' }, h('h3', { text: owner || albumFree ? '이용권·기간' : '3. 이용권·기간' }), planBlock(m, d, '#plan-card')));
+  cards.push(h('article', { class: 'card', id: 'plan-card' }, h('h3', { text: owner || albumFree ? '이용권·기간' : '3. 이용권·기간' }), planBlock(m, d, '#plan-card'), saleGuide()));
   // 4. 결제(card.show — 모두에게 [카드로 결제], 결제창은 canPay 일 때만) · 4. 신청하고 이체하기(card.show 가 꺼져 있으면 예전 그대로)
   //  결제 방법 "1개월 정기결제"면 4. 정기결제(카드만 — subActions, 2026-12-11)
   const sub = subPicked(d, m);
@@ -2277,21 +2303,21 @@ function applyGuest() {
   if (!p) body = h('article', { class: 'card' }, h('p', { class: 'muted', text: '불러오는 중이에요…' }));
   else if (!p.prices) body = h('article', { class: 'card' }, h('p', { class: 'lead-s', text: '로그인하면 이용권과 가격을 보고 바로 신청할 수 있어요.' }), ctas());
   else {
-    const rows = [['album', PLAN_NAME.album], ['bundle', PLAN_NAME.bundle], ['munchkin', PLAN_NAME.munchkin]].filter(([k]) => p.prices[k] > 0)
+    const rows = [['bundle', PLAN_NAME.bundle], ['munchkin', PLAN_NAME.munchkin]].filter(([k]) => p.prices[k] > 0)
       .map(([k, name]) => h('li', null, h('b', { text: name }), h('span', null, `한 달 ${won(p.prices[k])}`, p.year?.[k] > 0 ? h('small', { text: ` · 1년 ${won(p.year[k])}` }) : null)));
-    const months = Array.isArray(p.months) && p.months.length ? p.months : null;
+    const months = Array.isArray(p.months) && p.months.length ? p.months.filter(n => [1,12].includes(Number(n))) : null;
     body = [
       h('article', { class: 'card' }, h('h3', { text: '이용권' }),
         rows.length ? h('ul', { class: 'orders' }, rows) : h('p', { class: 'muted', text: '이용권을 준비하고 있어요.' }),
         months ? h('p', { class: 'hint', text: `기간은 ${months.map(per).join('·')} 중에서 골라요. 한 달 = 30일.` }) : null,
         p.albumOpen === false ? h('p', { class: 'hint', text: BETA_TEXT }) : null),
       h('article', { class: 'card' }, h('h3', { text: '신청하기' }),
-        h('p', { class: 'lead-s', text: p.open === false ? '신청을 준비하고 있어요. 조금 뒤에 다시 와 주세요.' : '먼치킨 계정으로 로그인하면 이용권과 기간을 고르고 바로 결제할 수 있어요.' }),
+        h('p', { class: 'lead-s', text: p.open === false ? '신청을 준비하고 있어요. 조금 뒤에 다시 와 주세요.' : '로그인한 뒤 이용권과 결제 방법을 고르세요. 지금은 1회 결제만 계좌이체로 신청할 수 있어요.' }),
         p.card?.show ? h('p', { class: 'hint', text: p.card.mode === 'live' ? '결제는 카드나 계좌이체로 해요.' : CARD_CLOSED }) : null,
         ctas())
     ];
   }
-  return h('section', { class: 'sect narrow' }, paidBanner(), sectionHead('이용권 신청', '이용권과 가격', '먼치킨 계정 하나로 먼치킨 프로그램과 추억앨범을 써요.'), body);
+  return h('section', { class: 'sect narrow' }, paidBanner(), sectionHead('이용권 신청', '이용권과 가격', '먼치킨 계정 하나로 먼치킨 프로그램과 추억앨범을 써요.'), body, saleGuide());
 }
 
 // 내 정보
@@ -2330,7 +2356,7 @@ function meView() {
             h('p', { class: 'mono addr-line', text: hostText(a.host) }),
             h('div', { class: 'row-btns' },
               a.site ? h('a', { class: 'btn line small', href: a.site, target: '_blank', rel: 'noopener' }, icon('link'), '앨범 열기') : null,
-              isAmb() ? null : h('button', { class: 'btn main small', type: 'button', text: '연장하기', onclick: () => { S.draft.album = a.id; saveDraft(); go('apply'); } })));
+              isAmb() ? null : h('button', { class: 'btn main small', type: 'button', text: 'PRO 신청하기', onclick: () => { S.draft.album = a.id; S.draft.plan = 'bundle'; S.draft.sub = false; saveDraft(); go('apply'); } })));
         })
         : waitNew
           ? (waitNew.pay === 'card'
@@ -2508,6 +2534,8 @@ async function start() {
 const PT_CARDS = [...document.querySelectorAll('#mk-pay .pt-card')].map((card) => card.cloneNode(true));
 const PT_DIFFERENCE = $('#mk-pay .pt-difference');
 function ptApply(k) {
+  if (!SUB_PLANS.includes(k)) return;
+  S.subAgree = false;
   S.draft.plan = k; saveDraft();
   // 로그인 전이면 고른 것을 기억해 두고 로그인 뒤 continueNext 가 여기로 다시 부른다(2026-11-28 흐름 점검)
   if (!S.session) { S.next = 'pt:' + k; openSheet('login'); return; }
@@ -2532,11 +2560,11 @@ function priceTable(src) {
     $('.pt-price b', card).textContent = ok ? won(m.amount) : '—';
     $('.pt-price span', card).textContent = year ? ' / 1년' : ' / 월';
     const sub = $('.pt-sub', card);
-    sub.textContent = !ok ? '준비 중이에요' : year ? `한 달 ${won(Math.round(m.amount / 12))}꼴` : way === 'sub' ? '매월 자동결제' : `1년 결제 시 ${won(y.amount)}`;
+    sub.textContent = !ok ? '준비 중이에요' : year ? `한 달 ${won(Math.round(m.amount / 12))}꼴` : way === 'sub' ? (subCanPay() ? '매월 자동결제' : '매월 자동결제 · 준비 중') : `1년 결제 시 ${won(y.amount)}`;
     const link = $('a.btn', card);
-    const label = ok ? link.textContent : '준비 중';
+    const label = ok ? (way === 'sub' && !subCanPay() ? '정기결제 안내' : link.textContent) : '준비 중';
     link.replaceWith(h('button', { class: link.className, type: 'button', text: label, disabled: !ok,
-      'aria-label': `${$('.plan-name', card).textContent} ${WAY_NAME[way]} ${ok ? '신청' : label}`, onclick: () => ptApply(k) }));
+      'aria-label': `${$('.plan-name', card).textContent} ${WAY_NAME[way]} ${ok && label !== '정기결제 안내' ? '신청' : label}`, onclick: () => ptApply(k) }));
     return card;
   };
   const out = [];
@@ -2551,21 +2579,21 @@ function priceTable(src) {
     if (cardWait) out.push(h('p', { class: 'notice' }, h('span', { text: `카드 결제를 기다리는 신청이 ${cardWait}개 있어요.` }), linkBtn('신청 화면에서 보기', () => go('apply'))));
   }
   const prices = src.prices || {};
-  if (PT_DIFFERENCE && prices.album > 0 && prices.album === prices.munchkin && prices.bundle > prices.album) {
-    $('strong', PT_DIFFERENCE).textContent = '월 ' + won(prices.bundle - prices.album);
+  if (PT_DIFFERENCE && prices.munchkin > 0 && prices.bundle > prices.munchkin) {
+    $('strong', PT_DIFFERENCE).textContent = '월 ' + won(prices.bundle - prices.munchkin);
     out.push(PT_DIFFERENCE);
   }
-  out.push(h('div', { class: 'pt-grid' }, PT_CARDS.map(cardOf)),
-    h('div', { class: 'pt-top' }, h('span', { text: '이용 기간과 결제 방법' }), toggle));
+  out.push(h('div', { class: 'pt-top' }, h('span', { text: '이용 기간과 결제 방법' }), toggle));
+
   const cardOpen = src.card?.show && src.card.mode === 'live';
   const login = S.session ? '' : '로그인 후 ';
   const how = cardOpen ? '카드나 계좌이체' : '계좌이체';
   if (way === 'once') {
-    out.push(h('p', { class: 'once-note' }, brLines(`한 번 결제하면 30일 동안 써요. 지금은 ${login}${how}로 신청할 수 있어요.`)));
+    out.push(h('p', { class: 'once-note' }, brLines(`한 번 결제하면 30일 동안 쓰고 자동결제되지 않아요. 지금은 ${login}${how}로 신청할 수 있어요.`)));
   } else {
     out.push(wayNote(way));
   }
-  // 먼치킨만 [신청하기]를 누른 뒤(로그인함): 이 자리에서 결제 — 1회 결제는 신청 화면과 같은 payActions(카드/계좌이체), "1개월 정기결제"는 subActions(카드만)
+  out.push(h('div', {class:'pt-grid'}, PT_CARDS.map(cardOf)));
   if (S.session && S.ptPick === 'munchkin' && S.draft.plan === 'munchkin') {
     const m = at('munchkin', d.months);
     const sub = subPicked(d, m);

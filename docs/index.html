@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>먼치킨 · 스푼 DJ를 위한 올인원 방송 프로그램</title><meta name="description" content="스푼 DJ를 위한 올인원 방송 프로그램, 먼치킨. 먼치킨 BOT과 PC 송출용 무무스튜디오를 각각 받을 수 있어요.">
-<meta property="og:title" content="먼치킨 · 스푼 DJ를 위한 올인원 방송 프로그램"><meta property="og:description" content="채팅은 먼치킨 BOT, PC 방송과 채팅은 무무스튜디오로 함께해요."><meta property="og:image" content="https://xn--s22bu18a0ub.com/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="헤드폰을 쓰고 라디오 책상에서 손을 흔드는 먼치킨 고양이. 스푼 DJ를 위한 PC 채팅 봇, 먼치킨."><meta property="og:url" content="https://xn--s22bu18a0ub.com/"><meta property="og:type" content="website"><meta property="og:site_name" content="먼치킨"><meta property="og:locale" content="ko_KR">
+<title>먼치킨 · 스푼 DJ를 위한 올인원 방송 프로그램</title><meta name="description" content="스푼 DJ라면 채팅 봇과 PC 방송을 무료로 시작하세요. 쓰던 명령어와 답장을 옮기고 필요한 기능이 생기면 그때 이용권을 고르세요.">
+<meta property="og:title" content="먼치킨 · 스푼 DJ를 위한 올인원 방송 프로그램"><meta property="og:description" content="입장 인사와 내 명령어부터 PC 송출까지 기본은 계속 무료예요. 쓰던 봇에서 가져올 수 있는 기록을 확인하세요."><meta property="og:image" content="https://xn--s22bu18a0ub.com/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="헤드폰을 쓰고 라디오 책상에서 손을 흔드는 먼치킨 고양이. 스푼 DJ를 위한 PC 채팅 봇, 먼치킨."><meta property="og:url" content="https://xn--s22bu18a0ub.com/"><meta property="og:type" content="website"><meta property="og:site_name" content="먼치킨"><meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="먼치킨 · 스푼 DJ를 위한 올인원 방송 프로그램">
 <link rel="canonical" href="https://xn--s22bu18a0ub.com/"><link rel="icon" href="mk-favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="mk-logo.svg"><link rel="apple-touch-icon" href="mk-logo-180.png">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="preload" href="fonts/mk-text.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/mk-head.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=12"><link rel="stylesheet" href="pay.css?v=4"><link rel="stylesheet" href="renew.css?v=27"><script src="renew.js?v=7" defer></script><script src="fonts/rest.js?v=1" defer></script><script type="module" src="album/album.js?v=48"></script>
-</head>
+<link rel="stylesheet" href="site.css?v=12"><link rel="stylesheet" href="pay.css?v=4"><link rel="stylesheet" href="renew.css?v=27"><script src="renew.js?v=8" defer></script><script src="fonts/rest.js?v=1" defer></script><script type="module" src="album/album.js?v=50"></script>
+<link rel="stylesheet" href="/membership.css?v=1"><link rel="stylesheet" href="night.css?v=1"><script src="night.js?v=1" defer></script>
+<link rel="stylesheet" href="dj.css?v=4"><script defer src="dj.js?v=4"></script><link rel="stylesheet" href="radio.css?v=4"><link rel="prefetch" as="image" href="media/diary.png"></head>
 <body class="rn rn-home"><a class="skip" href="#main">본문으로 바로 가기</a><svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
 <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
@@ -28,227 +29,182 @@
 <symbol id="f-phone" viewBox="0 0 32 32"><rect x="9" y="3" width="14" height="26"/><path d="M14 25h4"/></symbol>
 <symbol id="f-help" viewBox="0 0 32 32"><path d="M4 5h24v17H15l-6 5v-5H4z"/><path d="M10 13.5h.01M16 13.5h.01M22 13.5h.01" stroke-width="3" stroke-linecap="square"/></symbol>
 </defs></svg>
-<header class="rn-top"><div class="rn-wrap rn-top-in"><a class="rn-logo" href="./"><img src="mk-logo.svg" width="32" height="32" alt="">먼치킨</a><nav class="rn-menu" aria-label="주 메뉴"><a href="#pay">이용권</a><a href="tools/">도구</a><a href="album/">추억앨범</a><a href="https://www.xn--ok0bp87bn6g.com/" target="_blank" rel="noopener">키우기<span class="sr">(새 창)</span></a></nav><a class="rn-webbot" href="bot/"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg><span>먼치킨 </span>모바일</a><div class="mk-auth" id="mk-auth"><a class="btn line sm" href="album/">로그인</a><a class="btn line sm join" href="album/">회원가입</a></div><a class="btn main sm header-get" data-dl="bot" href="https://github.com/jwonly-spn/jun-live/releases/download/v0.28.9/Munchkin-Setup-0.28.9.exe">BOT 받기</a></div></header>
+<header class="rn-top"><div class="rn-wrap rn-top-in"><a class="rn-logo" href="./"><img src="mk-logo.svg" width="32" height="32" alt="">먼치킨</a><nav class="rn-menu" aria-label="주 메뉴"><a href="#choose">다운로드</a><a href="#features">기능</a><a href="#support">도움</a><a href="#pay">이용권</a><a href="tools/">도구</a><a href="album/">추억앨범</a><a href="https://www.xn--ok0bp87bn6g.com/" target="_blank" rel="noopener">키우기<span class="sr">(새 창)</span></a></nav><a class="rn-webbot" href="bot/"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg><span>먼치킨 </span>모바일</a><div class="mk-auth" id="mk-auth"><a class="btn line sm" href="album/">로그인</a><a class="btn line sm join" href="album/">회원가입</a></div><a class="btn main sm header-get" data-dl="bot" href="https://github.com/jwonly-spn/jun-live/releases/download/v0.28.9/Munchkin-Setup-0.28.9.exe">BOT 받기</a></div></header>
 <main id="main">
+<section class="night" aria-label="먼치킨과 무무스튜디오 소개">
+<canvas aria-hidden="true"></canvas><img hidden id="shape-mumu" alt="" src="mumu-mark.png"><img hidden id="shape-bot" alt="" src="mk-logo.svg">
+<div class="wrap intro"><div class="introText">
+<div class="badge"><svg viewBox="0 0 30 24" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M3 11v2M9 6v12M15 2v20M21 7v10M27 10v4"/></svg>방송 준비부터 채팅까지</div>
+<h1 id="hero-title"><span>스푼 DJ라면,</span><br><em>먼치킨 <i>&amp;</i> MUMU</em>는<br>기본이죠.</h1>
+<p>쓰던 명령어와 답장을 옮겨 오세요.<br>기본 기능은 계속 무료예요.<br>녹화나 추억앨범이 필요할 때만 이용권을 고르세요.</p>
+<div class="actions"><a class="btn" href="#choose">무료로 시작하기 <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(90deg)"><use href="#i-next"/></svg></a>
+<a class="ghost" href="#move">기록 옮기기 <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-45deg)"><use href="#i-next"/></svg></a></div>
+</div>
+<div class="focus" aria-hidden="true"></div>
+<div class="transport" role="group" aria-label="빛으로 그리는 로고">
+<button id="studioLight" aria-pressed="true">MUMU STUDIO</button><i></i><button id="botLight" aria-pressed="false">먼치킨 BOT</button>
+<button id="freeze" aria-label="움직임 멈추기" title="움직임 멈추기"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h3v12H3zm7 0h3v12h-3z"/></svg><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 1v14l11-7z"/></svg></button>
+</div>
+<div class="note">소리 없이 재생돼요 <button class="replay" id="replay">↻ &nbsp;처음부터 보기</button></div>
+</div></section>
 
-<!-- 1. 첫 화면 -->
-<section class="rn-hero" aria-labelledby="hero-title"><div class="rn-wrap rn-hero-in">
-<div class="rn-hero-copy">
-<h1 id="hero-title">스푼 방송,<br>채팅은 먼치킨에게.</h1>
-<p class="rn-lead">PC로 방송하고, 휴대폰만으로도 봇을 켜요.</p>
-<p class="rn-free-date">Windows PC용 · BOT·LIVE 기본은 무료예요.</p>
-<div class="rn-cta"><div class="get" id="get"><a class="rn-btn rn-btn-pc" data-dl="bot" href="https://github.com/jwonly-spn/jun-live/releases/download/v0.28.9/Munchkin-Setup-0.28.9.exe"><svg class="ico" aria-hidden="true"><use href="#i-win"/></svg><span data-dl-label>먼치킨 BOT 받기</span></a><small class="rn-dl-for">채팅 봇만 쓸 때</small>
+<!-- 무료로 시작하기 -->
+<section class="rn-hero" id="choose" aria-labelledby="choose-title"><div class="rn-wrap compare-wrap">
+<header class="choose-header"><p class="eyeline">무료 다운로드 · Windows PC</p>
+<h2 id="choose-title">오늘 방송엔 <span>어떤 게 필요하세요?</span></h2>
+<p>두 프로그램 모두 기본 기능은 무료예요.<br class="br-s">방송 방식에 맞춰 하나만 받으세요.</p></header>
+<div class="rn-cta" id="programs">
+<article class="program bot-program" aria-labelledby="bot-dl-name">
+<div class="app-face"><img src="mk-logo.svg" alt="" width="64" height="64"><div><p>휴대폰으로 방송한다면</p><h3 id="bot-dl-name">먼치킨 BOT</h3></div></div>
+<p class="program-lead">휴대폰으로 스푼 방송을 켜고,<br>채팅 봇만 PC에서 실행하세요.</p>
+<ul><li>입장 인사와 후원 감사 자동 응답</li><li>내 명령어, 신청곡, 게임 관리</li></ul>
+<div class="get" id="get"><a class="rn-btn rn-btn-pc" data-dl="bot" href="https://github.com/jwonly-spn/jun-live/releases/download/v0.28.9/Munchkin-Setup-0.28.9.exe"><svg class="ico" aria-hidden="true"><use href="#i-win"/></svg><span data-dl-label>먼치킨 BOT 받기</span></a>
 <div class="pc-note rn-pc-note" data-pc-note hidden><p class="pc-note-title">먼치킨 BOT은 Windows PC용이에요</p><p>휴대폰으로 방송해도 괜찮아요.<br class="br-s">PC에 먼치킨만 켜 두면 돼요.<br class="br-s">PC에서 먼치킨.com을 열어 받아 주세요.</p><div class="pc-note-actions"><button type="button" class="btn main" data-copy><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>주소 복사</button><button type="button" class="btn line" data-share hidden><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>카톡이나 디스코드로 보내기</button></div><p class="pc-note-status" role="status" aria-live="polite"></p></div></div>
-<div class="get rn-mumu" id="mumu"><a class="rn-btn rn-btn-pc rn-btn-mumu" data-dl="studio" href="https://github.com/jwonly-spn/munchkin-studio-updates/releases/download/v0.28.9/Munchkin-Studio-Setup-0.28.9.exe"><svg class="ico" aria-hidden="true"><use href="#i-win"/></svg><span data-dl-label>무무스튜디오 받기</span></a><small class="rn-dl-for">PC 방송과 채팅 봇을 함께 쓸 때</small>
+</article>
+<article class="program studio-program" aria-labelledby="studio-dl-name">
+<div class="app-face"><img src="mumu-mark.png" alt="" width="64" height="64"><div><p>PC로 방송한다면</p><h3 id="studio-dl-name">MUMU Studio</h3></div></div>
+<p class="program-lead">PC 한 대로 방송을 송출하고,<br>같은 창에서 채팅 봇도 쓰세요.</p>
+<ul><li>마이크와 배경음악 조절, 라이브콜</li><li>채팅 봇 포함 · 따로 설치할 필요 없어요</li></ul>
+<div class="get rn-mumu" id="mumu"><a class="rn-btn rn-btn-pc rn-btn-mumu" data-dl="studio" href="https://github.com/jwonly-spn/munchkin-studio-updates/releases/download/v0.28.9/Munchkin-Studio-Setup-0.28.9.exe"><svg class="ico" aria-hidden="true"><use href="#i-win"/></svg><span data-dl-label>무무스튜디오 받기</span></a>
 <div class="pc-note rn-pc-note" data-pc-note hidden><p class="pc-note-title">무무스튜디오는 Windows PC용이에요</p><p>아래 주소를 PC로 보내 주세요.<br class="br-s">PC에서 열면 무무스튜디오 받기 버튼이 보여요.</p><div class="pc-note-actions"><button type="button" class="btn main" data-copy><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>주소 복사</button><button type="button" class="btn line" data-share hidden><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>카톡이나 디스코드로 보내기</button></div><p class="pc-note-status" role="status" aria-live="polite"></p></div></div>
-<div class="rn-mobile-get"><a class="rn-btn rn-btn-ph" href="bot/"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>먼치킨 모바일 열기</a><small class="rn-mobile-note"><span data-trial hidden>12월 31일까지 회원 무료 · 이후 </span>PRO 이용권 포함</small></div></div>
-<aside class="rn-programs" aria-label="BOT과 LIVE의 스푼 연결 방식">
-<p><a href="#first-live">첫 방송 준비 순서</a>　·　<a href="#move">다른 봇에서 옮기기</a></p>
+</article>
+<div class="no-pc"><div><h3>PC 없이 휴대폰만 쓴다면?</h3><p>먼치킨 모바일은 PRO에 포함돼요.<span data-trial hidden><br class="br-s">2026년 12월 31일까지는 회원 누구나 무료예요.</span></p></div><a class="rn-btn rn-btn-ph" href="bot/"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>먼치킨 모바일 열기</a></div>
+</div>
+<aside class="rn-programs" aria-label="BOT과 무무스튜디오의 스푼 연결 방식">
+<p><a href="#first-live">첫 방송 준비 순서</a>　·　<a href="#move">옮길 수 있는 기록 보기</a></p>
 <dl>
 <div><dt>먼치킨 BOT</dt><dd>스푼 공식 Open API로 채팅을 맡겨요.<br class="br-s">2026년 10월 7일에 스푼 운영 승인을 받았어요.</dd></div>
-<div><dt>먼치킨 LIVE</dt><dd>PC 송출과 채팅 봇을 함께 쓰려면 <a href="#mumu">무무스튜디오</a>를 받으세요.<br class="br-s">뉴비랩의 비공식 PC 송출 프로그램이에요.<br class="br-s">스푼 웹 로그인 방식으로 연결하며, 스푼의 승인을 받지 않았어요.<br class="br-s">스푼이 언제든 개발사에 배포 중단을 요청할 수 있고, 요청이 오면 중단될 수 있어요.</dd></div>
+<div><dt>무무스튜디오</dt><dd>뉴비랩의 비공식 PC 송출 프로그램이에요.<br class="br-s">스푼 웹 로그인 방식으로 연결하며, 스푼의 승인을 받지 않았어요.<br class="br-s">스푼이 언제든 개발사에 배포 중단을 요청할 수 있고, 요청이 오면 중단될 수 있어요.</dd></div>
 </dl>
-<p>LIVE는 BOT과 별도로 운영해요.<br class="br-s"><a href="/live-terms.html">LIVE 이용약관</a>과 <a href="/live-privacy.html">LIVE 개인정보 처리방침</a>이 적용돼요.</p>
+<p>무무스튜디오는 BOT과 별도로 운영해요.<br class="br-s"><a href="/live-terms.html">무무스튜디오 이용약관</a>과 <a href="/live-privacy.html">무무스튜디오 개인정보 처리방침</a>이 적용돼요.</p>
 </aside>
-</div>
-<div class="rn-hero-demo">
-<img class="rn-cat rn-cat-hero" src="art/cat-b.webp" width="460" height="323" alt="" aria-hidden="true">
-<div class="rn-win rn-room" role="group" aria-label="먼치킨이 일하는 방송 채팅 예시">
-<div class="rn-win-bar"><span class="rn-live-tag"><i class="rn-dot" aria-hidden="true"></i>방송 중</span><b>먼치의 방송</b><span class="rn-bar-note">예시 채팅</span></div>
-<div class="rn-feed" id="feed">
-<p class="rn-st">청취자A가 100스푼을 후원해요</p>
-<div class="rn-msg rn-bot"><img src="munchkin-64.png" width="28" height="28" alt=""><div><p class="rn-who">먼치킨<span>매니저</span></p><p class="rn-bub">🏦 청취자A님 100스푼 자동 입금!
-💰 잔액 100스푼
-⏰ 이번 방송 안에 안 쓰면 삭제돼요!
-👉 !실드 명령어로 바로 사용하실 수 있어요.</p></div></div>
-<div class="rn-msg"><span class="rn-av rn-c1" aria-hidden="true">A</span><div><p class="rn-who">청취자A</p><p class="rn-bub">!실드 +100</p></div></div>
-<div class="rn-msg rn-bot"><img src="munchkin-64.png" width="28" height="28" alt=""><div><p class="rn-who">먼치킨<span>매니저</span></p><p class="rn-bub">✅ 실드 +100 적용
-💸 통장 100스푼 차감
-🛡 현재 실드: 100
-🏦 보유 잔액: 0스푼</p></div></div>
-</div>
-<p class="rn-room-foot">후원한 100스푼이 실드 100으로 바뀌었어요.</p>
-</div>
-</div>
 </div></section>
+
 <div class="rn-status"><div class="rn-wrap rn-status-in">
-<ul aria-label="믿을 수 있는 까닭"><li><svg aria-hidden="true"><use href="#i-check"/></svg>BOT · 스푼 공식 Open API</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>정식 사업자</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>BOT·LIVE 기본 무료</li></ul>
+<ul aria-label="믿을 수 있는 까닭"><li><svg aria-hidden="true"><use href="#i-check"/></svg>BOT · 스푼 공식 Open API</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>정식 사업자</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>BOT·무무스튜디오 기본 무료</li></ul>
 <p class="version">먼치킨 0.28.9 · Windows 10·11 (64비트) · 252MB<br><span class="rn-mumu-version">무무스튜디오 0.28.9 · Windows 10·11 (64비트) · 145MB</span></p>
 <div class="rn-meter" aria-hidden="true"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g b"></i><i class="y b"></i><i></i><i></i></div>
 </div></div>
 
 <div id="mk-free"></div>
 
-<!-- 2. 핵심 기능 10가지 -->
+<section id="move" class="passage" aria-labelledby="move-t">
+<div class="rn-wrap switch-grid">
+<div class="switch-intro">
+<p class="eyeline">다른 봇에서 옮기기</p>
+<h2 id="move-t">그 많은 명령어,<br>다시 칠 필요 없어요.</h2>
+<p>공들여 만든 명령어와 답장부터<br>소중한 팬분들이 모은 룰렛권까지<br>먼치킨으로 옮겨 오세요.</p>
+<a class="switch-link" href="#choose">다운로드하러 가기 <svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></a>
+</div>
+<div class="switch-card">
+<ul class="carry-list" aria-label="다른 봇에서 옮길 수 있는 항목">
+<li id="carry-commands"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18 3 21V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5Z"/><path d="M8 8h8M8 12h5"/></svg><div><h3>명령어와 답장</h3><p>구*봇에서 쓰던 명령어와 답장을 한꺼번에 복사해서 옮겨요.</p></div></li>
+<li id="carry-fans"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6Z"/><path d="M12 15c-1-.8-3.1-2.4-3.1-4a1.7 1.7 0 0 1 3.1-1 1.7 1.7 0 0 1 3.1 1c0 1.6-2.1 3.2-3.1 4Z"/></svg><div><h3>팬분들의 기록</h3><p>지*팬, 에*봇, 에*냥에서 쌓인 애청지수와 룰렛권, 보관함에 남은 상품을 가져올 수 있어요.</p></div></li>
+<li id="carry-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3m5 0h8M4 17h8m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg><div><h3>방송 설정</h3><p>에*냥의 인사말과 단축 명령어, 펀딩 내역도 옮겨요.<br class="br-s">에*봇에서는 실드 수량도 가져올 수 있어요.</p></div></li>
+</ul>
+<p class="carry-note">쓰던 봇과 저장한 파일에 따라 옮길 수 있는 항목이 달라요.</p>
+</div></div></section>
+
+
+<!-- 제품별 기능 -->
 <section class="rn-sec" id="features" aria-labelledby="feat-t"><div class="rn-wrap">
-<h2 id="feat-t">핵심 기능 10가지</h2>
-<p class="rn-sub">하나씩 눌러 보세요.<br class="br-s">먼치킨이 무엇을 하는지 바로 보여요.</p>
+<h2 id="feat-t">기능 미리보기</h2>
+<div class="preview-apps" role="group" aria-label="미리 볼 프로그램"><button type="button" data-app="bot" aria-pressed="true">먼치킨 BOT</button><button type="button" data-app="studio" aria-pressed="false">MUMU Studio</button><button type="button" data-app="extra" aria-pressed="false">추가 서비스</button></div>
 <div class="rn-board">
-<div class="rn-tabs" role="tablist" aria-label="핵심 기능" id="feat-tabs">
-<button type="button" role="tab" id="t-live" aria-controls="p-live" aria-selected="true"><svg aria-hidden="true"><use href="#f-live"/></svg><span>먼치킨 LIVE</span><i class="rn-dot" aria-hidden="true"></i></button>
-<button type="button" role="tab" id="t-bank" aria-controls="p-bank" aria-selected="false"><svg aria-hidden="true"><use href="#f-bank"/></svg><span>통장 시스템</span></button>
-<button type="button" role="tab" id="t-deck" aria-controls="p-deck" aria-selected="false"><svg aria-hidden="true"><use href="#f-deck"/></svg><span>사운드덱</span></button>
-<button type="button" role="tab" id="t-song" aria-controls="p-song" aria-selected="false"><svg aria-hidden="true"><use href="#f-song"/></svg><span>자동 신청곡</span></button>
-<button type="button" role="tab" id="t-game" aria-controls="p-game" aria-selected="false"><svg aria-hidden="true"><use href="#f-game"/></svg><span>각종 게임</span></button>
-<button type="button" role="tab" id="t-album" aria-controls="album" aria-selected="false"><svg aria-hidden="true"><use href="#f-album"/></svg><span>추억앨범</span></button>
-<button type="button" role="tab" id="t-pick" aria-controls="p-pick" aria-selected="false"><svg aria-hidden="true"><use href="#f-pick"/></svg><span>추억의 뽑기판</span></button>
-<button type="button" role="tab" id="t-letter" aria-controls="p-letter" aria-selected="false"><svg aria-hidden="true"><use href="#f-letter"/></svg><span>자체 편지함</span></button>
-<button type="button" role="tab" id="t-phone" aria-controls="p-phone" aria-selected="false"><svg aria-hidden="true"><use href="#f-phone"/></svg><span>먼치킨 모바일</span></button>
-<button type="button" role="tab" id="t-help" aria-controls="p-help" aria-selected="false"><svg aria-hidden="true"><use href="#f-help"/></svg><span>24시간 AI 챗봇</span></button>
+<div class="rn-tabs" role="tablist" aria-label="기능" id="feat-tabs">
+<button data-for="bot" type="button" role="tab" id="t-bank" aria-controls="p-bank" aria-selected="true"><svg aria-hidden="true"><use href="#f-bank"/></svg><span>통장 시스템</span></button>
+<button data-for="bot" type="button" role="tab" id="t-song" aria-controls="p-song" aria-selected="false"><svg aria-hidden="true"><use href="#f-song"/></svg><span>자동 신청곡</span></button>
+<button data-for="bot" type="button" role="tab" id="t-game" aria-controls="p-game" aria-selected="false"><svg aria-hidden="true"><use href="#f-game"/></svg><span>각종 게임</span></button>
+<button data-for="bot" type="button" role="tab" id="t-pick" aria-controls="p-pick" aria-selected="false"><svg aria-hidden="true"><use href="#f-pick"/></svg><span>추억의 뽑기판</span></button>
+<button data-for="studio" hidden type="button" role="tab" id="t-live" aria-controls="p-live" aria-selected="false"><svg aria-hidden="true"><use href="#f-live"/></svg><span>방송 준비</span></button>
+<button data-for="studio" hidden type="button" role="tab" id="t-call" aria-controls="p-call" aria-selected="false"><svg aria-hidden="true"><use href="#f-live"/></svg><span>라이브콜</span></button>
+<button data-for="studio" hidden type="button" role="tab" id="t-mix" aria-controls="p-mix" aria-selected="false"><svg aria-hidden="true"><use href="#f-song"/></svg><span>자동 신청곡</span></button>
+<button data-for="studio" hidden type="button" role="tab" id="t-letter" aria-controls="p-letter" aria-selected="false"><svg aria-hidden="true"><use href="#f-letter"/></svg><span>자체 편지함</span></button>
+<button data-for="extra" hidden type="button" role="tab" id="t-deck" aria-controls="p-deck" aria-selected="false"><svg aria-hidden="true"><use href="#f-deck"/></svg><span>사운드덱</span></button>
+<button data-for="extra" hidden type="button" role="tab" id="t-album" aria-controls="album" aria-selected="false"><svg aria-hidden="true"><use href="#f-album"/></svg><span>추억앨범</span></button>
+<button data-for="extra" hidden type="button" role="tab" id="t-phone" aria-controls="p-phone" aria-selected="false"><svg aria-hidden="true"><use href="#f-phone"/></svg><span>먼치킨 모바일</span></button>
 </div>
 <div class="rn-stage">
 
-<div class="rn-panel rn-panel-wide" role="tabpanel" id="p-live" aria-labelledby="t-live" tabindex="0">
-<div class="rn-say"><h3>무무스튜디오로 방송하기</h3><p>방송과 채팅 봇을 한 창에서 관리해요.<br class="br-s">소통 방송부터 게스트와 함께하는 라이브콜까지 진행할 수 있어요.<br class="br-s">자동 신청곡 재생과 자동 박제 기능도 있어요.</p><a class="rn-more" href="#live">먼치킨 LIVE 자세히 보기<svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></a></div>
-<figure class="rn-live-flow"><img src="media/live-flow.webp" width="1200" height="900" alt="내 PC의 먼치킨 LIVE에서 ON AIR로 송출하면, 청취자 휴대폰에 방송이 나가고 후원 알림과 채팅이 떠요."></figure>
+<div class="rn-panel" role="tabpanel" id="p-live" aria-labelledby="t-live" tabindex="0"><div class="rn-say"><h3>방송을 켜기 전에 미리 확인해요</h3><p>MUMU Studio에서 방송 제목과 배경을 정하고 마이크를 맞추세요.<br class="br-s">청취자의 휴대폰에 어떻게 보일지 미리 볼 수 있어요.</p></div><div class="studio-mock"><div class="mockbar">MUMU Studio <span>방송 준비 예시</span></div>
+<div class="desk-panel"><div><small>방송 제목</small><strong>잠들기 전 한 곡 더</strong><small>배경 선택</small>
+<div class="theme-picks"><button class="radio-img desk" type="button" aria-label="방송 책상" aria-pressed="true"></button><button class="radio-img sea" type="button" aria-label="밤바다" aria-pressed="false"></button><button class="radio-img dusk" type="button" aria-label="한강 노을" aria-pressed="false"></button></div><small>마이크</small><div class="mic-strip"></div></div>
+<div id="scene-preview" class="radio-img desk"><span>서아　·　미리보기</span></div></div></div>
 </div>
-
+<div class="rn-panel" role="tabpanel" id="p-call" aria-labelledby="t-call" tabindex="0"><div class="rn-say"><h3>게스트와 함께하는 라이브콜</h3><p>신청한 팬분들을 게스트 칸에 끌어 놓으세요.<br class="br-s">최대 8명까지 초대하고 마이크를 조절할 수 있어요.<br class="br-s"><a href="#live" class="rn-more">라이브콜과 방송 도구 보기 ↓</a></p></div>
+<div class="studio-mock"><div class="mockbar">라이브콜<span>게스트 초대 예시</span></div>
+<div class="guest-cards"><div><i class="radio-img dj"></i>서아 · DJ</div><div><i class="radio-img" id="guest-face"></i><span id="guest-name" aria-live="polite">빈자리</span></div></div>
+<div class="radio-tools"><button type="button" id="call-invite">여울 초대하기</button><button id="call-mic" type="button" disabled>마이크 끄기</button></div></div>
+</div>
+<div class="rn-panel" role="tabpanel" id="p-mix" aria-labelledby="t-mix" tabindex="0"><div class="rn-say"><h3>다음 곡도 채팅창에서 바로</h3><p>팬분들이 채팅으로 신청한 노래를 MUMU Studio가 찾아서 틀어요.<br class="br-s">방송 화면을 벗어나지 않고 대기열과 재생 순서를 확인하세요.</p></div>
+<div class="studio-mock"><div class="mockbar">자동 신청곡<span>재생 목록 예시</span></div>
+<div class="track-sample"><i class="radio-img sea"></i><div><small>지금 재생 중</small><strong>파도 한 조각</strong>모래편지</div></div>
+<div class="queue"><span>01</span>밤 버스<small>여울 신청</small></div><div class="queue"><span>02</span>달빛 편지<small>하루끝 신청</small></div></div>
+</div>
 <div class="rn-panel" role="tabpanel" id="p-bank" aria-labelledby="t-bank" tabindex="0">
-<div class="rn-say"><h3>설정 한 번이면,<br class="br-s">나머지는 채팅으로 끝</h3><p>후원 스푼 계산하다 방송 흐름 끊긴 적 있으시죠?<br class="br-s">이제 후원은 통장에 저절로 쌓이고, 실드·룰렛·뽑기판·<span class="nw">펀딩·메뉴판은</span> 청취자 채팅 한 줄로 처리돼요.<br class="br-s">계산도 기록도 먼치킨이 다 해요.<br class="br-s">여러분은 방송에만 집중하세요!</p><ul class="rn-chips"><li>!실드</li><li>!룰렛</li><li>!뽑기</li><li>!펀딩</li><li>!메뉴</li></ul></div>
-<div class="rn-view rn-chat rn-chat-long" data-chat tabindex="0" role="group" aria-label="통장 시스템 채팅 예시">
-<div class="rn-msg"><span class="rn-av rn-c1" aria-hidden="true">A</span><div><p class="rn-who">청취자A</p><p class="rn-bub">!실드 +100</p></div></div>
-<div class="rn-msg rn-bot"><img src="munchkin-64.png" width="28" height="28" alt=""><div><p class="rn-who">먼치킨<span>매니저</span></p><p class="rn-bub">✅ 실드 +100 적용
-💸 통장 100스푼 차감
-🛡 현재 실드: 100
-🏦 보유 잔액: 0스푼</p></div></div>
-<div class="rn-msg"><span class="rn-av rn-c2" aria-hidden="true">B</span><div><p class="rn-who">청취자B</p><p class="rn-bub">!룰렛 3</p></div></div>
-<div class="rn-msg rn-bot"><img src="munchkin-64.png" width="28" height="28" alt=""><div><p class="rn-who">먼치킨<span>매니저</span></p><p class="rn-bub">🎯 청취자B님의 기본 룰렛 결과
-1. 노래 한 곡
-2. 꽝
-3. 애교 한 번
-🎟 잔여 기본 룰렛권 0장
-🏦 통장 90스푼 사용 (3회 × 30)
-💰 남은 통장 10스푼</p></div></div>
-<div class="rn-msg"><span class="rn-av rn-c3" aria-hidden="true">C</span><div><p class="rn-who">청취자C</p><p class="rn-bub">!뽑기 13</p></div></div>
-<div class="rn-msg rn-bot"><img src="munchkin-64.png" width="28" height="28" alt=""><div><p class="rn-who">먼치킨<span>매니저</span></p><p class="rn-bub">🎁 13번 칸 · 청취자C님
-🎉 2등 당첨!
-🎁 복권 2장
-🏦 통장 −30스푼 (남은 510스푼)
-📋 남은 칸 22
-🏆 남은 당첨 5</p></div></div>
-<div class="rn-msg"><span class="rn-av rn-c4" aria-hidden="true">D</span><div><p class="rn-who">청취자D</p><p class="rn-bub">!펀딩 +100</p></div></div>
-<div class="rn-msg rn-bot"><img src="munchkin-64.png" width="28" height="28" alt=""><div><p class="rn-who">먼치킨<span>매니저</span></p><p class="rn-bub">✅ 새 마이크 +100 적용
-💸 통장 100스푼 차감
-🎯 현재 새 마이크: 3,100
-🏦 보유 잔액: 0스푼</p></div></div>
-<div class="rn-msg"><span class="rn-av rn-c5" aria-hidden="true">E</span><div><p class="rn-who">청취자E</p><p class="rn-bub">!메뉴 1</p></div></div>
-<div class="rn-msg rn-bot"><img src="munchkin-64.png" width="28" height="28" alt=""><div><p class="rn-who">먼치킨<span>매니저</span></p><p class="rn-bub">🍽 노래 한 곡 사용 완료
-💸 100스푼 차감
-🏦 현재 통장 0스푼</p></div></div>
-</div>
-</div>
+<div class="rn-say"><h3>DJ는 한 번만 설정하고,<br>방송에 집중하세요.</h3>
+<p>실드나 룰렛에 몇 스푼씩 쓸지 미리 정해 두세요.<br class="br-s">후원한 스푼을 어디에 쓸지는 팬분들이 채팅 명령어로 직접 골라요.</p>
+<p>봇이 통장에서 자동으로 차감하고 잔액까지 알려 줘요.<br class="br-s">방송 중에 DJ가 따로 할 일은 없어요.</p></div>
+<div class="spoon-demo">
+<div class="ledger"><div class="ledger-top">팬 통장 <span>100스푼 후원 예시</span></div>
+<div aria-live="polite" aria-atomic="true"><p class="use-cmd"><b id="spoon-command">!룰렛 3</b><span id="spoon-action">룰렛 3회</span></p>
+<div class="spent-track"><i id="spoon-meter"></i></div>
+<div class="ledger-stats"><span>사용 <b id="spoon-cost">90스푼</b></span><span>잔액 <b id="spoon-left">10스푼</b></span></div></div></div>
+<p>팬의 입장에서 명령어를 골라 보세요.</p>
+<div class="cmd-set" role="group" aria-label="후원 스푼 사용 예시">
+<button type="button" data-command="!실드 +100" data-cost="100" data-action="실드 100 추가" aria-pressed="false">!실드</button>
+<button type="button" data-command="!룰렛 3" data-cost="90" data-action="룰렛 3회" aria-pressed="true">!룰렛</button>
+<button type="button" data-command="!뽑기 13" data-cost="30" data-action="13번 칸 열기" aria-pressed="false">!뽑기</button>
+<button type="button" data-command="!펀딩 +100" data-cost="100" data-action="펀딩 참여" aria-pressed="false">!펀딩</button>
+<button type="button" data-command="!메뉴 1" data-cost="100" data-action="1번 메뉴 선택" aria-pressed="false">!메뉴</button></div></div></div>
 
 <div class="rn-panel" role="tabpanel" id="p-deck" aria-labelledby="t-deck" tabindex="0">
-<div class="rn-say"><h3>효과음은 단추 하나로</h3><p>분위기 띄울 타이밍, 놓치지 마세요!<br class="br-s">단추 하나 누르는 순간 바로 터지는 방송용 효과음 프로그램이에요.<br class="br-s"><span data-trial hidden>2026년 12월 31일까지는 누구나 무료예요.<br class="br-s"></span>먼치킨 PLUS(봇)나 PRO에 포함돼요.</p><a class="rn-more" href="tools/">도구에서 받기<svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></a></div>
+<div class="rn-say"><h3>정답이 나오는 순간, 딩동댕!</h3><p>자주 쓰는 박수나 정답 효과음을 미리 올려 두세요.<br class="br-s">파일을 찾지 않고 버튼 한 번으로 들려줄 수 있어요.<br class="br-s">사운드덱은 PLUS와 PRO에 포함돼요.<span data-trial hidden><br class="br-s">2026년 12월 31일까지는 무료예요.</span></p><a class="rn-more" href="tools/">도구에서 받기<svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></a></div>
 <figure class="rn-view rn-deck-view"><div class="rn-win"><div class="rn-win-bar"><b>사운드덱</b><span class="rn-bar-note">실제 화면</span></div><img src="media/sounddeck-home.webp" width="1000" height="392" alt="사운드덱 프로그램 화면. 효과음 단추가 줄지어 있어요." loading="lazy"></div></figure>
 </div>
 
 <div class="rn-panel" role="tabpanel" id="p-song" aria-labelledby="t-song" tabindex="0">
-<div class="rn-say"><h3>신청곡은 먼치킨이 알아서 틀어요</h3><p>신청곡이 한꺼번에 몰려도 괜찮아요!<br class="br-s">청취자가 채팅으로 신청하면 먼치킨이 찾아서 바로 틀어요.<br class="br-s">곡마다 소리 크기가 달라도 먼치킨이 알아서 맞춰요.<br class="br-s">노래 찾느라 방송을 멈출 필요가 없어요.</p></div>
-<div class="rn-view rn-chat" data-chat>
-<div class="rn-msg"><span class="rn-av rn-c3" aria-hidden="true">C</span><div><p class="rn-who">청취자C</p><p class="rn-bub">!신청곡 별빛밴드 - 밤하늘 산책</p></div></div>
-<div class="rn-msg rn-bot"><img src="munchkin-64.png" width="28" height="28" alt=""><div><p class="rn-who">먼치킨<span>매니저</span></p><p class="rn-bub">🎵 1번째로 받았어요
-별빛밴드 - 밤하늘 산책</p></div></div>
-<p class="rn-st">먼치킨이 유튜브에서 찾아 틀어요</p>
-</div>
-</div>
-
+<div class="rn-say"><h3>다음 곡은 팬분들이,<br>DJ는 하던 이야기 계속.</h3><p>채팅창에 <b>!신청곡</b>과 노래 제목을 남기면 먼치킨이 유튜브에서 찾아 순서대로 틀어 줘요.<br class="br-s">곡마다 소리 크기가 달라도 먼치킨이 알아서 맞춰요.</p></div>
+<div class="playbox"><div class="song-strip"><i aria-hidden="true"></i><div><small>재생 중 · 예시 화면</small><strong>밤하늘 산책</strong>별빛밴드</div></div><p id="song-result" role="status">다음에 들을 곡을 신청해 보세요.</p><div class="song-options"><button type="button" data-song="달빛 편지">!신청곡 달빛 편지</button><button type="button" data-song="여름 바다">!신청곡 여름 바다</button></div></div></div>
 <div class="rn-panel" role="tabpanel" id="p-game" aria-labelledby="t-game" tabindex="0">
-<div class="rn-say"><h3>게임도 채팅 한 줄이면 시작</h3><p>방송이 조용해질 틈이 없어요!<br class="br-s">초성퀴즈부터 방 대 방 대전까지, 청취자가 채팅 한 줄로 바로 참여해요.<br class="br-s">문제 내고, 정답 확인하고, 상 주는 건 전부 먼치킨 몫이에요.</p><ul class="rn-chips"><li>초성퀴즈 2,251개</li><li>OX 330개</li><li>밸런스 254개</li><li>인생게임</li><li>키우기</li></ul><p class="rn-mini">키우기 시즌 2 「몬스터 영토전」에서는 다른 방과 땅을 두고 겨뤄요.</p><a class="rn-more" href="https://www.xn--ok0bp87bn6g.com/" target="_blank" rel="noopener">키우기.com 보기<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a></div>
-<div class="rn-view rn-chat" data-chat>
-<div class="rn-msg"><span class="rn-av rn-c0" aria-hidden="true">DJ</span><div><p class="rn-who">DJ</p><p class="rn-bub">!초성퀴즈</p></div></div>
-<div class="rn-msg rn-bot"><img src="munchkin-64.png" width="28" height="28" alt=""><div><p class="rn-who">먼치킨<span>매니저</span></p><p class="rn-bub">🔤 초성퀴즈 시작!
-1/5 [동물] ㄱㅇㅇ
-👉 정답을 채팅으로 적어 주세요
-🎁 복권 1장</p></div></div>
-<div class="rn-msg"><span class="rn-av rn-c1" aria-hidden="true">A</span><div><p class="rn-who">청취자A</p><p class="rn-bub">고양이</p></div></div>
-<div class="rn-msg rn-bot"><img src="munchkin-64.png" width="28" height="28" alt=""><div><p class="rn-who">먼치킨<span>매니저</span></p><p class="rn-bub">🎉 정답! 청취자A님이 맞혔어요
-✅ 고양이
-🎟 청취자A님 복권 1장 지급! (보유 1장)</p></div></div>
-</div>
-</div>
-
+<div class="rn-say"><h3>문제도 채점도 봇에게.<br>DJ도 같이 맞혀 봐요.</h3><p>채팅에 <b>!초성퀴즈</b>를 입력하면 바로 시작해요.<br class="br-s">팬분들이 답을 외치면 먼치킨이 정답자를 알려 줘요.<br class="br-s">초성퀴즈와 OX, 밸런스 게임은 무료예요.</p></div>
+<div class="playbox"><div class="quiz-face"><small>초성퀴즈 · 동물</small><strong>ㄱ ㅇ ㅇ</strong></div><p role="status" id="quiz-result">어떤 동물일까요?</p><div class="quiz-options"><button type="button" data-answer="강아지">강아지</button><button type="button" data-answer="고양이">고양이</button><button type="button" data-answer="거북이">거북이</button></div></div></div>
 <div class="rn-panel rn-panel-wide" role="tabpanel" id="album" aria-labelledby="t-album" tabindex="0">
-<div class="rn-say album-copy"><h3 class="rn-addr">내이름<span>.먼치킨.com</span></h3><p class="album-note">내 방송만의 사이트, 하나쯤 갖고 싶지 않으세요?<br class="br-s">내 이름 주소로 열리는 나만의 방송 사이트예요.<br class="br-s">최초 박제판과 방송 추억이 한곳에 차곡차곡 쌓여요.<br class="br-s">청취자는 여기서 뽑기판도 실시간으로 함께 봐요.</p><a class="rn-more" href="album/">추억앨범 자세히 보기<svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></a></div>
+<div class="rn-say album-copy"><h3>방송이 끝나도 같이 볼 수 있게</h3><p class="album-note">내이름.먼치킨.com에 첫 박제와 방송 추억을 모아 두세요.<br class="br-s">청취자는 휴대폰으로 사진을 보고 편지와 댓글을 남길 수 있어요.<br class="br-s">추억앨범은 PRO에 포함돼요.</p><a class="rn-more" href="album/">추억앨범 자세히 보기<svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></a></div>
 <div class="rn-album-view">
-<figure class="rn-browser"><div class="rn-browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>먼치.먼치킨.com</span></div><img src="media/album-pc.webp" width="1600" height="1007" alt="PC에서 본 추억앨범 예시. 프로필과 게시물 수, 청취자 이름이 붙은 최초 박제판이 보여요." loading="lazy"><figcaption>PC 화면</figcaption></figure>
-<figure class="rn-phone"><div class="rn-phone-in"><img src="media/album-phone.webp" width="780" height="1688" alt="휴대폰에서 본 추억앨범 예시. 프로필, 편지 보내기 단추, 최초 박제판 여섯 장이 보여요." loading="lazy"></div><figcaption>휴대폰 화면</figcaption></figure>
+<figure class="rn-browser"><div class="rn-browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>서아.먼치킨.com</span></div><img src="media/radio-album-pc.jpg" width="1600" height="1007" alt="PC에서 본 추억앨범 예시. 프로필과 게시물 수, 사진에 팬의 닉네임을 붙인 박제판이 보여요." loading="lazy"><figcaption>PC 화면</figcaption></figure>
+<figure class="rn-phone"><div class="rn-phone-in"><img src="media/radio-album-phone.jpg" width="780" height="1688" alt="휴대폰에서 본 추억앨범 예시. 프로필과 카페 사진이 보여요." loading="lazy"></div><figcaption>휴대폰 화면</figcaption></figure>
 </div>
 </div>
 
 <div class="rn-panel" role="tabpanel" id="p-pick" aria-labelledby="t-pick" tabindex="0">
-<div class="rn-say"><h3>번호만 부르면 칸이 열려요</h3><p>번호 세고, 칸 지우고, 당첨 확인하고… 이제 안 하셔도 돼요!<br class="br-s">청취자가 !뽑기 7 한 줄만 치면 먼치킨이 7번 칸을 열고 당첨까지 알려 줘요.</p><a class="rn-more" href="#pick">실제 화면 보기<svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></a></div>
-<div class="rn-view rn-chat" data-chat>
-<div class="rn-msg"><span class="rn-av rn-c3" aria-hidden="true">C</span><div><p class="rn-who">청취자C</p><p class="rn-bub">!뽑기 7</p></div></div>
-<div class="rn-msg rn-bot"><img src="munchkin-64.png" width="28" height="28" alt=""><div><p class="rn-who">먼치킨<span>매니저</span></p><p class="rn-bub">🎁 7번 칸 · 청취자C님
-🎉 3등 당첨!
-🎁 복권 1장
-🏦 통장 −30스푼 (남은 480스푼)
-📋 남은 칸 21
-🏆 남은 당첨 5</p></div></div>
-</div>
-</div>
-
+<div class="rn-say"><h3>번호를 부르면<br>당첨 결과가 바로 떠요.</h3><p>팬이 <b>!뽑기 7</b>을 입력하면 7번 칸이 열려요.<br class="br-s">당첨 결과와 남은 칸은 봇이 알아서 알려 줘요.<br class="br-s">추억의 뽑기판은 PLUS와 PRO에 포함돼요.<br class="br-s"><a class="rn-more" href="#pick">실제 화면 보기 ↓</a></p></div>
+<div class="playbox"><div class="pick-label">뽑기판 예시 <button type="button" id="play-reset">처음부터 ↻</button></div><div class="pick-tiles"><button type="button" data-tile="1">1</button><button type="button" data-tile="2">2</button><button type="button" data-tile="3">3</button><button type="button" data-tile="4">4</button><button type="button" data-tile="5">5</button><button type="button" data-tile="6">6</button><button type="button" data-tile="7">7</button><button type="button" data-tile="8">8</button><button type="button" data-tile="9">9</button><button type="button" data-tile="10">10</button><button type="button" data-tile="11">11</button><button type="button" data-tile="12">12</button></div><p role="status" id="pick-result">원하는 번호를 골라 보세요.</p></div></div>
 <div class="rn-panel" role="tabpanel" id="p-letter" aria-labelledby="t-letter" tabindex="0">
-<div class="rn-say"><h3>청취자 편지가 방송 배경이 돼요</h3><p>청취자 마음이 방송 화면에 그대로 떠요.<br class="br-s">청취자가 사진 한 장과 글을 보내면, 단추 하나로 <span class="nw">방송 배경에</span> 띄워요.<br class="br-s">방송 중에만 받는 편지라 그 순간이 더 특별해져요.</p></div>
-<div class="rn-view rn-letter-view" role="img" aria-label="편지함 예시. 청취자A가 보낸 편지에 사진 한 장과 글이 있고, 배경으로 단추가 있어요.">
-<div class="rn-letter"><span class="rn-photo" aria-hidden="true"><img src="art/thanks-cookie.webp" alt="" loading="lazy"></span><div><p class="rn-who">청취자A님의 편지</p><p class="rn-letter-say">오늘 방송도 잘 듣고 있어요</p><p class="rn-letter-btns"><b>배경으로</b><span>다음 장</span></p></div></div>
-<p class="rn-st">예시 화면이에요</p>
-</div>
-</div>
+<div class="rn-say"><h3>팬이 보내 준 노을을<br>오늘의 방송 배경으로</h3><p>추억앨범으로 온 편지를 MUMU Studio에서 먼저 읽어 보세요.<br class="br-s">‘배경으로’를 누르면 사진이, ‘다음 장’을 누르면 사연이 방송 화면에 떠요.</p></div>
 
+<div class="studio-mock letter-mock"><div class="mockbar">MUMU Studio <span>편지함 예시</span></div>
+<div class="letter-paper"><img id="letter-picture" src="media/dusk.png" alt="한강 다리 너머 분홍빛 노을"><div class="letter-copy"><small>여울 님의 편지</small><p>퇴근길에 하늘이 너무 예뻐서 한 장 남겼어요.<br>오늘은 버스에서 한 정거장 더 가고 싶더라구요.<br>서아님, 오늘 첫 곡은 잔잔한 노래 어때요?</p></div></div>
+<div class="radio-tools"><button type="button" id="letter-apply">배경으로</button><button type="button" id="letter-turn" disabled>다음 장</button></div>
+<span id="letter-status" aria-live="polite">보낸 사진을 방송 배경으로 바꿔 보세요.</span></div>
+</div>
 <div class="rn-panel" role="tabpanel" id="p-phone" aria-labelledby="t-phone" tabindex="0">
-<div class="rn-say"><h3>PC가 없어도 휴대폰으로 켜요</h3><p>밖에 있어도 괜찮아요!<br class="br-s">휴대폰 하나로 먼치킨 모바일이 봇을 그대로 돌려요.<br class="br-s">먼치킨 PRO에 들어 있어요.<span data-trial hidden><br class="br-s">2026년 12월 31일까지는 회원 누구나 무료예요.</span></p><a class="rn-more" href="bot/">먼치킨 모바일 열기<svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></a></div>
+<div class="rn-say"><h3>오늘은 PC를 두고 나왔나요?</h3><p>휴대폰에서 스푼 방송을 열고 먼치킨 모바일로 봇을 켜세요.<br class="br-s">PC를 켜 두지 않아도 돼요.<br class="br-s">먼치킨 모바일은 PRO에 포함돼요.<span data-trial hidden><br class="br-s">2026년 12월 31일까지는 회원 누구나 무료예요.</span></p><a class="rn-more" href="bot/">먼치킨 모바일 열기<svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></a></div>
 <figure class="rn-view rn-mobile-view"><div class="rn-phone-in"><img src="media/mobile-home.webp" width="780" height="1688" alt="먼치킨 모바일 홈 화면. 방송 중 표시, 지금 청취자와 이번 방송 후원, 방송 도구, 봇이 방금 한 일이 보여요." loading="lazy"></div><figcaption class="rn-st">먼치킨.com/bot · 실제 화면이에요</figcaption></figure>
 </div>
 
-<div class="rn-panel" role="tabpanel" id="p-help" aria-labelledby="t-help" tabindex="0">
-<div class="rn-say"><h3>모르는 게 있으면<br class="br-s">기다리지 마세요</h3><p>방송 중에 막혀도 혼자 끙끙대지 마세요.<br class="br-s">먼치킨 봇을 완벽히 아는 AI 챗봇이 언제든 문의에 답해 드려요.<br class="br-s">디스코드 「먼치킨 DJ 모임」에서 밤에도, 새벽에도 바로요.</p><a class="rn-more" href="https://discord.gg/XjfyZDfBtW" target="_blank" rel="noopener">디스코드 열기<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a></div>
-<div class="rn-view rn-chat rn-dc" data-chat>
-<p class="rn-st"># 문의 · 먼치킨 DJ 모임</p>
-<div class="rn-msg"><span class="rn-av rn-c4" aria-hidden="true">A</span><div><p class="rn-who">DJ A<time>오후 4:02</time></p><p class="rn-bub">매니저 킵 추가가 안 돼요.
-고정 매니저만 되나요?</p></div></div>
-<div class="rn-msg rn-bot"><img src="munchkin-64.png" width="28" height="28" alt=""><div><p class="rn-who">먼치킨 챗봇<span>앱</span><time>오후 4:04</time></p><p class="rn-bub">고정 매니저가 아니어도 돼요.
-방송 중에 준 매니저도 쓸 수 있어요.</p></div></div>
-<div class="rn-msg"><span class="rn-av rn-c4" aria-hidden="true">A</span><div><p class="rn-who">DJ A<time>오후 4:24</time></p><p class="rn-bub">찾았습니다.
-감사합니다!</p></div></div>
-</div>
-</div>
-
-</div>
-</div>
-</div></section>
-
-<!-- 3. 먼치킨 LIVE -->
+</div></div></div></section>
+<!-- 3. 무무스튜디오 -->
 <section class="rn-sec rn-live" id="live" aria-labelledby="live-t"><div class="rn-wrap">
 <div class="rn-live-head">
-<div><p class="rn-tag"><i class="rn-dot" aria-hidden="true"></i>먼치킨 LIVE</p>
-<h2 id="live-t">PC 하나로 일반 소통 방송도,<br>라이브콜 방송도.</h2>
-<p class="rn-sub"><a class="rn-more" href="#mumu">무무스튜디오 받기<svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></a><br class="br-s">방송 준비부터 채팅, 신청곡, 박제까지 <span class="nw">창 하나에서</span> 해요.</p></div>
+<div><p class="rn-tag"><i class="rn-dot" aria-hidden="true"></i>무무스튜디오</p>
+<h2 id="live-t">게스트 관리와 방송 도구</h2>
+<p class="rn-sub"><a class="rn-more" href="#mumu">무무스튜디오 받기<svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></a><br class="br-s">라이브콜을 열고, 함께할 청취자를 게스트 칸에 끌어 놓으세요.</p></div>
 <p class="rn-note">PC 송출과 라이브콜은 무료예요.<br class="br-s">녹화·재방송은 PLUS와 PRO에서 써요.</p>
 </div>
-<div class="rn-drag">
-<figure class="rn-win rn-drag-win">
-<div class="rn-win-bar"><b>라이브콜</b><span class="rn-bar-note">게스트 판</span><button type="button" class="rn-pause" id="live-pause" hidden>멈춤</button></div>
-<video id="live-video" muted loop playsinline preload="none" poster="media/livecall-poster.webp" width="576" height="960" aria-label="라이브콜 게스트 판에서 신청한 청취자를 마우스로 끌어 올리는 영상"><source src="media/livecall.mp4" type="video/mp4"></video>
-</figure>
-<div class="rn-drag-copy">
-<h3>신청한 청취자를<br>마우스로 끌어 올리면 게스트가 돼요</h3>
-<ul class="rn-points">
-<li><b>내리기</b><span>게스트를 아래 칸에 놓으면 내려가요.</span></li>
-<li><b>마이크 꺼짐 칸</b><span>마이크를 끈 게스트는 따로 모여 보여요.</span></li>
-<li><b>최대 8명</b><span>게스트는 8명까지 함께해요.</span></li>
-</ul>
-<p class="rn-cap">영상 속 청취자A~E는 모두 지어낸 예시예요.</p>
-</div>
-</div>
-<div class="rn-ways">
-<article class="rn-way"><div><h3>일반 소통 방송</h3><p>혼자 진행하는 방송이에요.<br class="br-s">준비 목록만 따라가면 처음이어도 바로 시작해요.</p></div></article>
-<article class="rn-way"><div><h3>라이브콜 방송<span class="rn-beta">베타</span></h3><p>게스트 최대 8명과 함께하는 방송이에요.<br class="br-s">올리기, 내리기, 마이크 끄기까지 끌어다 놓으면 끝나요.</p></div></article>
-</div>
-<div class="rn-shots">
-<figure class="rn-shot rn-shot-song"><div class="rn-player" role="img" aria-label="재생 바 그림. 청취자A가 신청한 곡이 재생 중이고, 볼륨은 먼치킨이 맞춰요."><div class="rn-pl-top"><span class="rn-pl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><div class="rn-pl-name"><b>지금 재생 중</b><span>청취자A 님의 신청곡</span></div><span class="rn-pl-auto">자동</span></div><div class="rn-pl-bar" aria-hidden="true"><i></i></div><div class="rn-pl-ctl" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M19 20 9 12l10-8zM5 19V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rn-pl-play"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><svg viewBox="0 0 24 24" width="20" height="20"><path d="m5 4 10 8-10 8zM19 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rn-pl-vol"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>볼륨 자동</span></div></div><figcaption><b>자동 신청곡 재생</b><span>채팅으로 들어온 신청곡을 먼치킨이 찾아 틀고,<br class="br-s">소리 크기까지 맞춰 줘요.</span></figcaption></figure>
-<figure class="rn-shot"><div class="rn-win"><div class="rn-win-bar"><b>자동 박제</b><span class="rn-bar-note">찍힌 장면에서 고르기</span></div><img src="media/capture-pick.webp" width="881" height="807" alt="먼치킨 LIVE의 박제 창. 큰 후원 순간 연달아 찍힌 장면이 작은 그림으로 늘어서 있고, 왼쪽에 고른 장면이 크게 보여요. 아래에 전체 선택, 고른 장면 저장, 영상으로 저장 단추가 있어요." loading="lazy"></div><figcaption><b>자동 박제</b><span>방송 중 갑자기 큰 스푼이 터져도 걱정 마세요!<br class="br-s">먼치킨이 그 순간을 1초에 4장씩, 8초 동안 연달아 찍어 둬요.<br class="br-s">여러분이 할 일은 찍힌 장면 중 마음에 드는 걸 고르는 것뿐이에요.<br class="br-s">후원이 이어지면 더 길게 찍어요.<br class="br-s">고른 장면은 사진으로도, 영상으로도 저장할 수 있어요.<br class="br-s">자잘한 건 먼치킨에게 맡기고, 여러분은 방송에 집중하세요!</span></figcaption></figure>
+<div class="rn-drag-copy"><p>게스트를 아래 칸으로 옮기면 통화에서 내려가요.<br class="br-s">마이크를 끈 게스트는 따로 모아 볼 수 있어요.</p></div><div class="rn-shots">
+<figure class="rn-shot rn-shot-song"><div class="rn-player" role="img" aria-label="재생 바 그림. 청취자A가 신청한 곡이 재생 중이고, 볼륨은 MUMU Studio가 맞춰요."><div class="rn-pl-top"><span class="rn-pl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><div class="rn-pl-name"><b>지금 재생 중</b><span>청취자A 님의 신청곡</span></div><span class="rn-pl-auto">자동</span></div><div class="rn-pl-bar" aria-hidden="true"><i></i></div><div class="rn-pl-ctl" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M19 20 9 12l10-8zM5 19V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rn-pl-play"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><svg viewBox="0 0 24 24" width="20" height="20"><path d="m5 4 10 8-10 8zM19 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rn-pl-vol"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>볼륨 자동</span></div></div><figcaption><b>자동 신청곡 재생</b><span>채팅으로 들어온 신청곡을 MUMU Studio가 찾아 틀고,<br class="br-s">소리 크기까지 맞춰 줘요.</span></figcaption></figure>
+<figure class="rn-shot"><div class="rn-win"><div class="rn-win-bar"><b>자동 박제</b><span class="rn-bar-note">찍힌 장면에서 고르기</span></div><img src="media/radio-capture.jpg" width="1240" height="912" alt="무무스튜디오의 박제 창. 큰 후원 순간 연달아 찍힌 장면이 작은 그림으로 늘어서 있고, 왼쪽에 고른 장면이 크게 보여요. 아래에 전체 선택, 고른 장면 저장, 영상으로 저장 단추가 있어요." loading="lazy"></div><figcaption><b>자동 박제</b><span>큰 후원이 터진 순간엔 먼저 고맙다고 말하세요.<br class="br-s">MUMU Studio가 8초 동안 1초에 4장씩 찍어 둬요.<br class="br-s">마음에 드는 장면을 골라 사진이나 영상으로 저장하세요.<br class="br-s">자동 박제는 PLUS와 PRO에 포함돼요.</span></figcaption></figure>
 </div>
 <p class="rn-cap rn-shots-cap">자동 박제 사진은 실제 방송에서 찍힌 장면이에요.</p>
 </div></section>
@@ -257,9 +213,9 @@
 <section class="rn-sec rn-pick" id="pick" aria-labelledby="pick-t"><div class="rn-wrap rn-pick-in">
 <div>
 <h2 id="pick-t">추억의 뽑기판</h2>
-<p class="rn-sub">청취자가 번호만 부르면 먼치킨이 그 칸을 열어요.<br class="br-s">추억앨범이 있으면 청취자도 같은 판을 실시간으로 봐요.</p>
+<p class="rn-sub">청취자가 번호를 고르면 해당 칸이 열려요.<br class="br-s">추억앨범이 있으면 청취자도 같은 판을 실시간으로 봐요.</p>
 <p class="rn-cmd"><b>청취자C</b>!뽑기 13<em>13번 칸이 열려요</em></p>
-<p class="rn-mini">추억앨범이 없으면 판은 DJ만 먼치킨 화면에서 봐요.</p>
+<p class="rn-mini">추억앨범이 없으면 DJ만 뽑기판을 볼 수 있어요.</p>
 </div>
 <figure>
 <div class="rn-win"><div class="rn-win-bar"><b>추억앨범</b><span class="rn-bar-note">지금 뽑기판</span></div><img src="media/pick-real.webp" width="949" height="630" alt="추억앨범에 보이는 실제 뽑기판 화면. 77칸 가운데 열린 칸과 남은 칸이 보여요." loading="lazy"></div>
@@ -269,18 +225,24 @@
 
 <!-- 5. 기본 기능 -->
 <section class="rn-sec rn-basic" id="basic" aria-labelledby="basic-t"><div class="rn-wrap">
-<h2 id="basic-t">기본기는 말할 것도 없어요</h2>
-<p class="rn-sub">방송 봇에 꼭 있어야 할 기능은 당연히 다 있어요.<br class="br-s">그 위에 먼치킨만의 기능이 더해져요.</p>
-<ul class="rn-checks"><li>입장 인사</li><li>감사 인사</li><li>단축 명령어</li><li>신청곡</li><li>후원 효과음</li><li>후원 TTS</li><li>애청지수</li><li>출석</li><li>복권</li><li>룰렛</li><li>VIP 등급</li><li>금지어 알림</li><li>방송 요약 리포트</li><li>운세·궁합</li></ul>
+<details class="free-list"><summary id="basic-t">무료 기본 기능 더 보기</summary>
+<p class="rn-sub">입장 인사와 후원 감사부터 켜 보세요.<br class="br-s">방송을 마치면 오늘의 요약과 반응을 무료로 볼 수 있어요.</p>
+<ul class="rn-checks"><li>입장 인사</li><li>감사 인사</li><li>단축 명령어</li><li>신청곡</li><li>후원 효과음</li><li>후원 TTS</li><li>애청지수</li><li>출석</li><li>복권</li><li>룰렛</li><li>VIP 등급</li><li>금지어 알림</li><li>방송 요약 리포트</li><li>운세·궁합</li></ul></details><a class="cta-back" href="#choose">내 방송에 무료로 써보기</a>
 </div></section>
 
-<!-- 6. 다른 봇 기록 이어오기 -->
-<section class="rn-sec rn-move" id="move" aria-labelledby="move-t"><div class="rn-wrap rn-move-in">
-<div><h2 id="move-t">쓰던 명령어와 답장,<br>한 번에 옮겨요</h2><p class="rn-sub rn-move-how">BOT이나 LIVE에서 Ctrl + K를 누르고<br class="br-s">‘명령어 옮기기’를 찾아 열어요.<br class="br-s">한 줄에 하나씩 <b>!명령어 답장</b>을 붙여 넣고,<br class="br-s">옮길 줄을 고른 뒤 권한을 확인하고 저장해요.</p><p class="rn-mini">무료로 내 명령어를 10개까지 쓸 수 있어요.<br class="br-s">지원하는 기록은 BOT 홈의 ‘다른 봇 기록 가져오기’에서 옮겨요.</p></div>
-<ul class="rn-bots">
-<li><b>붙여넣기</b><span>직접 복사한 명령어와 답장<br class="br-s">설정 파일과 청취자 기록은 옮길 수 없어요.</span></li>
-<li><b>기록 가져오기</b><span>형식에 따라 애청지수·룰렛·실드·인사·단축 명령어·펀딩을 옮길 수 있어요.</span></li>
-</ul>
+<section id="support" aria-labelledby="support-t"><div class="rn-wrap help-grid">
+<div class="help-intro"><p class="eyeline">24시간 AI 챗봇</p><h2 id="support-t">방송 직전에도 <br>바로 물어보세요.</h2>
+<p>“신청곡은 어떻게 켜요?”<br>카카오톡이나 디스코드에 편하게 물어보세요.<br class="br-s">AI 챗봇이 명령어와 설정 방법을 안내해요.</p>
+<div class="chat-links">
+<a class="kakao" href="https://pf.kakao.com/_hxivxmX/chat" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6 2 1 5.8 1 10.5c0 3.1 2.2 5.8 5.6 7.3l-1.3 4.1c-.1.4.1.5.5.3l5.1-3.3 1.1.1c6.1 0 11-3.8 11-8.5S18.1 2 12 2"/></svg>카카오톡 챗봇 <span aria-hidden="true">↗</span></a>
+<a class="discord" href="https://discord.gg/XjfyZDfBtW" target="_blank" rel="noopener">디스코드 챗봇 <span aria-hidden="true">↗</span></a></div></div>
+<article class="bug-box"><p class="eyeline">MUMU Studio · 오류 제보</p>
+<h3>오류가 생겼다면,<br><em>‘딸깍’</em> 한 번으로 개발팀에.</h3>
+<p>따로 연락할 필요 없이 앱에서 바로 알려 주세요.</p>
+<ol><li>상단에서 <b>문제가 있나요?</b>를 누르세요.</li><li><b>프로그램 자체 오류 문의</b>를 골라 증상을 적어요.</li><li>함께 보낼 진단 정보를 확인하고 <b>보내기</b>를 눌러요.</li></ol>
+<details><summary>어떤 정보가 전달되나요?</summary><p>DJ 닉네임, 문의 내용, 앱과 PC 상태, 최근 오류 요약을 운영팀에 보내요.<br class="br-s">채팅 내용, 녹음, 화면 사진은 보내지 않아요.</p></details>
+</article>
+<details class="bot-help"><summary>먼치킨 BOT에서 오류가 났나요?</summary><p>도움과 업데이트에서 ‘문제 보고 파일 만들기’를 누르세요.<br class="br-s">만들어진 파일을 디스코드로 보내 주세요.</p></details>
 </div></section>
 
 <!-- 7. 카드 자동 결제 — 정기결제 공개 때 hidden 지우기 -->
@@ -295,12 +257,12 @@
 
 <!-- 8. 이용권 — 가격과 신청 상태는 album.js에서 갱신해요. -->
 <section class="h-scene h-solo h-wide" id="pay" aria-labelledby="pay-title"><div class="wrap">
-<div class="h-head h-rv"><h2 id="pay-title">이용권</h2><p class="h-one">BOT·LIVE 기본 기능은 계속 무료예요.<span data-trial hidden><br class="br-s">유료 기능은 2026년 12월 31일까지 무료로 써요.<br class="br-s">미리 결제해도 2027년 1월 1일부터 기간을 세요.</span></p></div>
-<div class="h-pic h-rv"><div class="pt" id="mk-pay">
+<div class="h-head h-rv"><h2 id="pay-title">이용권은 필요할 때만</h2><p class="h-one">BOT·무무스튜디오 기본 기능은 계속 무료예요.<br>녹화가 필요하면 PLUS, 추억앨범이나 모바일 봇까지 쓰려면 PRO를 고르세요.<span data-trial hidden><br class="br-s">유료 기능은 2026년 12월 31일까지 무료로 써요.<br class="br-s">미리 결제해도 2027년 1월 1일부터 기간을 세요.</span></p></div>
+<div class="h-pic h-rv"><div class="sale-status"><b>카드 결제와 정기결제는 준비 중이에요.</b><span>지금은 1회 결제만 계좌이체로 신청할 수 있어요.</span><a href="#goods-ways">결제 방법</a><a href="#refund-info">환불 조건</a></div><div class="pt" id="mk-pay">
 <p class="pt-difference">PLUS와 PRO의 차이는 <strong>월 2,000원</strong>이에요.<br class="br-s">PRO는 PLUS에 추억앨범과 먼치킨 모바일을 더해요.</p>
 <div class="pt-grid">
 <article class="card pt-card pt-free">
-<h3 class="plan-name">무료</h3><p class="pt-use">처음부터 끝까지 방송할 때</p>
+<h3 class="plan-name">무료</h3><p class="pt-use">인사와 명령어, PC 방송부터</p>
 <ul class="hint">
 <li>PC 송출·라이브콜</li>
 <li>제목·공지·배경 변경, 직접 박제</li>
@@ -314,7 +276,7 @@
 <p class="pt-price"><b>0원</b></p><p class="pt-sub">이용권 없이 계속 무료</p>
 <a class="btn block line" href="#get">먼치킨 받기</a></article>
 <article class="card pt-card pt-best" data-plan="munchkin">
-<h3 class="plan-name">PLUS</h3><p class="pt-use">더 많은 놀이와 방송 기록이 필요할 때</p>
+<h3 class="plan-name">PLUS</h3><p class="pt-use">방송을 녹화하고 다시 틀고 싶을 때</p>
 <ul class="hint">
 <li>캐치마인드·인생게임·러시안 룰렛</li>
 <li>추억의 뽑기판 등 나머지 게임</li>
@@ -332,7 +294,7 @@
 <p class="pt-price"><b>3,000원</b><span> / 월</span></p><p class="pt-sub">1년 결제 시 30,000원</p>
 <a class="btn block main" href="album/" aria-label="PLUS 신청">PLUS 신청</a></article>
 <article class="card pt-card" data-plan="bundle">
-<h3 class="plan-name">PRO</h3><p class="pt-use">PC 없이도 봇을 켤 때</p>
+<h3 class="plan-name">PRO</h3><p class="pt-use">추억앨범이나 모바일 봇이 필요할 때</p>
 <ul class="hint">
 <li>PLUS의 모든 기능</li>
 <li>내 추억앨범</li>
@@ -340,57 +302,48 @@
 </ul>
 <p class="pt-price"><b>5,000원</b><span> / 월</span></p><p class="pt-sub">1년 결제 시 50,000원</p>
 <a class="btn block line" href="album/" aria-label="PRO 신청">PRO 신청</a></article>
-<article class="card pt-card" data-plan="album">
-<h3 class="plan-name">PLUS 추억앨범</h3><p class="pt-use">추억앨범만 필요할 때</p>
-<ul class="hint">
-<li>내 이름으로 만든 앨범 주소</li>
-<li>최초 박제판과 방송 기록 모으기</li>
-<li>청취자와 편지·댓글 나누기</li>
-</ul>
-<p class="pt-price"><b>3,000원</b><span> / 월</span></p><p class="pt-sub">1년 결제 시 30,000원</p>
-<a class="btn block line" href="album/" aria-label="PLUS 추억앨범 신청">앨범 신청</a></article>
 </div>
 <p class="once-note">한 번 결제하면 30일 동안 써요.<br class="br-s">지금은 로그인 후 계좌이체로 신청할 수 있어요.</p>
 </div></div>
 <div class="h-pic h-rv h-goods" id="goods">
 <h3 id="goods-t">이용권 상품 안내</h3>
-<details class="g-fold" id="goods-fold"><summary>상품 안내 · 결제 방법 · 환불 자세히 보기</summary>
-<p class="g-lead">BOT·LIVE 기본 기능은 이용권 없이 무료로 써요.<br class="br-s">이용권을 신청하면 정한 기간 동안 선택한 추가 기능을 써요.</p>
+<div class="g-fold" id="goods-fold">
+<p class="g-lead">BOT·무무스튜디오 기본 기능은 이용권 없이 무료로 써요.<br class="br-s">이용권을 신청하면 정한 기간 동안 선택한 추가 기능을 써요.</p>
 <div class="g-main">
 <ul class="g-plans">
-<li><div class="g-top"><b>무료 · BOT·LIVE 기본</b><span>0원</span></div><p>PC 송출·라이브콜과 제목·공지·배경 변경, 직접 박제는 무료예요.<br class="br-s">기본 입장 인사·후원 감사 각 1개와 명령어 10개까지 쓸 수 있어요.<br class="br-s">명령어 옮기기와 오늘 방송 요약과 반응 진단도 무료예요.<br class="br-s">초성퀴즈·OX·밸런스·룰렛·주사위, 키우기 시즌 2·펀딩·순위 알림을 이용해요.<br class="br-s">통장 전체(포인트·잔액·이자·실드)도 포함돼요.</p></li>
+<li><div class="g-top"><b>무료 · BOT·무무스튜디오 기본</b><span>0원</span></div><p>PC 송출·라이브콜과 제목·공지·배경 변경, 직접 박제는 무료예요.<br class="br-s">기본 입장 인사·후원 감사 각 1개와 명령어 10개까지 쓸 수 있어요.<br class="br-s">명령어 옮기기와 오늘 방송 요약과 반응 진단도 무료예요.<br class="br-s">초성퀴즈·OX·밸런스·룰렛·주사위, 키우기 시즌 2·펀딩·순위 알림을 이용해요.<br class="br-s">통장 전체(포인트·잔액·이자·실드)도 포함돼요.</p></li>
 <li><div class="g-top"><b>먼치킨 PLUS</b><span>1개월 3,000원 · 1년 30,000원</span></div><p>캐치마인드·인생게임·러시안 룰렛·추억의 뽑기판 등 나머지 게임이 열려요.<br class="br-s">낚시·타자 대결·예약·반복, 리액션 뽑기·배경 슬라이드·후원 경매를 즐겨요.<br class="br-s">첫 방문·재방문·단골 인사를 나누고 후원 감사 세부 조건을 정해요.<br class="br-s">자동화(틀·말로 만들기·블록), 명령어 무제한, 자동 박제·사운드덱도 포함돼요.<br class="br-s">지난 방송 통계와 진단, 같은 시간 비교, 채팅·선물 다시보기와 캡처를 이용해요.<br class="br-s">녹화·재방송, 방송 설정 묶음 저장과 전환, 기록 서버 보관·복원도 할 수 있어요.<br class="br-s">서버에는 통계·묶음 설정·건수만, 채팅 원문은 PC에만 보관해요.<br class="br-s">채팅과 선물 원문은 이 PC에만 남아요.</p></li>
-<li><div class="g-top"><b>먼치킨 PRO</b><span>1개월 5,000원 · 1년 50,000원</span></div><p>PLUS의 모든 기능과 추억앨범, 먼치킨 모바일을 함께 써요.<br class="br-s">PC를 꺼도 휴대폰에서 봇을 켤 수 있어요.</p></li>
-<li><div class="g-top"><b>먼치킨 PLUS 추억앨범</b><span>1개월 3,000원 · 1년 30,000원</span></div><p>추억앨범만 추가하는 이용권이에요.<br class="br-s">나만의 주소(내이름.먼치킨.com)에 최초 박제판과 방송 추억을 모으고 청취자와 편지·댓글을 주고받아요.</p></li>
+<li><div class="g-top"><b>먼치킨 PRO</b><span>1개월 5,000원 · 1년 50,000원</span></div><p>PLUS의 모든 기능과 추억앨범, 먼치킨 모바일을 함께 써요.<br>추억앨범에 최초 박제판과 방송 추억을 모으고 편지·댓글을 주고받아요.<br class="br-s">PC를 꺼도 휴대폰에서 봇을 켤 수 있어요.</p></li>
 </ul>
-<h4 class="g-sub" id="goods-ways">결제 방법은 세 가지예요</h4>
+<h4 class="g-sub" id="goods-ways">결제 방법은 세 가지예요</h4><p class="way-status">카드 결제와 정기결제는 준비 중이에요.</p>
 <ul class="g-plans g-ways" aria-labelledby="goods-ways">
-<li><div class="g-top"><b>1개월 이용권 (1회 결제)</b><span>PLUS·PLUS 추억앨범 각 3,000원 · PRO 5,000원</span></div><p>한 번만 결제되고 30일 뒤 이용이 끝나요.<br class="br-s">자동결제되지 않아요.</p></li>
-<li><div class="g-top"><b>1개월 정기결제 (매월 자동결제)</b><span>PLUS·PLUS 추억앨범 각 월 3,000원 · PRO 월 5,000원</span></div><p>정기결제를 시작할 때 첫 달 값이 바로 결제되고, 그 뒤로는 이용 기간이 끝나기 3일 전에 한 달 값이 카드로 자동 결제돼요.<br class="br-s">2027년 1월 1일 전에 시작하면 이용 기간은 2027년 1월 1일부터 30일이에요.<br class="br-s">결제 7일 전에 날짜와 금액을 알려 드려요.<br class="br-s">언제든 [내 정보 › 이용권 › 정기결제 끄기]로 끌 수 있고, 꺼도 이미 결제한 기간은 끝까지 쓸 수 있어요.<br class="br-s">할부는 안 돼요.</p></li>
-<li><div class="g-top"><b>1년 이용권 (1회 결제)</b><span>PLUS·PLUS 추억앨범 각 30,000원 · PRO 50,000원</span></div><p>1년 이용권은 한 번만 결제하는 상품이에요.<br class="br-s">1년(12개월) 동안 쓸 수 있고, 자동으로 연장되거나 다시 결제되지 않아요.</p></li>
+<li><div class="g-top"><b>1개월 이용권 (1회 결제)</b><span>PLUS 3,000원 · PRO 5,000원</span></div><p>한 번만 결제되고 30일 뒤 이용이 끝나요.<br class="br-s">자동결제되지 않아요.</p></li>
+<li><div class="g-top"><b>1개월 정기결제 (매월 자동결제)</b><span>PLUS 월 3,000원 · PRO 월 5,000원</span></div><p>정기결제를 시작할 때 첫 달 값이 바로 결제되고, 그 뒤로는 이용 기간이 끝나기 3일 전에 한 달 값이 카드로 자동 결제돼요.<br class="br-s">2027년 1월 1일 전에 시작하면 이용 기간은 2027년 1월 1일부터 30일이에요.<br class="br-s">결제 7일 전에 사이트와 먼치킨 프로그램에서 날짜와 금액을 알려 드려요.<br class="br-s">언제든 [내 정보 › 이용권 › 정기결제 끄기]로 끌 수 있고, 꺼도 이미 결제한 기간은 끝까지 쓸 수 있어요.<br class="br-s">할부는 안 돼요.</p></li>
+<li><div class="g-top"><b>1년 이용권 (1회 결제)</b><span>PLUS 30,000원 · PRO 50,000원</span></div><p>1년 이용권은 정기결제가 아닌 1회 단건결제 상품이에요.<br class="br-s">1년(12개월) 동안 쓸 수 있고, 자동으로 연장되거나 다시 결제되지 않아요.</p></li>
 </ul>
 </div>
 <dl class="g-info">
 <div><dt>이용 기간</dt><dd>1개월(1회 결제·정기결제)과 1년(1회 결제) 가운데 골라요.<br class="br-s">2027년 1월 1일 전에 결제하면 1월 1일부터 기간을 세요.</dd></div>
-<div><dt>결제 수단</dt><dd>1회 결제는 카드나 계좌이체로, 정기결제는 카드로만 해요.<br class="br-s">카드 결제는 KG이니시스 심사가 끝나면 열려요.<br class="br-s">지금은 계좌이체(1회 결제)로 결제해요.</dd></div>
+<div><dt>결제 수단</dt><dd>1회 결제는 카드나 계좌이체로, 정기결제는 카드로만 해요.<br class="br-s">카드 결제와 정기결제는 준비 중이에요.<br class="br-s">지금은 계좌이체(1회 결제)로 결제해요.</dd></div>
 <div><dt>할부</dt><dd>정기결제는 할부가 안 돼요.<br class="br-s">1년 이용권은 5만 원 이상이면 할부가 되고, BC카드는 3개월, 그 밖의 카드는 6개월까지예요.</dd></div>
 <div><dt>받는 방법</dt><dd>결제가 확인되면 먼치킨 계정에 이용권이 바로 들어가요.<br class="br-s">계좌이체는 입금을 확인하면 들어가요(최대 24시간).<br class="br-s">먼치킨 프로그램은 이 페이지에서 무료로 받고, 같은 계정으로 로그인해서 써요.<br class="br-s">추억앨범은 신청한 주소로 바로 만들어져요.</dd></div>
 <div><dt>함께 드리는 것</dt><dd>사운드덱(SoundDeck)은 PLUS와 PRO에 포함돼요.<br class="br-s">추가 요금은 없어요.</dd></div>
-<div><dt>환불</dt><dd>1회 결제 이용권은 이용 기간이 시작된 날부터 3일 안에는 모두 돌려 드려요.<br class="br-s">3일이 지나면 남은 날만큼 돌려 드려요(1년 이용권은 할인 전 값으로 셈).<br class="br-s">정기결제는 결제일부터 7일 안이고 결제한 뒤 한 번도 쓰지 않았다면 그 회차를 모두 돌려 드려요.<br class="br-s">그 밖에는 그 회차는 돌려 드리지 않고, 다음 결제부터 끌 수 있어요.<br class="br-s">자세한 내용은 <a href="/terms.html">이용약관 4번·14번</a>에 있어요.</dd></div>
+<div id="refund-info"><dt>환불</dt><dd>1회 결제 이용권은 이용 기간이 시작된 날부터 3일 안에는 모두 돌려 드려요.<br class="br-s">3일이 지나면 남은 날만큼 돌려 드려요(1년 이용권은 할인 전 값으로 셈).<br class="br-s">정기결제는 결제일부터 7일 안이고 결제한 뒤 한 번도 쓰지 않았다면 그 회차를 모두 돌려 드려요.<br class="br-s">그 밖에는 그 회차는 돌려 드리지 않고, 다음 결제부터 끌 수 있어요.<br class="br-s"><nav class="refund-links" aria-label="환불 약관"><a href="/terms.html#refund">약관 4번 · 1회 결제</a> <a href="/terms.html#renew">약관 14번 · 정기결제</a></nav></dd></div>
 </dl>
-</details>
+</div>
 </div>
 </div></section>
 
 <!-- 9. 자주 묻는 질문 -->
 <section class="rn-sec rn-faq" id="faq" aria-labelledby="faq-t"><div class="rn-wrap rn-faq-in">
-<div class="rn-faq-head"><h2 id="faq-t">자주 묻는 질문</h2><img class="rn-cat rn-cat-faq" src="art/cat-c.webp" width="420" height="419" alt="" aria-hidden="true" loading="lazy"></div>
+<div class="rn-faq-head"><h2 id="faq-t">자주 묻는 질문</h2></div>
 <div class="rn-folds">
+<details><summary>봇을 바꾸면 명령어와 기록도 다시 만들어야 하나요?</summary><p>쓰던 명령어와 답장을 한꺼번에 옮길 수 있어요.<br class="br-s">애청지수와 룰렛권은 기존 봇과 파일 형식에 따라 달라요.<br class="br-s"><a href="#move">옮길 수 있는 항목 보기</a></p></details>
 <details><summary>이용권 없이도 방송할 수 있나요?</summary><p>PC 송출·라이브콜과 제목·공지·배경 변경, 직접 박제는 무료예요.<br class="br-s">기본 입장 인사·후원 감사 각 1개와 명령어 10개까지 쓸 수 있어요.<br class="br-s">명령어 옮기기와 오늘 방송 요약과 반응 진단도 무료예요.<br class="br-s">초성퀴즈·OX·밸런스·룰렛·주사위, 키우기 시즌 2·펀딩·순위 알림을 이용해요.<br class="br-s">통장 전체(포인트·잔액·이자·실드)도 포함돼요.</p></details>
-<details><summary>어떤 이용권을 고르면 되나요?</summary><p>PLUS에는 무료 기능이 모두 들어 있어요.<br class="br-s">캐치마인드·인생게임·러시안 룰렛·추억의 뽑기판 등 나머지 게임이 열려요.<br class="br-s">낚시·타자 대결·예약·반복, 리액션 뽑기·배경 슬라이드·후원 경매를 즐겨요.<br class="br-s">첫 방문·재방문·단골 인사를 나누고 후원 감사 세부 조건을 정해요.<br class="br-s">자동화(틀·말로 만들기·블록), 명령어 무제한, 자동 박제·사운드덱도 포함돼요.<br class="br-s">지난 방송 통계와 진단, 같은 시간 비교, 채팅·선물 다시보기와 캡처를 이용해요.<br class="br-s">녹화·재방송, 방송 설정 묶음 저장과 전환, 기록 서버 보관·복원도 할 수 있어요.<br class="br-s">서버에는 통계·묶음 설정·건수만, 채팅 원문은 PC에만 보관해요.<br class="br-s">PRO는 PLUS에 추억앨범과 먼치킨 모바일을 더해요.<br class="br-s">앨범만 필요하면 PLUS 추억앨범을 골라요.</p></details>
+<details><summary>어떤 이용권을 고르면 되나요?</summary><p>PLUS에는 무료 기능이 모두 들어 있어요.<br class="br-s">캐치마인드·인생게임·러시안 룰렛·추억의 뽑기판 등 나머지 게임이 열려요.<br class="br-s">낚시·타자 대결·예약·반복, 리액션 뽑기·배경 슬라이드·후원 경매를 즐겨요.<br class="br-s">첫 방문·재방문·단골 인사를 나누고 후원 감사 세부 조건을 정해요.<br class="br-s">자동화(틀·말로 만들기·블록), 명령어 무제한, 자동 박제·사운드덱도 포함돼요.<br class="br-s">지난 방송 통계와 진단, 같은 시간 비교, 채팅·선물 다시보기와 캡처를 이용해요.<br class="br-s">녹화·재방송, 방송 설정 묶음 저장과 전환, 기록 서버 보관·복원도 할 수 있어요.<br class="br-s">서버에는 통계·묶음 설정·건수만, 채팅 원문은 PC에만 보관해요.<br class="br-s">PRO는 PLUS에 추억앨범과 먼치킨 모바일을 더해요.<br class="br-s">추억앨범은 PRO에 포함돼요.</p></details>
 <details><summary>유료 이용권은 언제부터 시작하나요?</summary><p><span data-trial hidden>유료 기능은 2026년 12월 31일까지 무료로 쓸 수 있어요.<br class="br-s"></span>2027년 1월 1일부터는 추가 기능에만 이용권이 필요해요.<br class="br-s">이용권은 지금 <a href="#pay">이용권 칸</a>에서 신청할 수 있어요.<span data-trial hidden><br class="br-s">미리 결제한 이용권은 2027년 1월 1일부터 시작해요.</span><br class="br-s">계좌이체는 지금 되고, 카드 결제는 KG이니시스 심사가 끝나면 열려요.</p></details>
 <details><summary>휴대폰으로 방송해도 되나요?</summary><p>네.<br class="br-s">Windows PC에 먼치킨을 켜 두면 휴대폰 방송에서도 인사, 게임, 통장이 움직여요.<br class="br-s">효과음과 <abbr title="글을 소리로 읽어 주는 기능">TTS</abbr>는 PC에서 나와요.<br class="br-s">먼치킨은 DJ의 PC에서 움직이니, 방송할 때 PC와 먼치킨을 함께 켜 두세요.<br class="br-s">PC를 켜기 어려우면 PRO에 포함된 <a href="bot/">먼치킨 모바일</a>로 휴대폰에서 봇을 켤 수 있어요.</p></details>
-<details><summary>추억앨범은 지금 신청할 수 있나요?</summary><p>네.<br class="br-s"><a href="album/">먼치킨.com/album</a>에서 누구나 신청할 수 있어요.<br class="br-s"><span data-trial hidden>2026년 12월 31일까지는 무료로 만들 수 있어요.<br class="br-s"></span>2027년 1월 1일부터는 PLUS 추억앨범이나 PRO로 새 글을 올릴 수 있어요.<br class="br-s"><a href="https://xn--hu5bi2af5y.com/" target="_blank" rel="noopener">한이준 추억앨범<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a>에서 어떤 모습인지 먼저 만나 보세요.</p></details>
+<details><summary>추억앨범은 지금 신청할 수 있나요?</summary><p>네.<br class="br-s"><a href="album/">먼치킨.com/album</a>에서 누구나 신청할 수 있어요.<br class="br-s"><span data-trial hidden>2026년 12월 31일까지는 무료로 만들 수 있어요.<br class="br-s"></span>2027년 1월 1일부터는 PRO로 새 글을 올릴 수 있어요.<br class="br-s"><a href="https://xn--hu5bi2af5y.com/" target="_blank" rel="noopener">한이준 추억앨범<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a>에서 어떤 모습인지 먼저 만나 보세요.</p></details>
 <details><summary>새 버전은 어떻게 받나요?</summary><p>먼치킨을 켜면 새 버전으로 저절로 업데이트돼요.<br class="br-s">공지와 자세한 업데이트 소식은 <a href="https://discord.gg/XjfyZDfBtW" target="_blank" rel="noopener">먼치킨 디스코드<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a>에서 만나요.</p></details>
 <details><summary>처음에 무엇부터 하면 되나요?</summary>
 <ol class="rn-steps" id="first-live" tabindex="-1">
@@ -416,7 +369,7 @@
                 <div class="wtitle">다운로드 <i>···</i></div>
                 <div class="item">
                   <span class="fic"></span>
-                  <div><div class="fname"><span data-setup-name>Munchkin-Setup-0.28.9.exe</span></div><div class="warn">일반적으로 다운로드되지 않습니다. 열기 전에 신뢰할 수 있는지 확인하세요.</div></div>
+                  <div><div class="fname"><span data-setup-name>Munchkin-Setup-0.28.9.exe</span></div><div class="warn">일반적으로 다운로드되지 않습니다.<br class="br-s">열기 전에 신뢰할 수 있는지 확인하세요.</div></div>
                   <div class="tools"><span class="ib"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></span><span class="ib hit">···</span></div>
                 </div>
               </div>
@@ -481,7 +434,7 @@
             <div class="shot ss" role="img" aria-label="파란색 'Windows의 PC 보호' 창. 글 아래 '추가 정보'에 표시가 있어요.">
               <div class="ssw">
                 <h4>Windows의 PC 보호</h4>
-                <p>Microsoft Defender SmartScreen에서 인식할 수 없는 앱의 시작을 차단했습니다. 이 앱을 실행하면 PC가 위험에 노출될 수 있습니다.</p>
+                <p>Microsoft Defender SmartScreen에서 인식할 수 없는 앱의 시작을 차단했습니다.<br class="br-s">이 앱을 실행하면 PC가 위험에 노출될 수 있습니다.</p>
                 <div><span class="lnk hit left">추가 정보</span></div>
                 <div class="row"><span class="b">실행 안 함</span></div>
               </div>
@@ -499,7 +452,7 @@
             <div class="ih-cap"><p><b>"실행"을 누르면 설치가 이어져요</b><span>"알 수 없는 게시자"는 서명이 없다는 뜻이에요.<br class="br-s">선택한 프로그램과 파일 이름이 다르면 설치를 중단해 주세요.</span></p></div>
           </li>
         </ol>
-        <p class="ih-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><span>설치가 끝나면 먼치킨 계정으로 로그인해 주세요.<br class="br-s">BOT은 “스푼 연결”을 누르고, LIVE는 스푼 웹 화면에서 로그인해 주세요.<br class="br-s">이 창들은 처음 한 번만 나와요.<br class="br-s">새 버전은 먼치킨이 켜질 때 저절로 업데이트돼요.</span></p>
+        <p class="ih-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><span>설치가 끝나면 먼치킨 계정으로 로그인해 주세요.<br class="br-s">BOT은 “스푼 연결”을 누르고, 무무스튜디오는 스푼 웹 화면에서 로그인해 주세요.<br class="br-s">이 창들은 처음 한 번만 나와요.<br class="br-s">새 버전은 먼치킨이 켜질 때 저절로 업데이트돼요.</span></p>
       </details>
 
       <details class="ih-part" data-ih>
@@ -516,26 +469,26 @@
 <details><summary>정식 사업자인가요?</summary><p>뉴비랩(NEWVIE Lab) · 사업자등록번호 748-15-02934 · <a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=7481502934" target="_blank" rel="noopener">공정거래위원회에서 확인할 수 있어요<span class="sr">(새 창)</span></a>.</p></details>
 <details><summary>통신판매업을 신고했나요?</summary><p>신고번호 제2026-대구수성구-1478호</p></details>
 <details><summary>현금영수증을 받을 수 있나요?</summary><p>계좌이체로 결제할 때 개인(소득공제)이나 사업자(지출증빙) 현금영수증을 신청해요.<br class="br-s">자세한 세금 처리는 세무사나 국세청(☎126)에 물어봐 주세요.</p></details>
-<details><summary>BOT과 LIVE는 스푼에 어떻게 연결하나요?</summary><p>먼치킨 BOT은 스푼 운영 승인을 받았고, 스푼 공식 Open API로 연결해요.<br class="br-s">먼치킨 LIVE는 스푼 웹 로그인으로 연결하는 비공식 PC 송출 프로그램이에요.<br class="br-s">스푼의 승인을 받지 않았어요.<br class="br-s">스푼이 언제든 개발사에 배포 중단을 요청할 수 있고, 요청이 오면 중단될 수 있어요.<br class="br-s">LIVE는 BOT과 별도로 운영해요.<br class="br-s"><a href="/live-terms.html">LIVE 이용약관</a>과 <a href="/live-privacy.html">LIVE 개인정보 처리방침</a>이 적용돼요.</p></details>
-<details><summary>물어볼 곳이 있나요?</summary><p>고객안내 0505-008-0032 · 디스코드 「먼치킨 DJ 모임」</p></details>
+<details><summary>BOT과 무무스튜디오는 스푼에 어떻게 연결하나요?</summary><p>먼치킨 BOT은 스푼 운영 승인을 받았고, 스푼 공식 Open API로 연결해요.<br class="br-s">무무스튜디오는 스푼 웹 로그인으로 연결하는 비공식 PC 송출 프로그램이에요.<br class="br-s">스푼의 승인을 받지 않았어요.<br class="br-s">스푼이 언제든 개발사에 배포 중단을 요청할 수 있고, 요청이 오면 중단될 수 있어요.<br class="br-s">무무스튜디오는 BOT과 별도로 운영해요.<br class="br-s"><a href="/live-terms.html">무무스튜디오 이용약관</a>과 <a href="/live-privacy.html">무무스튜디오 개인정보 처리방침</a>이 적용돼요.</p></details>
+<details><summary>물어볼 곳이 있나요?</summary><p><a href="#support">카카오톡·디스코드 챗봇과 오류 제보 안내</a><br>고객안내 0505-008-0032</p></details>
 </div>
 </div></section>
 
 <!-- 10. 마지막 -->
 <section class="rn-sec rn-last" aria-labelledby="final-title"><div class="rn-wrap">
-<img class="rn-cat rn-cat-last" src="art/cat-a.webp" width="420" height="396" alt="" aria-hidden="true" loading="lazy">
-<h2 id="final-title">다음 방송부터는,<br>끝판왕 먼치킨으로.</h2>
+
+<h2 id="final-title">오늘 방송부터<br>무료로 시작하세요.</h2><p class="final-note">휴대폰으로 방송하면 BOT을, PC로 방송하면 MUMU Studio를 받으세요.</p>
 <div class="rn-cta"><div class="get"><a class="rn-btn rn-btn-pc" data-dl="bot" href="https://github.com/jwonly-spn/jun-live/releases/download/v0.28.9/Munchkin-Setup-0.28.9.exe"><svg class="ico" aria-hidden="true"><use href="#i-win"/></svg><span data-dl-label>먼치킨 BOT 받기</span></a><small class="rn-dl-for">채팅 봇만 쓸 때</small>
 <div class="pc-note rn-pc-note" data-pc-note hidden><p class="pc-note-title">먼치킨 BOT은 Windows PC용이에요</p><p>이 기기에는 설치할 수 없어요.<br class="br-s">PC에서 먼치킨.com을 열어 받아 주세요.<br class="br-s">주소를 보내 두면 PC에서 바로 열 수 있어요.</p><div class="pc-note-actions"><button type="button" class="btn main" data-copy><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>주소 복사</button><button type="button" class="btn line" data-share hidden><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>카톡이나 디스코드로 보내기</button></div><p class="pc-note-status" role="status" aria-live="polite"></p></div></div>
 <div class="get rn-mumu"><a class="rn-btn rn-btn-pc rn-btn-mumu" data-dl="studio" href="https://github.com/jwonly-spn/munchkin-studio-updates/releases/download/v0.28.9/Munchkin-Studio-Setup-0.28.9.exe"><svg class="ico" aria-hidden="true"><use href="#i-win"/></svg><span data-dl-label>무무스튜디오 받기</span></a><small class="rn-dl-for">PC 방송과 채팅 봇을 함께 쓸 때</small>
 <div class="pc-note rn-pc-note" data-pc-note hidden><p class="pc-note-title">무무스튜디오는 Windows PC용이에요</p><p>아래 주소를 PC로 보내 주세요.<br class="br-s">PC에서 열면 무무스튜디오 받기 버튼이 보여요.</p><div class="pc-note-actions"><button type="button" class="btn main" data-copy><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>주소 복사</button><button type="button" class="btn line" data-share hidden><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>카톡이나 디스코드로 보내기</button></div><p class="pc-note-status" role="status" aria-live="polite"></p></div></div>
 <div class="rn-mobile-get"><a class="rn-btn rn-btn-ph" href="bot/"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>먼치킨 모바일 열기</a><small class="rn-mobile-note"><span data-trial hidden>12월 31일까지 회원 무료 · 이후 </span>PRO 이용권 포함</small></div></div><p class="rn-mini rn-get-note">PC로 방송하려면 무무스튜디오만 받으세요.</p>
 </div></section>
-</main><footer class="site-footer"><div class="wrap"><div class="footer-top"><a class="brand" href="./"><img src="mk-logo.svg" width="26" height="26" alt="">먼치킨</a><nav class="footer-links" aria-label="바닥 메뉴"><a href="/terms.html" target="_blank" rel="noopener">이용약관<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a><a href="/privacy.html" target="_blank" rel="noopener">개인정보처리방침<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a><a href="https://discord.gg/XjfyZDfBtW" target="_blank" rel="noopener">디스코드<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a></nav></div>
+</main><footer class="site-footer"><div class="wrap"><div class="footer-top"><a class="brand" href="./"><img src="mk-logo.svg" width="26" height="26" alt="">먼치킨</a><nav class="footer-links" aria-label="바닥 메뉴"><a href="/terms.html" target="_blank" rel="noopener">이용약관<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a><a href="/privacy.html" target="_blank" rel="noopener">개인정보처리방침<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a><a href="https://discord.gg/XjfyZDfBtW" target="_blank" rel="noopener">디스코드<span class="sr">(새 창)</span><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a><a href="https://pf.kakao.com/_hxivxmX/chat" target="_blank" rel="noopener">카카오톡 챗봇 ↗</a></nav></div>
 <div class="rn-programs-foot">
-<p>먼치킨 BOT은 스푼 운영 승인을 받았어요.<br class="br-s">먼치킨 LIVE는 뉴비랩이 스푼의 승인 없이 직접 개발해 배포하는 비공식 PC 송출 프로그램이에요.<br class="br-s">스푼이 언제든 개발사에 배포 중단을 요청할 수 있고, 요청이 오면 중단될 수 있어요.<br class="br-s">LIVE는 BOT과 별도로 운영해요.<br class="br-s"><a href="/live-terms.html">LIVE 이용약관</a>과 <a href="/live-privacy.html">LIVE 개인정보 처리방침</a>이 적용돼요.</p>
+<p>먼치킨 BOT은 스푼 운영 승인을 받았어요.<br class="br-s">무무스튜디오는 뉴비랩이 스푼의 승인 없이 직접 개발해 배포하는 비공식 PC 송출 프로그램이에요.<br class="br-s">스푼이 언제든 개발사에 배포 중단을 요청할 수 있고, 요청이 오면 중단될 수 있어요.<br class="br-s">무무스튜디오는 BOT과 별도로 운영해요.<br class="br-s"><a href="/live-terms.html">무무스튜디오 이용약관</a>과 <a href="/live-privacy.html">무무스튜디오 개인정보 처리방침</a>이 적용돼요.</p>
 </div>
-<p class="h-foot-note">화면 속 이름과 노래 제목은 모두 지어낸 예시예요.<br class="br-s">룰렛, 뽑기판, 펀딩, 메뉴판 내용은 DJ가 미리 정해요.<br class="br-s">챗봇 대화는 실제 문의를 줄여 옮겼어요(이름은 지웠어요).</p><p class="indep">먼치킨은 스푼(Spoon)이 만든 프로그램이 아니며, 스푼과 <span class="nw">제휴 관계가</span> 없는 독립 서비스예요.</p><details class="foot-biz"><summary>사업자 정보</summary><p><span>뉴비랩 (NEWVIE Lab)</span><span>대표 이지원</span><span>사업자등록번호 748-15-02934</span><span>통신판매업 신고번호 제2026-대구수성구-1478호</span></p><p><span>대구광역시 수성구 동대구로 336</span><span>전화번호 0505-008-0032</span><span>likegorogoro@naver.com</span></p></details><p class="copyright">© MUNCHKIN · 작은 친구, 더 즐거운 방송.</p></div></footer>
+<p class="h-foot-note">화면 속 이름과 노래 제목은 모두 지어낸 예시예요.<br class="br-s">DJ 프로필과 앨범 사진은 AI로 만들었어요.<br class="br-s">룰렛, 뽑기판, 펀딩, 메뉴판 내용은 DJ가 미리 정해요.</p><p class="indep">먼치킨은 스푼(Spoon)이 만든 프로그램이 아니며, 스푼과 <span class="nw">제휴 관계가</span> 없는 독립 서비스예요.</p><section class="foot-biz"><h3>사업자 정보</h3><p><span>뉴비랩 (NEWVIE Lab)</span><span>대표 이지원</span><span>사업자등록번호 748-15-02934</span><span>통신판매업 신고번호 제2026-대구수성구-1478호</span></p><p><span>대구광역시 수성구 동대구로 336</span><span>전화번호 0505-008-0032</span><span>likegorogoro@naver.com</span></p><p><span>호스팅 서비스 제공자 · GitHub, Inc. (GitHub Pages)</span></p></section><p class="copyright">© MUNCHKIN · 작은 친구, 더 즐거운 방송.</p></div></footer>
 <script>
 // 받기 단추: Windows PC 가 아니면(휴대폰·태블릿·맥) 처음 누를 때 설치 파일 대신 "PC에서 받기" 안내를 펼쳐요(한 번 더 누르면 그대로 받아요). 판별은 화면 너비가 아니라 기기 종류(OS·터치)로.
 // 스크립트가 꺼져 있으면 아무것도 바뀌지 않아요(받기 단추가 그대로 보이고, 설치 그림은 질문을 눌러 펼쳐요). 미리 보기에서만 ?device=phone|pc 로 바꿔 볼 수 있어요.
