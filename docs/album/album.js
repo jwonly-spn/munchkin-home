@@ -14,8 +14,11 @@
 //  ?app=<자리>&kakao=1  (2026-11-06 쉬운 로그인) 먼치킨이 띄운 카카오 로그인 창: 로그인이 안 돼 있으면 바로 카카오로 넘기고,
 //                     로그인되면 묻지 않고 승인한다 — 단, 그 창의 preload 가 준 표시(window.munchkinLogin — inApp·같은 자리 번호)가 있을 때만.
 //                     보통 브라우저에는 그 표시가 없어 예전처럼 묻는다(남이 보낸 ?app= 링크로 내 계정이 남의 프로그램에 로그인되지 않게).
-// 회원 흐름은 추억앨범 사이트(박제관 docs/app.js)와 같게. 2026-11-18 휴대폰 본인인증을 뺐다(사용자 결정) —
-//  로그인(아이디·비밀번호 또는 카카오)만으로 신청. 만 14세는 가입할 때 체크로 받는다(아이디 가입 age14 · 카카오 첫 가입 kakao-start a=1).
+//  ?bjverify=1&…      휴대폰 본인인증에서 돌아온 자리(포트원)
+// 회원 흐름은 추억앨범 사이트(박제관 docs/app.js)와 같게. 만 14세는 가입할 때 체크로 받는다(아이디 가입 age14 · 카카오 첫 가입 kakao-start a=1).
+// 휴대폰 본인인증(2026-12-18 다시 켬 — 11/18 사용자 "가입할 때 한 번만", KG이니시스 통합인증 · 포트원 V2 SDK 는 결제와 같은 loadPortOne):
+//  새 회원은 가입 때 한 번, 인증 없이 가입한 회원은 다음 로그인 때 한 번(이미 로그인해 있으면 이 브라우저에서 처음 열 때 한 번).
+//  먼치킨 프로그램 로그인 창(?app= · inApp)에서는 띄우지 않는다 — 봇·무무스튜디오 로그인은 본인인증 없이 그대로.
 
 const SB = 'https://aksegkhhugqvvaidgvro.supabase.co';
 const KEY = 'sb_publishable_45cIqG4dGLSlev-rmNiVDg_uG8szVzD';
@@ -28,7 +31,7 @@ const APP_RE = /^app-[a-z2-9]{20}$/;
 const TICKET_RE = /^[-_A-Za-z0-9]{43}$/;
 const LOGIN_ID_RE = /^[a-z0-9_]{4,20}$/;
 const LABEL_RE = /^[가-힣a-z0-9](?:[가-힣a-z0-9-]{0,13}[가-힣a-z0-9])?$/;
-const NO_SESSION = new Set(['signup', 'login', 'ticket']);
+const NO_SESSION = new Set(['signup', 'login', 'ticket', 'find-start', 'find-done', 'reset']);
 // 신청 코드는 그대로 두고 PLUS와 PLUS 추억앨범을 구분해요.
 const PLAN_NAME = { munchkin: '먼치킨 PLUS', album: '먼치킨 PLUS 추억앨범', bundle: '먼치킨 PRO', 'add-album': 'PRO로 올리기 (추억앨범 더하기)', 'add-munchkin': 'PRO로 올리기 (PLUS 더하기)' };
 const PLAN_STATE = { paid: '확인됐어요', rejected: '거절됐어요', canceled: '취소했어요', pending: '확인 기다리는 중', test: '테스트 결제(실제 결제 아님)' };
@@ -76,6 +79,7 @@ const KAKAO_ERRORS = {
   age14: '처음 가입하는 카카오 계정이에요. "만 14세 이상이에요"에 체크한 뒤 카카오 단추를 다시 눌러 주세요.'
 };
 const AGE14_NEED = '"만 14세 이상이에요"에 체크해 주세요.';
+const VERIFY_TEXT = '악플을 막고 신청한 분을 확인하려고 휴대폰 본인인증을 한 번 해요. 이름·전화번호·생년월일은 저장하지 않아요. 만 14세 이상만 가입할 수 있어요.';
 const WAIT_ALBUM = '운영자가 입금을 확인하면 앨범이 만들어져요(최대 24시간).';
 const WAIT_PLAN = '운영자가 입금을 확인하면 이용 기간이 늘어나요(최대 24시간).';
 const SSO_FRESH_MS = 50 * 86400000;
@@ -106,7 +110,7 @@ if (LOCAL && (new URLSearchParams(location.search).has('mock') || ss.get('mk_moc
 
 // ---------- 주소로 들어온 값 — 맨 먼저 떼어 두고 주소를 깨끗하게 ----------
 const RETURN = (() => {
-  const out = { ticket: '', loginError: '', sso: '', go: '', app: '', kakao: false, pay: null, sub: null, plan: '', months: 0, way: '' };
+  const out = { ticket: '', loginError: '', sso: '', go: '', app: '', kakao: false, pay: null, sub: null, plan: '', months: 0, way: '', verify: null };
   try {
     const hp = new URLSearchParams(location.hash.slice(1));
     if (TICKET_RE.test(hp.get('bjlogin') || '')) out.ticket = hp.get('bjlogin');
@@ -131,12 +135,22 @@ const RETURN = (() => {
       const key = q.get('billingKey') || '';
       out.sub = { id: sub, billingKey: /^[!-~]{1,200}$/.test(key) ? key : '', code: q.get('code') || '', message: q.get('message') || '' };
     }
+    // 휴대폰 본인인증에서 돌아옴(?bjverify=1 — 본인인증 창은 늘 album/ 로 돌려보낸다)
+    if (q.get('bjverify') === '1') {
+      const saved = parse(ss.get('mk_verify'));
+      ss.del('mk_verify');
+      const id = q.get('identityVerificationId') || '';
+      out.verify = {
+        mode: saved?.mode === 'find' ? 'find' : 'join', savedId: typeof saved?.id === 'string' ? saved.id : '',
+        id: /^[-_A-Za-z0-9]{4,80}$/.test(id) ? id : '', code: q.get('code') || '', message: (q.get('message') || '').slice(0, 200)
+      };
+    }
   } catch { /* 이상한 주소 — 그냥 첫 화면 */ }
   if (HOME) {
     // 카드 등록 돌아옴은 album/ 로만 오지만, 첫 페이지 주소에 실려 와도 빌링키를 주소에 남기지 않는다
     const dirty = /[?&](sub|billingKey)=/.test(location.search);
     if (out.ticket || out.loginError || out.sso || dirty) { try { history.replaceState(null, '', location.pathname + (dirty ? '' : location.search)); } catch { /* 그대로 */ } }
-    return { ...out, go: '', app: '', kakao: false, pay: null, sub: null, plan: '', months: 0, way: '' };
+    return { ...out, go: '', app: '', kakao: false, pay: null, sub: null, plan: '', months: 0, way: '', verify: null };
   }
   try { history.replaceState(null, '', location.pathname + (out.app ? '?app=' + out.app : '')); } catch { /* 그대로 */ }
   return out;
@@ -146,7 +160,7 @@ const RETURN = (() => {
 const S = {
   session: ls.get('mk_session') || '',
   me: parse(ls.get('mk_me')),
-  members: null,                 // members-config: {password, kakao}
+  members: null,                 // members-config: {password, kakao, verify:{storeId, channelKey}|null}
   info: null, infoAt: 0, infoError: '',
   view: RETURN.go === 'life' && !RETURN.app ? RETURN.go : 'home',   // 인생게임 주소면 첫 그림부터 그 화면(2026-11-27 — 상품 화면이 먼저 보였다가 바뀌던 것)
   app: RETURN.app,               // 먼치킨 프로그램 카카오 로그인 자리
@@ -346,8 +360,12 @@ async function billCall(action, body = {}) {
 async function loadMembersConfig() {
   try {
     const m = (await call('members-config')).members;
-    S.members = { password: m?.password !== false, kakao: m?.kakao === true };
-  } catch { S.members = { password: true, kakao: false, failed: true }; }
+    const v = m?.verify;
+    S.members = {
+      password: m?.password !== false, kakao: m?.kakao === true,
+      verify: v && typeof v.storeId === 'string' && v.storeId && typeof v.channelKey === 'string' && v.channelKey ? { storeId: v.storeId, channelKey: v.channelKey } : null
+    };
+  } catch { S.members = { password: true, kakao: false, verify: null, failed: true }; }
 }
 async function loadInfo() {
   S.info = await billCall('info');
@@ -471,8 +489,52 @@ function afterLogin(message) {
   if (S.subWait) { const p = S.subWait; S.subWait = null; S.next = null; ss.del('mk_next'); subReturn(p); return; }
   // 인생게임 연결 번호 길에서는 닉네임 창을 건너뛴다(번호에는 닉네임이 필요 없음 — 2026-11-28)
   const nextOf = S.next || ss.get('mk_next');
+  // 본인인증 전이면 먼저 본인인증(인증 없이 가입했던 회원도 이번 로그인 때 한 번 — 2026-12-18)
+  if (S.me && !S.me.verified && nextOf !== 'life') { verifyAsked(); openSheet('verify', {}); return; }
   if (S.me && !S.me.nickname && nextOf !== 'life') { openSheet('nickname', { join: true }); return; }
   continueNext();
+}
+// 이미 로그인해 있는데 본인인증 전인 회원(11/18~12/18 사이 가입): 이 브라우저에서 한 번만 본인인증 창을 띄운다(계정마다 · 프로그램 로그인 창 제외)
+const verifyAskedKey = () => 'mk_verify_asked:' + (S.me?.id || '');
+function verifyAsked() { if (S.me) ls.set(verifyAskedKey(), '1'); }
+function askVerifyOnce() {
+  if (inApp() || S.app || !S.session || !S.me || S.me.verified || sheet || ls.get(verifyAskedKey()) === '1') return;
+  verifyAsked();
+  openSheet('verify', {});
+}
+
+// ---------- 포트원 본인인증(결제와 같은 loadPortOne — 누를 때만 불러온다) ----------
+// mode: 'join'(내 계정 본인인증) · 'find'(아이디·비밀번호 찾기). PC 는 끝난 번호를 돌려주고,
+//  휴대폰은 본인인증 창으로 넘어갔다가 album/?bjverify=1 로 돌아온다(이 함수는 끝나지 않는다).
+async function portoneVerify(mode) {
+  const cfg = S.members?.verify;
+  if (!cfg) throw Error('본인인증 준비 중이에요. 조금 뒤에 다시 해 주세요.');
+  const sdk = loadPortOne().then((p) => {
+    if (typeof p?.requestIdentityVerification !== 'function') throw Error('sdk');
+    return p;
+  }).catch(() => { throw Error('본인인증 창을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.'); });
+  sdk.catch(() => {});
+  const { id } = await memberCall(mode === 'find' ? 'find-start' : 'verify-start');
+  const PortOne = await sdk;
+  ss.set('mk_verify', JSON.stringify({ mode, id, at: Date.now() }));
+  const back = new URL(ALBUM_URL, location.href);
+  back.search = '?bjverify=1'; back.hash = '';
+  let res;
+  try {
+    res = await PortOne.requestIdentityVerification({
+      storeId: cfg.storeId, identityVerificationId: id, channelKey: cfg.channelKey,
+      redirectUrl: back.href,
+      // KG이니시스 통합인증(실채널 2026-12-18): 고객 정보를 미리 채우지 않음(flgFixedUser 는 꼭 넣어야 함). 만 14세는 서버가 생년월일로 다시 본다.
+      bypass: { inicisUnified: { flgFixedUser: 'N' } }
+    });
+  } catch (e) {
+    ss.del('mk_verify');
+    throw Error(e?.message || '본인인증 창을 열지 못했어요. 다시 해 주세요.');
+  }
+  ss.del('mk_verify');
+  if (!res) throw Error('본인인증 결과를 받지 못했어요. 다시 해 주세요.');
+  if (res.code != null) throw Error(res.message || '본인인증을 마치지 못했어요. 다시 해 주세요.');
+  return id;
 }
 function continueNext() {
   const n = S.next || ss.get('mk_next');
@@ -549,7 +611,8 @@ function openSheet(step, data = {}) {
   if (v.focus && !matchMedia('(pointer: coarse)').matches) setTimeout(() => v.focus.focus(), 30);
   v.after?.();
 }
-function closeSheet() { sheet?.d.close(); }
+// 닫자마자 sheet 를 비운다 — close 이벤트는 늦게 와서, 바로 이어 연 창(가입 뒤 본인인증 등)이 닫히는 창에 그려져 사라지던 것(2026-12-18)
+function closeSheet() { const s = sheet; sheet = null; s?.d.close(); }
 
 function kakaoSymbol() {
   const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -729,16 +792,122 @@ const STEPS = {
     return { title: '비밀번호 바꾸기', focus: old, body: [h('p', { class: 'lead-s', text: '바꾸면 이 브라우저 말고 다른 곳(다른 추억앨범·먼치킨 프로그램)의 로그인은 풀려요.' }), form] };
   },
 
-  // 아이디·비밀번호 찾기(프로그램의 #go=find 도 여기로): 본인인증을 뺐으니(2026-11-18) 운영자에게 알려 주세요(카카오로 가입했다면 카카오 로그인)
-  find() {
+  // 휴대폰 본인인증(가입 바로 뒤 · 인증 없이 가입한 회원은 로그인 때 한 번 · 내 정보의 [본인인증하기])
+  verify(x) {
+    if (!S.me) return STEPS.login();
+    const next = () => {
+      if (x.from === 'me') { closeSheet(); paint(); return; }
+      if (!S.me?.nickname) { openSheet('nickname', { join: true }); return; }
+      closeSheet(); continueNext();
+    };
+    if (S.me.verified) return {
+      title: '본인인증',
+      body: [h('p', { class: 'lead-s', text: '이미 본인인증했어요.' }), h('button', { class: 'btn main block', type: 'button', text: '확인', onclick: next })]
+    };
+    const cfg = S.members?.verify;
+    const st = statusEl();
+    const btn = h('button', { class: 'btn main block', type: 'button', text: '휴대폰 본인인증하기', disabled: !cfg });
+    const conflict = h('div', { class: 'notice', hidden: true });
+    const finish = async (id) => {
+      say(st, '본인인증 결과를 확인하는 중…');
+      try {
+        const r = await memberCall('verify-done', { id });
+        saveMe(r.member);
+        toast('본인인증을 마쳤어요');
+        next();
+      } catch (e) {
+        // 같은 사람이 이미 다른 계정으로 인증했다 → 그 계정을 알려 준다(아이디는 일부만)
+        if (e.status === 409 && e.data?.hint) {
+          const hint = e.data.hint;
+          say(st, '');
+          btn.hidden = true;
+          conflict.hidden = false;
+          conflict.replaceChildren(...[
+            h('strong', { text: e.data.error || '이미 본인인증한 계정이 있어요. 그 계정으로 로그인해 주세요.' }),
+            hint.loginId ? h('p', null, '그 계정의 아이디: ', h('b', { text: hint.loginId })) : null,
+            hint.kakao ? h('p', { text: '그 계정은 카카오로 가입했어요.' }) : null,
+            h('button', { class: 'btn main small', type: 'button', text: '로그아웃하고 그 계정으로 로그인', onclick: async () => { await logoutAll(); openSheet('login'); } })
+          ].filter(Boolean));
+          return;
+        }
+        throw e;
+      }
+    };
+    btn.addEventListener('click', () => busy(btn, st, async () => { await finish(await portoneVerify('join')); }));
+    if (!cfg) say(st, '본인인증 준비 중이에요. 조금 뒤에 다시 해 주세요.');
+    else if (x.error) say(st, x.error, true);
+    return {
+      title: '본인인증',
+      body: [
+        h('p', { class: 'lead-s', text: VERIFY_TEXT }),
+        h('p', { class: 'hint', text: '가입할 때 한 번만 하면 돼요. 한 사람은 계정을 하나만 만들 수 있어요.' }),
+        conflict, st, btn,
+        x.from === 'me' ? null : h('div', { class: 'links' }, linkBtn('나중에 할게요', () => { if (!S.me?.nickname) openSheet('nickname', { join: true }); else { closeSheet(); continueNext(); } }))
+      ],
+      after: () => {
+        if (cfg) loadPortOne().catch(() => {});
+        if (x.pendingId) busy(btn, st, () => finish(x.pendingId));
+      }
+    };
+  },
+
+  // 아이디·비밀번호 찾기(프로그램의 #go=find 도 여기로): 가입한 계정에 했던 휴대폰 본인인증을 다시 하면 아이디를 알려 주고 비밀번호를 새로 정한다
+  find(x = {}) {
+    const cfg = S.members?.verify;
+    const st = statusEl();
+    const btn = h('button', { class: 'btn main block', type: 'button', text: '휴대폰 본인인증하기', disabled: !cfg });
+    const done = async (id) => {
+      say(st, '본인인증 결과를 확인하는 중…');
+      const r = await memberCall('find-done', { id });
+      openSheet('found', { account: r.account || {}, reset: typeof r.reset === 'string' ? r.reset : null });
+    };
+    btn.addEventListener('click', () => busy(btn, st, async () => { await done(await portoneVerify('find')); }));
+    if (!cfg) say(st, '본인인증 준비 중이에요. 조금 뒤에 다시 해 주세요.');
+    else if (x.error) say(st, x.error, true);
     return {
       title: '아이디·비밀번호 찾기', back: S.session ? null : 'login',
       body: [
-        h('p', { class: 'lead-s' }, '아이디나 비밀번호를 잊었다면 운영자(', h('a', { href: 'mailto:likegorogoro@naver.com', text: 'likegorogoro@naver.com' }), ')에게 알려 주세요. 닉네임과 생각나는 아이디를 함께 적어 주세요.'),
+        h('p', { class: 'lead-s', text: '가입한 계정에 했던 휴대폰 본인인증을 다시 하면 아이디를 알려 드리고, 비밀번호를 새로 정할 수 있어요.' }),
+        st, btn,
+        h('p', { class: 'hint' }, '본인인증을 한 번도 하지 않은 계정은 찾을 수 없어요. 그때는 운영자(', h('a', { href: 'mailto:likegorogoro@naver.com', text: 'likegorogoro@naver.com' }), ')에게 알려 주세요.'),
         S.members?.kakao && !S.session ? [h('p', { class: 'hint', text: '카카오로 가입했다면 카카오 로그인을 눌러 주세요.' }), kakaoButton()] : null,
         h('div', { class: 'links' }, linkBtn('회원가입', () => openSheet('signup')))
-      ]
+      ],
+      after: () => {
+        if (cfg) loadPortOne().catch(() => {});
+        if (x.pendingId) busy(btn, st, () => done(x.pendingId));
+      }
     };
+  },
+
+  found(x) {
+    const a = x.account || {};
+    const parts = [];
+    if (a.loginId) {
+      parts.push(h('div', { class: 'found-id' }, h('span', { text: '내 아이디' }), h('strong', { text: a.loginId })));
+      if (x.reset && !S.session) {
+        const pw = pwInput('r-pw', 'new-password'), pw2 = pwInput('r-pw2', 'new-password');
+        const st = statusEl();
+        const btn = h('button', { class: 'btn main block', type: 'submit', text: '새 비밀번호로 로그인' });
+        parts.push(h('form', { class: 'stack', onsubmit: (e) => {
+          e.preventDefault();
+          const bad = checkNewPassword(pw, pw2);
+          if (bad) { say(st, bad, true); return; }
+          busy(btn, st, async () => {
+            const r = await memberCall('reset', { reset: x.reset, password: pw.value });
+            setSession(r.session, r.member);
+            afterLogin('비밀번호를 바꾸고 로그인했어요');
+          });
+        } },
+          h('p', { class: 'lead-s', text: '비밀번호를 새로 정하면 바로 로그인돼요. 10분 안에 해 주세요.' }),
+          h('input', { type: 'text', class: 'hidden', autocomplete: 'username', value: a.loginId, tabindex: '-1', 'aria-hidden': 'true' }),
+          field('r-pw', '새 비밀번호', pw, '8자 이상'), field('r-pw2', '새 비밀번호 확인', pw2), st, btn));
+        parts.push(h('div', { class: 'links' }, linkBtn('지금 비밀번호로 로그인할게요', () => openSheet('login'))));
+      } else if (!S.session) parts.push(h('button', { class: 'btn main block', type: 'button', text: '로그인하러 가기', onclick: () => openSheet('login') }));
+    }
+    if (a.kakao) parts.push(h('p', { class: 'lead-s', text: '카카오로 가입한 계정이에요. 카카오 로그인을 눌러 주세요.' }), S.members?.kakao && !S.session ? kakaoButton() : null);
+    if (!a.loginId && !a.kakao) parts.push(h('p', { class: 'lead-s', text: '계정을 찾지 못했어요.' }));
+    return { title: '계정 찾기', back: S.session ? null : 'login', body: parts };
   },
 
   // 정기결제만 켜기(내 정보 › 정기결제 › [정기결제 켜기] — 설계안 3-2, 결제 없음): 이용권(그 제품 기간이 다 남은 것만) → 결제하는 분
@@ -1164,10 +1333,10 @@ function homeView() {
           head('talk', '', two('청취자도, 다른 DJ도', '댓글을 달아요.'), '이름 옆 표시로 리스너인지 DJ인지 보여요.'),
           h('h3', { class: 'a-h3', text: '악플 걱정은 덜어 두세요' }),
           h('ul', { class: 'rn-points a-guard2' },
-            point('로그인한 사람만', '먼치킨 계정으로 로그인해야 댓글을 달 수 있어요.'),
-            point('신고·지우기·막기', '누구나 신고할 수 있고, DJ는 지우거나 그 사람을 막아요. 댓글을 닫을 수도 있어요.'),
+            point('본인인증한 사람만', '먼치킨 계정으로 로그인하고 휴대폰 본인인증을 한 번 해야 댓글을 달 수 있어요.'),
+            point('신고·지우기·막기', '본인인증한 사람은 누구나 신고할 수 있고, DJ는 지우거나 그 사람을 막아요. 댓글을 닫을 수도 있어요.'),
             point('막힌 계정', '운영자가 막은 계정은 로그인부터 안 돼요.'),
-            point('같은 명의 다시 가입', '본인인증 가입이 열린 뒤에 막아요.', h('span', { class: 'rn-beta', text: '준비 중' })))),
+            point('같은 명의 다시 가입', '운영자가 막은 사람은 새 계정을 만들어도 본인인증이 되지 않아요.'))),
         h('figure', { class: 'a-talk2' },
           h('div', { class: 'sheet' },
             h('div', { class: 'sheet-post' },
@@ -2212,7 +2381,7 @@ function applyView() {
     if (!munchkinOk) return h('section', { class: 'sect narrow' }, parts);
   }
 
-  // 본인인증은 2026-11-18 뺐다 — 로그인하고 닉네임만 있으면 바로 신청
+  // 신청 화면에는 본인인증 단계를 두지 않는다(2026-12-18 — 본인인증은 가입·로그인 때 한 번, 결제 서버 bakje-billing 은 그대로)
   if (!me.nickname) {
     parts.push(h('article', { class: 'card' }, h('h3', { text: '닉네임을 먼저 정해 주세요' }), h('p', { class: 'lead-s', text: '입금자명과 앨범 이름에 닉네임이 쓰여요.' }),
       h('button', { class: 'btn main block', type: 'button', text: '닉네임 정하기', onclick: () => openSheet('nickname', {}) })));
@@ -2339,8 +2508,10 @@ function meView() {
     h('article', { class: 'card' }, h('h3', { text: '계정' }),
       h('dl', { class: 'kv' },
         kvRow('닉네임', m.nickname ? h('b', { text: m.nickname }) : h('span', { class: 'muted', text: '아직 안 정했어요' })),
-        kvRow('로그인', m.loginId ? `아이디 ${m.loginId}` : m.kakao ? '카카오' : '—')),
+        kvRow('로그인', m.loginId ? `아이디 ${m.loginId}` : m.kakao ? '카카오' : '—'),
+        kvRow('본인인증', m.verified ? h('span', { class: 'good' }, icon('check'), '했어요') : h('span', { class: 'muted', text: '아직 안 했어요' }))),
       h('div', { class: 'row-btns wrap-btns' },
+        m.verified ? null : h('button', { class: 'btn main small', type: 'button', text: '본인인증하기', onclick: () => openSheet('verify', { from: 'me' }) }),
         h('button', { class: 'btn line small', type: 'button', text: m.nickname ? '닉네임 바꾸기' : '닉네임 정하기', onclick: () => openSheet('nickname', {}) }),
         m.loginId ? h('button', { class: 'btn line small', type: 'button', text: '비밀번호 바꾸기', onclick: () => openSheet('password') }) : null,
         h('button', { class: 'btn line small', type: 'button', onclick: async () => {
@@ -2506,6 +2677,17 @@ async function start() {
     if (RETURN.loginError === 'sso-none') openSheet('login');
     return;
   }
+  // 휴대폰 본인인증에서 돌아옴(?bjverify=1)
+  const v = RETURN.verify;
+  if (v) {
+    if (v.savedId && v.id && v.savedId !== v.id) { toast('본인인증을 처음부터 다시 해 주세요.', true); return; }
+    if (v.mode === 'find') { openSheet('find', v.code ? { error: v.message || '본인인증을 마치지 못했어요. 다시 해 주세요.' } : { pendingId: v.id }); return; }
+    if (!S.session) { toast('로그인이 풀렸어요. 다시 로그인한 뒤 본인인증을 해 주세요.', true); openSheet('login'); return; }
+    if (v.code) { openSheet('verify', { error: v.message || '본인인증을 마치지 못했어요. 다시 해 주세요.' }); return; }
+    if (!v.id) { toast('본인인증 결과를 받지 못했어요. 다시 해 주세요.', true); return; }
+    openSheet('verify', { pendingId: v.id });
+    return;
+  }
   if (S.app) {
     if (!S.session) { openSheet('login'); return; }
     if (RETURN.ticket && S.me && !S.me.nickname) { /* 프로그램 로그인 중에는 닉네임을 묻지 않는다 */ }
@@ -2522,11 +2704,12 @@ async function start() {
     if (!S.session) { S.next = want; openSheet('login'); return; }
     if (RETURN.ticket && S.me && !S.me.nickname && want !== 'life') { S.next = want; openSheet('nickname', { join: true }); return; }
     go(want);
+    if (want !== 'life') askVerifyOnce();   // 본인인증 전이면 가려던 화면 위에 한 번(2026-12-18)
   } else if (RETURN.ticket && S.session) {
-    // 카카오로 막 로그인함 — 닉네임이 없으면 먼저
+    // 카카오로 막 로그인함 — 본인인증·닉네임이 없으면 먼저
     afterLogin('로그인했어요');
     return;
-  }
+  } else askVerifyOnce();
   ssoRemember();
 }
 // ---------- 먼치킨.com 첫 페이지 ----------
@@ -2672,5 +2855,6 @@ async function startHome() {
     return;
   }
   if (RETURN.ticket && S.session) afterLogin('로그인했어요');
+  else askVerifyOnce();   // 이미 로그인해 있는데 본인인증 전이면 이 브라우저에서 한 번(2026-12-18)
 }
 if (HOME) startHome(); else start();

@@ -56,8 +56,11 @@ const firstSub = () => {
 };
 const TOKEN = 'T'.repeat(43);
 const PLAN = { munchkin: '먼치킨', album: '추억앨범', bundle: '먼치킨 + 추억앨범' };
+// 본인인증(2026-12-18): 밤톨은 본인인증한 회원. &verify=need = 인증 없이 가입했던 회원(다음 로그인 때 한 번 — 사진용)
+if (new URLSearchParams(location.search).get('verify')) sessionStorage.setItem('mock_verify', new URLSearchParams(location.search).get('verify'));
+const needVerify = sessionStorage.getItem('mock_verify') === 'need';
 const st = JSON.parse(sessionStorage.getItem('mock_st') || 'null') || {
-  me: { id: 'mabcdefghijk', nickname: '밤톨', verified: kind !== 'new' ? now : null, loginId: 'bamtol_dj', kakao: false, role: 'dj' },
+  me: { id: 'mabcdefghijk', nickname: '밤톨', verified: needVerify ? null : now, loginId: 'bamtol_dj', kakao: false, role: 'dj' },
   orders: kind === 'jan30' ? [{ id: 'ogiftaaaaaaa', plan: 'munchkin', months: 1, amount: 0, payer: '', album: null, state: 'paid', created: now - 2 * DAY, sent: null, done: now - 2 * DAY, nick: '밤톨', until_to: null, newAlbum: null, pay: 'gift', payAt: null }]
     : kind === 'temp' ? [{ id: 'otempaaaaaaa', plan: 'munchkin', months: 1, amount: 3000, payer: '밤톨4821', album: null, state: 'pending', created: now - 10 * 3600000, sent: now - 8 * 3600000, done: null, nick: '밤톨', until_to: null, newAlbum: null, pay: 'bank', payAt: null }]
     : kind === 'pending' ? [{ id: 'oaaaaaaaaaaa', plan: 'album', months: 3, amount: 9000, payer: '밤톨4821', album: null, state: 'pending', created: now - 3600000, sent: null, done: null, nick: '밤톨', until_to: null, newAlbum: { label: '밤톨', name: '밤톨 추억앨범', host: 'xn--qh3bm70b.xn--s22bu18a0ub.com' }, pay: 'bank', payAt: null },
@@ -140,12 +143,17 @@ window.fetch = async (url, init = {}) => {
   if (path.endsWith('/sso-check')) return reply({ ok: true, none: true });
   if (path.endsWith('/bakje/member')) {
     switch (b.action) {
-      case 'login': case 'signup': case 'ticket': return reply({ ok: true, session: TOKEN, member: st.me });
+      case 'login': case 'ticket': return reply({ ok: true, session: TOKEN, member: st.me });
+      // 새로 가입 = 본인인증 전(가입 바로 뒤 본인인증 창 사진용)
+      case 'signup': st.me = { ...st.me, loginId: b.loginId || st.me.loginId, nickname: '', verified: null }; save(); return reply({ ok: true, session: TOKEN, member: st.me });
       case 'me': return reply({ ok: true, member: st.me, banned: false, owns: st.albums.map((a) => a.id) });
       case 'nickname': st.me.nickname = b.nickname; save(); return reply({ ok: true, member: st.me });
       case 'logout': return reply({ ok: true });
       case 'app-approve': return b.id === 'app-' + 'x'.repeat(20) ? reply({ ok: false, error: '로그인 시간이 지났어요. 먼치킨 프로그램에서 다시 해 주세요.' }, 410) : reply({ ok: true });
-      case 'verify-start': return reply({ ok: true, id: 'bjv-' + 'a'.repeat(20) });
+      case 'verify-start': case 'find-start': return reply({ ok: true, id: 'bjv-' + 'a'.repeat(20) });
+      // 본인인증 마무리: 가짜 창에서 "인증하기"를 골랐으면 인증한 회원으로
+      case 'verify-done': st.me.verified = Date.now(); save(); return reply({ ok: true, member: st.me });
+      case 'find-done': return reply({ ok: true, account: { loginId: st.me.loginId, kakao: false }, reset: 'R'.repeat(43) });
       case 'sso-ticket': return reply({ ok: false, error: '미리 보기' }, 400);
       case 'password': return reply({ ok: true });
     }
@@ -318,6 +326,11 @@ window.fetch = async (url, init = {}) => {
 
 // 가짜 포트원 결제창 — 실제 PortOne.requestPayment 와 같은 모양으로 답한다(PC: {paymentId, code?, message?} · 휴대폰: redirectUrl 로 넘어감)
 window.__mkMockPortOne = {
+  // 가짜 본인인증 창(KG이니시스 통합인증 흉내) — 이름·전화번호는 받지 않고 고르기만(PC 처럼 바로 답)
+  async requestIdentityVerification(req) {
+    const ok = confirm('가짜 KG이니시스 통합인증 창 (미리 보기)\n[확인] = 인증하기 · [취소] = 닫기');
+    return ok ? { identityVerificationId: req.identityVerificationId } : { identityVerificationId: req.identityVerificationId, code: 'IDENTITY_VERIFICATION_CANCELLED', message: '본인인증을 그만뒀어요.' };
+  },
   async requestPayment(req) {
     window.__mkLastPay = req;   // 시험용: 결제창에 넘긴 값(이 페이지 메모리에만)
     const preset = sessionStorage.getItem('mock_pay') || '';
