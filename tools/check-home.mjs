@@ -39,9 +39,9 @@ const block = (s, id) => {
 ok(html.length > 0, 'docs/index.html 을 읽지 못했어요');
 
 // 1. 받기 링크 · 판 글(공개 도구가 이 모양 그대로 바꿔요)
-const links = [...html.matchAll(/releases\/download\/v(\d+\.\d+\.\d+)\/Munchkin-Setup-(\d+\.\d+\.\d+)\.exe/g)];
-ok(links.length >= 2, `받기 링크(releases/download/v<판>/Munchkin-Setup-<판>.exe)가 2개 이상이어야 해요 — 지금 ${links.length}개`);
-const setupVers = new Set([...html.matchAll(/Munchkin-Setup-(\d+\.\d+\.\d+)\.exe/g)].map((m) => m[1]).concat(links.map((m) => m[1])));
+const links = [...html.matchAll(/releases\/download\/v(\d+\.\d+\.\d+)\/Munchkin-BOT-Setup-(\d+\.\d+\.\d+)\.exe/g)];
+ok(links.length >= 2, `받기 링크(releases/download/v<판>/Munchkin-BOT-Setup-<판>.exe)가 2개 이상이어야 해요 — 지금 ${links.length}개`);
+const setupVers = new Set([...html.matchAll(/Munchkin-BOT-Setup-(\d+\.\d+\.\d+)\.exe/g)].map((m) => m[1]).concat(links.map((m) => m[1])));
 ok(setupVers.size === 1, `받기 링크·설치 파일 이름의 판이 모두 같아야 해요 — 지금 ${[...setupVers].join(', ') || '없음'}`);
 const ver = [...setupVers][0];
 // 끝의 " · 무료 베타"는 있어도 없어도 돼요(2026-12-06 — 1월 1일 1.0.0 부터 빼요. 공개 도구 release.cjs bumpPage 도 둘 다 바꿔요)
@@ -51,7 +51,7 @@ ok(verTexts.every((m) => m[1] === ver), `판 글의 판(${[...new Set(verTexts.m
 const downloads = [...markup.matchAll(/<a [^>]*\bdata-dl="(bot|studio)" href="([^"]+)"/g)];
 const studio = downloads.filter(m => m[1] === 'studio');
 const studioVer = /무무스튜디오 (\d+\.\d+\.\d+) · Windows 10·11 \(64비트\) · \d+MB/.exec(markup)?.[1];
-const botUrl = 'https://github.com/jwonly-spn/jun-live/releases/download/v'+ver+'/Munchkin-Setup-'+ver+'.exe';
+const botUrl = 'https://github.com/jwonly-spn/jun-live/releases/download/v'+ver+'/Munchkin-BOT-Setup-'+ver+'.exe';
 const studioBuild = /<span class="rn-mumu-version" data-update-build="(\d+\.\d+\.\d+)">무무스튜디오 /.exec(markup)?.[1] || studioVer;
 const studioUrl = 'https://github.com/jwonly-spn/munchkin-studio-updates/releases/download/v'+studioBuild+'/MUMU-Studio-Setup-'+studioVer+'.exe';
 ok(downloads.length === links.length + 2 && count(markup, /<a [^>]*\bdata-dl\b/g) === downloads.length, 'BOT과 무무의 모든 받기 단추에 프로그램을 구분해 표시해 주세요.');
