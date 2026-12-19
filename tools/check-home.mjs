@@ -53,12 +53,12 @@ const studio = downloads.filter(m => m[1] === 'studio');
 const studioVer = /무무스튜디오 (\d+\.\d+\.\d+) · Windows 10·11 \(64비트\) · \d+MB/.exec(markup)?.[1];
 const botUrl = 'https://github.com/jwonly-spn/jun-live/releases/download/v'+ver+'/Munchkin-Setup-'+ver+'.exe';
 const studioBuild = /<span class="rn-mumu-version" data-update-build="(\d+\.\d+\.\d+)">무무스튜디오 /.exec(markup)?.[1] || studioVer;
-const studioUrl = 'https://github.com/jwonly-spn/munchkin-studio-updates/releases/download/v'+studioBuild+'/Munchkin-Studio-Setup-'+studioBuild+'.exe';
+const studioUrl = 'https://github.com/jwonly-spn/munchkin-studio-updates/releases/download/v'+studioBuild+'/MUMU-Studio-Setup-'+studioVer+'.exe';
 ok(downloads.length === links.length + 2 && count(markup, /<a [^>]*\bdata-dl\b/g) === downloads.length, 'BOT과 무무의 모든 받기 단추에 프로그램을 구분해 표시해 주세요.');
 ok(downloads.filter(m => m[1] === 'bot').every(m => m[2] === botUrl), 'BOT은 BOT 저장소의 설치 파일로 연결해요.');
 ok(studioVer && studio.length === 2 && studio.every(m => m[2] === studioUrl), '무무스튜디오 전용 받기 2개와 판 표시가 일치해야 해요.');
 ok(block(html,'mumu').includes(studioUrl) && block(html,'mumu').includes('data-pc-note') && /\/#mumu/.test(html), '무무스튜디오에는 휴대폰에서 보낼 전용 주소와 안내가 있어야 해요.');
-ok(count(block(html,'install-help'), /data-setup-name/g) === 4 && html.includes('Munchkin-Studio-Setup') && html.includes('a.href.split'), '설치 안내에 받은 프로그램의 파일 이름을 표시해요.');
+ok(count(block(html,'install-help'), /data-setup-name/g) === 4 && html.includes('<b>MUMU-Studio-Setup</b>') && html.includes('a.href.split'), '설치 안내에 받은 프로그램의 파일 이름을 표시해요.');
 ok(!/함께 깔려요|같이 깔려요/.test(markup), '무무를 별도로 받는 안내와 맞지 않는 문구가 있어요.');
 
 // 2. 있어야 하는 id
