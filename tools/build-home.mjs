@@ -31,7 +31,7 @@ if (current.includes('rn-home') || process.argv.includes('--studio')) {
     if(!/^\d+\.\d+\.\d+$/.test(product||''))throw Error('무무 제품 버전을 확인해 주세요.');
     const stat = fs.statSync(file);
     if (!stat.isFile() || !stat.size) throw Error('무무스튜디오 설치 파일을 찾지 못했어요.');
-    const url = 'https://github.com/jwonly-spn/munchkin-studio-updates/releases/download/v'+version+'/'+path.basename(file);
+    const url = 'https://github.com/jwonly-spn/munchkin-studio-updates/releases/download/v'+version+'/MUMU-Studio-Setup-'+product+'.exe'; // 사람이 받는 이름(12/19 지원 님). 업데이트용 파일 이름은 그대로 두고 같은 릴리스에 이 이름의 사본을 따로 올려요(작업 폴더 tools\\mumu-home.cjs).
     const link = /data-dl="studio" href="[^"]*"/g;
     const label = /무무스튜디오 \d+\.\d+\.\d+ · Windows 10·11 \(64비트\) · \d+MB/g;
     if (current.match(link)?.length !== 2 || current.match(label)?.length !== 1) throw Error('무무 받기 단추와 판 표시를 확인해 주세요.');
