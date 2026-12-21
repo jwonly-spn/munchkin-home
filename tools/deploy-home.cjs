@@ -43,6 +43,10 @@ const withDomain = process.argv.includes('--domain');
     console.log('저장소를 만들었어요:', repo.html_url);
   }
   if (!git('remote').split('\n').includes('origin')) git('remote', 'add', 'origin', `https://github.com/${OWNER}/${NAME}.git`);
+  // 무무 공지 자동 맞춤(.github/workflows/mumu-notices-sync.yml, 2026-12-21)이 30분마다 docs/mumu/notices*.json 을 GitHub 에서 커밋해요.
+  //  그 커밋을 먼저 받아 내 커밋을 그 위에 올린 뒤 밀어요(강제 밀기 없음). 겹치면 멈추고 알려요.
+  try { git('pull', '--rebase', '-q', 'origin', 'main'); }
+  catch (e) { try { git('rebase', '--abort'); } catch { /* 진행 중인 rebase 없음 */ } throw Error('GitHub 의 먼치킨홈에 이 PC 에 없는 커밋(무무 공지 자동 맞춤 등)이 있고, 내 변경과 겹쳐요. 올리지 않았어요: ' + e.message); }
   git('push', '-u', 'origin', 'main');
   const head = git('rev-parse', 'HEAD');
   console.log('올린 커밋:', head.slice(0, 7));
