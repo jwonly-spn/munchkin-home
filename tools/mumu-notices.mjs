@@ -22,7 +22,7 @@ const checkOnly = process.argv.includes('--확인만');
 //  0.1.13 이하 앱은 이 정적 파일만 읽으니, 사이트를 올릴 때 이것부터 돌리면 옛 앱에도 같은 글이 보여요.
 //  옛 앱은 '고정'을 모르니 고정 글은 '중요'로도 표시해요(새 앱은 pinned 를 그대로 읽어요).
 if (process.argv.includes('--표에서')) {
-  const REST = 'https://aksegkhhugqvvaidgvro.supabase.co/rest/v1/jl_mumu_notices?select=id,date,title,body,important,pinned,program,until&deleted_at=is.null&order=pinned.desc,important.desc,date.desc,id.desc&limit=50';
+  const REST = 'https://aksegkhhugqvvaidgvro.supabase.co/rest/v1/jl_mumu_notices?select=id,date,title,body,important,pinned,program,until&order=pinned.desc,important.desc,date.desc,id.desc&limit=50';
   const KEY = 'sb_publishable_45cIqG4dGLSlev-rmNiVDg_uG8szVzD';
   const res = await fetch(REST, {headers: {apikey: KEY, Accept: 'application/json'}, signal: AbortSignal.timeout(15000)});
   // 표를 아직 만들지 않았으면(404) 파일은 그대로 두고 조용히 끝내요(자동 맞춤이 실패로 쌓이지 않게)
