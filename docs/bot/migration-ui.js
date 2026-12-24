@@ -1,5 +1,6 @@
 // 출석 규칙 날짜 갈래(attend-mode.js): 정한 날 전에는 옛 글
 import {attendOld} from './attend-mode.js';
+import {mountRecordFinder} from './record-finder.js';
 // Dashboard panel: import 애청지수 and roulette records from EdiBot or ZIZI (found on this PC),
 // or from 에디냥 (a web bot — the DJ picks its settings export file, which also carries greetings, commands and settings).
 // compact: records already exist, so the panel folds into one line at the bottom.
@@ -23,7 +24,7 @@ function twoStep(button,label,run,toast){
  };
 }
 // 애청지수·룰렛 수(에디봇·ZIZI·에디냥 같은 모양)
-function countsHtml(p,{escape,num}){
+export function countsHtml(p,{escape,num}){
  const l=p.listeners||{},r=p.roulettes||{};
  return `${(p.warnings||[]).map(w=>`<p><b>⚠ ${escape(w)}</b></p>`).join('')}
     ${p.blocked?`<p><b>${escape(p.blocked)}</b></p>`:''}
@@ -38,7 +39,12 @@ export function edinyangHtml(p,{escape,num}){
  const s=p.settings||{},n=p.notes||{},lines=[];
  for(const [type,v]of Object.entries(s.auto||{}))lines.push(v.exists?`${AUTO_NAMES[type]||type}: 먼치킨에 이미 적어 둔 인사가 있어 그대로 둬요(에디냥 ${num(v.rows)}줄은 옮기지 않아요)`:`${AUTO_NAMES[type]||type} ${num(v.add)}줄${type==='repeat'?' — 간격을 확인하고 켜 주세요(꺼 둔 채로 옮겨요)':''}`);
  if(s.greetings?.rows)lines.push(`지정 인사 ${num(s.greetings.add)}개 추가${s.greetings.exists?` · 이미 지정 인사가 있는 고유닉 ${num(s.greetings.exists)}개는 그대로`:''}`);
- if(s.hotkeys?.rows)lines.push(`단축 명령어 ${num(s.hotkeys.add)}개 추가${s.hotkeys.exists?` · 같은 이름이 이미 있는 ${num(s.hotkeys.exists)}개는 그대로`:''}${s.hotkeys.taken?.length?` · 먼치킨 기능과 이름이 겹쳐 건너뜀: ${s.hotkeys.taken.map(escape).join(', ')}`:''}`);
+ if(s.hotkeys?.rows)lines.push(`단축 명령어 ${num(s.hotkeys.add)}개 추가${s.hotkeys.exists?` · 같은 이름이 이미 있는 ${num(s.hotkeys.exists)}개는 그대로`:''}`);
+ // 먼치킨 기능과 이름이 겹쳐 빠진 명령어: 어느 기능의 이름인지와 옮기는 길(2026-12-23)
+ if(s.hotkeys?.taken?.length){
+  const by={};for(const name of s.hotkeys.taken)(by[s.hotkeys.takenBy?.[name]||'먼치킨']??=[]).push(name);
+  lines.push(`못 옮기는 명령어 ${num(s.hotkeys.taken.length)}개: ${Object.entries(by).map(([who,names])=>`${names.map(escape).join(', ')}(${escape(who)})`).join(' · ')}<br>괄호 안 기능이 이미 쓰는 이름이에요. 가져온 뒤 [내 명령어]에서 다른 이름으로 만들면 쓸 수 있어요.`);
+ }
  if(s.act?.rows)lines.push(`애청지수 설정 ${num(s.act.set)}칸을 에디냥 값으로${s.act.kept?` · 먼치킨에서 바꾼 ${num(s.act.kept)}칸은 그대로`:''}${s.act.taken?.length?` · 다른 기능과 이름이 겹친 명령어는 먼치킨 이름 그대로: ${s.act.taken.map(escape).join(', ')}`:''}`);
  if(s.fundings?.rows)lines.push(`펀딩 ${num(s.fundings.add)}개 추가${s.fundings.exists?` · 같은 제목 ${num(s.fundings.exists)}개는 그대로`:''}`);
  if(s.fundingOptions?.set||s.fundingOptions?.taken?.length)lines.push(`펀딩 안내 ${num(s.fundingOptions.set)}칸${s.fundingOptions.taken?.length?` · 겹친 명령어 이름은 그대로: ${s.fundingOptions.taken.map(escape).join(', ')}`:''}`);
@@ -52,7 +58,7 @@ export function edinyangHtml(p,{escape,num}){
  return `${s&&lines.length?`<p><b>봇 설정</b> <span class="muted">· 지금 쓰는 콘텐츠에 들어가요</span></p><ul>${lines.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
     ${notes.map(t=>`<p class="muted">${t}</p>`).join('')}
     ${skipped.length?`<details><summary>옮기지 않는 것 ${num(skipped.length)}가지</summary><ul>${skipped.map(x=>`<li>${escape(x.label)}${x.count!=null?` ${num(x.count)}`:''} — ${escape(x.reason)}</li>`).join('')}</ul></details>`:''}
-    <p class="muted">가져온 청취자 기록은 에디냥의 고유닉으로 저장돼요. 스푼 연결로 받은 청취자는 채팅에 "!기록연결 예전고유닉"으로 신청하고, 청취자 › 기록 잇기에서 DJ가 이어 주면 그 기록과 지정 인사를 그대로 써요. 빠르게 잇는 도우미는 닉네임이 같은 기록을 후보로만 보여 줘요(저절로 잇지 않아요).</p>`;
+    <p class="muted">가져온 청취자 기록은 에디냥의 고유닉으로 저장돼요. 스푼 연결로 받은 청취자는 채팅에 "!기록연결 내고유닉"으로 신청하고, 청취자 › 기록 잇기에서 DJ가 이어 주면 그 기록과 지정 인사를 그대로 써요. 빠르게 잇는 도우미는 닉네임이 같은 기록을 후보로만 보여 줘요(저절로 잇지 않아요).</p>`;
 }
 // lazy(송출 한 창 12 고치기 1 — 2026-12-06 조정자): 송출 창 안 먼치킨 화면(?embed=1)은 가져오기 길(migrate — 다른 봇 기록을 읽어 먼치킨 기록에 더함)이
 //  먼치킨 창 전용(막힌 길)이라, 홈을 열 때 저절로 묻지 않는다(묻으면 DJ 가 아무것도 안 했는데 "먼치킨 창에서 할 수 있어요" 줄이 떴다).
@@ -81,10 +87,32 @@ export async function installMigration({root,compact=false,lazy=false,api,escape
   <div class="toolbar"><input type="file" id="edinyang-file" accept=".json,application/json" aria-label="에디냥 설정 파일"><button id="edinyang-preview" type="button" disabled>가져올 내용 확인</button></div><div id="edinyang-body" aria-live="polite"></div></div>`;
  root.innerHTML=(compact?`<details class="panel migration-compact">${LAZY_SUMMARY}`:`<section class="panel"><h2>다른 봇 기록 가져오기</h2>`)+`
   <p class="calm-note" title="누르면 다 보여요">에디봇·ZIZI·에디냥에서 쓰던 애청지수(경험치·복권${attendOld()?'·출석':''}·채팅·하트)와 룰렛(룰렛·룰렛권·보관함)을 먼치킨으로 옮겨요. 원래 프로그램의 기록은 바뀌지 않아요. 이미 있는 청취자는 기록을 더하고, 레벨은 먼치킨 방식으로 다시 계산해요. 한 번 가져온 뒤에도 다른 봇이나 새로 받은 파일의 기록을 또 가져올 수 있어요. 이미 가져온 것과 똑같은 기록만 두 번 더해지지 않게 막아요.</p>
-  ${local}${upload}`+(compact?'</details>':'</section>');
+  ${local}${upload}<div data-record-finder></div>`+(compact?'</details>':'</section>');
  // 긴 안내(2026-11-07 화면 정리): 두 줄만 보이고 누르면 다 보인다(calm.css .calm-note)
  root.querySelectorAll?.('.calm-note').forEach(p=>p.addEventListener('click',()=>p.classList.toggle('open')));
  const done=async(d)=>{toast(`${d.label}에서 청취자 ${num(d.listeners)}명, 룰렛 기록 ${num(d.rouletteUsers)}명${d.settings?', 인사·명령어·설정':''}을 가져왔어요.`);await onDone?.();};
+ mountRecordFinder($('[data-record-finder]'),async(info,out)=>{
+  const viaFile=info.kind!=='edinyang',route=viaFile?'migrate/files':'migrate/edinyang';
+  const payload=viaFile?{kind:info.kind,files:info.files}:{text:info.text};
+  payload.sections=info.sections;
+  const p=await api(route+'/preview',payload);
+  if(!out.isConnected)return;
+  out.innerHTML='<div class="rfCard">'+countsHtml(p,{escape,num})+(viaFile?'':edinyangHtml(p,{escape,num}))+
+   '<p>가져오기 직전에 현재 기록을 백업해요. 기존 청취자의 수량에는 더해져요.</p><div class="rfActions">'+
+   '<button type="button" class="primary" data-import-picked '+(p.blocked?'disabled':'')+'>기록 가져오기</button>'+
+   '<button type="button" data-rf="back">다시 고르기</button></div></div>';
+  const commit=out.querySelector('[data-import-picked]');
+  twoStep(commit,'기록 가져오기',async()=>{
+   const container=out.closest('[data-record-finder]');container.inert=true;
+   try{
+    const result=await api(route,{...payload,fingerprint:p.fingerprint});
+    if(info.format==='CSV')result.label='청취자 CSV';
+    await done(result);
+   }
+   finally{container.inert=false;}
+  },toast);
+  out.scrollIntoView({block:'nearest'});
+ });
  // ── 이 PC 의 에디봇·ZIZI ──
  const body=$('#migrate-body'),kind=()=>$('input[name="migrate-source"]:checked')?.value,preview=$('#migrate-preview');
  if(preview)preview.onclick=async()=>{

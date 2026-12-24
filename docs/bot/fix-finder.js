@@ -177,7 +177,7 @@ export function openFixFinder({api,navigate=()=>{},openTool=()=>{},toast=()=>{},
  async function go(where){
   if(where==='connect'){d.close();const c=window.junConnectHelp;if(c?.connect)c.connect();else void navigate('spoonlink');return;}
   if(where==='room-retry'){try{const r=await fetch('/api/open-room/reconnect',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(x=>x.json()).catch(()=>null);toast(r?.ok?'방송에 다시 들어가 보고 있어요. 30초쯤 뒤 다시 살펴봐 주세요.':'지금은 다시 들어갈 방송이 없어요.');}catch{toast('다시 들어가지 못했어요.');}return;}
-  if(where==='studio'){d.close();void Promise.resolve(window.studioWindow?.openStudio?.()).catch(()=>toast('송출 창을 열지 못했어요.'));return;}
+  if(where==='studio'){d.close();if(typeof window.studioWindow?.openStudio!=='function'){toast('송출 프로그램을 직접 열어 주세요.');return;}/* 봇에는 송출 창이 없다(12/18 검토 8번) */void Promise.resolve(window.studioWindow.openStudio()).catch(()=>toast('송출 창을 열지 못했어요.'));return;}
   if(where.startsWith('tool:')){d.close();openTool(where.slice(5));return;}
   if(where.startsWith('page:')){d.close();void navigate(where.slice(5));}
  }

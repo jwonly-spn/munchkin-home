@@ -1,3 +1,5 @@
+import {markMenu,preview as previewPlan} from './plan-ui.js';
+import {passView,PASS_VIEW_MS} from './pass-ui.js';
 // 콘텐츠 미리설정(송출 창 · 방송 설정 › 콘텐츠 미리설정, 2026-10-09).
 // 방송 전에 "콘텐츠"(예: 공포라디오)를 PPT처럼 단계별로 준비해 두고, 방송 중에는 단계를 한 번 눌러
 // 배경 사진·채팅·녹음을 한꺼번에 내보낸다.
@@ -324,7 +326,18 @@ export function setupCue(root = document.getElementById('cueSection')) {
   const bigBtn = !inWindow && globalThis.studioWindow?.openCue ? btn('↗ 따로 띄우기', () => { Promise.resolve(globalThis.studioWindow.openCue()).catch(() => toast('따로 띄우지 못했어요.')); }, 'secondary cue-big', {title: '콘텐츠 미리설정만 큰 창으로 따로 띄워요'}) : null;
   const modeEdit = h('button', {type: 'button', class: 'cue-mode', role: 'tab', text: '준비하기', onclick: () => setMode('edit')});
   const modeRun = h('button', {type: 'button', class: 'cue-mode', role: 'tab', text: '진행하기', onclick: () => setMode('run')});
-  const modeRec = h('button', {type: 'button', class: 'cue-mode', role: 'tab', text: '녹화방송', onclick: () => setMode('rec')}); // 녹화방송(2026-10-14)
+  const modeRec = h('button', {type: 'button', class: 'cue-mode', role: 'tab', text: '녹화방송', onclick: async () => {
+    const p=(await passView())?.plan;
+    if(p?.plus===false){previewPlan('recording');return;}
+    setMode('rec');
+  }}); // 녹화방송(2026-10-14)
+  const refreshRecording = async () => {
+    const p=(await passView())?.plan;
+    markMenu(modeRec,'recording',p);
+    if(p?.plus===false && mode==='rec'){recView?.stop?.();setMode('edit');}
+  };
+  void refreshRecording();
+  const planTimer=setInterval(()=>{if(modeRec.isConnected)void refreshRecording();else clearInterval(planTimer);},PASS_VIEW_MS);
   const head = h('div', {class: 'cue-head'},
     h('div', {class: 'cue-heading'}, h('p', {class: 'eyebrow', text: '방송 순서'}), h('h2', {text: '콘텐츠 미리설정'})),
     h('div', {class: 'cue-sheet-bar'}, sheetSelect, addSheetBtn, moreMenu, bigBtn),

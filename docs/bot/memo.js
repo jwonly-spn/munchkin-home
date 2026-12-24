@@ -6,13 +6,14 @@ export const MEMO_MAX = 5000;
 const SIZES = [14, 16, 18, 21, 24];
 // 저장 모양 {v:1, text, done:[줄 글…], size:0~4}. 그은 줄은 글로 기억한다(줄을 옮겨도 따라가게 — 같은 글 줄은 함께).
 export function readMemo(storage) {
-  try { const v = JSON.parse(storage?.getItem(MEMO_KEY) || 'null'); if (v && typeof v === 'object') return {text: String(v.text || '').slice(0, MEMO_MAX), done: Array.isArray(v.done) ? v.done.map(String).slice(0, 300) : [], size: Number.isInteger(v.size) && v.size >= 0 && v.size < SIZES.length ? v.size : 1}; } catch {}
+  try { const v = JSON.parse(storage?.getItem(MEMO_KEY) || 'null'); if (v && typeof v === 'object') return {...(/^\d{4}-\d{2}-\d{2}$/.test(v.date)?{date:v.date}:{}),text: String(v.text || '').slice(0, MEMO_MAX), done: Array.isArray(v.done) ? v.done.map(String).slice(0, 300) : [], size: Number.isInteger(v.size) && v.size >= 0 && v.size < SIZES.length ? v.size : 1}; } catch {}
   return {text: '', done: [], size: 1};
 }
 export function writeMemo(storage, memo) {
   const lines = new Set(memoLines(memo.text));
   const clean = {v: 1, text: String(memo.text || '').slice(0, MEMO_MAX), done: [...new Set(memo.done)].filter((d) => lines.has(d)), size: memo.size};
-  try { if (!clean.text && !clean.done.length && clean.size === 1) storage?.removeItem(MEMO_KEY); else storage?.setItem(MEMO_KEY, JSON.stringify(clean)); } catch { return false; }
+  if(/^\d{4}-\d{2}-\d{2}$/.test(memo.date))clean.date=memo.date;
+  try { if (!clean.date && !clean.text && !clean.done.length && clean.size === 1) storage?.removeItem(MEMO_KEY); else storage?.setItem(MEMO_KEY, JSON.stringify(clean)); } catch { return false; }
   return true;
 }
 export const memoLines = (text) => String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
@@ -25,6 +26,9 @@ function start(doc, win) {
   function paint() {
     doc.documentElement.style.setProperty('--memo-size', SIZES[memo.size] + 'px');
     const lines = memoLines(memo.text), done = new Set(memo.done);
+    $('memoDate').value=memo.date||'';
+    const complete=lines.filter(l=>done.has(l)).length;
+    $('memoProgress').textContent=lines.length?(complete===lines.length?'모두 완료':complete?'진행 중':'준비')+'  '+complete+' / '+lines.length:'준비';
     ui.editBox.hidden = !editing; ui.list.hidden = editing || !lines.length; ui.empty.hidden = editing || lines.length > 0;
     ui.edit.textContent = editing ? '다 고쳤어요' : '고치기';
     ui.reset.hidden = editing || !lines.some((l) => done.has(l));
@@ -36,6 +40,7 @@ function start(doc, win) {
     }));
     ui.smaller.disabled = memo.size <= 0; ui.bigger.disabled = memo.size >= SIZES.length - 1;
   }
+  $('memoDate').onchange=e=>{memo.date=e.target.value;save();paint();};
   ui.edit.addEventListener('click', () => { editing = !editing; if (editing) { ui.text.value = memo.text; paint(); ui.text.focus(); } else { memo.text = ui.text.value; save(); paint(); ui.edit.focus(); } });
   ui.text.addEventListener('input', () => { memo.text = ui.text.value.slice(0, MEMO_MAX); win.clearTimeout(timer); timer = win.setTimeout(() => { save(); ui.saved.textContent = '저장했어요'; win.setTimeout(() => { ui.saved.textContent = ''; }, 1500); }, 400); });
   ui.reset.addEventListener('click', () => { memo.done = []; save(); paint(); });

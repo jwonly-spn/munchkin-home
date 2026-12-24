@@ -176,7 +176,7 @@ export async function render({root,api,escape=esc0,head,toast=()=>{},isCurrent=(
   if(kind==='idle'||kind==='cancelled'||setupOpen)parts.push(setupCard());
   if(data.history?.length)parts.push(historyCard());
   parts.push(commandsCard());
-  parts.push('<p class="calm-note">'+savedText('하트를 보낸 사람 이름과 하트 수는 이 PC에만 있어요.')+' 다음 게이지를 시작하거나 다른 방송이 시작되면 이름은 지우고 숫자만 남겨요. 아직 못 준 보상이 있으면 그 명단은 7일까지 남겨요.</p>');
+  parts.push('<p class="calm-note">'+savedText('하트를 보낸 사람 이름과 하트 수는 이 PC에 저장돼요.<br>먼치킨 모바일을 쓰면 먼치킨 서버에도 저장해 이어 줘요.')+' 다음 게이지를 시작하거나 다른 방송이 시작되면 이름은 지우고 숫자만 남겨요. 아직 못 준 보상이 있으면 그 명단은 7일까지 남겨요.</p>');
   return parts.join('');
  }
  const rewardText=g=>g.reward?.kind==='custom'?`'${escape(g.reward.text)}' (DJ가 직접 전달)`:`${escape(g.rewardLabel)}씩`;

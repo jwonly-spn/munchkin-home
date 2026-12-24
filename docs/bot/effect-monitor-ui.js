@@ -1,4 +1,14 @@
 export async function playPcEffect(event,AudioType=globalThis.Audio,active=new Set()){
+ if(event.audioClip){
+  // 모듈을 처음 불러오는 순간에도 정지를 놓치지 않는다.
+  const pending={pause:()=>active.delete(pending)};
+  active.add(pending);
+  try{
+   const {playClip}=await import('./pc-clip.js');
+   if(!active.has(pending))throw new DOMException('재생 취소','AbortError');
+   return playClip(event,active);
+  }finally{active.delete(pending);}
+ }
  const audio=new AudioType(event.source);audio.preload='auto';audio.volume=Math.max(0,Math.min(1,Number(event.volume)||0));active.add(audio);
  const cleanup=()=>active.delete(audio);audio.addEventListener('ended',cleanup,{once:true});audio.addEventListener('error',cleanup,{once:true});let timer;
  try{
@@ -14,7 +24,7 @@ if(typeof window!=='undefined'&&(location.pathname==='/effect-player.html'||!win
  const active=new Set(),queue=[];let closed=false,controller,generation=null,busy=false,finishCurrent,playEpoch=0,queuedChars=0;
  const hint=document.createElement('span');hint.setAttribute('role','status');hint.className='hint';document.getElementById('audioCheckText')?.after(hint);
  const stopButton=document.createElement('button');stopButton.className='secondary';stopButton.textContent='TTS·효과음 정지';hint.after(stopButton);
- const stop=()=>{playEpoch++;queue.length=0;queuedChars=0;for(const a of active){a.pause();a.removeAttribute('src');a.load();}active.clear();finishCurrent?.('stopped');};
+ const stop=()=>{playEpoch++;queue.length=0;queuedChars=0;for(const a of active){a.pause();a.removeAttribute?.('src');a.load?.();}active.clear();finishCurrent?.('stopped');};
  const ack=(event,status)=>fetch('/api/effect-monitor/ack',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(3000),body:JSON.stringify({id:event.id,status,generation:event.generation,owner})}).then(async r=>r.ok&&(await r.json()).ok===true).catch(()=>false);
  stopButton.onclick=async()=>{stop();await fetch('/api/bot/sounds/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});};
  async function drain(){if(busy)return;busy=true;try{while(queue.length&&!closed){const event=queue.shift();queuedChars-=event.source.length;if(event.generation!==generation)continue;if(Date.now()-event.at>60000){await ack(event,'failed');hint.textContent='효과음이 1분 넘게 기다려 건너뛰었어요.';continue;}const epoch=playEpoch;try{

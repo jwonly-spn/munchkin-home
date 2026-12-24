@@ -1,6 +1,6 @@
 // 먼치킨 도우미(2026-11-14 사용자 "먼치킨 프로그램 내에 챗봇이 있으면 좋겠어 — 예를 들어 룰렛 검색하면 룰렛 설정하는 법 등등 알려 주고,
 //  통장을 열어 놔야 더 잘 사용할 수 있다던가 그런 거").
-// 인터넷·AI 없이 이 PC 안에서만 답한다: 물어본 글과 가장 맞는 도움말(help-bot-data.js)을 찾아 보여 주고, [이 화면 열기]로 그 화면에 바로 간다.
+// 인터넷 없이 이 PC 안에서만 답한다: 물어본 글과 가장 맞는 도움말(help-bot-data.js)을 찾아 보여 주고, [이 화면 열기]로 그 화면에 바로 간다.
 // 저장하는 것 없음(대화는 창을 닫았다 열어도 이번에 켠 동안만 남는다). "꺼져 있을 때만" 보이는 도움말(when:'off:…')은 창을 열 때 먼치킨에 물어 본다.
 // 왼쪽 아래 [도우미] 단추(control-desk.js)·메뉴 찾기(Ctrl+K)의 '먼치킨 도우미'로 연다. window.junHelpBot = {open, ask, close}.
 import {HELP_BOT, HELP_STARTERS, botWords} from './help-bot-data.js';
@@ -8,7 +8,10 @@ import {searchKey, SEARCH_INDEX} from './shell-search.js';
 import {chooseSupport} from './support-choice.js';
 import {webList, webStarters} from './web-hidden.js';
 // 휴대폰(먼치킨 모바일)이면 숨긴 화면·PC 에서만 되는 이야기는 답·예시·화면 찾기에서 뺀다(web-hidden.js — PC 는 그대로)
-const liveEntries = () => webList(HELP_BOT);
+const liveEntries = () => {
+  const entries = webList(HELP_BOT);
+  return globalThis.document?.body?.dataset?.program === 'bot' ? entries.filter(e => !e.id.startsWith('studio-')) : entries;
+};
 const liveIndex = () => webList(SEARCH_INDEX);
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -228,7 +231,11 @@ export function open({silent = false} = {}) {
   if (!silent) setTimeout(() => input?.focus(), 0);
   return panel;
 }
-export const toggle = () => (panel && !panel.hidden ? close() : open());
+export const toggle = () => {
+  const active = globalThis.window?.junHelpBot?.toggle;
+  if (active && active !== toggle) return active();
+  return panel && !panel.hidden ? close() : open();
+};
 // 왼쪽 아래 줄에 [도우미] 단추(control-desk.js 가 부른다 — makeButton(svg,label,fn) 은 그 줄 단추 모양)
 const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="10.5" r="1.1" fill="currentColor"/><circle cx="12" cy="10.5" r="1.1" fill="currentColor"/><circle cx="15" cy="10.5" r="1.1" fill="currentColor"/></svg>';
 // before = 이 단추 바로 앞에 끼운다(도움말 단추 위 — [봇 연결] [도우미] [도움말] 차례).
@@ -239,4 +246,4 @@ export function installHelpBot(host, makeButton, before = null) {
   if (before && before.parentNode === host) host.insertBefore(railButton, before); else host.prepend(railButton);
   return railButton;
 }
-if (typeof window !== 'undefined') window.junHelpBot = Object.freeze({open, ask, close, toggle});
+if (typeof window !== 'undefined' && !window.junHelpBot) window.junHelpBot = Object.freeze({open, ask, close, toggle});

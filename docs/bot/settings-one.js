@@ -2,9 +2,9 @@
 //  설정 화면(내 방송 · 연결 · 이 PC)을 열면 앱 위에 큰 창 하나가 뜬다(뒤는 어둡게 · 오른쪽 위 ✕ · Esc).
 //   창 왼쪽 = 맨 위 [설정 찾기] + 묶음 목록, 오른쪽 = 고른 항목의 설정 — 원래 설정 화면(#content)을 그대로 창 안으로 옮겨 보여 준다(기능은 그대로).
 //   닫으면(✕ · 뒤 어두운 곳 · Esc) 창을 열기 전에 보던 화면으로 돌아간다(저장하지 않은 것이 있으면 원래처럼 묻는다).
-//  "이 PC" 넷(소리·효과음 크기 · 화면·밝기·움직임 · 단축키 · 백업·설정 이사)과 "연결"의 먼치킨 LIVE 는 한 화면(device)의 부분(part)이다.
+//  "이 PC" 넷(소리·효과음 크기 · 화면·밝기·움직임 · 단축키 · 백업·설정 이사)은 한 화면(device)의 부분(part)이다.
 //   단추는 새로 만들지 않고 원래 단추(#theme-toggle·#simple-toggle·#bot-pcmode·#density-toggle·#zoom-toggle)·도구 창(feel·keys·backups·move)을 대신 누르고,
-//   소리는 머리줄 클릭음 단추·[움직임·소리] 창과 같은 값(mk-feel.js sound·volume), LIVE 는 홈 LIVE 한 줄과 같은 길(studio-together · openStudio).
+//   소리는 머리줄 클릭음 단추·[움직임·소리] 창과 같은 값(mk-feel.js sound·volume).
 //  머리줄 클릭음·밝게/어둡게 단추는 그대로 둔다(지원 님이 정함). 송출 안(?embed=1)에서는 창이 그 칸 안에 맞게 뜬다.
 //  봇 프로그램에서만(manager.js 가 부른다). 위쪽(SETTINGS_ONE·settingsRows·isSettingsPage·deviceHtml)은 문서 없이 돈다(노드 시험이 부른다).
 
@@ -15,14 +15,13 @@ export const DEVICE_PARTS=Object.freeze([
  ['view','화면·밝기·움직임','밝기·글자 크기·줄 간격·움직임을 정해요.'],
  ['keys','단축키','키보드 단축키를 보고 바꿔요.'],
  ['backup','백업·설정 이사','지금 백업하거나 새 PC 로 설정을 옮겨요.'],
- ['live','먼치킨 LIVE','PC 방송 프로그램 먼치킨 LIVE 와 함께 써요.']
 ].map(Object.freeze));
 const PART_OF=Object.fromEntries(DEVICE_PARTS.map(p=>[p[0],p]));
 // 묶음 · 항목. page = 여는 화면 · part = device 의 부분 · label = 창 목록 이름(없으면 그 화면 이름)
 //  시안에 없는 화면은 가장 가까운 묶음에: 기타 기능 → 내 방송 · 휴대폰 리모컨·사용 승인·팬페이지 동기화 → 연결
 export const SETTINGS_ONE=Object.freeze([
  Object.freeze({key:'mine',label:'내 방송',items:Object.freeze([{page:'tone',label:'봇 말투·인사 글'},{page:'contents'},{page:'managers'},{page:'misc'}])}),
- Object.freeze({key:'link',label:'연결',items:Object.freeze([{page:'spoonlink',label:'스푼 연결'},{page:'phonebot',label:'휴대폰·먼치킨 모바일'},{page:'phoneremote'},{page:'device',part:'live'},{page:'access'},{page:'sync'}])}),
+ Object.freeze({key:'link',label:'연결',items:Object.freeze([{page:'spoonlink',label:'스푼 연결'},{page:'phonebot',label:'휴대폰·먼치킨 모바일'},{page:'phoneremote'},{page:'access'},{page:'sync'}])}),
  Object.freeze({key:'pc',label:'이 PC',items:Object.freeze([{page:'device',part:'sound'},{page:'device',part:'view'},{page:'device',part:'keys'},{page:'device',part:'backup'}])})
 ]);
 // 맨 처음 고르는 항목(왼쪽 줄 [설정] · ⋯ 설정 한 줄)
@@ -38,7 +37,6 @@ export const SETTINGS_WORDS=Object.freeze({
  phoneremote:'휴대폰 리모컨 QR 폰으로',
  access:'사용 승인 기기 허락',
  sync:'팬페이지 동기화',
- 'device:live':'먼치킨 LIVE 송출 PC 방송 라이브',
  'device:sound':'소리 클릭음 먼치킨 소리 크기 볼륨 효과음 TTS',
  'device:view':'화면 밝게 어둡게 다크 모드 테마 간단 모드 PC 모드 가볍게 촘촘하게 편하게 글자 크기 화면 크게 움직임 효과 유리 바탕',
  'device:keys':'단축키 키보드 F1',
@@ -51,14 +49,18 @@ const norm=t=>String(t??'').toLowerCase().replace(/[\s·.,/!?()[\]\-_~:'"]+/g,''
 const idOf=it=>it.part?`${it.page}:${it.part}`:it.page;
 export const isSettingsPage=key=>SETTINGS_ONE.some(g=>g.items.some(it=>it.page===key));
 // names: {화면 열쇠: 이름} → [{key,label,rows:[{id,page,part,label}]}] (빈 묶음은 뺀다). q 가 있으면 이름·낱말에 든 것만.
-export function settingsRows(names={},q=''){
+export function settingsRows(names={},q='',pages){
  const want=norm(q);
- return SETTINGS_ONE.map(g=>({key:g.key,label:g.label,rows:g.items.filter(it=>Object.hasOwn(names,it.page))
+ // BOT 본창에서는 매니저·기타를 각 메뉴에서 열고, 나머지 설정은 이 창의 목록에서 찾는다.
+ const extra=pages?.filter(k=>!isSettingsPage(k)).map(page=>({page}))||[];
+ const groups=extra.length?[...SETTINGS_ONE,{key:'tools',label:'도구',items:extra}]:SETTINGS_ONE;
+ return groups.map(g=>({key:g.key,label:g.label,rows:g.items.filter(it=>(!pages||pages.includes(it.page))&&Object.hasOwn(names,it.page))
   .map(it=>({id:idOf(it),page:it.page,part:it.part||'',label:it.part?PART_OF[it.part][1]:it.label||String(names[it.page])}))
   .filter(r=>!want||norm(r.label+' '+(SETTINGS_WORDS[r.id]||'')+' '+g.label).includes(want))})).filter(g=>g.rows.length);
 }
 // device 의 지금 부분(창 목록에서 고른 것 — 처음은 화면·밝기·움직임)
-let part='view';
+let part='view',windowPages;
+export function setSettingsPages(pages){windowPages=pages;}
 export const devicePart=()=>part;
 export function setDevicePart(p){if(PART_OF[p])part=p;return part;}
 
@@ -101,6 +103,7 @@ function popOut(box,shot=null){
 // ── 설정 창: 설정 화면이면 #content 를 창 안 오른쪽으로 옮기고, 아니면 제자리로 돌려놓는다 ──
 export function installSettingsWindow({root,names,navigate,getPage,doc=globalThis.document}={}){
  if(!root||!doc?.body)return()=>{};
+ const inWindow=key=>windowPages?.includes(key)??isSettingsPage(key);
  let q='',open=false,prev='home',spot=null,box=null;
  const build=()=>{
   if(box)return box;
@@ -128,12 +131,12 @@ export function installSettingsWindow({root,names,navigate,getPage,doc=globalThi
  let shot=null;
  const close=()=>{
   try{shot=moveOk(doc)?root.cloneNode(true):null;if(shot){for(const n of shot.querySelectorAll('[id]'))n.removeAttribute('id');for(const n of shot.querySelectorAll('video,audio,iframe,object,embed'))n.remove();}}catch{shot=null;}
-  void navigate(prev&&!isSettingsPage(prev)?prev:'home');
+  void navigate(prev&&!inWindow(prev)?prev:'home');
  };
  const waiting=()=>Boolean(doc.querySelector('#navigation [data-page="spoonlink"] .wait-tag'));
  const list=()=>{
   if(!box)return;
-  const key=getPage(),groups=settingsRows(names,q);
+  const key=getPage(),groups=settingsRows(names,q,windowPages);
   const html=groups.length?groups.map(g=>`<p class="set-group">${esc(g.label)}</p>`+g.rows.map(r=>{
    const cur=r.page===key&&(!r.part||r.part===part);
    return `<button type="button" data-set-id="${esc(r.id)}" data-set-page="${esc(r.page)}"${r.part?` data-set-part="${esc(r.part)}"`:''}${cur?' aria-current="page"':''}><span>${esc(r.label)}</span>${r.page==='spoonlink'&&waiting()?`<em class="set-tag">${SETTINGS_TEXT.waiting}</em>`:''}</button>`;
@@ -142,7 +145,7 @@ export function installSettingsWindow({root,names,navigate,getPage,doc=globalThi
  };
  // early = 화면을 그리기 시작할 때(jun-page-start — 창을 누르는 순간 열고 닫아 그리는 동안 빈 칸이 보이지 않게, 2026-12-13)
  const sync=(early=false)=>{
-  const key=getPage(),want=isSettingsPage(key)&&Object.hasOwn(names,key);
+  const key=getPage(),want=inWindow(key)&&Object.hasOwn(names,key);
   if(want){
    build();
    if(!open){
@@ -178,7 +181,7 @@ export function installSettingsWindow({root,names,navigate,getPage,doc=globalThi
 // 예전 이름(manager.js 는 이 이름으로 부른다)
 export const installSettingsNav=installSettingsWindow;
 
-// ── 이 PC·먼치킨 LIVE(device) 화면: 고른 부분 하나만 ──
+// ── 이 PC(device) 화면: 고른 부분 하나만 ──
 const row=(id,label,sub,control)=>`<div class="set-row" data-set-row="${id}"><div class="set-row-words"><b>${label}</b><small>${sub}</small></div><div class="set-row-do">${control}</div></div>`;
 const open=(tool,label)=>`<button type="button" data-set-tool="${tool}">${label}</button>`;
 const flip=(id,label)=>`<button type="button" data-set-press="${id}">${label}</button>`;
@@ -196,9 +199,6 @@ export function deviceHtml(p='view'){
  if(p==='backup')return panel(
   row('backups','백업','지금 백업하거나 예전 때로 되돌려요.',open('backups','열기'))
   +row('move','설정 이사','새 PC 로 옮길 설정 파일을 만들거나 넣어요.',open('move','열기')));
- if(p==='live')return panel(
-  row('live','먼치킨 LIVE','<span data-set-live>확인하고 있어요</span>','<button type="button" data-set-studio>먼치킨 LIVE 열기</button>')
-  +row('get','먼치킨 LIVE 받기','먼치킨 LIVE 는 먼치킨 설치본 안에 들어 있어요. 받는 곳·쓰는 법은 유용한 도구에 있어요.','<button type="button" data-set-go="toolbox">유용한 도구 열기</button>'));
  return panel(
   row('theme','밝게 / 어둡게','머리줄 오른쪽 해·달 단추와 같아요.','<span class="set-seg" role="group" aria-label="밝게 / 어둡게"><button type="button" data-set-theme="light">밝게</button><button type="button" data-set-theme="dark">어둡게</button></span>')
   +row('simple','간단 모드','자주 쓰는 메뉴만 보여요. 숨긴 화면도 기능 찾기(Ctrl+K)로 열 수 있어요.',sw('data-set-press="simple-toggle"','간단 모드'))
@@ -214,7 +214,7 @@ export function renderDevice(root,{head=t=>`<header class="page-head"><h1>${esc(
  root.innerHTML=head(info[1]).replace('</h1>',`</h1><p class="set-sub">${esc(info[2])}</p>`)+deviceHtml(p);
  const body=doc.body,real=id=>doc.getElementById(id);
  const press=el=>{if(!el)return;const Click=win?.MouseEvent||globalThis.MouseEvent;if(Click)el.dispatchEvent(new Click('click',{bubbles:false,cancelable:true}));else el.click();};
- let feel=null,offFeel=()=>{},stopped=false,liveTimer=0;
+ let feel=null,offFeel=()=>{},stopped=false;
  const paint=()=>{
   if(!root.isConnected)return;
   const dark=body?.dataset?.theme==='on';
@@ -243,15 +243,6 @@ export function renderDevice(root,{head=t=>`<header class="page-head"><h1>${esc(
  };
  // 소리: 머리줄 클릭음 단추·[움직임·소리] 창과 같은 값(mk-feel.js)
  if(p==='sound')void import('./mk-feel.js').then(m=>{if(stopped)return;feel=m;offFeel=m.onFeelChange(()=>paint());paint();}).catch(()=>{});
- // LIVE: 홈 LIVE 한 줄과 같은 길(엔진 studio-together 의 link.online·link.live)
- const paintLive=async()=>{
-  const el=root.querySelector('[data-set-live]');if(!el||stopped)return;
-  let t='먼치킨 LIVE 가 꺼져 있어요.';
-  try{const r=await fetch('/api/bot/studio-together',{cache:'no-store'});const v=r.ok?await r.json():null;const l=v?.link||{};t=l.live===true?'먼치킨 LIVE 로 방송하고 있어요.':l.online===true?'먼치킨 LIVE 가 켜져 있어요.':t;}catch{}
-  if(!stopped&&el.isConnected)el.textContent=t;
-  if(!stopped)liveTimer=setTimeout(paintLive,10000);
- };
- if(p==='live')void paintLive();
  root.addEventListener('click',e=>{
   const t=e.target.closest?.('[data-set-theme]');
   if(t){if((t.dataset.setTheme==='dark')!==(body?.dataset?.theme==='on'))press(real('theme-toggle'));setTimeout(paint,30);return;}
@@ -265,8 +256,6 @@ export function renderDevice(root,{head=t=>`<header class="page-head"><h1>${esc(
   if(f&&feel){feel.setFeel({sound:feel.getFeel().sound==='off'?'auto':'off'});paint();return;}
   const g=e.target.closest?.('[data-set-go]');
   if(g){void navigate?.(g.dataset.setGo);return;}
-  const st=e.target.closest?.('[data-set-studio]');
-  if(st){st.disabled=true;Promise.resolve(win?.studioWindow?.openStudio?.()).catch(()=>{}).finally(()=>{st.disabled=false;});return;}
   const o=e.target.closest?.('[data-set-tool]');
   if(o)tools?.show?.(o.dataset.setTool);
  });
@@ -274,5 +263,5 @@ export function renderDevice(root,{head=t=>`<header class="page-head"><h1>${esc(
  // 다른 곳(머리줄 해·달 단추 등)에서 바꿔도 따라간다
  const obs=new MutationObserver(paint);if(body)obs.observe(body,{attributes:true,attributeFilter:['data-theme','data-simple','data-density','data-zoom']});
  paint();
- return()=>{stopped=true;clearTimeout(liveTimer);obs.disconnect();offFeel();};
+ return()=>{stopped=true;obs.disconnect();offFeel();};
 }

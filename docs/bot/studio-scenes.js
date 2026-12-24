@@ -76,7 +76,7 @@ export async function applyScene(scene, {state, api, post, wait = (ms) => new Pr
         // 보낼 때마다 지금 설정을 다시 읽고 음량 칸만 바꾼다 — 그 사이 DJ 가 누른 음소거·모노 등을 옛 값으로 덮지 않게(독립 검토 1)
         const now = (await api('/api/status'))?.inputMixer?.settings || set;
         if (now.mode !== 'split') throw new Error('따로 받기가 아니에요');
-        await post('/api/input-mixer', {...now, ...(scene.pc === null ? {} : {pcVolume: pc}), ...(scene.mic === null ? {} : {micVolume: mic})});
+        await post('/api/input-mixer', {requireSplit:true, ...(scene.pc === null ? {} : {pcVolume: pc}), ...(scene.mic === null ? {} : {micVolume: mic})});
       };
       try {
         for (let i = 0; i < n; i++) {

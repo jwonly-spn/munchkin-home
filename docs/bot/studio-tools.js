@@ -1,3 +1,4 @@
+import {preview} from './plan-ui.js';
 // 방송 도구(송출 창): 캐치마인드(그림판) · 박제(후원 이펙트 캡쳐 장면 고르기). 사연함은 2026-10-08 뺐다.
 // 송출 프로그램(따로 설치한 판)에서는 상황판은 봇 프로그램(먼치킨)에서 연다.
 // 캐치마인드는 /api/bot/catchmind 를 그대로 부르고, 송출 엔진이 이 PC의 봇 프로그램으로 넘긴다.
@@ -135,7 +136,7 @@ export function setupStudioTools({getState=()=>null}={}){
    cm.status.dataset.auto='';
   }catch(e){cm.status.textContent=e.message;cm.status.dataset.auto='';}
  }
- function openCatch(){if(!catchBuilt)buildCatch();catchDialog.showModal();cm.chat.scrollToEnd();void poll();clearInterval(catchTimer);catchTimer=setInterval(poll,2000);}
+ function openCatch(){if(plusLocked)return preview("catchmind");if(!catchBuilt)buildCatch();catchDialog.showModal();cm.chat.scrollToEnd();void poll();clearInterval(catchTimer);catchTimer=setInterval(poll,2000);}
  catchDialog.addEventListener('close',()=>{clearInterval(catchTimer);cm.board?.cancel();});
  // 진행 상태를 버튼 이름에 보여 준다(창을 닫아 두고도 알 수 있게). 정답자가 나오면 이름도(송출 혼자 하는 판은 채팅에 알리지 않으므로).
  async function catchLabel(){try{const s=await get('/api/bot/catchmind');const r=s.round;toolLabel(catchButton,'catch',r?(r.status==='live'?`캐치마인드 진행 중 · ${r.answerLength}글자`:r.winner?.nickname?`정답자: ${r.winner.nickname}`:'캐치마인드 · 정답자 나옴'):s.prepared?'캐치마인드 · 준비됨':'캐치마인드');}catch{}}
@@ -148,7 +149,7 @@ export function setupStudioTools({getState=()=>null}={}){
  //  큰 그림은 작은 그림(가로 240)을 바로 보이고, 잠깐 뒤 찍은 원본(capture('frame'))으로 바꾼다(최근 몇 장만 기억).
  const capDialog=node('dialog','studio-dialog tools-dialog cap-dialog');capDialog.setAttribute('aria-label','박제');document.body.append(capDialog);
  const capture=(a,p)=>window.studioWindow?.capture?window.studioWindow.capture(a,p):Promise.reject(Error('먼치킨 프로그램에서만 쓸 수 있어요.'));
- let capBuilt=false,cap={},selectedSession=null,autoOn=null;
+ let plusLocked=false,capBuilt=false,cap={},selectedSession=null,autoOn=null;
  // 지우려고 고른 박제 묶음(id). 목록을 다시 그려도 체크가 남는다.
  const picked=new Set();
  const paintPicked=()=>{if(!cap.dropSessions)return;const n=picked.size,count=cap.list.querySelectorAll('.capture-item').length;cap.dropSessions.textContent=n?`고른 묶음 지우기 (${n})`:'고른 묶음 지우기';cap.dropSessions.disabled=!n;cap.pickSessions.textContent=count&&n>=count?'선택 풀기':'묶음 전체 선택';cap.sessionActions.hidden=!count;};
@@ -168,16 +169,18 @@ export function setupStudioTools({getState=()=>null}={}){
  window.addEventListener('jun-studio-mode',e=>{takeMode(e.detail);if(autoOn!==null)paintAuto(autoOn);paintShoot();});
  takeMode(window.junStudioMode?.state?.());
  function paintAuto(on){
-  autoOn=on===true;const shown=autoOn&&!lightMode;autoButton.disabled=lightMode;
-  if(wg()){const word=lightMode?'쉼':shown?'켜짐':'꺼짐';if(autoButton.dataset.wgState!==word||!autoButton.querySelector('em')){autoButton.textContent='';const em=node('em','',word);autoButton.append(node('span','','자동 박제'),node('i'),em);autoButton.dataset.wgState=word;}autoButton.classList.add('wg-sw');autoButton.setAttribute('role','switch');autoButton.setAttribute('aria-checked',String(shown));}
-  else autoButton.textContent=shown?'자동 박제 켜짐':'자동 박제 꺼짐';
+  autoOn=on===true;const shown=autoOn&&!lightMode&&!plusLocked;autoButton.disabled=lightMode;
+  if(wg()){const word=plusLocked?'잠김':lightMode?'쉼':shown?'켜짐':'꺼짐';if(autoButton.dataset.wgState!==word||!autoButton.querySelector('em')){autoButton.textContent='';const em=node('em','',word);autoButton.append(node('span','','자동 박제'),node('i'),em);autoButton.dataset.wgState=word;}autoButton.classList.add('wg-sw');autoButton.setAttribute('role','switch');autoButton.setAttribute('aria-checked',String(shown));}
+  else if(plusLocked)autoButton.textContent='자동 박제 잠김';else autoButton.textContent=shown?'자동 박제 켜짐':'자동 박제 꺼짐';
   autoButton.title=lightMode?captureText(viewerClosed?'ultra':'light'):TOOL_TIPS.auto;
   autoButton.setAttribute('aria-pressed',String(shown));autoButton.dataset.on=shown?'1':'0';
   if(wg())autoButton.removeAttribute('aria-pressed'); // 스위치(role=switch)는 aria-checked 로만 말한다
   if(cap.enabled&&document.activeElement!==cap.enabled)cap.enabled.checked=autoOn;
-  cap.settingsFold?.setSub?.(autoOn?'자동 박제 켜짐':'자동 박제 꺼짐');
+  for(const el of [cap.enabled,cap.minAmount,cap.heartOn,cap.minHearts,cap.cardOn,cap.seconds,cap.sharp])if(el)el.disabled=plusLocked;
+  cap.settingsFold?.setSub?.(plusLocked?'자동 박제 잠김 · PLUS':autoOn?'자동 박제 켜짐':'자동 박제 꺼짐');
  }
  async function toggleAuto(){
+  if(plusLocked)return preview('capture');
   if(autoOn===null)return;const next=!autoOn;autoButton.disabled=true;
   try{const s=await capture('settings',{enabled:next});paintAuto(s?.enabled!==false);if(cap.status)cap.status.textContent=next?'자동 박제를 켰어요. 모션이 있는 후원이 오면 찍어요.':'자동 박제를 껐어요. 찍는 중이던 것은 곧 끝나요.';}
   catch(e){autoButton.disabled=false;if(cap.status)cap.status.textContent=e.message;}
@@ -364,7 +367,7 @@ export function setupStudioTools({getState=()=>null}={}){
  // force: 선명도를 막 바꾼 뒤처럼, 고르기 칸에 초점이 있어도 실제 상태(예: 휴대폰 방식을 못 써 예전 방식)로 맞춘다.
  async function refresh(force){
   if(!capBuilt)return;
-  try{const s=await capture('status');
+  try{const s=await capture('status');plusLocked=s.locked===true;
    const focus=force===true?null:document.activeElement;
    if(focus!==cap.enabled)cap.enabled.checked=s.settings.enabled;paintAuto(s.settings.enabled!==false);if(focus!==cap.minAmount)cap.minAmount.value=s.settings.minAmount;if(focus!==cap.heartOn)cap.heartOn.checked=s.settings.heartEnabled!==false;if(focus!==cap.minHearts)cap.minHearts.value=s.settings.minHearts??100;if(focus!==cap.cardOn)cap.cardOn.checked=s.settings.cardEnabled!==false;if(focus!==cap.seconds)cap.seconds.value=s.settings.seconds;if(focus!==cap.sharp){const m=s.phoneMode;cap.sharp.value=m?.available&&m.wanted&&!m.failed&&m.supported!==false?'phone':s.settings.sharp?'sharp':'view';}
    {const m=s.phoneMode?.available?s.phoneMode:null,phoneOpt=[...cap.sharp.options].find(o=>o.value==='phone');if(phoneOpt){phoneOpt.disabled=!m||m.supported===false;phoneOpt.hidden=!m;}
@@ -382,7 +385,7 @@ export function setupStudioTools({getState=()=>null}={}){
     box.addEventListener('change',()=>{box.checked?picked.add(x.id):picked.delete(x.id);paintPicked();});
     const b=button(label,()=>showFrames(x.id),'cap-session calm-grow');b.dataset.id=x.id;if(x.id===selectedSession){b.classList.add('on');item.classList.add('on');}
     item.append(box,b);if(!x.seen)item.append(node('span','calm-tag ok','새'));return item;}));
-   if(!s.sessions.length)cap.list.append(node('p','hint cap-list-empty',s.ready?'아직 찍은 장면이 없어요. 후원이 오면 자동으로 찍어요.':'시청 화면(별도 청취 계정)이 열려 있어야 찍을 수 있어요.'));
+   if(!s.sessions.length)cap.list.append(node('p','hint cap-list-empty',s.ready?'아직 찍은 장면이 없어요. 후원이 오면 자동으로 찍어요.':'시청 화면을 열고 방송 계정과 다른 스푼 계정으로 로그인해 주세요.'));
    cap.empty.textContent=s.sessions.length?'왼쪽에서 묶음을 고르면 여기에 크게 보여요.':'찍은 장면이 생기면 여기에 크게 보여요.';
    paintPicked();
    if(s.capturing)cap.status.textContent='지금 찍는 중…';
@@ -394,7 +397,7 @@ export function setupStudioTools({getState=()=>null}={}){
  let capTimer=null;capDialog.addEventListener('close',()=>{clearInterval(capTimer);clearTimeout(cap.hiTimer);bigCache.clear();});
  capDialog.addEventListener('open',()=>{});
  async function badge(){
-  try{const s=await capture('status');const unseen=s.sessions.filter(x=>!x.seen).length;if(wg()){toolLabel(captureButton,'capture','박제');if(unseen){const badge=node('span','wg-badge',String(unseen));badge.setAttribute('aria-hidden','true');captureButton.append(badge);}captureButton.setAttribute('aria-label',unseen?`박제 — 새로 찍힌 장면 ${unseen}개`:'박제');}else toolLabel(captureButton,'capture',unseen?`박제 (${unseen})`:'박제');paintAuto(s.settings?.enabled!==false);if(capDialog.open)await refresh();}catch{}
+  try{const s=await capture('status');plusLocked=s.locked===true;const unseen=s.sessions.filter(x=>!x.seen).length;if(wg()){toolLabel(captureButton,'capture','박제');if(unseen){const badge=node('span','wg-badge',String(unseen));badge.setAttribute('aria-hidden','true');captureButton.append(badge);}captureButton.setAttribute('aria-label',unseen?`박제 — 새로 찍힌 장면 ${unseen}개`:'박제');}else toolLabel(captureButton,'capture',unseen?`박제 (${unseen})`:'박제');paintAuto(s.settings?.enabled!==false);if(capDialog.open)await refresh();}catch{}
  }
  setInterval(badge,5000);void badge();
 }

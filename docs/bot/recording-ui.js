@@ -335,7 +335,7 @@ export function mountRecording(container, opts = {}) {
     if (!await confirmAction(`‘${displayName(d)}’ 녹화방송을 지울까요?\n배경 기록과 붙여 둔 녹화본 사본이 함께 지워져요. (내 PC의 원래 녹화본 파일은 그대로예요)`)) return;
     try {
       if (audioFor === d.id) unloadAudio();
-      await call(`${REC_API}/${d.id}/delete`, {});
+      await call(`${REC_API}/${d.id}/delete`, {confirm: d.id});
       selId = null; detail = null; detailSig = ''; paintDetail(); notify(); toast('녹화방송을 지웠어요.');
     } catch (error) { toast(error.message); }
     void loadList();
@@ -537,6 +537,6 @@ export function mountRecording(container, opts = {}) {
   function hide() { visible = false; clearInterval(listTimer); clearInterval(detailTimer); listTimer = detailTimer = null; }
   modeWatchers.add(paintBanner);
   paintList(); paintDetail();
-  container.recView = {show, hide, reload: () => loadList(), get playing() { return playing(); }};
+  container.recView = {show, hide, stop: () => audio.pause(), reload: () => loadList(), get playing() { return playing(); }};
   return container.recView;
 }

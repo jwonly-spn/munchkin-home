@@ -49,6 +49,13 @@ body[data-program=studio] .wg-rail-only .wg-tab-mark:is([data-mark=on],[data-mar
 /* ── 2. 칸 머리(방송 설정 · 봇): 손잡이 · 17px 제목 · [크게 보기] · ✕ ── */
 body[data-program=studio] .dock-panel:is([data-panel=settings],[data-panel=events])>.dock-head{flex:none;gap:6px;min-height:56px;box-sizing:border-box;padding:0 10px 0 12px;border-bottom:0;background:var(--wg-paper)}
 body[data-program=studio] .dock-panel:is([data-panel=settings],[data-panel=events])>.dock-head .dock-grip{font-size:var(--wg-t-md);font-weight:700;letter-spacing:-.025em;color:var(--wg-ink)}
+/* 좁은 설정 칸에서는 긴 제목을 두 줄로 놓고 미리설정의 세 단추는 안쪽 여백만 줄인다. */
+body[data-program=studio] .dock-panel[data-panel=settings]>.dock-head{flex-wrap:nowrap}
+body[data-program=studio] .dock-panel[data-panel=settings]>.dock-head .dock-grip{white-space:normal;word-break:keep-all;line-height:1.25}
+body[data-program=studio] .dock-panel[data-panel=settings]>.dock-head .dock-head-tools{min-width:max-content}
+@container (max-width:230px){
+ body[data-program=studio] .dock-page[data-page=cue] .cue-modes .cue-mode{padding-inline:4px}
+}
 body[data-program=studio] .dock-panel:is([data-panel=settings],[data-panel=events])>.dock-head .dock-head-tools{flex-wrap:nowrap;gap:6px}
 body[data-program=studio] .dock-panel:is([data-panel=settings],[data-panel=events])>.dock-head .dock-head-tools>button{height:32px;min-height:0;padding:0 10px;border:0;border-radius:var(--wg-r-s);background:var(--wg-wall);color:var(--wg-ink);font-size:var(--wg-t-xs);font-weight:550;white-space:nowrap;box-shadow:none}
 body[data-program=studio] .dock-panel:is([data-panel=settings],[data-panel=events])>.dock-head .dock-head-tools>button:not(:disabled):hover{background:var(--wg-wall-2)}

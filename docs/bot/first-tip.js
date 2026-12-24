@@ -42,7 +42,7 @@ export function quietNow(doc=globalThis.document){
  if(doc.visibilityState==='hidden')return false;
  if(doc.body.dataset.live==='on')return false;
  // 큰 창(업데이트 소식·첫 설정·안내 창 — startup-gate.js bigWindowOpen)이나 펼친 메뉴가 떠 있으면 미룬다(사용성 점검 10)
- if(bigWindowOpen(doc)||doc.querySelector('#more-menu:not([hidden]),.wd-menu:not([hidden]),.rm-menu:not([hidden])'))return false;
+ if(bigWindowOpen(doc)||doc.querySelector('.hk-import[open],#more-menu:not([hidden]),.wd-menu:not([hidden]),.rm-menu:not([hidden])'))return false;
  return true;
 }
 const shown=el=>{if(!el?.isConnected)return null;const r=el.getBoundingClientRect();if(r.width<4||r.height<4||r.bottom<0||r.top>(globalThis.innerHeight||0))return null;const cs=getComputedStyle(el);return cs.visibility==='hidden'||cs.display==='none'?null:el;};
@@ -121,6 +121,9 @@ export function installFirstTips({toast=()=>{},doc=globalThis.document}={}){
  void whenCalm({doc}).catch(()=>true).then(()=>{if(!stopped){lastAt=Date.now()-GAP_MS+8000;timer=setTimeout(look,LOOK_MS);}});
  // 방송이 시작되면 띄운 말풍선은 본 것으로 치지 않고 걷는다
  const onLive=()=>{if(current&&doc.body.dataset.live==='on')close(false);};
+ const onImport=e=>{if(e.target.closest?.('.hk-import'))close(false);};
+ doc.addEventListener?.('focusin',onImport);
+ doc.addEventListener?.('input',onImport);
  globalThis.addEventListener?.('jun-status',onLive);
- return{stop(){stopped=true;clearTimeout(timer);close(false);globalThis.removeEventListener?.('jun-status',onLive);}};
+ return{stop(){stopped=true;clearTimeout(timer);close(false);doc.removeEventListener?.('focusin',onImport);doc.removeEventListener?.('input',onImport);globalThis.removeEventListener?.('jun-status',onLive);}};
 }

@@ -28,6 +28,8 @@ import * as kiugi from './kiugi-ui.js';
 import * as mood from './mood-ui.js';
 import * as firstboard from './firstboard-ui.js';
 import * as sticker from './sticker-ui.js';
+import * as reactions from './reaction-log-ui.js';
+import * as playroom from './playroom-ui.js';
 import * as flows from './flows-ui.js';
 import * as mkshop from './mkshop-ui.js';
 import * as pick from './pick-ui.js';
@@ -64,9 +66,11 @@ export const FEATURE_PAGES=Object.freeze([
  {key:'kiugi',feature:'kiugi',name:'키우기',group:'kiugi',module:kiugi},
  // 최초 박제판(2026-10-27): 콘텐츠 묶음 — 시즌마다 박제판을 만들고 방송 중에 이름을 적는다
  {key:'firstboard',feature:'firstboard',name:'최초 박제판',group:'fun',module:firstboard},
- // 2026-12-09 스티커 도감·스티커별 보상(sticker-ui.js) — 최초 박제판 옆
- {key:'sticker',feature:'sticker',name:'스티커',group:'fun',module:sticker},
+ // 2026-12-09 스티커 앨범·스티커별 보상(sticker-ui.js) — 최초 박제판 옆
+ {key:'sticker',feature:'sticker',name:'스티커 앨범',group:'fun',module:sticker},
  // 자동화(2026-12-12 대격변 묶음 5 블록 조립 자동화 — flows-ui.js): "이럴 때 → 이렇게" 카드 · 흩어진 스티커 보상·반복 문구·인사도 한 화면에
+ {key:'diagnosis',feature:'diagnosis',name:'봇 반응 진단',group:'operate',module:reactions},
+ {key:'playroom',feature:'playroom',name:'방송 놀이',group:'fun',module:playroom},
  {key:'flows',feature:'flows',name:'자동화',group:'fun',module:flows},
  // 먼치킨 가게(2026-12-12 대격변 묶음 5 — mkshop-ui.js): DJ끼리 테마·배치·효과음·내 명령어·자동화 묶음 나누기(서버 스위치가 꺼져 있으면 "곧 열려요")
  {key:'mkshop',feature:'mkshop',name:'먼치킨 가게',group:'fun',module:mkshop},

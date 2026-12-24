@@ -9,6 +9,7 @@
 //  · 모양: 시즌 2 포스터(s2-poster.js)와 같은 틀(어두운 바탕·금빛 · 대륙 그림 — 빈 자리 "?" 하나) · 글은 모두 textContent 로만 ·
 //    주소는 열지 않는다(키우기.com 은 본체 openKiugi). 계속 움직이는 효과·소리 없음.
 import { ensureCss as ensureS2Css, S2_END, PRIZE_LINE } from './s2-poster.js';
+import { mapJoinText } from './map-join-text.js';
 
 export const SEEN_KEY = 'jun.s2join.seenDay';
 export const JOIN_TEXT = Object.freeze({
@@ -121,7 +122,7 @@ export function renderJoinPoster({ doc = globalThis.document, join = null, openK
   go.addEventListener('click', () => {
     if (busy || joined || typeof join !== 'function') return;
     busy = true; go.disabled = true; later.disabled = true; go.textContent = JOIN_TEXT.busy; msg.textContent = '';
-    void Promise.resolve().then(() => join()).then(() => { busy = false; joined = true; showDone(); }, (e) => {
+    void Promise.resolve().then(() => join()).then((r) => { if (r?.map && r.map.joined !== true) throw Error(mapJoinText(r.map)); busy = false; joined = true; showDone(); }).catch((e) => {
       busy = false; go.disabled = false; later.disabled = false; go.textContent = JOIN_TEXT.join;
       msg.textContent = String(e?.message || '참가하지 못했어요. 잠시 뒤 다시 눌러 주세요.').slice(0, 160);
     });

@@ -247,7 +247,7 @@ const themeRefresh=()=>window.dispatchEvent(new Event('jun-theme-refresh'));
 //  app.js 는 첫 상태를 받은 뒤(await refreshStatus) setupStudioSide 를 부르므로 그때 재면 늦다(잼: 새 PC 를 예전 PC 로 봤다). 읽기 하나뿐이라 시험에서 그냥 불러와도 된다.
 export const OLD_TRACE_KEY='jun-studio-move-tip',THEME_KEPT_KEY='jun-studio-theme-kept';
 export const hadOldStudio=(storage)=>{try{return storage?.getItem?.(OLD_TRACE_KEY)!=null;}catch{return false;}};
-const HAD_OLD_AT_LOAD=(()=>{try{return hadOldStudio(globalThis.window?.localStorage);}catch{return false;}})();
+export const HAD_OLD_AT_LOAD=(()=>{try{return hadOldStudio(globalThis.window?.localStorage);}catch{return false;}})();
 // → 'dark'(어둡게로 적음) | 'chosen'(예전 PC · 직접 고른 값 그대로) | 'new'(새 PC — 밝게) | null(이미 봤음 · 저장소를 못 씀)
 export function keepOldTheme(storage,hadOld){
  try{

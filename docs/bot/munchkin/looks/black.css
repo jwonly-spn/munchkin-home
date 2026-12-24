@@ -1,0 +1,95 @@
+/* 심플 블랙 — 시안 그대로예요. 이 파일 하나만 읽어요(appearance.js). */
+/* D 심플 — 종이 한 장. 상자·장식·무늬를 걷고 얇은 줄과 여백으로만 나눠요. 색은 놀이 그림 같은 내용에만 있어요. */
+:root[data-appearance][data-appearance][data-appearance]{
+ --idle:url(/bot/munchkin/looks/art/face-off.svg);--accent:#111;--ink:#fff;--ok:#111;--negative:#b3261e;
+ --bg:#fff;--rail:#fff;--panel:#fff;--layer:#f5f5f5;--edge:#e6e6e6;--edge2:#c9c9c9;--line:#e6e6e6;
+ --text:#111;--sub:#4d4d4d;--quiet:#707070;--hover:#0000000a;--selected:#f2f2f2;--haze:transparent;--sheen:transparent;--ring:#11111140;
+ --stroke:none;--rim:none;--r-m:10px;--r-l:12px;--r-xl:14px;--lift-low:none;--lift-high:0 16px 40px #0000001f;--stage:#f5f5f5;--shell:#111;--shellLine:#111;--off:#c4c4c4;color-scheme:light}
+#app,#app>main{background:none!important}body{background:var(--bg)!important}
+h1{font-size:30px!important;font-weight:750!important;letter-spacing:-.035em}h2,h3{font-size:18px!important;font-weight:700!important;letter-spacing:-.02em}
+/* 왼쪽 메뉴: 줄 하나로만 나눠요 */
+.mumuRail{background:var(--bg)!important;border:0!important;border-right:1px solid var(--line)!important;border-radius:0!important}
+.mumuRail .mkFace{--eye:var(--bg)}.mumuRail .mkWord small{color:var(--quiet);font-weight:700}
+.mumuRail button{color:var(--sub)!important;border-radius:10px}
+.mumuRail button:hover:not(:disabled){background:var(--hover)!important;color:var(--text)!important}
+#nav14 .current,#nav14 button.current:hover:not(:disabled){background:var(--selected)!important;color:var(--text)!important;font-weight:750}
+#nav14 .current:before,#nav14 .current:after{display:none!important}
+#find,button.muAsk{background:none!important;border:1px solid var(--edge)!important;box-shadow:none!important;color:var(--text)!important;border-radius:10px}
+.mumuRail .railMe{color:var(--text)!important}.mumuRail hr,#railFoot{border-color:var(--line)!important}
+.mumuRail .plusLabel,.plusLabel{background:none!important;border:1px solid var(--edge2)!important;color:var(--sub)!important}
+/* 칸: 상자를 없애고 줄로 */
+:root[data-sian=home] .setup .pane,:root[data-sian=home] #modes,:root[data-sian=home] .prepCard{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+:root[data-sian=home] #modes{border-top:0!important}
+button.primary{background:var(--accent)!important;color:var(--ink)!important;border:0!important;border-radius:10px!important;font-weight:700!important;box-shadow:none!important}
+#start{height:58px!important;font-size:18px!important;border-radius:12px!important;margin-top:14px!important}#start svg{fill:currentColor}
+button.soft,.jobGrid button,#vAccount,.chatTools button,#pack,#manageSongs,#letterNotice,.takeHead button{background:none!important;border:1px solid var(--edge)!important;box-shadow:none!important;color:var(--text)!important;border-radius:10px!important}
+.takeHead button,#openGallery,#letterNotice{border-color:transparent!important;color:var(--sub)!important}
+/* 준비 상태: 켜진 것은 채운 점, 아직인 것은 빈 동그라미 */
+#modes button{background:none!important;box-shadow:none!important;border:0!important;padding-left:0!important}
+#modes button>svg{color:var(--text)!important}
+.mkOk{width:9px!important;height:9px!important;border:1.5px solid var(--off);margin-right:28px}#modes .on .mkOk{background:var(--accent);border-color:var(--accent)}
+.mkPic{border-radius:12px!important;background:var(--layer)}.mkPlay b{font-weight:600!important;color:var(--sub)}.mkPlay.on .mkPic{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}.mkPlay.on b{color:var(--text);font-weight:750!important}
+/* 스위치 */
+.takeGrid{gap:0 40px!important}.takeGrid .switch{height:52px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:1px solid var(--line)!important;padding:0!important}.takeGrid .switch:nth-last-child(-n+2){border-bottom:0!important}
+.takeGrid .switch>svg{color:var(--quiet)}.mkDo span{font-weight:550}
+.switch input{background:var(--off)!important;box-shadow:none!important;border:0!important}.switch input:before{background:#fff!important}
+.switch input:checked{background:var(--accent)!important}.switch input:checked:before{background:var(--ink)!important}
+/* 미리 보기 */
+#preview>h3,#preview h3{color:var(--sub);font-weight:600!important;font-size:15px!important}
+.previewStage{background:var(--stage)!important;border-radius:16px!important}.previewStage .mkScene,#preview .mkCat.sit{display:none!important}
+.phone{background:var(--shell)!important;border:1px solid var(--shellLine)!important;border-radius:32px!important;box-shadow:none!important}.phone:before{background:none!important}
+.mkSay .mkFace{color:#fff;--eye:#111}.mkSay p{text-shadow:none}.mkEvent{color:#a6a6a6;opacity:1}
+.need,.mkPhone .need{margin:8px 0 12px!important}.need{background:none!important;border:0!important;color:var(--sub)!important;padding-left:0!important;padding-right:0!important;font-weight:500!important}.mkState i{border:1.5px solid var(--quiet)}
+/* 방송 중: 세 칸을 세로줄로만 나눠요 */
+:root[data-sian=live] .liveGrid>section{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+:root[data-sian=live]:not(.mkPhone) .liveGrid>section+section{border-left:1px solid var(--line)!important}
+.mkRoom{height:76px!important;border-radius:0!important}.mkRoom .mkScene{display:none}
+.mkRoom .mkCat.peek{left:16px;bottom:16px;width:44px;height:44px;transform:none;background:url(/bot/munchkin/looks/art/face-paper.svg) center/contain no-repeat}
+.mkRoom p{left:74px;right:12px;bottom:auto;top:17px;text-align:left}.mkRoom p b{font-size:16px}.mkRoom p small{color:var(--quiet)}
+.mkDidHead{margin:10px 16px 2px;padding-top:16px;border-top:1px solid var(--line);font-size:16px!important}
+.mkDidList svg{color:var(--sub)}.mkDidList small,.mkDidList time{color:var(--quiet)}
+.message .avatar{background:var(--layer)!important;color:var(--sub)!important;font-weight:650!important}.mkBot .avatar{background:var(--accent)!important}.mkBot .avatar .mkFace{color:var(--ink);--eye:var(--accent)}.mkBot .who{font-weight:750!important}
+.mkGift{margin:4px 0;padding:11px 0!important;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.mkGift b{font-weight:700}
+.chatTools button{border-color:transparent!important;color:var(--sub)!important}.chatTools button.on,.chatTools button[aria-pressed=true]{color:var(--text)!important;font-weight:700;background:var(--selected)!important}
+.compose{border:1px solid var(--edge2)!important;box-shadow:none!important;background:none!important;border-radius:12px!important}.compose:focus-within{border-color:var(--text)!important}
+#songs #nowSong{background:none!important;border:0!important;padding:4px 0 10px!important}#nowSong small{color:var(--quiet)}.mkDisc{background:var(--layer);color:var(--text);border-radius:10px}.mkBar{background:var(--edge);height:3px}.mkBar i{background:var(--accent)}
+#pack{background:none!important;border-color:transparent!important}
+#autoGames{background:none!important;border:1px solid var(--edge)!important;border-radius:12px!important;box-shadow:none!important}
+.jobGrid button{border-radius:12px!important;font-weight:600}
+.liveInfo .stats{gap:22px!important}.liveInfo .stats>*{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}.liveInfo .stats small{color:var(--quiet)}
+footer.row{background:var(--bg)!important;border:0!important;border-top:1px solid var(--line)!important}footer .channel{background:none!important;border:1px solid var(--edge)!important;border-radius:10px!important}.micDot{background:var(--accent)!important}
+#end{background:none!important;color:var(--text)!important;border:1px solid var(--text)!important;box-shadow:none!important;border-radius:10px!important}
+/* 작은 창 */
+.gamePip{background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--edge2)!important;border-radius:16px!important;box-shadow:var(--lift-high)!important}.gamePip .gpPhase{color:var(--quiet)!important}
+.mkQuiz{background:var(--layer)}.mkQuiz .mkScene{display:none}.mkCho b{font-size:30px;font-weight:750}.mkTime{background:var(--edge);height:3px}.mkTime i{background:var(--accent)}
+#muChatbot{background:var(--bg)!important;color:var(--text)!important;border:1px solid var(--edge2)!important;box-shadow:none!important}#muChatbot .mkFace{color:var(--text);--eye:var(--bg)}
+.mkFace{--eye:var(--bg)}
+/* 키우기 줄도 조용하게 */
+.mumuRail .railSeason{border:1px solid var(--edge)!important}.mumuRail .railSeason:before,.mumuRail .railSeason:after{display:none!important}
+.mumuRail .railSeason .season,.mumuRail .railSeason em,.mumuRail .railSeason i,.mumuRail .railSeason span:last-child:not(:only-of-type){background:none!important;clip-path:none!important;color:var(--sub)!important;box-shadow:none!important}
+/* 휴대폰 */
+.mkPhone .mkTop{background:var(--bg);border-bottom:1px solid var(--line)}.mkPhone .mkHelp{background:none}
+.mkPhone .mkTabs{background:var(--bg);border-top:1px solid var(--line)}.mkTabs button{color:var(--quiet)}.mkTabs .current{color:var(--text);font-weight:750}
+.mkPhone .liveInfo>.mkCat{display:none!important}.mkPhone .liveGrid>section+section{border-top:1px solid var(--line)!important}
+.mkPhone .liveGrid>section{padding-left:0!important;padding-right:0!important;margin:0 -20px!important;max-width:none!important}
+.mkPhone .takeGrid .switch:nth-last-child(2){border-bottom:1px solid var(--line)!important}
+
+/* 블랙 */
+:root[data-appearance][data-appearance][data-appearance]{
+ --accent:#fff;--ink:#000;--ok:#fff;--negative:#ff8a80;
+ --bg:#000;--rail:#000;--panel:#0f0f0f;--layer:#191919;--edge:#2b2b2b;--edge2:#454545;--line:#262626;
+ --text:#f5f5f5;--sub:#bdbdbd;--quiet:#949494;--hover:#ffffff12;--selected:#1f1f1f;--haze:transparent;--sheen:transparent;--ring:#ffffff59;
+ --lift-high:0 0 0 1px #000;--stage:#141414;--shell:#000;--shellLine:#3d3d3d;--off:#4a4a4a;color-scheme:dark}
+
+.mkPic svg,#autoGames img,#autoGames svg{filter:brightness(.9)}
+
+/* 설정: 두 칸도 세로줄 하나로만 나눠요 */
+:root[data-sian=settings] .sColumns>.pane{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+:root[data-sian=settings]:not(.mkPhone) .sColumns>.sRail{padding-left:0!important}:root[data-sian=settings]:not(.mkPhone) .sColumns>.sContent{border-left:1px solid var(--line)!important}
+.sRail button[aria-current=true]{box-shadow:none!important}.sContent>.pane{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+.mkPhone .sRail{padding:0!important}.mkPhone .sContent{padding:16px 0!important;border-top:1px solid var(--line)!important}
+.mkPhone .compose{margin-left:21px!important;margin-right:21px!important}
+.need,.mkPhone .need{margin:0 0 6px!important}
+
+footer.row button,footer.row button *{color:var(--text)!important;opacity:1!important}
+img[src$="/bot/munchkin/mark.svg"]:not(#muChatbot img){filter:invert(1)}

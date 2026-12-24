@@ -17,7 +17,7 @@ export function bandModel(s, {now = Date.now(), closedDay = null} = {}) {
   const d = s.deadline;
   if (!d || typeof d !== 'object' || d.notice !== true) return null;
   if (closedDay && closedDay === kstDay(now)) return null;
-  const name = d.program === 'studio' ? '먼치킨 LIVE' : '먼치킨';
+  const name = d.program === 'studio' ? 'MUMU Studio' : '먼치킨';
   if (d.passed === true) return {kind: 'passed', title: '이제 먼치킨 계정 로그인이 꼭 필요해요', body: `다음에 ${name}${d.program === 'studio' ? '를' : '을'} 켤 때는 로그인해야 켜져요.`, chip: ''};
   if (!Number.isSafeInteger(d.daysLeft) || d.daysLeft < 0) return null;
   return {kind: 'soon', title: '12월 31일까지 먼치킨 계정에 로그인해 주세요', body: `1월 1일부터는 로그인해야 ${name}${d.program === 'studio' ? '가' : '이'} 켜져요.`, chip: d.daysLeft === 0 ? 'D-day' : `D-${d.daysLeft}`};

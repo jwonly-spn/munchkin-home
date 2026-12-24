@@ -1,9 +1,15 @@
+import {pollJson} from './poll-json.js';
+import {seatNotice} from './bot-seat-ui.js';
+import {giftReviewList} from './gift-review-ui.js';
+import {shortcuts,actionFor} from './search-actions.js';
+import {plusPages,paintPlan,markMenu,preview,locked} from './plan-ui.js';
 import {installCommandHelp} from './command-help.js';
 import {pageHidden} from './board-kit.js';
 // PC 모드(2026-11-20): 본체에서 지금 모드를 받아 <html data-pc-mode> 를 붙인다(흐림·반짝 끄기 pc-mode.css · 상황판 간격 · 보스전 자동 재생).
 import {startPcMode} from './pc-mode.js';
 void startPcMode();
 import {lidHtml,recordTagOf} from './listener-id.js';
+import {mapJoinText} from './map-join-text.js';
 import {bindPrivateFields} from './private-fields.js';
 import {renderShield} from './shield-ui.js';
 import {directPanelHtml,wireDirectPanel,directHeadHtml} from './bank-direct-ui.js';
@@ -85,14 +91,14 @@ const $=s=>document.querySelector(s),escape=v=>String(v??'').replace(/[&<>"']/g,
 const toast=createToast(()=>$('#toast'));
 // 추천 설정을 맞춘 뒤(처음 고르기·⋯ 메뉴 다시 적용): 설정을 읽어 둔 조각에 알리고, 고치던 것이 없으면 지금 화면을 다시 그린다
 const afterRecommended=()=>{window.dispatchEvent(new Event('jun-settings-saved'));if(!dirty&&status)void navigate(page);};
-const baseTools=operationsUI({api,fileApi:{send:sendFile,save:saveFile},escape,num,toast});
+const baseTools=operationsUI({api,fileApi:{send:sendFile,save:saveFile,open:openFile},escape,num,toast});
 // 처음 오셨나요? 도움말(help-ui.js): 위쪽 도구 창과 같은 자리(⋯ 메뉴·메뉴 찾기)에서 'help' 로 연다. 처음 켠 몇 번은 저절로 한 번 열린다(boot).
 // 봇 프로그램이면 "방송 전에 해 둘 것"의 끝낸 단계에 ✓(bot-shell setupProgress — 봇 화면 틀이 받아 둔 상태로, 모르면 표시 없이). 통합판은 표시 없이.
 const help=helpUI({escape,navigate:key=>navigate(key),openTool:kind=>tools.show(kind),progress:()=>BOT_PROGRAM?setupProgress():null});
 // 내 계정(2026-11-05, album-ui.js): ⋯ 메뉴·메뉴 찾기의 'account' 도구 = 먼치킨 계정 창(봇 프로그램만 — 찾기는 toolAllowed 로 고른다)
 // 운영자 메시지(2026-11-28, op-messages-ui.js): 메뉴 찾기·도우미의 'opmsgs' 도구 = 윗줄 봉투 단추의 알림칸(최근 7일 운영자 메시지 — 봇 프로그램만, 심사용 빼고)
 // 먼치킨 도우미(2026-11-14, help-bot.js — 왼쪽 아래 [도우미] 단추가 불러온다): 메뉴 찾기의 'helpbot' 도 같은 창을 연다(아직 안 불러왔으면 불러온 뒤)
-const tools={...baseTools,show:(kind,tag)=>kind==='keys'?import('./keys-ui.js').then(m=>m.openKeysDialog({toast})).catch(()=>{}):kind==='feel'?import('./feel-ui.js').then(m=>m.openFeelDialog({toast})).catch(()=>{}):kind==='setup'?import('./first-setup.js').then(m=>m.openFirstSetup({api,toast})).catch(()=>{}):kind==='fix'?import('./fix-finder.js').then(m=>m.openFixFinder({api,toast,navigate:key=>navigate(key),openTool:k=>tools.show(k),start:tag||null})).catch(()=>{}):kind==='move'?import('./settings-move-ui.js').then(m=>m.openSettingsMove({api,fileApi:{send:sendFile,save:saveFile},toast})).catch(()=>{}):kind==='sets'?import('./starter-sets-ui.js').then(m=>m.openStarterSets({api,toast})).catch(()=>{}):kind==='recommend'?import('./first-choice-ui.js').then(m=>m.confirmRecommended({api,toast,onApplied:afterRecommended})).catch(()=>{}):kind==='labs'?import('./labs-ui.js').then(m=>m.openLabs({toast})).catch(()=>{}):kind==='tips'?(resetTips(),toast(TIP_TEXT.reset)):kind==='help'?help.show():kind==='account'?openAccountDialog({toast}):kind==='opmsgs'?import('./op-messages-ui.js').then(m=>m.openOpMessages()).catch(()=>{}):kind==='helpbot'?(window.junHelpBot?window.junHelpBot.open():import('./help-bot.js').then(m=>m.open()).catch(()=>{})):baseTools.show(kind,tag)};
+const tools={...baseTools,show:(kind,tag)=>kind==='keys'?import('./keys-ui.js').then(m=>m.openKeysDialog({toast})).catch(()=>{}):kind==='feel'?import('./feel-ui.js').then(m=>m.openFeelDialog({toast})).catch(()=>{}):kind==='setup'?window.junGuide?window.junGuide.open():import('./first-setup.js').then(m=>m.openFirstSetup({api,toast})).catch(()=>{}):kind==='fix'?import('./fix-finder.js').then(m=>m.openFixFinder({api,toast,navigate:key=>navigate(key),openTool:k=>tools.show(k),start:tag||null})).catch(()=>{}):kind==='move'?import('./settings-move-ui.js').then(m=>m.openSettingsMove({api,fileApi:{send:sendFile,save:saveFile,open:openFile},toast})).catch(()=>{}):kind==='sets'?import('./starter-sets-ui.js').then(m=>m.openStarterSets({api,toast})).catch(()=>{}):kind==='recommend'?import('./first-choice-ui.js').then(m=>m.confirmRecommended({api,toast,onApplied:afterRecommended})).catch(()=>{}):kind==='labs'?import('./labs-ui.js').then(m=>m.openLabs({toast})).catch(()=>{}):kind==='tips'?(resetTips(),toast(TIP_TEXT.reset)):kind==='help'?help.show():kind==='account'?openAccountDialog({toast}):kind==='opmsgs'?import('./op-messages-ui.js').then(m=>m.openOpMessages()).catch(()=>{}):kind==='helpbot'?(window.junHelpBot?window.junHelpBot.open():import('./help-bot.js').then(m=>m.open()).catch(()=>{})):baseTools.show(kind,tag)};
 // 추억앨범(album, 2026-11-05): 엔진 기능이 아닌 창 화면(album-ui.js) — 봇 프로그램에만 남는다(hiddenPages)
 // 인생게임(life, 2026-11-28): 봇 기능 화면(feature-pages.js·life-ui.js — 이름도 그쪽에서, 다른 기능 화면처럼 names 에는 안 넣음) · 봇 프로그램에만(BOT_ONLY_PAGES — 서버 서명은 봇 프로그램만)
 const names={home:'홈',quickdeck:'바로 버튼 판',manual:'명령어 모음',album:'추억앨범',toolbox:'유용한 도구',events:'게임·이벤트',greet:'감사·지정 인사',contents:'방송 종류별 설정',shield:'실드 관리',bank:'통장 · 메뉴판',entry:'입장 설정',thanks:'감사인사',spoonlink:'스푼 API 봇',phonebot:'휴대폰 방송 봇',phoneremote:'휴대폰 리모컨',hotkeys:'내 명령어 만들기',greetings:'지정 인사',activity:'애청지수',openlinks:'기록 잇기',funding:'펀딩 관리',roulette:'룰렛',walk:'산책',fortune:'운세',misc:'기타 기능',sound:'효과음·TTS',sync:'팬페이지 동기화',access:'사용 승인',device:'화면·소리·백업',play:'모든 콘텐츠'};
@@ -122,8 +128,9 @@ const unlistedPage=key=>quietPage(key)||(navReady&&!document.querySelector(`#nav
 // navigate(key,{tab,filter}) — 기록 잇기: tab 'helper'|'requests', filter = 닉네임. 화면을 다 그린 뒤에 끝난다.
 // 알림: window 에 jun-status(detail = 상태) · jun-status-error · jun-page(detail {key}). body[data-engine] = ok|down.
 window.junApp={
- navigate:(key,{tab=null,filter=''}={})=>{if(key==='openlinks'){linksTab=tab||null;linksFilter=String(filter||'');}return navigate(key);},
+ navigate:(key,{tab=null,filter='',kind}={})=>{if(key==='openlinks'){linksTab=tab||null;linksFilter=String(filter||'');}return kind==null?navigate(key):navigate(key,{kind});},
  toast,api,
+ markPlan:(b,key)=>{if(plusPages[key]||['flows','album'].includes(key))markMenu(b,key,status?.plan);},
  status:()=>status||null,
  refreshStatus:()=>refreshStatus(),
  tools:{show:(kind,tag)=>tools.show(kind,tag)},
@@ -133,30 +140,48 @@ window.junApp={
  prefs:{get:key=>{try{return localStorage.getItem('jun-'+key)==='1';}catch{return false;}},toggle:key=>{if(key==='theme'||key==='density')$('#'+key+'-toggle')?.click();}},
  // [도움] 창(help-hub.js — UIUX 고침 2): 방송 전에 해 둘 것이 몇 단계 남았나 · 다 끝낸 뒤 다시 보기(홈 맨 위 카드를 다시 연다)
  setupCount:()=>BOT_PROGRAM?setupCount():null,
- showSetup:async()=>{try{localStorage.setItem(SETUP_AGAIN_KEY,'1');}catch{}await navigate('home');document.getElementById('bot-setup')?.scrollIntoView({block:'start'});},
+ showSetup:async()=>{if(newBot&&status?.imported)return navigate('spoonlink',{kind:'steps'});try{localStorage.setItem(SETUP_AGAIN_KEY,setupCount()?.all?'1':'');}catch{}await navigate('home',{classic:true});document.getElementById('bot-setup')?.scrollIntoView({block:'start'});},
  program:null,build:null
 };
 async function api(route,body){
  let r,data;
- try{r=await fetch('/api/bot/'+route,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}catch{throw engineDownError();}
+ try{r=await pollJson('/api/bot/'+route,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}catch{throw engineDownError();}
  try{data=await r.json();}catch{throw r.ok?Error('답을 읽지 못했어요. 다시 눌러 주세요.'):engineDownError();}
- if(!r.ok){const error=Error(data.error||'요청을 처리하지 못했어요.');Object.assign(error,{status:r.status,code:data.code});throw error;}
+ if(!r.ok)throw requestError(r.status,data);
+ if(['command-help','operations','search-state'].includes(route)&&globalThis.document?.body?.classList?.contains('bot-new')){
+  for(const row of (route==='command-help'?data.rows:data.commands)||[]){
+   if(['shield','funding'].includes(row.page)&&typeof row.preview==='string')row.preview=row.preview.replace(/DJ 는 무료|DJ 무료/g,'DJ는 차감 없음').replace('DJ만 (무료)','DJ만 (차감 없음)');
+  }
+ }
  if(body!==undefined&&(route==='settings'||route.startsWith('modules/')))window.dispatchEvent(new Event('jun-settings-saved'));
  return data;
+}
+function requestError(status,data){
+ let message=data?.error;
+ if(globalThis.document?.body?.classList?.contains('bot-new')&&
+    (typeof message!=='string'||!/[가-힣]/.test(message)||/\b(?:\w*Error|ENOENT|EACCES|ECONN\w+|undefined|Failed to fetch|Internal Server Error)\b/i.test(message))){
+  message='요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.';
+ }
+ return Object.assign(Error(message||'요청을 처리하지 못했어요.'),{status,code:data?.code});
 }
 // 백업 파일 주고받기(2026-11-30 압축 백업 .munchkin): 큰 파일을 글자(JSON)로 바꾸지 않고 그대로 보내고(sendFile) 그대로 받는다(saveFile — Blob).
 async function sendFile(route,file){
  let r,data;
  try{r=await fetch('/api/bot/'+route,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file});}catch{throw engineDownError();}
  try{data=await r.json();}catch{throw r.ok?Error('답을 읽지 못했어요. 다시 눌러 주세요.'):engineDownError();}
- if(!r.ok){const error=Error(data.error||'요청을 처리하지 못했어요.');Object.assign(error,{status:r.status,code:data.code});throw error;}
+ if(!r.ok)throw requestError(r.status,data);
  return data;
 }
-async function saveFile(route,body){
+// openFile(2026-12-22 큰 이사 파일): 답(Response)을 그대로 돌려줘요 — 받는 쪽이 r.body 를 저장할 곳에 흘려 써요(settings-move-ui.js).
+async function openFile(route,body){
  let r;
  try{r=await fetch('/api/bot/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}catch{throw engineDownError();}
- if(!r.ok){let data={};try{data=await r.json();}catch{}const error=Error(data.error||'요청을 처리하지 못했어요.');Object.assign(error,{status:r.status,code:data.code});throw error;}
- return r.blob();
+ if(!r.ok){let data={};try{data=await r.json();}catch{}throw requestError(r.status,data);}
+ return r;
+}
+async function saveFile(route,body){
+ const r=await openFile(route,body);
+ try{return await r.blob();}catch{throw Error('파일을 받다가 끊겼어요.\n다시 눌러 주세요.');}
 }
 function head(title,desc=''){return `<div class="page-head"><div><h1>${title}</h1>${desc?`<p class="muted">${desc}</p>`:''}</div></div>`;}
 function stat(label,value,unit=''){return `<div class="stat"><span>${label}</span><strong>${num(value)}<small>${unit}</small></strong></div>`;}
@@ -176,7 +201,7 @@ function ask({title,text='',buttons}){
 async function leaveGuard(){
  if(!dirty)return true;if(leaving)return false;leaving=true;
  try{
-  const save=$('#content #save');
+  const save=newBot?.saveButton()||$('#content #save');
   const answer=await ask({title:SAVE_TEXT.dirty,text:save?'저장하고 갈까요?':'이 화면에서 저장하지 않은 내용은 사라져요.',buttons:[...(save?[{key:'save',label:'저장하고 이동',primary:true}]:[]),{key:'drop',label:'버리고 이동'},{key:'cancel',label:'취소'}]});
   if(answer==='drop')return true;
   if(answer==='save')return await saveAndWait();
@@ -185,19 +210,23 @@ async function leaveGuard(){
 }
 // "저장하고 이동": 그 화면의 저장 단추를 누르고, 저장이 끝날 때까지 기다린다. 저장하지 못하면 그 화면에 남는다.
 async function saveAndWait(){
- const save=$('#content #save');if(!save||save.disabled)return false;
+ const save=newBot?.saveButton()||$('#content #save');if(!save||save.disabled)return false;
  save.click();
  for(let idle=0,started=Date.now();Date.now()-started<15000;){
   await new Promise(r=>setTimeout(r,120));
   if(!dirty)return true;
-  const button=$('#content #save');if(!button)return false;
+  const button=newBot?.saveButton()||$('#content #save');if(!button)return false;
   idle=button.disabled?0:idle+1;if(idle>=5)break;
  }
  toast('저장하지 못했어요. 내용을 확인한 뒤 다시 눌러 주세요.');return false;
 }
-async function navigate(key){if(FAMILY_MENUS.includes(key))key=familyTarget(key,familyLast(key),k=>Object.hasOwn(names,k))||'home';if(PAGES_TRIMMED&&!Object.hasOwn(names,key))key='home';if(!status)return;if(dirty&&!(await leaveGuard()))return;document.querySelectorAll('#navigation [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===menuOf(key)));return viewSwap(()=>navigateNow(key));}
+async function navigate(key){if(FAMILY_MENUS.includes(key))key=familyTarget(key,familyLast(key),k=>Object.hasOwn(names,k))||'home';if(PAGES_TRIMMED&&!Object.hasOwn(names,key)){if(newBot&&page)return toast('이 화면을 열 수 없어요. 다른 메뉴를 골라 주세요.');key='home';}if(!status)return;if((plusPages[key]||key==='flows'||key==='album')&&locked(status.plan,key)){if(!newBot&&(status.running||status.starting||status.stopping||status.connection?.liveId||botShell?.room?.liveId||window.top!==window.self&&window.top.junLiveBusy?.()))return toast('방송을 마친 뒤 이용권을 확인해 주세요.');if(!page||!$('#content').children.length)await navigateNow('home');preview(key);return;}if(newBot?.saving()){toast('저장이 끝나면 이동해 주세요.');return;}if(dirty&&!(await leaveGuard()))return;document.querySelectorAll('#navigation [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===menuOf(key)));if(newBot?.direct(key,arguments[1],status.imported))return navigateNow(key,arguments[1]);return viewSwap(()=>navigateNow(key,arguments[1]));}
 // 화면 바꾸기 본문(대격변 묶음 1 — mk-feel.js viewSwap 이 화면 전환으로 감싼다 · 움직임 줄이기·못 쓰는 곳은 그냥 바꿈 · 2026-12-13: 왼쪽 메뉴 표시는 누르는 순간 navigate 가 먼저 옮긴다)
-async function navigateNow(key){stopDashboard();dirty=false;page=key;document.body.dataset.workspacePage=key;selectGroup(Object.keys(groups).find(g=>groups[g].includes(menuOf(key))));rememberFamily(key);loaded=null;++loadSerial;const visit=++navigationId,isCurrent=()=>navigationId===visit&&page===key;$('#content').innerHTML='<section class="panel"><p class="muted">불러오는 중이에요.</p></section>';$('#page-title').textContent=names[key];window.dispatchEvent(new CustomEvent('jun-page-start',{detail:{key}}));paintPinned();paintWindowItem();document.querySelectorAll('#navigation [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===menuOf(key)));paintFamily(key);revealNav();try{if(key==='home')await home();else if(key==='access')await renderAccessAdmin({root:$('#content'),api,escape,num,head,toast,isCurrent});else if(key==='phonebot')await (await lazyPhoneBot()).renderPhoneBot({root:$('#content'),escape,head,toast,isCurrent});else if(key==='phoneremote'){const stop=await (await lazyPhoneRemote()).renderPhoneRemote({root:$('#content'),escape,head,toast,isCurrent});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='quickdeck'){const stop=await (await lazyQuickDeck()).renderQuickDeck({root:$('#content'),api,escape,head,toast,isCurrent,navigate});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='spoonlink')await renderSpoonLink({root:$('#content'),escape,head,toast,isCurrent,review:REVIEW_BUILD,bot:BOT_PROGRAM,links:LINKS_OPEN});else if(key==='album'){const stop=await renderAlbum({root:$('#content'),api,head,toast,isCurrent,navigate});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='toolbox')renderToolbox($('#content'),{head,toast});else if(key==='device'){const stop=renderDevice($('#content'),{head,tools,navigate});if(isCurrent())stopDashboard=stop;else stop();}else if(key==='play'){const stop=renderContentBoard($('#content'),{names,navigate,toast,api,pages:FEATURE_PAGES,isCurrent});if(isCurrent())stopDashboard=stop;else stop();}else if(key==='manual'&&status.imported)await renderManual({root:$('#content'),api,head,toast,isCurrent,navigate});else if(key==='contents'&&status.imported)await renderContents({root:$('#content'),api,escape,head,toast,isCurrent});else if(key==='openlinks'){const tab=linksTab,filter=linksFilter;linksTab=null;linksFilter='';await renderRecordLinks({root:$('#content'),api,escape,head,toast,isCurrent,tab,filter});}else if(!status.imported)blockedPage(key);else if(Object.hasOwn(FEATURE_PAGE_MAP,key))await featurePage(key,isCurrent);else if(key==='shield')stopDashboard=await renderShield({root:$('#content'),api,escape,num,head,toast,isCurrent});else if(key==='bank')await bank(isCurrent);else if(key==='walk')await renderWalk({root:$('#content'),api,escape,num,head,saveBar,changed,toast,isCurrent,onSaved:()=>{if(isCurrent())dirty=false;}});else if(key==='roulette')await renderRoulette({root:$('#content'),api,escape,num,head,saveBar,changed,toast,isCurrent,ask,onSaved:()=>{if(isCurrent())dirty=false;}});else if(['fortune','sync'].includes(key))await modulePage(key,isCurrent);else if(key==='activity')await activity(isCurrent);else await corePage(key,isCurrent);if(key==='roulette'&&isCurrent()&&status.imported&&!$('#content .blocked-page')){const preview=document.createElement('button');preview.type='button';preview.textContent='저장한 확률로 미리 돌려 보기';preview.onclick=()=>tools.show('probability');$('#content .page-head').append(preview);}}catch(e){if(!isCurrent())return;$('#content').innerHTML=head(names[key])+`<section class="panel error">${escape(e.message)}</section>`;}if(isCurrent())window.dispatchEvent(new CustomEvent('jun-page',{detail:{key}}));}
+async function navigateNow(key,{classic=false,kind,spin=false}={}){const focusPref=newBot&&document.activeElement?.id==='bot-section'&&document.activeElement.shadowRoot?.activeElement?.dataset?.a?.startsWith('pref:');newBot?.beforeShow(key,arguments[1]);stopDashboard();dirty=false;page=key;document.body.dataset.workspacePage=key;selectGroup(Object.keys(groups).find(g=>groups[g].includes(menuOf(key))));rememberFamily(key);loaded=null;++loadSerial;const visit=++navigationId,isCurrent=()=>navigationId===visit&&page===key;$('#content').innerHTML='<section class="panel"><p class="muted">불러오는 중이에요.</p></section>';$('#page-title').textContent=names[key];window.dispatchEvent(new CustomEvent('jun-page-start',{detail:{key}}));paintPinned();paintWindowItem();document.querySelectorAll('#navigation [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===menuOf(key)));paintFamily(key);revealNav();try{
+ if(newBot?.show(key,{classic,kind,imported:status.imported})){
+  const stop=await newBot.render({key,kind,spin,focusPref,root:$('#content'),isCurrent,changed,setClean:()=>{if(isCurrent())dirty=false;}});
+  if(isCurrent())stopDashboard=stop||(()=>{});else stop?.();
+ }else if(key==='home')await home();else if(key==='access')await renderAccessAdmin({root:$('#content'),api,escape,num,head,toast,isCurrent});else if(key==='phonebot')await (await lazyPhoneBot()).renderPhoneBot({root:$('#content'),escape,head,toast,isCurrent});else if(key==='phoneremote'){const stop=await (await lazyPhoneRemote()).renderPhoneRemote({root:$('#content'),escape,head,toast,isCurrent});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='quickdeck'){const stop=await (await lazyQuickDeck()).renderQuickDeck({root:$('#content'),api,escape,head,toast,isCurrent,navigate});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='spoonlink'){const stop=await renderSpoonLink({root:$('#content'),escape,head,toast,isCurrent,review:REVIEW_BUILD,bot:BOT_PROGRAM,links:LINKS_OPEN});if(isCurrent())stopDashboard=stop;else stop();}else if(key==='album'){const stop=await renderAlbum({root:$('#content'),api,head,toast,isCurrent,navigate,bridge:isLiveEditor(window.junApp.program)?window.top.studioWindow?.account:undefined});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}}else if(key==='toolbox')renderToolbox($('#content'),{head,toast});else if(key==='device'){const stop=renderDevice($('#content'),{head,tools,navigate});if(isCurrent())stopDashboard=stop;else stop();}else if(key==='play'){const stop=renderContentBoard($('#content'),{names,navigate,toast,api,pages:FEATURE_PAGES,isCurrent});if(isCurrent())stopDashboard=stop;else stop();}else if(key==='manual'&&status.imported)await renderManual({root:$('#content'),api,head,toast,isCurrent,navigate});else if(key==='contents'&&status.imported)await renderContents({root:$('#content'),api,escape,head,toast,isCurrent});else if(key==='openlinks'){const tab=linksTab,filter=linksFilter;linksTab=null;linksFilter='';const stop=await renderRecordLinks({root:$('#content'),api,escape,head,toast,isCurrent,tab,filter});if(isCurrent())stopDashboard=stop;else stop();}else if(!status.imported)blockedPage(key);else if(Object.hasOwn(FEATURE_PAGE_MAP,key))await featurePage(key,isCurrent,kind);else if(key==='shield')stopDashboard=await renderShield({root:$('#content'),api,escape,num,head,toast,isCurrent});else if(key==='bank')await bank(isCurrent);else if(key==='walk')await renderWalk({root:$('#content'),api,escape,num,head,saveBar,changed,toast,isCurrent,onSaved:()=>{if(isCurrent())dirty=false;}});else if(key==='roulette')await renderRoulette({root:$('#content'),api,escape,num,head,saveBar,changed,toast,isCurrent,ask,onSaved:()=>{if(isCurrent())dirty=false;}});else if(['fortune','sync'].includes(key))await modulePage(key,isCurrent);else if(key==='activity')await activity(isCurrent);else await corePage(key,isCurrent);if(key==='roulette'&&isCurrent()&&status.imported&&!$('#content .blocked-page')&&!$('#bot-play')){const preview=document.createElement('button');preview.type='button';preview.textContent='저장한 확률로 미리 돌려 보기';preview.onclick=()=>tools.show('probability');$('#content .page-head').append(preview);}}catch(e){if(!isCurrent())return;$('#content').innerHTML=head(names[key])+`<section class="panel error">${escape(e.message)}</section>`;}if(isCurrent())window.dispatchEvent(new CustomEvent('jun-page',{detail:{key}}));}
 // 지금 화면의 메뉴가 메뉴 칸 밖으로 밀려 있으면(찾기·단축키로 옮겼을 때) 메뉴 칸 안에서만 굴려 보이게 한다.
 function revealNav(){const nav=$('#navigation'),active=nav?.querySelector('.active');if(!active||nav.scrollHeight<=nav.clientHeight)return;const top=active.offsetTop-nav.offsetTop;if(top<nav.scrollTop||top+active.offsetHeight>nav.scrollTop+nav.clientHeight)nav.scrollTop=Math.max(0,top-nav.clientHeight/2);}
 // 기록을 준비하기 전에는 열 수 없는 화면: 무엇을 하면 되는지와 그리로 가는 단추 하나.
@@ -234,7 +263,20 @@ async function setBot(on){
 }
 // 이 창에서 처음 받은 엔진 상태(저절로 새 기록을 만들기 전의 모습 — 업데이트 소식이 처음 설치한 PC 인지 볼 때 쓴다)
 let firstSeen=null;const firstStatus=new Promise(resolve=>{firstSeen=resolve;});
-async function refreshStatus(){try{status=await api('status');if(typeof firstSeen==='function'){firstSeen({imported:status?.imported===true?true:status?.imported===false?false:null});firstSeen=null;}}catch(e){const next=engineState(statusFails,false);statusFails=next.fails;document.body.dataset.engine=next.engine;paintRun();window.dispatchEvent(new CustomEvent('jun-status-error',{detail:{message:e.message,fails:statusFails}}));throw e;}statusFails=0;document.body.dataset.engine='ok';paintRun();window.dispatchEvent(new CustomEvent('jun-status',{detail:status}));if(BOT_PROGRAM)setFocusScope('open',status.ownerId);}
+const seatUI=seatNotice(document,async()=>{
+ const r=await fetch('/api/bot-seat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'switch'})});
+ if(!r.ok)throw Error();
+ return r.json();
+});
+window.junLiveBusy=()=>!!(status?.running||status?.starting||status?.stopping||status?.connection?.liveId||botShell?.room?.liveId||window.top!==window.self&&window.top.junLiveBusy?.());
+async function refreshStatus(){try{const prior=status?.plan,last=status?.lockHint?.at;status=await api('status');
+ if(status.lockHint?.at&&status.lockHint.at!==last&&Date.now()-status.lockHint.at<10000)toast(status.lockHint.text);
+ if(BOT_PROGRAM)void fetch('/api/bot-seat').then(r=>r.json()).then(s=>seatUI(s)).catch(()=>{});
+ if(BOT_PROGRAM||status.plan)paintPlan(status.plan);
+ if(status.plan){
+  if(prior&&(plusPages[page]||['album','flows','report','playroom','games','entry','thanks'].includes(page))&&locked(prior,page)!==locked(status.plan,page)&&!dirty)void navigateNow(['report','playroom','games','entry','thanks'].includes(page)?page:'home');
+ }
+ if(typeof firstSeen==='function'){firstSeen({imported:status?.imported===true?true:status?.imported===false?false:null});firstSeen=null;}}catch(e){const next=engineState(statusFails,false);statusFails=next.fails;document.body.dataset.engine=next.engine;paintRun();window.dispatchEvent(new CustomEvent('jun-status-error',{detail:{message:e.message,fails:statusFails}}));throw e;}statusFails=0;document.body.dataset.engine='ok';paintRun();window.dispatchEvent(new CustomEvent('jun-status',{detail:status}));if(BOT_PROGRAM)setFocusScope('open',status.ownerId);}
 // 처음 켰을 때(기록이 없을 때) 대시보드에 보이는 칸: 새로 시작 + 예전 프로그램 기록 가져오기(접힘).
 // PC 옮기기(2026-11-04): 예전 PC 백업 화면의 [옮기기 파일 만들기]로 만든 파일을 고르면 내용을 보여 주고 그 기록으로 시작한다(backups/import → restore).
 const FRESH_PANEL='<section class="panel fresh-panel" id="fresh-panel"><div class="panel-head"><div><h2>처음이라면 새로 시작해요</h2><p class="muted">빈 통장과 기본 설정으로 바로 시작해요. 설정은 언제든 바꿀 수 있어요.</p></div><button id="fresh-setup" type="button" class="primary">새 기록으로 시작</button></div>'+
@@ -243,7 +285,20 @@ const FRESH_PANEL='<section class="panel fresh-panel" id="fresh-panel"><div clas
 const walkPart=()=>typeof isBot==='function'&&isBot()?'':'·산책';
 const importArea=open=>`<details id="import-area" class="import-area"${open?' open':''}><summary><b>예전에 다른 봇 프로그램을 쓰셨나요?</b><span class="muted">에디봇·ZIZI·에디냥에서 쓰던 기록을 옮길 수 있어요</span></summary><div id="migration-panel"></div><section class="panel" id="import-full" hidden><h2>에디봇에서 쓰던 통장·룰렛${walkPart()}까지 옮기기</h2><p class="muted">에디봇에서 통장·룰렛${walkPart()} 기능을 쓰셨다면 설정·통장 잔액·애청지수${walkPart()?'·산책 기록':' 기록'}까지 한 번에 복사해요. 에디봇에 있는 원래 기록은 그대로 남아요.</p><div id="import-preview"></div></section><p class="muted" id="import-none" hidden>이 PC에서 에디봇·ZIZI 기록을 찾지 못했어요. 처음이라면 새로 시작하면 돼요.</p></details>`;
 const DASH_REST='<div id="history-overview"></div><div id="manager-stats" class="stats"></div><div class="split" id="operations-priority"><section class="panel"><div class="panel-head"><h2>확인이 필요한 처리</h2>';
-let importProbe=null;
+let importProbe=null,migrationReady=null;
+async function openBotRecords(kind){
+ await navigate('home');
+ if(page!=='home')return;
+ const panel=$('#migration-panel');
+ await migrationReady;
+ if(!panel?.isConnected)return;
+ const fold=panel.querySelector('details');
+ if(fold)fold.open=true;
+ const source=kind==='edinyang'?panel.querySelector('#edinyang-file'):panel.querySelector('input[name="migrate-source"][value="'+kind+'"]');
+ if(!source||source.disabled)return toast('이 PC에서 해당 봇의 기록을 읽을 수 없어요.');
+ if(source.type==='radio')source.checked=true;
+ source.scrollIntoView({block:'center'});source.focus({preventScroll:true});
+}
 async function home(){
  stopDashboard();if(page!=='home')return;
  if(isBot())return botHome();
@@ -354,6 +409,7 @@ function bindHome(){
  // 송출 한 창 12 고치기 1(2026-12-06): 송출 창 안이면 다른 봇 기록 가져오기는 접힌 줄만(펼칠 때 묻는다 — migration-ui lazy) · 에디봇 통째 옮기기 칸도 묻지 않는다(둘 다 먼치킨 창 전용 길)
  let embedded=false;if(isEmbed())embedded=true;
  const migration=installMigration({root:$('#migration-panel'),compact:status.imported,lazy:embedded,api,escape,num,toast,onDone:async()=>{await refreshStatus();await home();}});
+ migrationReady=migration;
  importProbe=status.imported||embedded?null:probeImport(migration);
  $('#fresh-setup')?.addEventListener('click',()=>void freshSetup());
  $('#move-in')?.addEventListener('change',event=>void moveIn(event.target));
@@ -383,7 +439,7 @@ async function moveIn(input){
  const f=input.files?.[0],box=$('#move-in-preview');if(!f||!box)return;input.value='';
  box.innerHTML='<p class="muted" role="status">파일을 확인하고 있어요…</p>';
  try{
-  if(f.size>210*1024*1024)throw Error('파일이 너무 커요(210MB까지).');
+  if(f.size>4*1024**3)throw Error('이사 파일이 너무 커요(4GB까지).');
   // 새 옮기기 파일(.munchkin)도 예전 파일(.json)도 그대로 보낸다 — 엔진이 알아본다(backups/import-file)
   let got;try{got=await sendFile('backups/import-file',f);}catch(e){throw /먼치킨 전체 백업 파일을 선택|형식 오류/.test(e.message)?Error('먼치킨 이사 파일이 아니에요. 예전 PC의 [설정 이사·내보내기]에서 [이사 파일 만들기]로 만든 파일을 골라 주세요.'):e;}
   const {id,preview:p}=got;
@@ -400,6 +456,22 @@ async function freshSetup(){
  button.disabled=true;
  try{await api('setup',{mode:'fresh'});await refreshStatus();await home();toast('새 기록을 만들었어요.');}catch(e){toast(e.message);if(button.isConnected)button.disabled=false;}
 }
+async function showGiftReview(current){
+ const box=$('#gift-review');
+ if(!box||typeof BUILD_INFO==='undefined'||!['bot','studio'].includes(BUILD_INFO?.features?.program||BUILD_INFO?.program))return;
+ try{
+  const {rows}=await api('gift-review');
+  if(!current())return;
+  box.hidden=!rows.length;
+  box.replaceChildren(...giftReviewList(document,rows,async(g,duplicate,candidate)=>{
+   const {receipt,source,liveId}=g;
+   try{
+    await api('gift-review',{receipt,source,liveId,duplicate,candidate});
+    toast(duplicate?'이미 적립한 후원으로 표시했어요.':'후원을 적립했어요.');
+   }finally{if(current())$('#balance-refresh').click();}
+  },toast));
+ }catch(e){if(current())toast(e.message);}
+}
 async function bank(isCurrent){
  $('#content').innerHTML=head(names.bank,'청취자가 스푼을 후원하면 통장에 바로 들어가요. <span id="bank-direct-head">청취자는 그 스푼으로 바로 <code>!메뉴판</code>(<code>!메뉴 번호 [개수]</code>) · <code>!룰렛</code> · <code>!실드 +100</code> 을 쓸 수 있어요.</span> 잔액은 <code>!내통장</code>.')+'<div class="tabs"><button id="balances-tab" class="active">청취자 잔액</button><button id="menus-tab">메뉴판 편집</button><button id="bank-settings-tab">통장 설정</button><button id="ledger-tab">거래 내역</button></div><div id="bank-body"></div>';
  $('#ledger-tab').onclick=()=>tools.show('ledger');
@@ -410,9 +482,17 @@ async function refreshBankHead(isCurrent){try{const view=await api('bank/direct'
 let bankDirect={roulette:null,view:null};
 async function bankView(view,isCurrent){if(!isCurrent())return;if(dirty&&!(await leaveGuard()))return;if(!isCurrent())return;dirty=false;clearTimeout(bankView.debounce);const viewId=++bankViewId,target=$('#bank-body'),current=()=>isCurrent()&&viewId===bankViewId&&target.isConnected;target.oninput=null;target.innerHTML='<p class="muted">불러오는 중이에요.</p>';for(const [id,value]of [['balances-tab','balances'],['menus-tab','menus'],['bank-settings-tab','settings']])$('#'+id).classList.toggle('active',value===view);
  if(view==='balances'){
-  listPage=1;balanceSeen='';balanceRows=[];$('#bank-body').innerHTML='<section class="panel bank-balances"><div class="panel-head"><h2>청취자별 통장 잔액</h2><p id="balance-stats" class="stat-line" role="status"></p></div><p id="balance-wipe" class="notice" hidden>당일에 안 쓴 스푼 지우기가 켜져 있어요 — 방송 날이 바뀌면 남은 스푼이 지워져요</p><div class="toolbar"><input id="balance-search" aria-label="청취자 검색" type="search" placeholder="닉네임 또는 jl 번호 검색"><select id="balance-sort" aria-label="잔액 정렬"><option value="balance">잔액 많은 순</option><option value="name">닉네임 순</option><option value="donated">누적 후원 순</option></select><label><input id="balance-positive" type="checkbox">잔액 있는 청취자만</label><button id="balance-refresh" type="button">새로고침</button></div><div id="balance-list"></div></section>';
-  for(const id of ['balance-search','balance-sort','balance-positive'])$('#'+id).oninput=()=>{listPage=1;clearTimeout(bankView.debounce);bankView.debounce=setTimeout(()=>loadBalances(),150);};$('#balance-refresh').onclick=()=>loadBalances();await loadBalances();
- }else{const response=await api('modules/bank');if(!current())return;if(view==='menus'){const roulette=await api('modules/roulette');if(!current())return;const core=await api('settings');if(!current())return;const nextRoulettes=JSON.parse(roulette.config.rouletteDefinitions||'[]'),nextMenus=JSON.parse(response.config.menuDefinitions||'[]');loaded=response;bankRoulettes=nextRoulettes;bankFundings=core.settings.fundings||[];menus=nextMenus;$('#bank-body').innerHTML='<section class="panel"><div class="panel-head"><h2>청취자 메뉴판</h2><button id="add-menu">+ 메뉴 추가</button></div><p class="muted bd-pointer">메뉴 없이 채팅에서 바로 쓰는 <code>!룰렛</code> · <code>!실드</code> · <code>!펀딩</code> 은 <b>통장 설정</b> 탭의 "청취자가 통장으로 바로 쓰기"에서 켜고 꺼요. <button type="button" class="small" id="to-bank-direct">바로 쓰기 설정 열기</button></p><div id="menus"></div></section>'+saveBar();renderMenus();$('#to-bank-direct').onclick=()=>$('#bank-settings-tab').click();$('#add-menu').onclick=()=>{collectMenus();menus.push({id:'menu_'+crypto.randomUUID(),name:'새 메뉴',price:100,type:'reaction',amount:1,description:'',enabled:true});changed();renderMenus();};$('#save').onclick=async()=>{collectMenus();await saveModule('bank',{...loaded.config,menuDefinitions:JSON.stringify(menus)});};}else{
+  listPage=1;balanceSeen='';balanceRows=[];$('#bank-body').innerHTML='<section id="gift-review" class="panel" hidden></section><section class="panel bank-balances"><div class="panel-head"><h2>청취자별 통장 잔액</h2><p id="balance-stats" class="stat-line" role="status"></p></div><p id="balance-wipe" class="notice" hidden>당일에 안 쓴 스푼 지우기가 켜져 있어요 — 방송 날이 바뀌면 남은 스푼이 지워져요</p><div class="toolbar"><input id="balance-search" aria-label="청취자 검색" type="search" placeholder="닉네임 또는 jl 번호 검색"><select id="balance-sort" aria-label="잔액 정렬"><option value="balance">잔액 많은 순</option><option value="name">닉네임 순</option><option value="donated">누적 후원 순</option></select><label><input id="balance-positive" type="checkbox">잔액 있는 청취자만</label><button id="balance-refresh" type="button">새로고침</button></div><div id="balance-list"></div></section>';
+  for(const id of ['balance-search','balance-sort','balance-positive'])$('#'+id).oninput=()=>{listPage=1;clearTimeout(bankView.debounce);bankView.debounce=setTimeout(()=>loadBalances(),150);};const refresh=()=>{void showGiftReview(current);return loadBalances();};
+  $('#balance-refresh').onclick=refresh;await refresh();
+ }else{
+  const menuData=view==='menus'&&target.closest?.('#bot-bank')?
+   await Promise.all([api('modules/bank'),api('modules/roulette'),api('settings?view=bot-bank')]):null;
+  const response=menuData?menuData[0]:await api('modules/bank');if(!current())return;
+  if(view==='menus'){
+   const roulette=menuData?menuData[1]:await api('modules/roulette');if(!current())return;
+   const core=menuData?menuData[2]:await api('settings');if(!current())return;
+   const nextRoulettes=JSON.parse(roulette.config.rouletteDefinitions||'[]'),nextMenus=JSON.parse(response.config.menuDefinitions||'[]');loaded=response;bankRoulettes=nextRoulettes;bankFundings=core.settings.fundings||[];menus=nextMenus;$('#bank-body').innerHTML='<section class="panel"><div class="panel-head"><h2>청취자 메뉴판</h2><button id="add-menu">+ 메뉴 추가</button></div><p class="muted bd-pointer">메뉴 없이 채팅에서 바로 쓰는 <code>!룰렛</code> · <code>!실드</code> · <code>!펀딩</code> 은 <b>통장 설정</b> 탭의 "청취자가 통장으로 바로 쓰기"에서 켜고 꺼요. <button type="button" class="small" id="to-bank-direct">바로 쓰기 설정 열기</button></p><div id="menus"></div></section>'+saveBar();renderMenus();$('#to-bank-direct').onclick=()=>$('#bank-settings-tab').click();$('#add-menu').onclick=()=>{collectMenus();menus.push({id:'menu_'+crypto.randomUUID(),name:'새 메뉴',price:100,type:'reaction',amount:1,description:'',enabled:true});changed();renderMenus();};$('#save').onclick=async()=>{collectMenus();await saveModule('bank',{...loaded.config,menuDefinitions:JSON.stringify(menus)});};}else{
    // 청취자가 통장으로 바로 쓰기(2026-11-11): 룰렛 칸은 룰렛 설정(bankSpinEnabled)에, 미리 보기는 엔진이 계산한 것(못 읽으면 그 칸·줄만 뺀다)
    const [roulette,view]=await Promise.all([api('modules/roulette').catch(()=>null),api('bank/direct').catch(()=>null)]);if(!current())return;
    loaded=response;bankDirect={roulette,view};renderBankSettings();}}
@@ -508,16 +588,16 @@ async function loadBalances({auto=false}={}){
 // 누른 줄 바로 아래에 수정 칸이 열린다. 저장은 두 번 눌러야 된다(한 번 누르면 무엇이 바뀌는지 보여 준다). 바꾼 내용은 거래 내역에 'DJ·매니저 조정'(메모 포함)으로 남는다.
 // preset = {mode, amount, memo}: 다른 화면(junApp.editBalance)이 미리 채워서 여는 값.
 const BALANCE_MEMOS=['잇기 전에 받은 후원','이벤트 보상','잘못 들어간 것 고침'];
-function editBalance(u,preset=null){
- const list=$('#balance-list');if(!list||!u)return;
+function editBalance(u,preset=null,inline=null){
+ const list=inline?.root||$('#balance-list');if(!list||!u)return;
  list.querySelector('.balance-edit-row')?.remove();
- const row=list.querySelector(`[data-balance-row="${balanceRows.indexOf(u)}"]`);if(!row)return;
+ const row=list.querySelector(`[data-balance-row="${balanceRows.indexOf(u)}"]`);if(!row&&!inline)return;
  const holder=document.createElement('tr');holder.className='balance-edit-row';
- holder.innerHTML=`<td colspan="6"><div class="balance-edit" id="balance-edit"><div class="be-head"><span><b>${escape(u.nickname||u.id)}</b> <span class="id">${escape(u.id)}</span> · 지금 <b>${num(u.balance)}</b>스푼${balanceQueue.length>1?` · <span class="muted">이어서 ${num(balanceQueue.length-1)}건 더 있어요</span>`:''}</span><button id="be-close" type="button" class="small">닫기</button></div>
+ holder.innerHTML=`<td colspan="6"><div class="balance-edit" id="balance-edit"><div class="be-head"><span><b>${escape(u.nickname||u.id)}</b> <span class="id">${escape(u.id)}</span> · 지금 <b>${num(u.balance)}</b>스푼${!inline&&balanceQueue.length>1?` · <span class="muted">이어서 ${num(balanceQueue.length-1)}건 더 있어요</span>`:''}</span><button id="be-close" type="button" class="small">닫기</button></div>
  <div class="be-row"><select id="be-mode" aria-label="수정 방법"><option value="add">더하기 (+)</option><option value="sub">빼기 (−)</option><option value="set">이 값으로 맞추기</option></select><input id="be-amount" type="number" min="0" max="1000000000" step="1" inputmode="numeric" placeholder="스푼" aria-label="스푼 수"><input id="be-memo" type="text" maxlength="100" placeholder="메모 (거래 내역에 남아요)" aria-label="메모"></div>
  <div class="be-foot">${BALANCE_MEMOS.map(m=>`<button type="button" class="small" data-be-memo="${escape(m)}">${escape(m)}</button>`).join('')}<button id="be-save" class="primary" type="button">저장</button></div>
  <p id="be-preview" class="muted" role="status"></p></div></td>`;
- row.after(holder);
+ if(inline)list.append(holder);else row.after(holder);
  const mode=$('#be-mode'),amount=$('#be-amount'),memo=$('#be-memo'),preview=$('#be-preview'),save=$('#be-save'),before=Number(u.balance)||0;
  if(preset){if(['add','sub','set'].includes(preset.mode))mode.value=preset.mode;if(Number.isSafeInteger(Number(preset.amount))&&Number(preset.amount)>=0)amount.value=String(Number(preset.amount));if(preset.memo)memo.value=String(preset.memo).slice(0,100);}
  const after=()=>{const n=Number(amount.value);if(amount.value===''||!Number.isSafeInteger(n)||n<0||n>1e9)return null;return mode.value==='add'?before+n:mode.value==='sub'?Math.max(0,before-n):n;};
@@ -526,15 +606,17 @@ function editBalance(u,preset=null){
  const paint=()=>{armed=0;save.textContent='저장';const a=after();preview.textContent=amount.value===''?'':a===null?'스푼 수를 0부터 10억까지의 정수로 적어 주세요.':`${num(before)} → ${num(a)}스푼`+(mode.value==='sub'&&before-Number(amount.value)<0?' (0 아래로는 내려가지 않아요)':'');};
  mode.oninput=paint;amount.oninput=paint;memo.oninput=()=>{if(armed)paint();};paint();amount.focus();
  holder.querySelectorAll('[data-be-memo]').forEach(b=>b.onclick=()=>{memo.value=b.dataset.beMemo;if(armed)paint();});
- $('#be-close').onclick=()=>{balanceQueue=[];holder.remove();};
+ $('#be-close').onclick=()=>{if(inline)return inline.close();balanceQueue=[];holder.remove();};
  save.onclick=async()=>{
+  if(inline?.valid&&!inline.valid(u.id))return toast('청취자를 다시 선택해 주세요.');
   const a=after();if(a===null){toast('스푼 수를 확인해 주세요.');amount.focus();return;}
   if(mode.value!=='set'&&Number(amount.value)===0){toast('0보다 큰 스푼 수를 적어 주세요.');amount.focus();return;}
   if(a===before){toast('바뀌는 금액이 없어요.');return;}
   if(Date.now()>=armed){armed=Date.now()+5000;save.textContent='한 번 더 눌러 저장';preview.textContent=`${u.nickname||u.id}(${u.id}) 통장을 ${num(before)} → ${num(a)}스푼으로 바꿔요. 한 번 더 누르면 저장해요.`;setTimeout(()=>{if(armed&&Date.now()>=armed&&save.isConnected&&!save.disabled)paint();},5100);return;}
-  armed=0;save.disabled=true;
-  try{const r=await api('balances/adjust',{id:u.id,mode:mode.value,amount:Number(amount.value),memo:$('#be-memo').value,expected:before});toast(`${r.nickname} 통장을 ${num(r.before)} → ${num(r.after)}스푼으로 바꿨어요.`);holder.remove();if(balanceQueue[0]?.id===u.id)balanceQueue.shift();if(balanceQueue.length)await openQueued();else await loadBalances();}
+  armed=0;save.disabled=true;inline?.saving?.(true);
+  try{const r=await api('balances/adjust',{id:u.id,mode:mode.value,amount:Number(amount.value),memo:$('#be-memo').value,expected:before});toast(`${r.nickname} 통장을 ${num(r.before)} → ${num(r.after)}스푼으로 바꿨어요.`);holder.remove();if(inline)return inline.done();if(balanceQueue[0]?.id===u.id)balanceQueue.shift();if(balanceQueue.length)await openQueued();else await loadBalances();}
   catch(e){toast(e.message);save.disabled=false;save.textContent='저장';}
+  finally{inline?.saving?.(false);}
  };
 }
 // junApp.editBalance([{id,mode,amount,memo}…]): 통장 › 청취자 잔액으로 가서 첫 사람의 수정 칸을 미리 채워 연다. 저장하면 다음 사람을 연다(저장은 DJ가 직접 한다).
@@ -553,7 +635,7 @@ async function openQueued(){
 async function editBalances(list){
  const queue=(Array.isArray(list)?list:[list]).filter(x=>x&&typeof x.id==='string'&&x.id).map(x=>({id:x.id,mode:x.mode,amount:x.amount,memo:x.memo}));
  if(!queue.length)return false;
- await navigate('bank');if(page!=='bank'||!$('#balance-search'))return false;
+ await navigate('bank',{kind:'balances'});if(page!=='bank'||!$('#balance-search'))return false;
  balanceQueue=queue;return openQueued();
 }
 function menuTargetOptions(items,value,{placeholder='',missing,label}){
@@ -597,12 +679,49 @@ function bindFortune(){
 async function activity(isCurrent){return renderActivity({root:$('#content'),api,escape,num,head,toast,settings:()=>renderCoreEditor({key:'activitySettings',root:$('#content'),api,escape,head,saveBar,changed,toast,isCurrent,hostRanks:BUILD_INFO?.features?.spoonWebRank!==false,openOnly:BUILD_INFO?.features?.openOnly===true,onSaved:()=>{if(isCurrent())dirty=false;},onBack:()=>navigate('activity')})});}
 // 봇 기능 화면. render 가 함수를 돌려주면 다른 화면으로 갈 때 부른다(실시간 갱신 멈추기).
 // changed()·saved(): 화면이 저장하지 않은 변경을 알리면 다른 화면으로 갈 때 먼저 묻는다(저장하면 saved 로 푼다).
-async function featurePage(key,isCurrent){const stop=await FEATURE_PAGE_MAP[key].module.render({root:$('#content'),api,escape,num,head,toast,isCurrent,navigate,openListenerCard,changed:()=>{if(isCurrent())changed();},saved:()=>{if(isCurrent())dirty=false;}});if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}if(isCurrent())hotkeyFirstNote(key);}
+function featureOptions(root,isCurrent){return {plan:status.plan,preview,broadcastBusy:()=>!!(status.running||status.starting||status.stopping||status.connection?.liveId||botShell?.room?.liveId||window.top!==window.self&&window.top.junLiveBusy?.()),root,api,escape,num,head,toast,isCurrent,navigate,openListenerCard,changed:()=>{if(isCurrent())changed();},saved:()=>{if(isCurrent())dirty=false;}};}
+async function featurePage(key,isCurrent,kind){const options=featureOptions($('#content'),isCurrent);if(key==='battle')options.section=kind;const stop=await FEATURE_PAGE_MAP[key].module.render(options);if(typeof stop==='function'){if(isCurrent())stopDashboard=stop;else stop();}if(isCurrent())hotkeyFirstNote(key);}
+// 새 화면은 각 칸에 기존 편집기를 그대로 붙인다. 저장·확인과 이용권 검사는 기존 경로에서 한다.
+async function renderSection(key,root,isCurrent,onPreview){
+ const options=featureOptions(root,isCurrent);
+ if(key==='flows')options.onPreview=onPreview;
+ if(Object.hasOwn(FEATURE_PAGE_MAP,key)){
+  const stop=await FEATURE_PAGE_MAP[key].module.render(options);
+  if(isCurrent())hotkeyFirstNote(key);
+  return stop;
+ }
+ if(key==='album')return renderAlbum(options);
+ if(key==='manual')return renderManual(options);
+ if(key==='quickdeck')return (await lazyQuickDeck()).renderQuickDeck(options);
+ if(key==='sound'||key==='hotkeys')return corePage(key,isCurrent,root);
+ if(key==='spoonlink')return renderSpoonLink({...options,review:REVIEW_BUILD,bot:BOT_PROGRAM,links:LINKS_OPEN});
+ if(key==='phoneremote')return (await lazyPhoneRemote()).renderPhoneRemote(options);
+ if(key==='device')return renderDevice(root,{head,tools,navigate});
+ if(key==='contents')return renderContents(options);
+ if(key==='toolbox')return renderToolbox(root,{head,toast});
+ if(key==='access')return renderAccessAdmin(options);
+ if(key==='checklist'){
+  const paint=()=>{
+   if(!isCurrent())return;
+   root.innerHTML=setupHtml(setupSteps({imported:status.imported,spoon:botShell?.spoon||spoonState,room:botShell?.room}),escape,{again:true});
+   for(const b of root.querySelectorAll('[data-step]'))b.onclick=()=>{
+    if(b.dataset.step==='setup-close')return navigate('spoonlink');
+    b.disabled=true;void runStep(b.dataset.step,{toast,navigate,after:async()=>{await botShell?.refresh();paint();}});
+   };
+  };
+  paint();return;
+ }
+ if(key==='migration'){
+  root.innerHTML=(newRecord()?MOVE_FOLD:'')+'<div id="migration-panel"></div>';
+  $('#move-in')?.addEventListener('change',event=>void moveIn(event.target));
+  await installMigration({root:root.querySelector('#migration-panel'),compact:status.imported,api,escape,num,toast,onDone:async()=>{await refreshStatus();if(isCurrent())await navigate('home');}});
+ }
+}
 // 봇 기능 화면은 자기 "청취자가 쓰는 명령어" 칸이 있어서 아래 공용 "채팅 명령어 안내" 표를 붙이지 않는다(같은 명령어가 두 번 보이지 않게).
 // 대신 같은 이름의 단축 명령어가 먼저 답하는 명령(status.hotkeyFirst)은 화면 위에 한 줄로 알린다. 미니게임·신청곡은 화면이 직접 알린다.
 const OWN_CLASH_NOTE=new Set(['games','songs']);
 function hotkeyFirstNote(key){const p=FEATURE_PAGE_MAP[key];if(!p||OWN_CLASH_NOTE.has(key))return;const features=key==='people'?[p.feature,'guard']:[p.feature],rows=(status?.hotkeyFirst||[]).filter(r=>features.includes(r.page));if(!rows.length)return;const note=document.createElement('div');note.className='notice';note.dataset.hotkeyFirst='';note.innerHTML=`단축 명령어 ${rows.map(r=>'<b>'+escape(r.name)+'</b>').join(' · ')} 는 이 기능의 명령어와 이름이 같아요. 지금은 단축 명령어가 먼저 답하고 이 기능의 명령은 답하지 않아요. 둘 중 하나의 이름을 바꿔 주세요.`;const anchor=$('#content .page-head');if(anchor)anchor.after(note);else $('#content').prepend(note);}
-async function corePage(key,isCurrent){return renderCoreEditor({key,root:$('#content'),api,escape,head,saveBar,changed,toast,isCurrent,hostRanks:BUILD_INFO?.features?.spoonWebRank!==false,openOnly:BUILD_INFO?.features?.openOnly===true,onSaved:()=>{if(isCurrent())dirty=false;}});}
+async function corePage(key,isCurrent,root=$('#content')){return renderCoreEditor({key,root,api,escape,head,saveBar,changed,toast,isCurrent,hostRanks:BUILD_INFO?.features?.spoonWebRank!==false,openOnly:BUILD_INFO?.features?.openOnly===true,plan:()=>status.plan,preview,records:isBot()&&!isEmbed()&&!globalThis.MUNCHKIN_WEB?openBotRecords:null,onSaved:()=>{if(isCurrent())dirty=false;}});}
 // 메뉴 묶음(방송 중 · 봇 설정 · 청취자 · 프로그램)과 그 안의 순서는 shell-search.js 의 MENU_GROUPS 에 있다. 거기에 없는 봇 기능 화면은 자기 묶음 끝에 붙는다.
 const groups=menuGroups();
 for(const p of FEATURE_PAGES)if(groups[p.group]&&!groups[p.group].includes(p.key)&&!familyMember(p.key))groups[p.group].push(p.key);
@@ -623,14 +742,16 @@ const WEB_HIDDEN_PAGES=['phonebot','phoneremote','quickdeck','toolbox','album','
 // 이 PC(device — 설정 한 창, UIUX 고침 3)·모든 콘텐츠(play — 카드판, UIUX 고침 5)는 봇 프로그램(심사용 포함)에만. 통합판은 예전 그대로라 지운다.
 function hiddenPages(info){if(info?.features?.program==='bot')return info?.flavor==='review'?[...BOT_HIDDEN_PAGES,'access',...BOT_ONLY_PAGES]:BOT_HIDDEN_PAGES;return info?.flavor==='review'?[...REVIEW_HIDDEN_PAGES,...BOT_ONLY_PAGES,'device','play']:[...BOT_ONLY_PAGES,'device','play'];}
 // PC 숨김(hiddenPages — 그대로) + 휴대폰 웹이면 WEB_HIDDEN_PAGES 도
-function hiddenPagesNow(info){const base=hiddenPages(info);return globalThis.MUNCHKIN_WEB?[...new Set([...base,...WEB_HIDDEN_PAGES])]:base;}
+function isLiveEditor(program){return program==='studio'&&isEmbed();}
+function hiddenPagesNow(info){if(isLiveEditor(info?.features?.program))return ['spoonlink','phonebot','sync','access','device','openlinks','play'];const base=hiddenPages(info);return globalThis.MUNCHKIN_WEB?[...new Set([...base,...WEB_HIDDEN_PAGES])]:base;}
 // 추억앨범만 지운 판(통합판 개인용·배포용)은 보던 화면을 다시 그리지 않는다(그 화면을 보고 있었을 때만 대시보드로)
 function applyBuildInfo(info){BUILD_INFO=info||{};if(info?.flavor==='review')REVIEW_BUILD=true;const hidden=hiddenPagesNow(info);if(!hidden.length||PAGES_TRIMMED)return;PAGES_TRIMMED=true;for(const k of hidden){delete names[k];document.querySelectorAll(`[data-page="${k}"]`).forEach(b=>b.remove());}paintPinned();const onlyBotPages=hidden.every(k=>BOT_ONLY_PAGES.includes(k)||k==='device'||k==='play');if(status&&(!Object.hasOwn(names,page)||(!dirty&&!onlyBotPages)))void navigate(Object.hasOwn(names,page)?page:'home');}
 // 봇 프로그램: 송출 쪽으로 가는 길(← 방송 송출 · 채팅, 방송 보기)을 지우고 머리줄·채팅 칸·업데이트 칸을 붙인다(bot-shell.js).
 // 지정 채팅 ☆는 봇 프로그램 자리(기록 주인 번호, jl-번호만)를 쓴다. 통합판은 예전 그대로(송출 창이 알려 준 계정).
 // spoonState: 스푼 API 봇 상태(본체). landed: 처음 화면을 정했다(기록이 있고 스푼 API 봇이 켜져 있으면 방송 상황판으로 연다).
+let newBot=null;
 let botShell=null,spoonState=null,linksTab=null,landed=false,chatOnly=false;
-const landing=()=>BOT_PROGRAM&&status?.imported&&spoonState?.linked&&spoonState?.enabled?'board':'home';
+const landing=()=>!newBot&&BOT_PROGRAM&&status?.imported&&spoonState?.linked&&spoonState?.enabled?'board':'home';
 function settleLanding(){if(landed||!BOT_PROGRAM||!status||!spoonState)return;landed=true;if(page==='home'&&!dirty&&landing()==='board')void navigate('board');}
 // 최초 박제판 일꾼(2026-10-27): 엔진은 그림을 그리지 못해 이 창이 배사 일을 그려 송출로 넘긴다(firstboard-agent.js). 본 창에서만(따로 띄운 창 ?page=… 은 아님).
 function startBoardAgent(){if(chatOnly||/[?&]page=/.test(globalThis.location?.search||''))return;void import('./firstboard-agent.js').then(m=>m.startFirstBoardAgent({api})).catch(()=>{});}
@@ -642,6 +763,11 @@ function wgLink(){try{for(const href of WG_CSS){if(document.querySelector(`link[
 function earlyProgram(){if(rememberedProgram()!=='bot')return;document.body.dataset.program='bot';wgLink();}
 function noteProgram(program){try{if(rememberedProgram()!==program)localStorage.setItem('jun-program',program);}catch{}}
 earlyProgram();
+function newBotHost(info){
+ if(!globalThis.location||info?.features?.program!=='bot'||info.flavor==='review'||info.features?.review)return false;
+ if(isEmbed())return false;
+ return !initialPage&&!chatOnly&&!globalThis.MUNCHKIN_WEB&&!document.documentElement.hasAttribute('data-web')&&window.top===window.self;
+}
 function applyProgram(info){
  if(info)noteProgram(info.features?.program==='bot'?'bot':String(info.features?.program||'combined'));
  if(info?.features?.program!=='bot'){if(info&&!BOT_PROGRAM){delete document.body.dataset.program;for(const href of WG_CSS)document.querySelector(`link[href="${href}"]`)?.remove();}setFocusScope('web');startBoardAgent();return;}
@@ -658,7 +784,7 @@ function applyProgram(info){
  botShell=installBotShell({api,toast,navigate,features:info.features,bigGate:startupGate,openCard:row=>giveMenu(row),openWindow:openManagerWindow});
  // 업데이트 소식(2026-10-22): 업데이트한 뒤 처음 켰을 때 한 번(따로 띄운 창 ?page=… 에서는 띄우지 않는다)
  // 처음 설치한 PC(이 PC 에서 처음 받은 엔진 상태에 기록이 없다 — 2026-11-14)는 소식을 띄우지 않고 지금 판을 본 것으로만 적는다(newUser — 처음 쓰는 DJ 에게 "바뀐 점"은 필요 없다)
- // 키우기 시즌 2 포스터(2026-11-15 s2-poster.js): 켤 때 크게 — '일주일간 표시하지 않기'면 7일 쉼, 12월 31일 끝나면 안 띄움(봇 프로그램 본 창만)
+ // 키우기 시즌 2 포스터(2026-11-15 s2-poster.js): 봇은 키우기에서 직접 열기 — '일주일간 표시하지 않기'면 7일 쉼, 12월 31일 끝나면 안 띄움(봇 프로그램 본 창만)
  // 추억앨범 베타테스터 모집 큰 창(2026-11-25 beta-poster.js): 배포용(이용권 적용 판)에서 한국 날짜로 하루 한 번 — 켤 때 차례는 업데이트 소식 다음, 시즌 2 포스터 앞(봇 프로그램 본 창만)
  // 2026-11-17 UI 검토 B5: 둘 다 켤 때 문지기(startup-gate.js)를 거친다 — 방송 중(또는 방송이 30분 안에 있었으면)은 방송이 끝난 뒤로 미루고, 큰 창은 켤 때 하나만.
  // PC 모드 진단 안내(2026-11-20 pc-mode-ui.js): 업데이트 소식 차례(방송 중이면 끝난 뒤)와 켤 때 뜨는 다른 창들의 차례가 지난 뒤에 시작한다 — 소식 창이 떠 있으면 닫힌 뒤에 뜬다(겹치지 않게).
@@ -667,10 +793,15 @@ function applyProgram(info){
  //  먼치킨 창은 건너뛴다(차례마다 big-window-owner.js — 본 표시를 적지 않아 송출이 먼저 꺼지면 다음 먼치킨 창이 띄운다).
  // 영토 지도 참가 안내 창(2026-12-03 s2-join-poster.js): 키우기는 켰는데 영토 지도에 참가 안 한 방에 한국 날짜로 하루 한 번 — 켤 때 차례는 업데이트 소식 다음, 베타 모집 앞
  // 처음 켤 때 고르기 창(2026-12-12 사용성 점검 39 — first-choice-ui.js): [백지로 시작하기]/[추천 설정으로 시작하기] — 봇 본 창·송출 안 먼치킨 화면·먼치킨 모바일. 문지기에 먼저 걸어 다른 큰 창보다 앞에.
- if(bigHost())void import('./first-choice-ui.js').then(m=>m.installFirstChoice({api,toast,gate:startupGate,onApplied:afterRecommended})).catch(()=>{});
+ if(!newBotHost(info)){
+ // 고르기 창은 무무 안 먼치킨 화면에만 남는다. 봇 PC 는 아래 처음 안내, 모바일(data-web)은 자기 첫 길에서 같은 안내를 연다(2026-12-23)
+ if(bigHost()&&info?.features?.program!=='bot')void import('./first-choice-ui.js').then(m=>m.installFirstChoice({api,toast,gate:startupGate,onApplied:afterRecommended})).catch(()=>{});
+ }
+ // 처음 안내(munchkin/guide): 봇 PC 의 첫 질문은 모두 여기서 한다
+ if(info?.features?.program==='bot'&&!/[?&](?:page|embed)=/.test(globalThis.location?.search||'')&&!document.documentElement?.hasAttribute?.('data-web')){window.junApp.guide='wait';void import('./munchkin/guide/launch.js').then(m=>{window.junGuide=m.installGuide({api,toast,gate:startupGate,onApplied:afterRecommended,dark:()=>document.body.dataset.theme==='on'});}).catch(()=>{window.junApp.guide='none';});}
  if(bigHost()){const news=startupNews(info);if(info?.features?.program!=='studio'){void startupServerPopup();void startupMapJoin();void startupBeta();void startupPoster();}if(info?.features?.program==='bot')void startupAmbassador();if(info?.features?.program!=='studio')void startupBetaNav();void Promise.allSettled([news,startupGate.settled()]).then(()=>botShell?.pcMode?.start());}
  // 처음 쓰는 사람(2026-12-12 대격변 묶음 4): 3분 첫 설정 홈 칸 · 한 번만 말풍선 — 봇 프로그램 본 창만(송출 안 먼치킨 화면·웹봇·?page= 창은 안 띄움). 말풍선은 소식 창이 떠 있으면 기다린다(first-tip.js quietNow)
- if(info?.features?.program==='bot'&&globalThis.location&&!/[?&](?:page|embed)=/.test(globalThis.location.search||'')&&!document.documentElement?.hasAttribute?.('data-web')){installFirstSetup({api,toast,firstStatus});installFirstTips({toast});}
+ if(info?.features?.program==='bot'&&globalThis.location&&!/[?&](?:page|embed)=/.test(globalThis.location.search||'')&&!document.documentElement?.hasAttribute?.('data-web')){if(!newBotHost(info))installFirstSetup({api,toast,firstStatus});installFirstTips({toast});}
  // 운영자 메시지(2026-11-28 op-messages-ui.js): 윗줄 ⋯ 옆 봉투 단추·알림칸(최근 7일 — 따로 띄운 관리 창에도) · 처음 보는 메시지를 띄우는 것은 본 창만. 심사용은 없다(먼치킨 계정이 없다)
  if(info?.flavor!=='review')void import('./op-messages-ui.js').then(m=>m.installOpMessages({popups:bigHost()})).catch(()=>{});
  // 이탈 막기(2026-11-11 care-ui.js): 켤 때마다 스푼 연결 권하기 · 방송이 끝날 때마다 "오늘 먼치킨이 한 일" · 첫 방송 뒤 "어땠어요?"(본 창에서만)
@@ -761,7 +892,14 @@ const noteBuild=info=>{window.junApp.build=info||null;window.junApp.program=info
 // 먼치킨 계정(2026-11-05): 봇 프로그램(심사용 빼고)이면 ⋯ 메뉴 맨 위에 "내 계정"
 const accountOn=()=>isBot()&&window.junApp.build?.flavor!=='review';
 const afterBuild=()=>{selectGroup(activeGroup);paintPinned();paintWindowItem();paintRun();const stop=$('#bot-sounds');if(stop&&!stop.title)stop.title='TTS·효과음 정지 (Ctrl+.)';if(accountOn()&&!chatOnly)installAccountMenu({toast});window.junApp.simple?.refresh?.();};
-fetch('/api/build-info').then(r=>r.json()).then(info=>{noteBuild(info);if(info.flavor!=='personal')document.querySelector('[data-page="access"]')?.remove();applyBuildInfo(info);applyProgram(info);afterBuild();}).catch(()=>{document.querySelector('[data-page="access"]')?.remove();applyProgram(null);afterBuild();});
+fetch('/api/build-info').then(r=>r.json()).then(info=>{noteBuild(info);if(info.flavor!=='personal')document.querySelector('[data-page="access"]')?.remove();applyBuildInfo(info);applyProgram(info);afterBuild();
+ if(isEmbed())return;
+ if(newBotHost(info)){
+  void import('./bot-new/shell.js').then(({install})=>{
+   newBot=install({shell:botShell,renderSection,editBalance,bankView,leaveGuard,openListenerCard,renderRecordLinks,navigate,api,toast,names,pages:FEATURE_PAGES,status:()=>status,tools,gate:startupGate,onApplied:()=>{window.dispatchEvent(new Event('jun-settings-saved'));if(!dirty&&status)void navigate('home');}});
+   if(!dirty&&status)void navigate(['home','board'].includes(page)?'home':page);
+  }).catch(err=>toast('새 화면을 열지 못했어요. '+err.message));
+ }}).catch(()=>{document.querySelector('[data-page="access"]')?.remove();applyProgram(null);afterBuild();});
 $('#refresh').onclick=async()=>{try{await refreshStatus();if(!dirty)await navigate(page);}catch(e){toast(e.message);}};
 // 봇 멈추기 단추(전체 메뉴 창 #toggle-run · 머리줄 #bot-pause 둘 다 이것): 봇이 켜져 있으면 "봇 멈추기"(실수로 누르지 않게 두 번),
 //  멈춰 있으면 "봇 다시 켜기". 방송이 없으면 단추가 없다. 한 번 누른 표시(pauseArmed)는 두 단추가 같이 쓴다.
@@ -782,16 +920,55 @@ new MutationObserver(()=>{const bar=$('#content .save-bar');if(bar&&bar.dataset.
 const searchBox=$('#shell-search'),searchList=$('#shell-search-results');let searchRows=[],searchAt=0;
 // 채팅 닉네임 누르기(2026-12-12 대격변 묶음 3 "지급 빠르게"): 룰렛권·복권·포인트·통장 주기/빼기 창(give-menu.js) — 그 창의 [청취자 카드]가 예전 청취자 카드
 function giveMenu(row,{navigate:nav=true,action='',amount=0}={}){return openGiveMenu({api,toast,row,action,amount,openCard:r=>openListenerCard({api,toast,tag:r.tag,...(nav?{navigate}:{})})});}
+let searchState=null,searchSerial=0;
+window.addEventListener('jun-settings-saved',()=>{
+ searchState=null;
+ void refreshSearch();
+});
+async function refreshSearch(){
+ const serial=++searchSerial;
+ let next;
+ try{next=await api('search-state');}catch{next={pages:{},locks:{},commands:[]};}
+ if(serial!==searchSerial)return;
+ searchState=next;
+ if(!searchList.hidden&&searchBox.value.trim())paintSearch();
+}
 function paintSearch(){
  // 지급 줄(give-menu.js giveSearchRows): "룰렛지급 보리 3"처럼 지급 낱말이 있을 때만 맨 앞에 — 닉네임 후보는 이번 방송 채팅에 보인 사람(메모리만)
- const text=searchBox.value.trim();searchRows=text?[...giveSearchRows(text),...searchPages(text,{names,allowed:key=>!unlistedPage(key),toolAllowed:t=>((t!=='account'&&t!=='opmsgs')||accountOn())&&!webHiddenEntry({tool:t})})]:[];searchAt=0;
+ const text=searchBox.value.trim();searchRows=text?[...giveSearchRows(text),...shortcuts(text,searchState).filter(r=>!unlistedPage(r.page)),...searchPages(text,{names,allowed:key=>!unlistedPage(key),toolAllowed:t=>((t!=='account'&&t!=='opmsgs')||accountOn())&&!webHiddenEntry({tool:t})})]:[];searchAt=0;
  searchList.hidden=!text;searchBox.setAttribute('aria-expanded',String(Boolean(text)));
- searchList.innerHTML=searchRows.map((r,i)=>`<button type="button" role="option" data-search="${i}" aria-selected="${i===0}"><b>${escape(r.name)}</b>${r.hint?`<small>${escape(r.hint)}</small>`:''}</button>`).join('')||(text?'<p class="search-empty">찾는 화면이 없어요</p>':'');
+ searchList.innerHTML=searchRows.map((r,i)=>`<button type="button" role="option" data-search="${i}" aria-selected="${i===0}"><b>${escape(r.name)}</b><small>${escape(actionFor(r,searchState,text).label)}</small>${r.hint?`<small>${escape(r.hint)}</small>`:''}</button>`).join('')||(text?'<p class="search-empty">찾는 화면이 없어요</p>':'');
+ searchList.querySelectorAll('[data-search]').forEach(b=>{
+  const r=searchRows[+b.dataset.search],a=actionFor(r,searchState,text);
+  if(newBot&&(plusPages[r.page]||['flows','album'].includes(r.page)))markMenu(b,r.page,status.plan);
+  if(!a.run)return;
+  const run=document.createElement('button');run.type='button';run.className='search-run';run.textContent=a.action;
+  run.onclick=async ev=>{
+   ev.stopPropagation();if(dirty&&page===r.page)return toast('이 화면의 변경을 먼저 저장해 주세요.');
+   run.disabled=true;
+   try{toast(await a.run(api));await refreshSearch();if(page===r.page&&!dirty)await navigateNow(page);}
+   catch(e){toast(e.message);}finally{run.disabled=false;}
+  };
+  const pair=document.createElement('div');pair.className='search-pair';b.replaceWith(pair);pair.append(b,run);
+ });
 }
 function closeSearch(clear=true){if(clear)searchBox.value='';searchRows=[];searchList.hidden=true;searchList.innerHTML='';searchBox.setAttribute('aria-expanded','false');}
-function openSearch(index){const r=searchRows[index];if(!r)return;closeSearch();searchBox.blur();if(r.give){void giveMenu({tag:r.give.tag,nickname:r.give.nickname},{action:r.give.action,amount:r.give.amount});return;}if(r.tool)void tools.show(r.tool);else void navigate(r.page);}
+function openSearch(index){
+ const r=searchRows[index];if(!r)return;
+ closeSearch();searchBox.blur();
+ if(r.give){void giveMenu({tag:r.give.tag,nickname:r.give.nickname},{action:r.give.action,amount:r.give.amount});return;}
+ if(r.importCommands){
+  void navigate('hotkeys').then(()=>{
+   const box=$('#content .hk-import');
+   if(page!=='hotkeys'||dirty||!box)return;
+   box.querySelector('summary')?.click();
+  });
+  return;
+ }
+ if(r.tool)void tools.show(r.tool);else {if(r.kind)window.junPlayKind=r.kind;void navigate(r.page);}
+}
 // 지급 낱말을 적기 시작하면 후보(이번 방송 채팅에 보인 사람)·할 수 있는 일을 한 번 더 불러와 다시 그린다(창에 포커스가 늦게 와도)
-searchBox.oninput=()=>{paintSearch();const t=searchBox.value;if(/지급|회수|주기|빼기|넣기|룰렛|복권|포인트|통장/.test(t))void Promise.all([loadPeople(),loadOptions(api)]).then(()=>{if(searchBox.value===t&&t.trim())paintSearch();});};
+searchBox.oninput=()=>{if(!searchState)void refreshSearch();paintSearch();const t=searchBox.value;if(/지급|회수|주기|빼기|넣기|룰렛|복권|포인트|통장/.test(t))void Promise.all([loadPeople(),loadOptions(api)]).then(()=>{if(searchBox.value===t&&t.trim())paintSearch();});};
 searchBox.onkeydown=event=>{
  if(event.isComposing)return;
  if(event.key==='Enter'){event.preventDefault();openSearch(searchAt);}
@@ -800,15 +977,15 @@ searchBox.onkeydown=event=>{
 };
 searchList.onmousedown=event=>event.preventDefault();
 searchList.onclick=event=>{const b=event.target.closest('[data-search]');if(b)openSearch(Number(b.dataset.search));};
-searchBox.onblur=()=>closeSearch(false);searchBox.onfocus=()=>{if(searchBox.value.trim())paintSearch();void Promise.all([loadPeople(),loadOptions(api)]).then(()=>{if(document.activeElement===searchBox&&searchBox.value.trim())paintSearch();});};
+searchBox.onblur=()=>closeSearch(false);searchBox.onfocus=()=>{void refreshSearch();if(searchBox.value.trim())paintSearch();void Promise.all([loadPeople(),loadOptions(api)]).then(()=>{if(document.activeElement===searchBox&&searchBox.value.trim())paintSearch();});};
 // 로고 그림을 못 받으면(예전 설치본 등) 빈 자리를 남기지 않는다.
 {const logo=$('.brand-logo');if(logo){const hide=()=>{logo.hidden=true;};if(logo.complete&&!logo.naturalWidth)hide();else logo.addEventListener('error',hide);}}
 // 단축키(2026-12-12 대격변 묶음 1): 어떤 키인지는 keymap.js 한 곳(DJ 가 단축키 화면에서 바꿀 수 있다 · 처음 키 Ctrl+K 찾기 · Ctrl+S 저장 · Ctrl+. TTS·효과음 정지 · Ctrl+1 방송 상황판 · / 채팅 쓰기 · Ctrl+/ 단축키).
 // 여기는 눌렸을 때 할 일만. 글을 적는 중에는 화면을 옮기는 키(상황판·채팅)를 받지 않고, 한글을 조합하는 중에는 아무것도 받지 않는다(keymap 이 거른다).
 // 받는 쪽이 false 를 돌려주면 "안 받음"(기본 동작 그대로). Esc 닫기는 바꿀 수 없는 키라 아래에 그대로.
 const typing=el=>Boolean(el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName||'')));
-async function stopSounds(){try{await api('sounds/stop',{});toast('TTS·효과음을 멈췄어요.');}catch(e){toast(e.message);}}
-function focusChat(){const input=document.querySelector('.bc-input');if(!input)return false;if(input.offsetParent===null)$('#bot-chat-toggle')?.click();if(botShell?.chat?.focusInput)botShell.chat.focusInput();else input.focus();return true;}
+async function stopSounds(){newBot?.silence();try{await api('sounds/stop',{});toast('TTS·효과음을 멈췄어요.');}catch(e){toast(e.message);}}
+function focusChat(){if(newBot){newBot.focusChat();return true;}const input=document.querySelector('.bc-input');if(!input)return false;if(input.offsetParent===null)$('#bot-chat-toggle')?.click();if(botShell?.chat?.focusInput)botShell.chat.focusInput();else input.focus();return true;}
 const modalOpen=()=>Boolean(document.querySelector('dialog[open]'));
 onKeyAction('bot.chat',()=>focusChat()?undefined:false);
 onKeyAction('bot.search',()=>{if(!modalOpen()){searchBox.focus();searchBox.select();}});
@@ -836,6 +1013,8 @@ async function helpAuto(){
  const spoon=await spoonStatus();if(!helpAutoReady(spoon,{otherOpen:Boolean(document.querySelector('dialog[open], .wn-back'))}))return;
  if(holdForLive({room:await roomNow(),lastLiveAt:readLastLive()}))return;
  if(!(await startupGate.turn('help')))return;
+ // 처음 안내로 시작한 기록이면 같은 뜻의 창을 또 띄우지 않는다
+ if((await api('guide').catch(()=>null))?.state){startupGate.release('help');return;}
  if(document.querySelector('dialog[open], .wn-back, .s2p-back, .mgp-back, .bp-back, .amb-back')||!help.autoOpen())startupGate.release('help');
 }
 // ── 켤 때 뜨는 큰 창(2026-11-17 UI 검토 B5 — startup-gate.js) ──
@@ -887,6 +1066,7 @@ async function untilWindowBack(){
 }
 // 시즌 2 포스터: 띄울 때가 되면 → 방송이 끝난 뒤 → 켤 때 차례(못 뜨면 다음에 켤 때)
 async function startupPoster(){
+ if(document.body?.dataset?.program==='bot')return;
  try{
   await seenFirst();
   const m=await import('./s2-poster.js');if(!m.posterDue())return;
@@ -925,14 +1105,14 @@ async function startupServerPopup(){
   if(document.querySelector('dialog[open], .wn-back, .s2p-back, .mgp-back, .bp-back, .amb-back, .svp-mark, [role="dialog"][aria-modal="true"]')){startupGate.release('server');return;}
   m.markPopupSeen(pick.id);if(key)void Promise.resolve(list('seen',{key,id:pick.id})).catch(()=>{});
   const act=async action=>{
-   if(action==='map-join'){await api('f/kiugi/map',{answer:'join'});toast('영토 지도에 참가했어요.');if(page==='kiugi'&&!dirty)void navigate('kiugi');return;}
+   if(action==='map-join'){toast(mapJoinText((await api('f/kiugi/map',{answer:'join'}))?.map));if(page==='kiugi'&&!dirty)void navigate('kiugi');return;}
    if(action==='kiugi-site'){if(typeof window.studioWindow?.openKiugi==='function')await window.studioWindow.openKiugi();return;}
    // 디스코드(먼치킨 DJ 모임 — 본체가 정한 한 주소만) · 이용권(먼치킨.com 이용권 신청 화면 — 로그인했으면 로그인된 채로)
    if(action==='discord'){if(typeof window.studioWindow?.openDiscord!=='function')throw Error('여기서는 디스코드를 열 수 없어요.');await window.studioWindow.openDiscord();return;}
    if(action==='pay'){if(typeof window.studioWindow?.account!=='function')throw Error('여기서는 이용권 화면을 열 수 없어요.');const r=await window.studioWindow.account('web',{go:'apply'});if(r&&r.ok===false)throw Error(String(r.error||'이용권 화면을 열지 못했어요. 잠시 뒤 다시 눌러 주세요.'));return;}
    const key=action.startsWith('page:')?action.slice(5):'';if(key&&Object.hasOwn(names,key))void navigate(key);
   };
-  serverPopupOpen=m.showServerPopup(pick,{act});
+  serverPopupOpen=m.showServerPopup(pick,{act,never:id=>m.markPopupNever(id)});
   await serverPopupOpen;
  }catch{}finally{decided();}
 }
@@ -943,6 +1123,8 @@ async function startupServerPopup(){
 //  엔진이 막 켜지는 중이면 3초 간격으로 몇 번 다시 묻는다. 베타 창처럼 시작하자마자 문지기에 'map' 을 "정하는 중"으로 걸어 둔다(뒤 차례가 먼저 잡지 않게, 최대 25초).
 //  방송을 오래 기다렸으면(1분 넘게) 띄우기 전에 한 번 더 묻는다(그사이 다른 창에서 참가했을 수 있다). 봇 채팅에는 아무것도 보내지 않는다.
 async function startupMapJoin(){
+ // 봇은 홈 대신 키우기 안에서 지도 참여를 안내해요.
+ if(document.body?.dataset?.program==='bot')return;
  const decided=startupGate.hold('map');
  try{
   await seenFirst();

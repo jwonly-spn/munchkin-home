@@ -1,0 +1,79 @@
+dialog.easeBox{width:480px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 32px);padding:20px;overflow:auto;line-height:1.55}
+.easeBox :is(button,input:not([type=checkbox]),select,summary){min-height:44px}
+.easeBox :is(label:not(.switch),audio){display:block;margin-top:14px;width:100%}
+.easeBox label.switch,.easeBox .pref,.easeItem{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:52px;padding:6px 0;border-bottom:1px solid var(--edge)}
+.easeBox :is(select,input:not([type=checkbox])){font:inherit;color:var(--text);background:var(--layer);border-radius:var(--r-m);width:100%;padding:8px 12px;margin:4px 0;border:1px solid var(--edge)}
+.easeBox .pref .selectBox{min-width:135px}.easeBox .selectBox select{padding-right:30px}
+.easeBox .buttons{justify-content:flex-end;margin-top:18px}
+.easeBox :is(small,.easeHint),.easeItem small{color:var(--sub);font-size:13px;display:block;margin:5px 0;overflow-wrap:anywhere}
+.easeBox summary{cursor:pointer;font-weight:650;color:var(--accent);padding:10px 0}
+.easeBox details{margin-top:12px}
+.easeItem>:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.easeBox :is(button,select,input):focus-visible,.sFind .findRow button:focus-visible{outline:2px solid var(--accent)}
+.easePreview,#recoverPending,#easeSummary{background:var(--layer);padding:14px;border-radius:var(--r-l);margin:8px 0 14px;overflow-wrap:anywhere}
+.easePreview p,.prepNotice{white-space:pre-wrap;overflow-wrap:anywhere}
+.prepNotice{padding:9px 12px;margin-bottom:10px;max-height:100px;overflow:auto;border-radius:var(--r-l);color:white;background:rgb(0 0 0/.56);font-size:13px}
+.prepTools{margin-bottom:12px;margin-left:auto;gap:4px}
+.prepTools button,.careTools button{padding-inline:10px}
+#prepare .prep12:has(.prepTools){flex-wrap:wrap;gap:6px}
+#prepare .prep12:has(.prepTools) h1{margin-bottom:12px}
+.sFind .findRow{display:flex;min-width:0;gap:1px}
+.sFind .findRow>[data-index]{min-width:0;flex:1;padding-inline:9px;gap:7px}
+.sFind .findRow .starMenu{width:42px;padding:0;font-size:20px;color:var(--sub)}
+.sFind .findRow .starMenu[aria-pressed=true]{color:var(--accent);background:var(--selected)}
+.sFind[open]{max-height:calc(100dvh - 24px);overflow:auto}
+#onAir #mixer[data-single] .careTools{display:none}
+#onAir #mixer:not([data-single])>.between{flex-wrap:wrap;gap:5px}
+#pressMute{touch-action:none;user-select:none}
+#pressMute.active,#mixButton[data-away=yes]{background:var(--selected);color:var(--accent)}
+#railFoot #fromBreak{width:100%}
+#prepare .carePre{flex-wrap:wrap}
+
+/* 방송 준비와 설정에서 같은 순서로 소리를 고른다. */
+#app #sound.prefs{scroll-margin-top:16px;display:grid;container:audio / inline-size;min-width:0;grid-template-columns:minmax(0,1fr);padding:0;margin:0 0 20px;gap:0;background:transparent;box-shadow:none}
+#sound[hidden],#sound [hidden]{display:none!important}
+#sound .soundTop,#sound h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#sound .soundTop{margin-bottom:12px}
+#sound h2,#sound h3,#sound p,#sound small{margin:0}
+#sound h2{font-size:18px;letter-spacing:-.4px}
+#sound h3{font-size:15px;justify-content:flex-start;margin-bottom:8px}
+#sound h3 svg,#sound .soundTop svg{color:var(--accent);width:18px;height:18px}
+#sound .soundTop button{height:36px;gap:6px;padding:0 11px;color:var(--accent);font-weight:600}
+#sound #audio{background:var(--weak);border-radius:var(--r-m)}
+#mode{margin:0;padding:0;min-inline-size:0;border:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#mode button{position:relative;display:flex;flex-direction:column;justify-content:center;gap:7px;align-items:center;background:var(--panel);color:var(--sub);box-shadow:var(--stroke);border-radius:var(--r-l);font-size:14px;font-weight:600;padding:10px 3px;min-width:0;height:auto;min-height:82px}
+#mode button>svg{width:23px;height:23px}
+#mode button i{display:none}
+#sound #mode button[aria-pressed=true]{transition:none;background:var(--selected);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+#mode button[aria-pressed=true] i{display:grid;place-items:center;position:absolute;right:8px;top:8px;border-radius:50%;background:var(--accent);color:var(--ink);width:17px;height:17px}
+#mode button i svg{width:12px;height:12px;stroke-width:3}
+#mode button:hover,#sound .soundTop button:hover,#soundChoices button:hover{background:var(--selected)}
+#sound #modeHint{font-size:14px;line-height:1.5;color:var(--sub);margin:11px 0 16px}
+#appSelect{background:var(--bg);border-radius:var(--r-l);padding:12px 16px 15px;margin-bottom:16px}
+#appSelect .soundTop{margin-bottom:6px}
+#appSelect label{font-size:15px;font-weight:650}
+#appSelect #soundRescan{font-size:13px;padding:0 4px}
+#sound #appCount{font-size:13px;color:var(--accent);margin-left:4px}
+#soundApp{background:var(--panel);box-shadow:var(--stroke);height:44px}
+#soundChoices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#soundChoices button{max-width:100%;height:auto;min-height:36px;background:var(--selected);color:var(--accent);gap:8px;padding:7px 11px;border-radius:var(--r-m)}
+#soundChoices span{overflow-wrap:anywhere;white-space:normal;text-align:left}
+#soundChoices svg{width:16px;height:16px;flex:none}
+#sound small:not(:empty){display:block;color:var(--sub);margin-top:10px;font-size:13px;line-height:1.5}
+#sound #soundScope:not(:empty){color:var(--accent)}
+.soundSources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,214px),1fr));gap:12px}
+.soundSources>div{box-shadow:var(--stroke);padding:16px;border-radius:var(--r-l);min-width:0;background:var(--panel)}
+#sound .switch{height:auto;min-height:42px;font-size:14px}
+#sound .switch input{flex:none}
+#sound .preMic{padding:9px 0 0;gap:10px;font-size:14px}
+#sound output{font-variant-numeric:tabular-nums;color:var(--accent)}
+#sound .soundFx{margin-top:20px}
+#sound .soundFx h3{margin:0 0 14px}
+#sound .prefgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px 16px}
+#sound .pref>span{font-size:14px;margin:0 0 6px}
+@container audio (max-width:490px){#mode{grid-template-columns:1fr 1fr}#mode button{min-height:72px}#appSelect{padding:10px 12px 14px}#appSelect .soundTop{flex-wrap:wrap;gap:0}}
+
+@media(max-width:650px){
+ .easeBox{padding:14px}.easeItem{flex-wrap:wrap}.prepTools{margin-left:0}
+ .careTools{flex-wrap:wrap}.sFind .findRow>[data-index]{gap:4px}
+}

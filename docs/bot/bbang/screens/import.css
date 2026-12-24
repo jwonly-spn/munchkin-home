@@ -1,0 +1,184 @@
+#recordImport{display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:32px 36px 26px;min-width:0;--move-space:14px}
+#recordImport .field{width:240px;height:38px;border-radius:var(--r-m);padding:0 12px;color:var(--sub)}
+#recordImport .field input{flex:1;outline:none}
+#recordImport .field input::placeholder{color:var(--sub)}
+.moveBar{height:50px;margin:20px 0;border-bottom:1px solid var(--edge)}
+.moveBar button{padding:0;gap:28px}
+.moveBar button.plain{padding:0;font-size:13px}
+.moveBar button:disabled{color:var(--sub)}
+.moveBar svg{width:14px}
+.moveColumns{display:grid;grid-template-columns:245px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:18px}
+.moveColumns .pane{overflow:auto;padding:28px}
+.moveColumns .moveNav{padding:22px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.moveNav button{flex:none}
+.moveNav button:not(.soft){width:100%;height:48px;justify-content:flex-start;padding:0 14px;gap:12px;box-shadow:var(--rim);color:var(--text)}
+.moveNav button[aria-current]{color:var(--accent);background:var(--weak);box-shadow:inset 0 0 0 1px var(--mark)}
+.moveColumns h2{font-size:19px;outline:none}
+.moveData>h3{margin:22px 0}
+#recordImport .moveGroup{background:var(--bg);padding:10px 20px 20px;border-radius:var(--r-l)}
+#recordImport .moveGroup .moveRow{min-height:93px;padding-inline:10px}
+#recordImport .moveGroup .moveRow:first-child{min-height:83px;padding-bottom:4px}
+#recordImport .moveGroup .moveRow:last-child{border-bottom:1px solid var(--edge)}
+#recordImport .moveGroup small{font-size:13px}
+@media(max-width:1240px){
+ #recordImport{padding:18px 16px}
+ #recordImport .field{width:170px}
+ .moveBar{margin:10px 0 12px}
+ .moveColumns{grid-template-columns:205px minmax(0,1fr);gap:12px}
+ .moveColumns .moveNav{padding:16px 14px}
+ .moveColumns .moveData{padding:20px}
+}
+:is(#recordImport,.moveDialog,.botChoices) .moveRow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:var(--move-space,13px);border-bottom:1px solid var(--edge)}
+:is(#recordImport,.moveDialog) .moveRow:last-child{border-bottom:0}
+:is(#recordImport,.moveDialog) .moveRow h3{font-size:15px;font-weight:500;margin:0}
+:is(#recordImport,.moveDialog) small{display:block;margin-top:3px;color:var(--sub)}
+#moveActions{justify-content:flex-end}
+.moveDialog .moveWaiting{display:grid;gap:6px;margin:14px 0;padding:16px;background:var(--weak);border-radius:var(--r-l)}
+.moveDialog .moveWaiting strong{color:var(--accent);font-size:16px}
+.moveDialog .moveWaiting button{margin-top:6px}
+.moveDialog section:has(.moveWaiting) .moveStats{--move-space:7px}
+.moveDialog section:has(.moveWaiting)>button{width:100%;margin-top:0}
+.moveDialog{width:min(540px,92vw);scrollbar-gutter:stable}
+.moveDialog section{margin-top:14px;overflow-wrap:anywhere}
+.moveDialog section[tabindex]:focus{outline:none}
+.moveDialog section>h3,.moveDialog details,.moveDialog section>button,.moveDialog section>.between{margin-top:16px}
+.moveDialog section>button.primary{width:100%}
+/* 아래에 고정된 확인 단추 위로 키보드 초점과 상세 설정을 올려요. */
+.moveDialog:has([data-do=confirm]){width:min(660px,92vw);scroll-padding-bottom:64px}
+.moveDialog section:has([data-do=confirm]) .movePair ul{max-height:70px}
+.moveDialog section>[data-do=confirm]{position:sticky;bottom:0;z-index:1;box-shadow:0 4px 0 5px var(--layer)}
+.moveDialog summary{cursor:pointer;color:var(--sub);padding-block:6px}
+.moveDialog .moveStats{margin:14px 0;--move-space:11px}
+.moveDialog section:has([data-do=confirm]) .moveStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+.moveDialog section:has([data-do=confirm]) .moveStats .moveRow{gap:6px}
+.moveDialog .movePair:has(>div:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.moveDialog .movePair:has(>div:nth-child(3):last-child) div{padding:10px;font-size:14px}
+.moveDialog .movePair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.moveDialog .movePair div{min-width:0;padding:14px;border-radius:var(--r-l);background:var(--layer);font-weight:600}
+.moveDialog .movePair ul{list-style:none;padding:0;margin:10px 0 0;max-height:112px;overflow:auto;overflow-wrap:anywhere;color:var(--sub);font-weight:400}
+.moveDialog .movePair li+li{margin-top:6px}
+@media(max-height:740px){
+ .moveDialog{--move-space:8px}
+ .moveDialog .movePair div{padding:10px}
+ .moveDialog .moveStats{margin:8px 0;--move-space:7px}
+}
+.moveDialog .moveTabs{display:flex;padding:4px;background:var(--bg);border-radius:var(--r-l);margin:18px 0}
+.moveDialog .moveTabs button{flex:1;color:var(--sub)}
+.moveDialog [aria-pressed=true]{background:var(--layer);color:var(--text)}
+:is(.moveDialog,.botChoices) :is(select,textarea,input){display:block;background:var(--bg);border:1px solid var(--edge2);border-radius:var(--r-m);color:var(--text);padding:10px;font:inherit}
+.moveDialog :is(textarea,input){width:100%;margin:12px 0;resize:vertical}
+.moveDialog select{max-width:65%}
+.moveDialog:has(.reunion){width:min(640px,94vw)}
+.moveDialog .reunion h3{font-size:19px;margin:0}
+.moveDialog .reunion p,.moveDialog .pairList p{margin:10px 0;line-height:1.55}
+.moveDialog .reunion .moveTabs{margin:14px 0 8px}
+.moveDialog .reunion input[type=search]{margin:8px 0}
+.moveDialog .pairList{overflow:auto;max-height:clamp(105px,33vh,355px);border-block:1px solid var(--edge);margin-bottom:12px}
+.moveDialog .pairLine{display:flex;gap:12px;align-items:center;padding:12px 5px}
+.moveDialog .pairLine+.pairLine{border-top:1px solid var(--edge)}
+.moveDialog .pairLine label{flex:1;min-width:0;display:flex;gap:13px;align-items:center;line-height:1.4;font-size:14px}
+.moveDialog .pairLine label:has(input){cursor:pointer}
+.moveDialog .pairLine input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;appearance:none;border-radius:var(--r-s);display:grid;place-items:center;padding:0;cursor:pointer}
+.moveDialog .pairLine input[type=checkbox]:checked{background:var(--text);border-color:var(--text)}
+.moveDialog .pairLine input[type=checkbox]:checked:before{content:"";width:6px;height:11px;transform:translateY(-1px) rotate(45deg);border:solid var(--layer);border-width:0 2px 2px 0}
+.moveDialog .reunion .moveTabs [aria-pressed=true]{box-shadow:var(--rim);font-weight:700}
+.moveDialog .pairLine:has(:checked){background:var(--weak)}
+.moveDialog .pairLine em{font-size:13px;color:var(--accent);font-style:normal}
+.moveDialog .pairLine small{font-size:13px;margin:2px 0}
+.moveDialog .reunion>button.primary{width:100%;margin-top:14px}
+.moveDialog .pairLine b{font-size:15px}
+.moveDialog .pairLine button{flex:none}
+:is(.moveDialog,.botChoices) :is(summary,select,textarea,input):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+:is(.moveDialog,#recordImport) [role=status]:not(:empty){color:var(--accent);margin-top:14px;white-space:pre-line}
+
+.moveDialog section:has(.botChoices){--move-space:7px}
+.moveDialog section:has(.botChoices) .moveStats{margin:8px 0;--move-space:6px}
+.botChoices{width:100%;--move-space:7px}
+.botChoices p{margin:12px 0 0;text-wrap:balance}
+.botChoices details{margin-top:6px}
+.botChoices summary{cursor:pointer;padding:6px 0;color:var(--sub)}
+.botChoices select{max-width:65%}
+.botGuide .botChoices p{margin-inline:auto}
+.botGuide .botChoices details>div{max-height:118px;overflow:auto;padding:0 8px}
+.botGuide article:has(details[open])>img{display:none}
+.sSetup.botGuide article:has(.botChoices){gap:10px}
+.botGuide .botChoices+[role=status]{font-size:14px;color:var(--sub)}
+
+.managerChoice,.botChanges{margin-top:8px;line-height:1.5}
+.managerChoice label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.managerChoice input[type=checkbox]{appearance:auto;width:18px;height:18px;padding:0;accent-color:var(--accent)}
+.managerChoice div,.botChanges{max-height:60px;overflow:auto;overflow-wrap:anywhere;font-size:14px}
+.botGuide .managerChoice label{justify-content:center}
+.botGuide article:has(.managerChoice,.botChanges)>img{display:none}
+.sSetup.botGuide article{overflow:auto;justify-content:safe center}
+.botGuide article>*{flex-shrink:0}
+.moveDialog .managerChoice{display:flex;align-items:center;gap:14px}
+.moveDialog .managerChoice label{flex:none}
+.moveDialog .managerChoice input{margin:0}
+@media(max-height:740px){
+ .moveDialog section:has(.botChoices),.moveDialog section:has(.botChoices) .moveStats{--move-space:4px}
+ .moveDialog .botChoices p,.moveDialog section:has(.botChoices)>button.primary{margin-top:6px}
+}
+/* 전체 선택 · 후보 바로 고르기 */
+.moveDialog .reunion .pickAll{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.45;cursor:pointer;margin:8px 0}
+.moveDialog .reunion .pickAll{padding:10px 5px;font-weight:600}
+.moveDialog .reunion .pickAll[hidden]{display:none}
+.moveDialog .reunion .pickAll input{flex:none;width:20px;height:20px;margin:0;appearance:none;border-radius:var(--r-s);display:grid;place-items:center;padding:0;cursor:pointer}
+.moveDialog .reunion .pickAll input:checked{background:var(--text);border-color:var(--text)}
+.moveDialog .reunion .pickAll input:checked:before{content:"";width:6px;height:11px;transform:translateY(-1px) rotate(45deg);border:solid var(--layer);border-width:0 2px 2px 0}
+.moveDialog .reunion .moveNote{padding:10px 12px;border-radius:var(--r-m);background:var(--selected);font-size:14px}
+.moveDialog .pairLine .pickChips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:56%}
+.moveDialog .pairLine .pickChips button{font-size:13px;padding:6px 10px;border-radius:var(--r-full)}
+.moveDialog .pairLine .pickChips button[aria-pressed=true]{background:var(--accent);color:#fff}
+.moveDialog .pairLine .pickChips button:disabled{opacity:.4;cursor:default}
+.moveDialog .pairLine:has([aria-pressed=true]){background:var(--weak)}
+/* 무무를 켤 때 뜨는 기록 잇기 설명서 창(시안 기획/기록자동연결-20261218/시안/안내창.html) */
+.recordGuide{width:min(1040px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:32px 40px;border:none;border-radius:var(--r-xl);
+ background:var(--panel);color:var(--text);box-shadow:var(--lift-high)}
+.recordGuide::backdrop{background:#050608aa}
+.recordGuide[open]{display:grid;gap:24px}
+.recordGuide .rgHead{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.recordGuide .rgEyebrow{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--accent)}
+.recordGuide h2{margin:0;font-size:30px;line-height:1.2;letter-spacing:-.02em;font-weight:800}
+.recordGuide h2 b{color:var(--accent)}
+.recordGuide .rgLead{margin:8px 0 0;font-size:16px;line-height:1.6;color:var(--quiet)}
+.recordGuide .rgClose{flex:none;width:40px;height:40px;padding:0;border-radius:var(--r-full);border:none;background:var(--layer);color:var(--text);font-size:20px}
+.recordGuide .rgBody{display:grid;grid-template-columns:272px 1fr;gap:32px;align-items:start}
+.recordGuide .rgSteps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.recordGuide .rgSteps button{width:100%;height:auto;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start;text-align:left;border:none;
+ background:none;padding:12px;border-radius:var(--r-l);font:inherit;color:inherit;font-weight:400}
+.recordGuide .rgSteps button:hover{background:var(--hover)}
+.recordGuide .rgSteps button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.recordGuide .rgN{width:32px;height:32px;border-radius:var(--r-full);display:grid;place-items:center;font-weight:700;font-size:15px;background:var(--layer);color:var(--quiet)}
+.recordGuide .rgT{display:block;font-size:16px;font-weight:700;line-height:1.3;padding-top:5px}
+.recordGuide .rgS{display:block;font-size:13px;color:var(--quiet);margin-top:4px;line-height:1.45}
+.recordGuide .rgSteps [aria-current=step]{background:var(--selected)}
+.recordGuide .rgSteps [aria-current=step] .rgN{background:var(--accent);color:var(--ink)}
+.recordGuide .rgSteps .done .rgN{background:var(--selected);color:var(--accent)}
+.recordGuide .rgView{display:grid;gap:16px}
+.recordGuide .rgFrame{position:relative;width:100%;max-width:640px;aspect-ratio:16/10;border-radius:var(--r-l);overflow:hidden;background:var(--layer);
+ box-shadow:inset 0 0 0 1px var(--edge),0 1px 2px #0000000a,0 12px 32px #00000014}
+.recordGuide .rgFrame img{display:block;width:100%;height:100%}
+.recordGuide .rgRing{position:absolute;border-radius:var(--r-full);box-shadow:0 0 0 3px var(--accent),0 0 0 7px #ffffffd9,0 0 0 9999px #19203014;pointer-events:none}
+.recordGuide .rgTip{position:absolute;background:#191e30;color:#fff;font-size:14px;font-weight:700;padding:8px 12px;border-radius:var(--r-m);white-space:nowrap}
+.recordGuide .rgTip::after{content:"";position:absolute;width:10px;height:10px;background:inherit;transform:rotate(45deg)}
+.recordGuide .rgTip.up::after{left:calc(50% - 5px);top:-5px}
+.recordGuide .rgTip.down::after{left:calc(50% - 5px);bottom:-5px}
+.recordGuide .rgTip.left::after{left:-5px;top:calc(50% - 5px)}
+.recordGuide .rgTip.right::after{right:-5px;top:calc(50% - 5px)}
+.recordGuide .rgCaption{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.recordGuide .rgCaption p{margin:0;min-height:3.1em;display:flex;flex-direction:column;justify-content:center;font-size:18px;line-height:1.55;font-weight:600}
+.recordGuide .rgPager{flex:none;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--quiet)}
+.recordGuide .rgPager button{height:40px;padding:0 14px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--panel);font:inherit;font-weight:600;color:var(--text)}
+.recordGuide .rgPager button:disabled{opacity:.4}
+.recordGuide .rgFoot{display:flex;justify-content:space-between;align-items:center;gap:24px;padding-top:24px;border-top:1px solid var(--edge)}
+.recordGuide .rgFoot small{font-size:14px;color:var(--quiet);line-height:1.5}
+.recordGuide .rgActions{display:flex;gap:12px;align-items:center}
+.recordGuide .rgLater{height:48px;padding:0 20px;border:none;border-radius:var(--r-l);background:none;font:inherit;font-size:15px;color:var(--quiet)}
+.recordGuide .rgLater:hover{background:var(--hover)}
+.recordGuide .rgGo{height:56px;padding:0 32px;border:none;border-radius:var(--r-l);background:var(--accent);color:var(--ink);font:inherit;font-size:18px;font-weight:700}
+.recordGuide .rgGo:hover{filter:brightness(1.08)}
+.recordGuide .rgGo:focus-visible,.recordGuide .rgLater:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){.recordGuide .rgRing,.recordGuide .rgTip{transition:opacity var(--t-state) var(--e-state)}}
+@media (max-width:1080px){.recordGuide{padding:24px}.recordGuide .rgBody{grid-template-columns:1fr}.recordGuide .rgSteps{display:none}}
+@media (max-width:700px){.recordGuide h2{font-size:24px}.recordGuide .rgCaption,.recordGuide .rgFoot{flex-direction:column;align-items:stretch}.recordGuide .rgCaption p{font-size:16px}}

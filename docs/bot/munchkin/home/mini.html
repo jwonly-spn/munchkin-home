@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://aksegkhhugqvvaidgvro.supabase.co/storage/v1/object/public/tr-snap/map.json; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>먼치킨 · 미니 바</title>
+  <link rel="icon" type="image/png" href="/bot/logo-small.png">
+  <script src="/bot/bbang/ui/appearance.js"></script>
+  <link rel="stylesheet" href="/bot/bbang/tokens.css">
+  <link rel="stylesheet" href="/bot/munchkin/home/mini.css">
+  <script type="module" src="/bot/munchkin/home/mini.js"></script>
+</head>
+<body>
+  <main>
+    <img src="/bot/logo-small.png" alt="" width="24" height="24">
+    <span class="state" role="status" data-state="down"><i aria-hidden="true"></i><b>연결 확인 중</b></span>
+    <span class="nums"><span>청취자 <b data-listeners>–</b></span><span>좋아요 <b data-hearts>–</b></span></span>
+    <span class="bell" hidden><span role="status"></span><button type="button" data-ack>확인</button></span>
+    <span class="say" role="status" hidden></span>
+    <span class="acts">
+      <button type="button" data-pass hidden>마우스 통과 끄기</button>
+      <button type="button" data-sound>소리 정지</button>
+      <button type="button" data-run disabled>봇 멈추기</button>
+      <button type="button" class="main" data-open>펼치기</button>
+      <button type="button" class="x" data-close aria-label="미니 바 닫기" title="미니 바 닫기">×</button>
+    </span>
+  </main>
+</body>
+</html>

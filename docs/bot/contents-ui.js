@@ -4,6 +4,8 @@ import {tip,enterKey} from './calm-ui.js';
 import {onPhone} from './where-saved.js';
 // DJ 키우기 이벤트(엔진 content-profiles KIUGI_EVENTS 와 같은 이름) — 콘텐츠마다 켜고 끈다(2026-10-16 · 2026-11-15 시즌 2: 트릭 오어 트릿·펫 잡기는 시즌 1 과 함께 없앰)
 export const KIUGI_EVENT_LABELS=Object.freeze([['bet','사탕·젤리 대결']]);
+// 시즌 1 에만 있던 이벤트. 저장값은 두고 화면에는 그리지 않는다(2026-12-21 지원 님 "사탕젤리는 시즌1이고 시즌2부턴 없잖아")
+const SEASON1=new Set(['bet']);
 const eul=w=>{const c=String(w).charCodeAt(String(w).length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'을':'를';};
 export async function renderContents({root,api,escape,head,toast,isCurrent}){
  // 봇 프로그램에는 산책이 없다(월간랭크는 2026-10-08 모든 판에서 뺐다).
@@ -17,10 +19,10 @@ export async function renderContents({root,api,escape,head,toast,isCurrent}){
   howOpen??=rows.length===0;
   const fold=root.querySelector('#content-how');if(fold)howOpen=fold.open;
   // 키우기 이벤트 칸(2026-10-16 사용자 "키우기 이벤트 켜고 끄기를 방송 종류별 설정에서도"): 이 판에 DJ 키우기가 있을 때만(엔진이 kiugi 를 보낼 때)
-  const kiugi=rows.some(p=>p.kiugi&&typeof p.kiugi==='object');
+  const kiugi=KIUGI_EVENT_LABELS.some(([key])=>!SEASON1.has(key))&&rows.some(p=>p.kiugi&&typeof p.kiugi==='object');
   // 시즌마다 바뀌는 이벤트 이름(엔진 kiugiLabels — 트릭 오어 트릿 → 시즌 2 산타의 선물 자루 등, 2026-10-20)
   const named=Object.fromEntries(Object.entries(data?.kiugiLabels&&typeof data.kiugiLabels==='object'?data.kiugiLabels:{}).filter(([k,v])=>typeof v==='string'&&v.trim()&&KIUGI_EVENT_LABELS.some(([key])=>key===k)).map(([k,v])=>[k,v.trim().slice(0,20)]));
-  const labels=KIUGI_EVENT_LABELS.map(([key,label])=>[key,named[key]||label]);
+  const labels=KIUGI_EVENT_LABELS.filter(([key])=>!SEASON1.has(key)).map(([key,label])=>[key,named[key]||label]);
   // 방송판 장면(2026-10-25 — 엔진이 scenes 를 보낼 때만): 이 방송 종류로 바꾸면 방송 상황판 장면도 이것으로
   //  휴대폰(먼치킨 모바일)엔 방송 상황판·송출 봇 칸이 없다 — 장면 칸·안내 줄을 그리지 않는다(2026-12-12)
   const phone=onPhone(),scenes=!phone&&Array.isArray(data?.scenes)?data.scenes.filter(s=>s&&typeof s.id==='string'):null;

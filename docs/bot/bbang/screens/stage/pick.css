@@ -1,0 +1,122 @@
+/* 추억의 뽑기판: 짙은 갈색 판에 크림색 번호 칸(시안 03). 뽑힌 칸은 벽돌색으로 눌리고 당첨 칸은 금색이에요. */
+.stg-pick{--tab:#ffe1a4;--tab2:#ffdc98;--print:#4a2119;--hole:#833b2c;--holeInk:#ffe9c4}
+.stg-pick .top{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(400px,1fr);gap:16px;align-items:stretch}
+.stg-pick .wall,.stg-pick .side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.stg-pick .shop{position:relative;background:radial-gradient(85% 80% at 50% 35%,#6e3a2a,#40201a 60%,#26110e);border-radius:14px;overflow:hidden;color:#fff;display:flex;flex-direction:column;flex:1}
+.stg-pick .sign{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px 12px;min-height:58px}
+.stg-pick .sign h2,.stg-pick .sign .name{font-size:26px;font-weight:850;letter-spacing:-.04em;color:#ffcf86}
+.stg-pick .sign h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .stg-pick .sign .name{background:transparent;border:0;border-bottom:2px dashed #ffffff80;border-radius:0;box-shadow:none;padding:0 2px;height:40px;width:min(320px,100%)}
+#app .stg-pick .sign .name:focus{border-bottom-style:solid;border-color:#fff;outline:0}
+.stg-pick .sign p{white-space:nowrap;font-weight:600;display:flex;align-items:baseline;gap:5px}
+.stg-pick .sign p b{font-size:22px;font-weight:850}
+.stg-pick .sign p i{width:10px}
+.stg-pick .paper{position:relative;margin:0 18px;border-radius:10px;flex:1;display:flex}
+.stg-pick .grid{flex:1;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(var(--h),1fr);gap:6px;--h:82px}
+.stg-pick .grid[data-size=m]{--h:58px}
+.stg-pick .grid[data-size=s]{--h:48px;gap:5px}
+.stg-pick .cell{position:relative;min-width:0;border-radius:6px;background:linear-gradient(var(--tab),var(--tab2));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--print);box-shadow:0 3px 0 #0006}
+.stg-pick .no{font-size:28px;font-weight:850;letter-spacing:-.04em;line-height:1}
+.stg-pick [data-size=m] .no{font-size:22px}
+.stg-pick [data-size=s] .no{font-size:18px}
+.stg-pick .cell.torn{background:var(--hole);color:var(--holeInk);box-shadow:inset 0 2px 6px #0005;padding:16px 4px 4px;overflow:hidden}
+.stg-pick .flap{position:absolute;inset:3px 6px auto auto;font-size:13px;font-weight:800;line-height:16px;opacity:.75}
+.stg-pick .cell small{color:inherit;font-size:13px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-pick .cell .none{color:#f3c9a2;font-size:15px;font-weight:700}
+.stg-pick .cell.win{background:#e4aa4e;color:#33150e;box-shadow:inset 0 0 0 2px #ffe6b4}
+.stg-pick .cell .rank{max-width:100%;font-size:15px;padding:2px 9px}
+.stg-pick .cell.seen{gap:4px}
+.stg-pick .cell.seen .no{font-size:18px}
+.stg-pick [data-size=m] .cell.torn{padding-top:15px;gap:0}
+.stg-pick [data-size=m] .cell .rank{font-size:13px;padding:0 7px}
+.stg-pick [data-size=s] .cell.torn{padding:12px 2px 1px;gap:0}
+.stg-pick [data-size=s] .flap{inset:1px 4px auto auto;line-height:13px}
+.stg-pick [data-size=s] .cell .rank{font-size:13px;padding:0 5px;line-height:17px}
+.stg-pick [data-size=s] .cell .none{font-size:13px;line-height:17px}
+.stg-pick [data-size=s] .cell small{line-height:15px}
+.stg-pick [data-size=s] .cell.seen .no{font-size:14px}
+.stg-pick .stamp{width:56px;height:56px;border:4px solid #8b3527;outline:3px solid #fff0d2;border-radius:50%;display:grid;place-content:center;font-size:27px;font-weight:900;line-height:1;color:#8b3527;background:#fff0d2;rotate:-12deg}
+.stg-pick .counter{padding:14px 18px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stg-pick .counter .say{display:flex;align-items:center;gap:12px;font-weight:650}
+.stg.stg-pick .counter .stgWord{background:#fff3dc;color:#1c1614;height:48px;border-radius:24px;padding:0 20px;font-size:21px;font-weight:850;letter-spacing:-.02em}
+.stg-pick .counter .row{gap:8px;flex-wrap:wrap}
+.stg.stg-pick .counter .big{background:#ffcf86;color:#33150e;height:48px;padding:0 24px;border-radius:12px;font-size:17px;font-weight:800;box-shadow:none}
+.stg.stg-pick .counter .big:disabled{opacity:.5}
+.stg.stg-pick .counter .line{background:transparent;color:#fff;height:48px;padding:0 16px;border-radius:12px;box-shadow:inset 0 0 0 1.5px #ffffff8c;font-weight:650}
+.stg.stg-pick .counter :is(.line,.peek):hover{background:#ffffff1c}
+.stg.stg-pick .peek{background:transparent;color:#fff;box-shadow:none;height:48px;padding:0 10px;display:flex;align-items:center;gap:9px;font-weight:650;border-radius:12px}
+.stg-pick .peek i{width:40px;height:24px;border-radius:12px;background:#ffffff4d;position:relative}
+.stg-pick .peek i:before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;transition:translate .16s}
+.stg-pick .peek[aria-checked=true] i{background:#ffb84d}
+.stg-pick .peek[aria-checked=true] i:before{translate:16px 0}
+
+.stg-pick .rank{display:inline-block;border-radius:6px;padding:4px 10px;font-weight:800;color:#fff;background:#5a5666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;line-height:1.35}
+.stg-pick .r0{background:#c8322a}.stg-pick .r1{background:#1d63b0}.stg-pick .r2{background:#1f7a4d}.stg-pick .r3{background:#8a5200}.stg-pick .r4{background:#6a3fa0}
+.stg-pick .rx{background:var(--layer);color:var(--sub)}
+.stg-pick .grow{flex:1;min-width:0}
+.stg-pick .album{flex-direction:row;align-items:center;gap:14px;padding:14px 20px;min-height:68px}
+.stg-pick .album>svg{width:26px;height:26px;flex:none}
+.stg-pick .album small{display:block;margin-top:2px;font-size:13px}
+
+.stg-pick .make{flex:1;gap:12px}
+.stg-pick .cells{display:flex;align-items:center;justify-content:space-between}
+.stg-pick .cells .stgStep>b{display:none}
+.stg-pick .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stg.stg-pick .quick button{height:42px;border-radius:10px;background:var(--layer);color:var(--text);font-weight:650;padding:0;box-shadow:none}
+.stg.stg-pick .quick button[aria-pressed=true]{background:var(--accent);color:var(--ink)}
+.stg-pick .prizeHead{display:flex;justify-content:space-between;align-items:end;margin-top:10px}
+.stg-pick .prizeHead span{color:var(--sub);font-size:13px;margin-right:67px}
+.stg-pick .prizes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:396px;overflow:auto;scrollbar-width:thin}
+.stg-pick .prizes li{display:grid;grid-template-columns:58px minmax(0,1fr) 108px 28px;gap:8px;align-items:center}
+#app .stg-pick .prizes input.rank{height:44px;border:0;border-radius:10px;padding:0 4px;color:#fff;font-weight:800;font-size:15px;width:100%;box-shadow:none;text-align:center}
+#app .stg-pick .prizes input.r0{background:#c8322a}#app .stg-pick .prizes input.r1{background:#1d63b0}#app .stg-pick .prizes input.r2{background:#1f7a4d}#app .stg-pick .prizes input.r3{background:#8a5200}#app .stg-pick .prizes input.r4{background:#6a3fa0}
+.stg-pick .gift{display:flex;align-items:center;height:44px;border-radius:10px;box-shadow:var(--rim);min-width:0;overflow:hidden}
+#app .stg-pick .gift :is(input,select){height:44px;border:0;background:transparent;box-shadow:none;min-width:0;color:var(--text);font-size:15px}
+#app .stg-pick .gift input{flex:1;width:100%;padding:0 10px}
+#app .stg-pick .gift select{flex:none;width:auto;padding:0 4px 0 10px;color:var(--sub);font-size:14px;font-weight:600;border-right:1px solid var(--line);border-radius:0}
+.stg-pick .gift em{font-style:normal;color:var(--sub);padding-right:12px}
+.stg-pick .count{display:flex;align-items:center;justify-content:space-between;height:44px;border-radius:10px;box-shadow:var(--rim)}
+.stg.stg-pick .count button{width:36px;height:44px;padding:0;font-size:20px;font-weight:500}
+.stg.stg-pick .drop{width:28px;height:44px;padding:0;font-size:20px;color:var(--sub)}
+.stg.stg-pick .more{height:46px;border-radius:10px;background:transparent;border:1.5px dashed var(--edge2);color:var(--text);font-weight:650;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:none}
+.stg.stg-pick .more:hover{background:var(--hover)}
+.stg-pick .sum{display:flex;align-items:center;gap:10px;min-height:30px;font-weight:650}
+.stg-pick .pay{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.stg-pick .pay>:nth-child(n+3){grid-column:1/-1}
+.stg-pick .pay .stgChoose{width:200px;margin-left:auto}
+.stg.stg-pick .go{height:54px;font-size:18px;font-weight:800;border-radius:12px;flex:none}
+.stg-pick .low:has(.how[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+.stg-pick .low>[hidden]{display:none}
+.stg-pick .over{color:#c8322a}
+[data-appearance=dark] .stg-pick .over{color:#ff8a80}
+
+.stg-pick :is(.stock,.drawn,.owed){list-style:none;margin:0;padding:0}
+.stg-pick .stock{display:flex;flex-direction:column;gap:10px;max-height:232px;overflow:auto;scrollbar-width:thin}
+.stg-pick .stock li{display:flex;align-items:center;gap:12px}
+.stg-pick .stock .rank{min-width:52px;max-width:120px}
+.stg-pick .stock span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.stg-pick .stock strong{font-size:19px;white-space:nowrap}
+.stg-pick .stock strong small{font-size:14px;font-weight:500}
+.stg-pick .gone .rank{background:var(--layer);color:var(--sub)}
+.stg-pick .gone span{text-decoration:line-through;color:var(--sub)}
+.stg-pick .stock .gone strong{font-size:14px;color:var(--sub);font-weight:600}
+.stg-pick .who{flex:1 1 300px;min-height:260px}
+.stg-pick .who .stgChoose button{height:30px;font-size:14px;padding:0 12px}
+.stg-pick .drawn{flex:1 1 0;min-height:180px;overflow:auto;scrollbar-width:thin}
+.stg-pick .drawn li{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}
+.stg-pick .drawn li:last-child{border:0}
+.stg-pick .drawn .rank{min-width:52px;max-width:110px}
+.stg-pick .drawn .grow :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-pick .drawn i{font-style:normal;color:var(--sub);white-space:nowrap}
+.stg-pick .drawn em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}
+.stg-pick .owed li{padding:4px 0}
+.stg-pick .low>div{display:flex}
+.stg-pick .low .stgPane{flex:1}
+.stg-pick .col{display:grid;gap:14px;align-content:start}
+.stg-pick .dj{display:grid;gap:10px}
+@media(max-width:1180px){.stg-pick .top{grid-template-columns:1fr}}
+@media(max-width:560px){.stg-pick .grid{--h:50px;gap:4px}.stg-pick .no{font-size:18px}.stg-pick .prizes li{grid-template-columns:52px minmax(0,1fr) 28px}.stg-pick .count{grid-column:2}}
+.stg-pick .peel{position:absolute;border-radius:6px;background:linear-gradient(135deg,#fff 0 12%,var(--tab) 13%);color:var(--print);display:grid;place-items:center;font-size:24px;font-weight:850;box-shadow:0 0 0 3px #ffcf86,0 14px 22px #0007;transform-origin:0 100%;pointer-events:none;z-index:2}
+.stg-pick .opened{position:absolute;inset:0;margin:auto;width:min(420px,86%);height:140px;border-radius:14px;background:#451f18;box-shadow:0 0 0 3px #ffcf86,0 20px 40px #000a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 22px;text-align:center;color:#fff;pointer-events:none;z-index:3}
+.stg-pick .opened span{color:#ffcf86;font-size:17px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-pick .opened b{font-size:32px;font-weight:850;letter-spacing:-.045em;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

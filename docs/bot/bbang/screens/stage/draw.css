@@ -1,0 +1,74 @@
+/* 추첨: 어두운 청록 바탕에 유리 통과 번호 공(시안 02). 한 명 바로는 통, 나머지 둘은 번호 공 무리 */
+.stg-draw :is(.hall,.room){background:radial-gradient(#ffffff12 1px,#0000 1.5px) 0 0/26px 26px,radial-gradient(80% 75% at 50% 45%,#1e4d53,#0f2b2f 60%,#081b1d);color:#fff;box-shadow:none;align-items:center;justify-content:flex-start;min-height:640px;padding:24px 28px 22px;gap:0}
+.stg-draw :is(.hall,.room)>*{position:relative}
+.stg-draw .stgHero h2{font-size:26px;font-weight:850;letter-spacing:-.045em;word-spacing:.12em;line-height:1.25;color:#fff;text-align:center;z-index:1}
+.stg-draw .spots{min-height:230px;display:flex;align-items:flex-end;justify-content:center;gap:12px;z-index:1;flex:none}
+.stg-draw .spot{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;width:112px}
+.stg-draw .spot b{font-size:18px;font-weight:800;max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-draw .spot:not(.on) b{font-size:15px;color:#b9dcd6}
+.stg-draw .spot.on{animation:lucky-up .4s ease-out}
+@keyframes lucky-up{from{translate:0 60px}}
+.stg-draw .spots.many{flex-wrap:wrap;align-content:flex-end;max-width:560px;gap:8px 14px;overflow:hidden}
+.stg-draw .spots.many .spot{width:76px;gap:3px}.stg-draw .spots.many svg{width:54px;height:54px}.stg-draw .spots.many b{font-size:14px;max-width:84px}
+.stg-draw .crowd{flex:1;width:100%;display:flex;flex-wrap:wrap;gap:10px 0;align-content:center;justify-content:center;padding:24px 0 12px}
+.stg-draw .crowd span{display:flex;flex-direction:column;align-items:center;gap:3px;width:10%;min-width:0;padding:0 2px;transition:opacity .3s,translate .3s}
+.stg-draw .crowd small{color:#e6f5f2;font-size:13px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-draw .crowd .out{opacity:.3;translate:0 5px}
+.stg-draw .crowd .out small{text-decoration:line-through}
+@media(max-width:700px){.stg-draw .crowd span{width:20%}}
+.stg-draw .crowd .rest{align-self:center;font-size:20px}
+.stg-draw .crowd.ghost{opacity:.28}
+.stg-draw .act{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.stg.stg-draw .act .big{height:64px;min-width:230px;padding:0 36px;border-radius:32px;background:#8fe0cd;color:#0d2b2e;font-size:23px;font-weight:850;letter-spacing:-.03em;box-shadow:none}
+.stg.stg-draw .act .big:active:not(:disabled){translate:0 3px;box-shadow:none}
+.stg.stg-draw .act .big:disabled{opacity:1;background:#36555a;color:#fff;box-shadow:none}
+.stg.stg-draw .act .line{height:52px;border-radius:26px;padding:0 20px;background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff80}
+.stg.stg-draw .act .auto{height:52px;background:transparent;color:#fff;box-shadow:none;display:flex;align-items:center;gap:10px;font-weight:650;padding:0 8px}
+.stg-draw .auto i{width:44px;height:26px;border-radius:13px;background:#ffffff47;position:relative}
+.stg-draw .auto i:before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;transition:translate .16s}
+.stg-draw .auto[aria-checked=true] i{background:#8fe0cd}
+.stg-draw .auto[aria-checked=true] i:before{translate:18px 0;background:#0d2b2e}
+.stg-draw .side{display:flex;flex-direction:column;gap:16px}
+.stg-draw :is(.set,.winners){flex:1}
+.stg-draw .how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stg.stg-draw .how button{height:auto;min-height:126px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px 4px;border-radius:14px;background:transparent;color:var(--text);box-shadow:var(--rim);white-space:normal}
+.stg.stg-draw .how button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--accent);background:var(--layer)}
+.stg-draw .how svg{width:100%;height:58px}
+.stg-draw .set h3{font-size:15px;font-weight:700;margin:10px 0 -4px;padding-top:18px;border-top:1px solid var(--line)}
+.stg-draw .how b{font-size:15px}
+.stg-draw .gift{display:flex;align-items:center;gap:16px;justify-content:space-between;min-height:46px}
+.stg-draw .gift>span{display:flex;align-items:center;height:44px;border-radius:11px;box-shadow:var(--rim);min-width:0;max-width:250px;overflow:hidden}
+#app .stg-draw .gift :is(select,input){height:44px;border:0;background:transparent;box-shadow:none;border-radius:0;color:var(--text);min-width:0;font-size:15px;padding:0 10px}
+#app .stg-draw .gift input{width:130px;border-left:1px solid var(--line)}
+#app .stg-draw .gift input[type=number]{width:74px}
+.stg-draw .gift em{font-style:normal;color:var(--sub);padding-right:12px}
+.stg-draw :is(.won,.owed){list-style:none;margin:0;padding:0;overflow:auto;scrollbar-width:thin;max-height:560px}
+.stg-draw .won li{display:flex;align-items:center;gap:14px;min-height:56px;border-bottom:1px solid var(--line);font-size:17px}
+.stg-draw .won b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-draw .won li:last-child{border:0}
+.stg-draw .won i{font-style:normal;width:34px;height:34px;border-radius:50%;background:#8fe0cd;color:#0d2b2e;font-weight:850;font-size:15px;display:grid;place-items:center;flex:none}
+.stg-draw .prize{font-weight:700;background:var(--layer);border-radius:8px;padding:5px 11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-draw .low>div{display:flex}.stg-draw .low .stgPane{flex:1}
+.stg-draw .num{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;color:#10292b;background:radial-gradient(circle at 34% 28%,#fff 0,var(--c) 46%,color-mix(in srgb,var(--c) 55%,#123) 100%)}
+.stg-draw .crowd .out .num{filter:grayscale(1)}
+.stg-draw .spot i{font-style:normal;width:96px;height:96px;border-radius:50%;background:#ffffff14;border:2px dashed #8fe0cd99;display:grid;place-items:center;font-size:42px;font-weight:850;color:#b9dcd6}
+.stg-draw .gold{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff3d8,#f3c36c 48%,#94611a);flex:none}
+.stg-draw .spot.big .gold{width:120px;height:120px}
+.stg-draw .spot.big b{font-size:42px;font-weight:900;letter-spacing:-.05em;max-width:min(420px,80vw);line-height:1.15}
+.stg-draw .spot.big{width:auto}
+.stg-draw .glass{flex:1 1 0;min-height:0;width:100%;position:relative;display:grid;place-items:center;margin:12px 0 16px}
+.stg-draw .glass .drum{position:absolute;inset:0;width:100%;height:100%}
+.stg-draw .drum text{font-weight:800;fill:#10292b;font-family:inherit}
+.stg-draw .glass :is(.winner,.starBall){position:absolute;height:62%;aspect-ratio:1;top:16%}
+.stg-draw .glass .starBall{height:58%;top:18%}
+.stg-draw .winner{border-radius:50%;background:#0c2a2e;box-shadow:0 0 0 4px #8fe0cd,0 16px 40px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:0 26px}
+.stg-draw .winner .gold{width:34px;height:34px;background:none}
+.stg-draw .winner .gold path{fill:#f3c36c;transform:scale(1.2)}
+.stg-draw .winner b{font-size:58px;font-weight:900;letter-spacing:-.05em;line-height:1.1;max-width:100%;overflow-wrap:anywhere}
+.stg-draw .winner b.long{font-size:34px}
+.stg-draw .winner>span{font-size:21px;font-weight:750;color:#8fe0cd;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg.stg-draw .act .stgWord{background:#ffffff1c;color:#fff;height:48px;border-radius:24px;padding:0 20px;font-size:18px;font-weight:800}
+.stg-draw .cmd{display:grid;justify-items:center;gap:4px}
+.stg-draw .cmd small{color:#b9dcd6;font-weight:600}
+.stg-draw .ball{font-style:normal;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff3d8,#f3c36c 55%,#c08a35);color:#2c1d00;font-weight:850;display:grid;place-items:center;flex:none}
+@media(max-width:1180px){.stg-draw :is(.hall,.room){min-height:540px}.stg-draw .winner b{font-size:44px}}

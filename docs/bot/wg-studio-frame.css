@@ -355,6 +355,14 @@ body[data-program=studio] .wg-pre-img{width:min(150px,62%);height:auto;aspect-ra
 body[data-program=studio] .wg-pre-img[hidden]{display:none}
 body[data-program=studio] .wg-pre-title{margin:0;font-size:var(--wg-t-lg);font-weight:700;letter-spacing:-.03em;line-height:1.3;color:var(--wg-ink);word-break:keep-all}
 body[data-program=studio] .wg-pre-body{margin:0;font-size:var(--wg-t-xs);line-height:1.5;color:var(--wg-ink-2);word-break:keep-all}
+/* 방송 전 안내만 실제 휴대폰 너비에 맞춘다. */
+body[data-program=studio].studio-app .viewer-screen:has(>.wg-pre:not([hidden])){container:phone-preview / inline-size;padding-inline:0}
+body[data-program=studio] .wg-pre{padding-inline:22px;box-sizing:border-box}
+@container phone-preview (max-width:150px){
+ body[data-program=studio] .wg-pre{padding-inline:8px;gap:4px}
+ body[data-program=studio] .wg-pre-img{width:min(52px,45cqi);margin-bottom:2px}
+ body[data-program=studio] .wg-pre-title{font-size:var(--wg-t-sm)}
+}
 
 /* ── 5-2. 소리 칸: 굵은 막대 셋 + 옆 눈금 + 아래 상태 글 ── */
 body[data-program=studio] .viewer-meters{width:112px;grid-template-rows:auto minmax(56px,1fr) auto auto auto;gap:0;padding:14px 0 10px;border-left:0;background:transparent;--wg-track:color-mix(in srgb,var(--wg-ink) 9%,var(--wg-stage-b));--wg-track-edge:color-mix(in srgb,var(--wg-ink) 52%,var(--wg-stage-b))}
@@ -570,6 +578,8 @@ body[data-program=studio] .dock .chat-panel .chat-message.chat-temperature>p{col
 body[data-program=studio] .dock .chat-panel{--wg-gift-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 7h11v6.5h-11zM1.5 4.5h13V7h-13zM8 4.5v9M8 4.5C6.5 4.5 5 3.8 5 2.8S6.6 1.4 8 4.5c1.4-3.1 3-2.7 3-1.7S9.5 4.5 8 4.5z'/%3E%3C/svg%3E");--wg-heart-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M8 13.5S2 10 2 6a3.2 3.2 0 0 1 6-1.5A3.2 3.2 0 0 1 14 6c0 4-6 7.500-6 7.500z'/%3E%3C/svg%3E");--wg-snow-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M8 1.500v13M2.400 4.750l11.200 6.500M13.600 4.750 2.400 11.250M6 2.500l2 1.500 2-1.500M6 13.500l2-1.500 2 1.500'/%3E%3C/svg%3E")}
 /* 빈 화면: 글만 */
 body[data-program=studio] .dock .chat-panel #chatEmpty{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:0;padding:0 28px;text-align:center;color:var(--wg-ink-2);font-size:var(--wg-t-sm);line-height:1.5;word-break:keep-all;pointer-events:none}
+/* 방송 전에는 연결 상태 한 줄만 남긴다. */
+body[data-program=studio]:not([data-studio-view=live]) .dock .chat-panel #chatEmpty,
 body[data-program=studio] .dock .chat-panel #chatEmpty[hidden]{display:none}
 body[data-program=studio] .dock .chat-panel #chatEmpty b{color:var(--wg-ink);font-size:var(--wg-t-md);font-weight:700}
 body[data-program=studio][data-studio-view=live] .dock .chat-panel #chatEmpty span{display:none}
@@ -600,10 +610,21 @@ body[data-program=studio] .dock .chat-panel .lc-card{flex:0 1 auto;min-height:0;
 body[data-program=studio] .dock .chat-panel .lc-card[hidden]{display:none}
 body[data-program=studio] .dock .chat-panel>.chat-tab{flex:1 1 0;min-height:0;overflow:hidden}
 body[data-program=studio] .dock .chat-panel>.chat-tab[hidden]{display:none}
+/* 입력 칸이 두 줄로 늘어나 대화 공간이 낮아지면 연결 상태 한 줄 아래에 빈 화면 안내를 둔다. */
+body[data-program=studio] .dock .chat-panel>#chatTab{container:chatlog/size}
+@container chatlog (max-height:130px){
+ body[data-program=studio] .dock .chat-panel #chatEmpty{top:26px;gap:2px}
+ body[data-program=studio] .dock .chat-panel #chatEmpty span{line-height:1.3}
+}
+@container chatlog (max-height:98px){
+ body[data-program=studio] .dock .chat-panel #chatEmpty span{display:none}
+}
 /* 채팅 칸 몸통의 남는 높이가 400px 에 못 미치면(카드 150 + 봇 켠 띠 140 + 입력 칸 · 얼리기 줄 약 100 이 다 못 들어간다) 카드가 열려 있는 동안만 빠른 단추 띠를 숨긴다 — 카드를 닫으면 돌아온다.
    창 높이가 아니라 이 칸의 실제 높이로 잰다(윗줄 띠 · 배율에 따라 달라져서) */
 body[data-program=studio] .dock-panel[data-panel=chat]>.dock-content{container:chatcol/size}
 @container chatcol (max-height:399px){
+ /* 단축키를 하나도 정하지 않았으면 [단추 바꾸기]만 남긴다. */
+ body[data-program=studio] .chat-panel>.bp-strip-host .bp-strip-grid:not(:has(.bp-strip-slot:not(.is-empty))){display:none}
  body[data-program=studio] .dock .chat-panel:has(.lc-card:not([hidden]))>.bp-strip-host{display:none}
 }
 /* 빠른 단추 띠(4×2)는 지금 자리 그대로 — 색만 */
@@ -749,12 +770,15 @@ body[data-program=studio] dialog.popup-picker .popup-picker-actions button:focus
 }
 
 /* ── 시안6 배치(2026-12-11 — 기획\편의디자인-20261211\시안6 송출-준비·송출-방송중, 프로그램-디자인-규칙.md 4절 송출) ──
-   송출 본 창(#dock 이 있는 index.html)만. 요소는 옮기지 않고(같은 id·같은 동작) 자리만 바꾼다:
+   송출 본 창(#dock 이 있는 index.html)만. 단추의 id와 동작을 유지한다.
    · 위 56 줄(로고 · 방송 제목 · 상태 · ⋯) → 그 아래 알약 탭 줄(왼쪽 아이콘 줄 .wg-rail 을 가로로) → 가운데 세 칸(흰 카드 · 회색 바탕) →
    · 아래 고정 조작 줄(흰 카드): 왼쪽 박제·자동 박제·캐치마인드(.tools-tray) · 가운데 큰 [방송 시작](보라) / [방송 종료](회색 + 테 + 작은 빨간 네모) ·
      오른쪽 [TTS·효과음 정지](급할 때 단추 — 테 1.5 --line2). 노란 경고 줄은 없다(남은 일은 회색 번호 동그라미, 안내 글은 회색).
-   · 1280×720 에서도 스크롤 없이(가운데 높이 = 창 − 56 − 52 − 84). */
-body[data-program=studio] #dock{--mk-top:56px;--mk-tabs:52px;--mk-bar:84px;background:var(--wg-wall)}
+   · 가운데 높이는 창에서 머리줄, 탭, 아래 조작 줄 높이를 뺀 값이다. */
+body[data-program=studio]{--mk-top:56px;--mk-tabs:52px;--live-back-width:132px}
+body[data-program=studio] #dock{--mk-bar:84px;background:var(--wg-wall)}
+body[data-program=studio]>#liveBack{position:fixed;top:calc(var(--mk-top) + (var(--mk-tabs) - 40px)/2);right:12px;width:var(--live-back-width);height:40px;background:var(--wg-accent);color:var(--wg-on-accent);border-radius:12px;padding:0 12px;z-index:6}
+body[data-program=studio]:has(>#liveBack:not([hidden])) #dock .dock-tabs.wg-rail{right:calc(var(--live-back-width) + 18px)}
 body[data-program=studio] #dock>.dock-top{height:var(--mk-top);min-height:var(--mk-top);background:var(--wg-wall);border:0;box-shadow:none}
 body[data-program=studio] #dock>.dock-body{flex:none;height:calc(100% - var(--mk-top) - var(--mk-tabs) - var(--mk-bar));margin-top:var(--mk-tabs);padding:0 12px;box-sizing:border-box;background:var(--wg-wall)}
 body[data-program=studio] #dock .dock-body>.dock-col>.dock-panel,body[data-program=studio] #dock .dock-body>.dock-col.dock-stack>.dock-panel{border-radius:16px;background:var(--wg-paper);border:0;box-shadow:none;overflow:hidden}
@@ -763,23 +787,33 @@ body[data-program=studio] #dock .dock-body>.dock-gutter{background:transparent}
 body[data-program=studio] #dock .dock-tabs.wg-rail{position:fixed;top:var(--mk-top);left:12px;right:12px;z-index:6;height:var(--mk-tabs);width:auto;display:flex;flex-direction:row;align-items:center;gap:6px;padding:0;margin:0;background:transparent;border:0;box-shadow:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 body[data-program=studio] #dock .dock-tabs.wg-rail .dock-tab{flex:none;flex-direction:row;gap:6px;width:auto;height:40px;min-height:40px;padding:0 16px;margin:0;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:15px;font-weight:600;line-height:1;box-shadow:none}
 body[data-program=studio] #dock .dock-tabs.wg-rail .dock-tab .dock-icon{display:none}
+/* 세로 메뉴가 접혀도 위쪽 가로 탭에는 이름을 남긴다. */
+body[data-program=studio] #dock .wg-rail-only>.dock-tabs.wg-rail .dock-tab-label{position:static;width:auto;height:auto;clip-path:none}
 body[data-program=studio] #dock .dock-tabs.wg-rail .dock-tab :is(span,b,small){font-size:15px;font-weight:600;color:inherit}
 body[data-program=studio] #dock .dock-tabs.wg-rail .dock-tab:not([aria-pressed=true]):not(:disabled):hover{background:var(--wg-paper);color:var(--wg-ink)}
 body[data-program=studio] #dock .dock-tabs.wg-rail .dock-tab[aria-pressed=true],body[data-program=studio] #dock .dock-tabs.wg-rail .dock-tab[aria-pressed=true]:hover{background:var(--sel-bg);color:var(--sel-ink);box-shadow:inset 0 0 0 1.5px var(--sel-line);font-weight:700}
 body[data-program=studio] #dock .dock-tabs.wg-rail .dock-tab[aria-pressed=true]::before{display:none}
-/* 아래 조작 줄(흰 카드) — 뒤판은 #dock::after, 단추는 원래 자리의 요소를 고정 자리로 */
-body[data-program=studio] #dock::after{content:"";position:fixed;left:12px;right:12px;bottom:12px;height:60px;border-radius:16px;background:var(--wg-paper);z-index:5;pointer-events:none}
+/* 양쪽 도구에 필요한 너비를 먼저 보장하고 여유가 있으면 방송 시작 묶음을 가운데에 둔다. */
+body[data-program=studio] #dock .dock-bottom{
+ position:fixed;inset:auto 12px 12px;z-index:6;box-sizing:border-box;
+ display:grid;grid-template-columns:1fr max-content 1fr;grid-template-areas:"tools go stop";
+ align-items:center;gap:8px 12px;padding:4px 12px;border-radius:16px;background:var(--wg-paper)
+}
 body[data-program=studio] #dock .dock-top .dock-quick{display:contents}
-body[data-program=studio] #dock .dock-top .dock-quick .tools-tray{position:fixed!important;left:24px;bottom:22px;z-index:6;display:flex;align-items:center;gap:8px}
+body[data-program=studio] #dock .dock-top .dock-quick .tools-tray{grid-area:tools;justify-self:start;display:flex;align-items:center;gap:8px}
 body[data-program=studio] #dock .dock-top .dock-quick .tools-tray :is(.wg-c-hide,.wg-n-hide){display:inline-flex!important}
 body[data-program=studio] #dock .dock-top .dock-quick .tools-tray button:not(.wg-sw){height:40px;padding:0 16px;border-radius:999px;background:var(--wg-wall);color:var(--wg-ink);font-size:14px;font-weight:600;box-shadow:none}
 body[data-program=studio] #dock .dock-top .dock-quick .tools-tray button:not(.wg-sw):not(:disabled):hover{background:var(--wg-wall-2)}
 body[data-program=studio] #dock .dock-top .dock-quick .tools-tray .tool-ico{color:var(--muted)}
 body[data-program=studio] #dock .dock-top .dock-quick .tools-tray .capture-auto.wg-sw{height:40px;padding:0 6px;background:transparent;font-size:14px!important;font-weight:600}
-body[data-program=studio] #dock .dock-top .dock-quick .dock-stop{position:fixed;right:24px;bottom:22px;z-index:6;height:40px;padding:0 16px;border-radius:999px;background:var(--wg-paper);color:var(--wg-ink);font-size:14px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--line2)}
+body[data-program=studio] #dock .dock-top .dock-quick .dock-stop{grid-area:stop;justify-self:end;height:40px;padding:0 16px;border-radius:999px;background:var(--wg-paper);color:var(--wg-ink);font-size:14px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--line2)}
 body[data-program=studio] #dock .dock-top .dock-quick .dock-stop:not(:disabled):hover{background:var(--wg-wall)}
 body[data-program=studio]:not([data-studio-view=live]) #dock .dock-top .dock-quick .dock-stop{color:var(--wg-ink);box-shadow:inset 0 0 0 1.5px var(--line2)}
-body[data-program=studio] #dock .dock-top .dock-go{position:fixed;left:50%;bottom:16px;z-index:6;transform:translateX(-50%);margin:0}
+body[data-program=studio] #dock .dock-top .dock-go{grid-area:go;justify-self:center;margin:0}
+@media (max-width:1060px){
+ body[data-program=studio] #dock{--mk-bar:132px}
+ body[data-program=studio] #dock .dock-bottom{grid-template-columns:1fr auto;grid-template-areas:"tools stop" "go go"}
+}
 body[data-program=studio] #dock .dock-top .dock-go::before{display:none}
 body[data-program=studio] #dock .dock-go .command-actions{display:flex;align-items:center;gap:12px}
 body[data-program=studio] #dock .dock-go .go-start{order:1;height:52px;min-width:240px;padding:0 28px;border-radius:12px;background:var(--accent-fill);color:var(--on-accent-fill);font-size:17px;font-weight:700;box-shadow:none}

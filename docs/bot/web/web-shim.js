@@ -13,10 +13,38 @@
 //    그 밖 /api/… POST 는 서버가 가린다(스푼 연결 spoon-link · account pass 는 되고 나머지는 409 pc-owner — 같은 글).
 //  - 방송이 끝난 뒤 30분(/web/me 의 after)은 홈·감사 목록·방송 요약을 GET /web/after 의 parts 답으로(API.md v0.4e — 봇이 멈춘 뒤 "설정만 하는 봇"은 마지막 방송을 모른다).
 //  - 네트워크 오류는 그대로 던진다(화면의 "잠깐 응답하지 않아요" 갈래 — 처음 흐름으로 보내지 않는다). 나머지 주소(화면 파일 등)는 그대로.
+// 옛 휴대폰(iOS 16 · 크롬 103보다 앞)에 없는 것만 채워요(2026-12-23). 이 파일이 모든 화면에서 맨 먼저 돌아서 여기 한 곳이에요. 있으면 아무것도 안 해요.
+(function (root) {
+  'use strict';
+  var Signal = root.AbortSignal;
+  if (Signal && root.AbortController && typeof Signal.timeout !== 'function') Signal.timeout = function (ms) {
+    var c = new root.AbortController(), e;
+    try { e = new root.DOMException('The operation timed out.', 'TimeoutError'); } catch (x) { e = Error('The operation timed out.'); e.name = 'TimeoutError'; }
+    root.setTimeout(function () { c.abort(e); }, ms);
+    return c.signal;
+  };
+  // 우리 화면은 설정 값(글 · 숫자 · 목록)만 복사해요
+  if (typeof root.structuredClone !== 'function') root.structuredClone = function copy(v) {
+    if (!v || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(copy);
+    if (v instanceof Date) return new Date(v.getTime());
+    var o = {}; Object.keys(v).forEach(function (k) { o[k] = copy(v[k]); }); return o;
+  };
+  function add(on, name, fn) { if (on && typeof on[name] !== 'function') Object.defineProperty(on, name, {value: fn, writable: true, configurable: true}); }
+  add(root.Object, 'hasOwn', function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); });
+  add(root.Array && root.Array.prototype, 'findLast', function (fn, self) { for (var i = this.length - 1; i >= 0; i--) if (fn.call(self, this[i], i, this)) return this[i]; });
+  add(root.Array && root.Array.prototype, 'findLastIndex', function (fn, self) { for (var i = this.length - 1; i >= 0; i--) if (fn.call(self, this[i], i, this)) return i; return -1; });
+})(typeof window !== 'undefined' ? window : globalThis);
 (function (root) {
   'use strict';
   var API = 'https://api.xn--s22bu18a0ub.com';
   var BASE = '/bot/';
+  // 처음 흐름 뒤에 여는 관리 화면(만들기 도구 --screen — 처음 값 manager.html · 새 화면 bbang/index.html). 자리표가 안 바뀐 채면 옛 화면.
+  var SCREEN_RAW = 'bbang/index.html';
+  var SCREEN = /^(manager\.html|bbang\/index\.html)$/.test(SCREEN_RAW) ? SCREEN_RAW : 'manager.html';
+  // 새 화면(bbang)이 1초마다 묻는 길(poll-json.js — X-Mumu-Poll · If-None-Match). 같은 길을 POLL_REUSE_MS 안에 또 물으면 방금 받은 답을 다시 쓴다
+  //  (VM 은 세션마다 1초 10번 — 새 화면은 여러 칸이 저마다 1초마다 물어 그대로 보내면 줄이 끝없이 길어진다).
+  var POLL_REUSE_MS = 900;
   // VM 의 회원 길 — 만들기 도구가 /bot/ 아래로 바꾸지 않게 '/' 와 따로 적는다(이 묶음에도 web/ 폴더가 있다)
   var ME_PATH = '/' + 'web/me';
   // 방송 끝 30분 묶음(API.md v0.4e 1절 GET /web/after) — 봇이 멈춘 바로 뒤 VM 이 물어 둔 답. 그 동안 이 세 길은 그 답으로(못 물은 길 null 이면 VM 으로).
@@ -36,6 +64,7 @@
   var NET_TEXT = '먼치킨 서버가 잠깐 쉬는 중이거나 인터넷이 끊겼어요. 잠시 뒤 다시 해 주세요.';
   // 화면 안에서 답하는 길(방법 + 물음표 앞 경로)
   var LOCAL = {
+    'GET /api/live-sounds': {generation: null, events: []},   // 휴대폰 봇 엔진은 늘 이 답이에요(bot-face.mjs). 화면은 방송 중 0.22초마다 물어서 여기서 답해요(12/23)
     'GET /api/startup-owner': {owner: 'studio', ran: true},
     'POST /api/startup-owner': {ok: true},
     'GET /api/bot/f/firstboard/job': {ok: true, job: null},
@@ -48,6 +77,9 @@
     '/api/bot/f/firstboard/job', '/api/effect-monitor/*', '/api/open-room/take-over', '/api/open-room/reconnect', '/api/bot/start', '/api/bot/stop',
     '/api/start', '/api/independent/*', '/api/studio-connector/*', '/api/stop', '/api/startup-owner'];
   var PC_ONLY_TEXT = '먼치킨 BOT에서만 할 수 있어요.';
+  // 매니저 함께 보기: 새 봇 화면의 매니저 창(munchkin/invite.js)은 PC 길을 불러요. 휴대폰에서는 같은 답을 주는 서버 길(web/managers — manager-invite.js 와 같은 곳)로 보내요.
+  //  서버 스위치가 꺼져 있으면(길 없음 404) 오류 대신 '준비 중' 한 줄이 나오게 soon 으로 답해요.
+  var INVITE_PATH = '/api/bot/manager-together', MANAGERS_PATH = '/' + 'web/managers';
   function pcOnly(p) {
     for (var i = 0; i < PC_ONLY.length; i++) {
       var r = PC_ONLY[i];
@@ -74,11 +106,14 @@
     return new Response(JSON.stringify(body), {status: status, headers: {'Content-Type': 'application/json'}});
   }
   // 머리말을 합친다(원래 머리말 + x-bj-session). 쿠키는 보내지 않는다.
-  function decorate(init, token) {
+  //  face = 새 화면(bbang)에서 부른 것 — 엔진은 무무 화면이 부른 것을 Referer 의 /bbang/ 로 알아보는데(bot-face.mjs fromFace) 다른 출처로는 경로가 안 간다.
+  //  그래서 x-mk-screen: bbang 을 붙이고 VM(api.mjs)이 엔진에 Referer 로 옮긴다.
+  function decorate(init, token, face) {
     var next = {};
     for (var k in (init || {})) next[k] = init[k];
     var h = new Headers((init && init.headers) || {});
     if (token) h.set('x-bj-session', token);
+    if (face) h.set('x-mk-screen', 'bbang');
     next.headers = h; next.mode = 'cors'; next.credentials = 'omit'; next.cache = 'no-store';
     return next;
   }
@@ -161,7 +196,8 @@
         wait(Math.max(done[0] + PACE_MS - t, 1)).then(function () { timer = false; pump(); });
       }
     }
-    return function slot() { return new Promise(function (resolve) { queue.push(resolve); pump(); }); };
+    // first = 사람이 누른 저장·실행(GET 이 아닌 부름) — 1초마다 묻는 줄보다 앞에 선다(누른 단추가 줄 뒤에서 기다리지 않게)
+    return function slot(first) { return new Promise(function (resolve) { if (first) queue.unshift(resolve); else queue.push(resolve); pump(); }); };
   }
   // 차례를 받아 보내고, 답이 오거나 실패하면 차례를 돌려준다
   // 답이 오지도 끊기지도 않는 부름(휴대폰 망이 바뀜·서버를 다시 켜는 순간)은 시간 안에 끊는다.
@@ -182,8 +218,8 @@
       throw e;
     });
   }
-  function paced(slot, go) {
-    return Promise.resolve(slot ? slot() : null).then(function (end) {
+  function paced(slot, go, first) {
+    return Promise.resolve(slot ? slot(first) : null).then(function (end) {
       return Promise.resolve().then(go).then(function (res) { if (end) end(); return res; }, function (e) { if (end) end(); throw e; });
     });
   }
@@ -192,9 +228,10 @@
   function makeFetch(nativeFetch, env) {
     function send(target, init, token) {
       var tries = 0, slowed = 0, began = Date.now();
+      var first = String((init && init.method) || 'GET').toUpperCase() !== 'GET';
       function attempt() {
         // 동기로 던지는 fetch(이상한 주소 등)도 거부된 약속으로 — 화면 쪽 .catch 갈래로 가게
-        return paced(env.slot, function () { return timed(nativeFetch, target, decorate(init, token), env.setT, env.clearT); }).then(function (res) {
+        return paced(env.slot, function () { return timed(nativeFetch, target, decorate(init, token, env.face && env.face()), env.setT, env.clearT); }, first).then(function (res) {
           if (res.ok) { if (env.step) env.step('screen'); return res; }
           if (res.status === 401) { env.toGate('login'); return res; }
           return peek(res).then(function (body) {
@@ -229,6 +266,32 @@
       }
       return p.then(function (res) { return res.clone(); });
     }
+    // 1초마다 묻는 길(X-Mumu-Poll): 같은 때 같은 길은 한 번만 · 방금(POLL_REUSE_MS) 받은 답은 다시 쓴다.
+    //  부른 곳의 끊기(signal — 새 화면은 10초 넘으면 끊는다)는 그 부른 곳만 끊고, 나가는 부름은 다른 곳과 같이 쓴다.
+    var recent = {};
+    function polled(target, base, token) {
+      // 304(바뀐 것 없음)는 같은 꼬리표를 가진 부름에만 다시 준다 — 기억이 없는 부름에 304 를 주면 몸통이 없어 읽지 못한다
+      var tag = new Headers(base.headers || {}).get('if-none-match') || '';
+      var key = token + ' ' + target + ' ' + tag, hit = recent[key];
+      if (hit && Date.now() - hit.at < POLL_REUSE_MS) return Promise.resolve(hit.res.clone());
+      var outer = base.signal, next = {};
+      for (var k in base) if (k !== 'signal') next[k] = base[k];
+      var p = shared('poll ' + key, function () {
+        return send(target, next, token).then(function (res) {
+          // 꼬리표는 상태가 바뀔 때마다 새것이라 열쇠도 매번 새로 생긴다 → 다시 쓰지 않을 지난 답은 버린다(안 버리면 방송 내내 쌓여 휴대폰 메모리가 는다, 12/23)
+          for (var old in recent) if (Date.now() - recent[old].at >= POLL_REUSE_MS) delete recent[old];
+          if (res.ok || res.status === 304) recent[key] = {at: Date.now(), res: res.clone()}; else delete recent[key];
+          return res;
+        });
+      });
+      if (!outer) return p;
+      var stop = function () { return outer.reason || new DOMException('끊었어요', 'AbortError'); };
+      return new Promise(function (resolve, reject) {
+        if (outer.aborted) { reject(stop()); return; }
+        outer.addEventListener('abort', function () { reject(stop()); }, {once: true});
+        p.then(resolve, reject);
+      });
+    }
     return function webFetch(input, init) {
       var raw = typeof input === 'string' || input instanceof URL ? String(input) : (input && input.url) || '';
       var path = apiPath(raw, env.origin());
@@ -249,6 +312,13 @@
       }
       var target = String(env.api()).replace(/\/+$/, '') + path;
       var bare = path.split('?')[0];
+      if (bare === INVITE_PATH) {
+        return send(String(env.api()).replace(/\/+$/, '') + MANAGERS_PATH, base, token).then(function (res) {
+          if (res.status !== 404) return res;
+          return peek(res).then(function (b) { var c = codeOf(b); return !c || c === 'not-found' ? jsonResponse(200, {ok: true, state: 'soon', invites: [], max: 0}) : res; });
+        });
+      }
+      if (method === 'GET' && new Headers(base.headers || {}).get('x-mumu-poll') === '1') return polled(target, base, token);
       if (method !== 'GET' || AFTER_KEYS.indexOf(bare) < 0 || !env.after) {
         // 끊을 수 있는 부름(signal)은 묶지 않는다(한 곳이 끊으면 다른 곳 답까지 끊기지 않게)
         if (method !== 'GET' || base.signal || base.body != null) return send(target, base, token);
@@ -292,6 +362,7 @@
   var leaving = false;
   // 처음 흐름 페이지(/bot/ — index.html) 자신: 거기서 다시 처음 흐름으로 보내면 끝없이 새로 열린다 → 알림(mk-gate 사건)만 보낸다
   var onGate = (function () { try { var p = root.location.pathname; return p === BASE || p === BASE + 'index.html'; } catch (e) { return false; } })();
+  var onFace = (function () { try { return root.location.pathname.indexOf(BASE + 'bbang/') === 0; } catch (e) { return false; } })();
   var nativeFetch = root.fetch.bind(root);
   var now = function () { return root.Date.now(); };
   var wait = function (ms) { return new Promise(function (r) { root.setTimeout(r, ms); }); };
@@ -324,7 +395,7 @@
     return hidden ? getMe.cached() : web.me();
   }, function () { return call(AFTER_PATH); }, now);
   var web = root.MUNCHKIN_WEB = {
-    api: API, base: BASE, readOnly: false, nativeFetch: nativeFetch, onGate: onGate,
+    api: API, base: BASE, screen: SCREEN, readOnly: false, nativeFetch: nativeFetch, onGate: onGate,
     token: function () { return session(store); },
     call: call,
     // 회원·휴대폰 봇 상태(API.md 1절 /web/me). 읽기 전용 표시도 여기서 따라간다.
@@ -350,8 +421,41 @@
     setT: setT, clearT: clearT,
     // 불러오는 화면의 단계(아래 — 띄우는 중이면 'bot', 답을 받으면 'screen')
     step: function (k) { if (web.step) web.step(k); },
-    slot: pace
+    slot: pace,
+    face: function () { return onFace; }
   });
+  // <img src="/api/…">(새 화면의 배경·스티커 그림 등): 그림 태그는 로그인 표 머리말을 못 붙여 먼치킨.com 으로 가서 깨진다.
+  //  표를 주소에 넣지 않고(주소는 기록에 남는다) 위 fetch 로 받아 그 자리에 blob 주소를 넣는다. 같은 주소는 한 번만 받는다(최근 60개).
+  var imgs = {}, imgOrder = [];
+  function fixImg(el) {
+    var src = el.getAttribute('src') || '';
+    var p = apiPath(src, root.location && root.location.origin);
+    if (!p || el.getAttribute('data-web-src') === p) return;
+    el.setAttribute('data-web-src', p);
+    var have = imgs[p];
+    if (!have) {
+      have = imgs[p] = root.fetch(p).then(function (res) { return res.ok ? res.blob() : null; })
+        .then(function (b) { return b ? URL.createObjectURL(b) : ''; }, function () { delete imgs[p]; return ''; });
+      imgOrder.push(p);
+      if (imgOrder.length > 60) { var old = imgOrder.shift(); var gone = imgs[old]; delete imgs[old]; if (gone) gone.then(function (u) { if (u) URL.revokeObjectURL(u); }); }
+    }
+    have.then(function (u) { if (u && el.getAttribute('data-web-src') === p) el.setAttribute('src', u); });
+  }
+  function scanImgs(node) {
+    if (!node || node.nodeType !== 1) return;
+    if (node.tagName === 'IMG') fixImg(node);
+    var list = node.querySelectorAll ? node.querySelectorAll('img[src^="/api/"]') : [];
+    for (var i = 0; i < list.length; i++) fixImg(list[i]);
+  }
+  try {
+    new MutationObserver(function (rows) {
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        if (r.type === 'attributes') scanImgs(r.target);
+        else for (var j = 0; j < r.addedNodes.length; j++) scanImgs(r.addedNodes[j]);
+      }
+    }).observe(root.document.documentElement, {subtree: true, childList: true, attributes: true, attributeFilter: ['src']});
+  } catch (e) { /* 그대로 */ }
   try { root.document.documentElement.setAttribute('data-web', '1'); } catch (e) { /* 그대로 */ }
   if (!web.token() && !onGate) web.gate('login');
   // 휴대폰 먼치킨은 늘 봇 판 — 처음 여는 휴대폰에서 서버 답(build-info)이 늦거나 못 오면 manager.js 가 PC 통합판(아이콘 10칸)으로 그렸다.

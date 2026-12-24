@@ -9,11 +9,12 @@
 export const HELP_HUB_TEXT=Object.freeze({
  title:'도움',sub:'무엇을 도와드릴까요?',
  urgent:'봇이 방송에 안 들어와요',urgentSub:'지금 상태를 바로 점검하고 고치는 법을 알려 줘요',
- setup:'방송 전에 해 둘 것',setupLeft:(d,t,next)=>`${d} / ${t} 끝${next?' · 다음: '+next:''}`,setupDone:'다 끝냈어요 · 눌러서 다시 보기',setupUnknown:'스푼 연결부터 매니저 지정까지 차례대로',
+ setup:'방송 전에 해 둘 것',setupLeft:(d,t,next)=>`${d} / ${t} 끝${next?' · 다음: '+next:''}`,setupDone:'다 끝냈어요 · 눌러서 다시 보기',setupUnknown:'기록 준비부터 매니저 지정까지 세 단계',
  guide:'사용 안내',guideSub:'방송 전 준비 · 방송 중에 보는 법',
  ask:'먼치킨 도우미에게 물어보기',askSub:'"룰렛 칸은 어디서 바꿔요?"처럼 물어봐요',
  tour:'이 화면 튜토리얼',tourSub:'지금 화면의 단추를 하나씩 비춰 줘요',
- firstSetup:'3분 첫 설정',firstSetupSub:'인사·감사·게임을 묻는 대로 골라요',
+ guideAgain:'처음 안내 다시 보기',guideAgainSub:'스푼 연결과 인사·감사 말을 하나씩 다시 골라요',
+ firstSetup:'3분 첫 설정',firstSetupSub:'방송 화면·후원 통장·입장 인사를 원할 때 맞춰요',
  sets:'시작 세트',setsSub:'방송 종류에 맞춘 묶음을 한 번에 켜요',
  recommend:'추천 설정 다시 적용',recommendSub:'처음 고른 추천 설정으로 다시 맞춰요',
  community:'먼치킨 디스코드 모임',communitySub:'다른 DJ 와 소식·질문을 나눠요',
@@ -29,7 +30,8 @@ export function helpHubRows({setup=null,has=()=>true}={}){
  rows.push({key:'guide',label:t.guide,sub:t.guideSub});
  rows.push({key:'ask',label:t.ask,sub:t.askSub});
  rows.push({key:'tour',label:t.tour,sub:t.tourSub});
- rows.push({key:'firstSetup',label:t.firstSetup,sub:t.firstSetupSub});
+ const guide=typeof window!=='undefined'&&window.junGuide;
+ rows.push({key:'firstSetup',label:guide?t.guideAgain:t.firstSetup,sub:guide?t.guideAgainSub:t.firstSetupSub});
  rows.push({key:'sets',label:t.sets,sub:t.setsSub});
  rows.push({key:'recommend',label:t.recommend,sub:t.recommendSub});
  rows.push({key:'community',label:t.community,sub:t.communitySub});

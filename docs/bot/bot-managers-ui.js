@@ -82,14 +82,15 @@ export function pickEmptyText(data,tab,text,{bot=botProgram()}={}){
 }
 export function pickHtml(data,tab,text,escape){const rows=pickRows(data,tab,text);return rows.length?rows.map(p=>pickRowHtml(p,escape)).join(''):`<li class="bm-empty">${escape(pickEmptyText(data,tab,text))}</li>`;}
 export function sectionHtml(escape,{bot=botProgram()}={}){
- const T=bmText(bot);
+ const live=globalThis.window?.junApp?.program==='studio';
+ const T=live?{...BM_TEXT,note:'최근 채팅이나 청취자 목록에서 명령을 맡길 사람을 골라요. 스푼 앱의 매니저 설정은 바뀌지 않아요.'}:bmText(bot);
  return `<section class="panel bm" aria-labelledby="bm-title"><h2 id="bm-title">${escape(T.title)}<span class="bm-count" id="bm-count"></span> ${tipHtml(T.note)}</h2>
-  <div class="bm-spoon">${escape(T.spoon)} <details class="bm-spoon-how"><summary>${escape(T.spoonHow)}</summary><ol>${managerHow(BOT_NAME_DEFAULT).slice(0,2).map(t=>'<li>'+escape(t)+'</li>').join('')}</ol></details></div>
+  <div class="bm-spoon"${live?' hidden':''}>${escape(T.spoon)} <details class="bm-spoon-how"><summary>${escape(T.spoonHow)}</summary><ol>${managerHow(BOT_NAME_DEFAULT).slice(0,2).map(t=>'<li>'+escape(t)+'</li>').join('')}</ol></details></div>
   <p class="bm-warn">${escape(T.warn)}</p>
   <div class="mgr-note" id="bm-off" role="note" hidden>${escape(T.off)}</div>
   <h3>명령을 맡긴 사람</h3><ul class="bm-list" id="bm-rows" aria-live="polite"></ul>
   <div class="bm-pick"><h3>골라서 넣기</h3>
-   <div class="bm-pick-bar"><label class="bm-search"><span>닉네임으로 찾기</span><input id="bm-q" type="search" maxlength="50" autocomplete="off" placeholder="닉네임 또는 jl-번호로 찾기"></label>
+   <div class="bm-pick-bar"><label class="bm-search"><span>닉네임으로 찾기</span><input id="bm-q" type="search" maxlength="50" autocomplete="off" placeholder="${live?'닉네임 또는 고유닉으로 찾기':'닉네임이나 청취자 번호로 찾기'}"></label>
    <div class="mgr-chips" role="group" aria-label="고를 사람 목록" id="bm-tabs">${PICK_TABS.map(([k,t])=>`<button type="button" data-bm-tab="${k}">${escape(t)}</button>`).join('')}</div></div>
    <ul class="bm-list" id="bm-pick" aria-live="polite"></ul></div></section>`;
 }

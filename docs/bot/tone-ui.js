@@ -69,10 +69,11 @@ export async function render({root,api,escape=esc0,head,toast=()=>{},isCurrent=(
  root.innerHTML=(head?head('봇 말투'):'<h1>봇 말투</h1>')+'<div class="tn" id="tn-box"><section class="tn-card"><p class="tn-note">불러오는 중이에요.</p></section></div>';
  headTip(root,'봇이 채팅에 쓰는 모든 글에 말투와 낱말 바꾸기를 한 번에 입혀요. 명령어(!…)·닉네임·숫자·jl 번호는 바꾸지 않아요. DJ가 채팅 칸에서 직접 쓴 글도 그대로 나가요.');
  const box=root.querySelector('#tn-box');
+ const sampleQuery=document.body.classList.contains('bot-new')?'?sample=bot':'';
  const mark=()=>{if(!dirty){dirty=true;changed?.();}paintSave();};
  const clear=()=>{if(dirty){dirty=false;saved?.();}paintSave();};
  async function load(){
-  let next;try{next=await api('f/tone');}catch(e){if(alive())box.innerHTML=`<section class="tn-card"><p class="tn-note">${escape(e.message)}</p></section>`;return false;}
+  let next;try{next=await api('f/tone'+sampleQuery);}catch(e){if(alive())box.innerHTML=`<section class="tn-card"><p class="tn-note">${escape(e.message)}</p></section>`;return false;}
   if(!alive())return false;
   data=next;draft={tone:data.settings?.tone||'base',words:structuredClone(Array.isArray(data.settings?.words)?data.settings.words:[])};
   samples=Array.isArray(data.samples)?data.samples:[];after=new Map((data.texts||[]).map(t=>[t.id,t.after]));
@@ -80,7 +81,7 @@ export async function render({root,api,escape=esc0,head,toast=()=>{},isCurrent=(
  }
  // 저장 전 미리 보기: 고친 뒤 0.3초 쉬면 엔진에 묻는다(늦게 온 옛 답은 버린다)
  function preview(){clearTimeout(timer);timer=setTimeout(async()=>{const id=++ask;
-  try{const r=await api('f/tone/preview',{tone:draft.tone,words:wordsValue(draft.words)});if(!alive()||id!==ask)return;samples=r.samples||samples;after=new Map((r.texts||[]).map(t=>[t.id,t.after]));paintSamples();paintTexts();box.querySelector('[data-werr]').textContent='';}
+  try{const r=await api('f/tone/preview'+sampleQuery,{tone:draft.tone,words:wordsValue(draft.words)});if(!alive()||id!==ask)return;samples=r.samples||samples;after=new Map((r.texts||[]).map(t=>[t.id,t.after]));paintSamples();paintTexts();box.querySelector('[data-werr]').textContent='';}
   catch(e){if(alive()&&id===ask){const w=box.querySelector('[data-werr]');if(w)w.textContent=e.message;}}
  },PREVIEW_MS);}
  const tones=()=>Array.isArray(data?.tones)&&data.tones.length?data.tones:TONE_LIST;

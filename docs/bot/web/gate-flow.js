@@ -1,15 +1,16 @@
 // 먼치킨 웹(휴대폰) 처음 흐름 — 어느 단계를 보일지 고르는 것과 단계 글(2026-12-07, 웹 봇 계획 5 Task 6). 문서 없이 돈다(시험이 노드에서 부른다).
-//  차례: 먼치킨.com 로그인 → 이용권(먼치킨 PRO — 12/8 부터 스푼 연결 전에) → 스푼 연결 → (기록이 빈 휴대폰 봇이면) PC 기록 옮기기 → 봇 계정 고정 매니저 안내 → 준비됨("이제 방송을 켜면 먼치킨이 들어가요").
+//  차례(2026-12-23 모바일 첫 길): 먼치킨.com 로그인 → 이용권(먼치킨 PRO) → 처음 안내(munchkin/guide — 스푼 연결 · 가져온 기록 · 인사/좋아요/후원 답 · 매니저 · 시작) → 관리 화면.
+//   안내를 볼지, 어디부터 볼지는 서버의 /web/me guide 가 정한다(휴대폰을 바꿔도 이어진다). 쓰던 분(done)은 바로 관리 화면.
 //  화면 그리기는 gate.js. 서버 약속은 기획\웹봇-20261207\웹먼저\API.md v0.4(VM /web/me) · 로그인은 먼치킨.com 추억앨범과 같은 bakje(member·kakao-start).
 
-export const STEPS = Object.freeze(['login', 'pass', 'spoon', 'records', 'manager']);
-export const STEP_NAMES = Object.freeze({login: '로그인', spoon: '스푼 연결', records: 'PC 설정 가져오기 (선택)', manager: '봇을 매니저로 지정', pass: '이용권'});
+export const STEPS = Object.freeze(['login', 'pass', 'guide']);
+export const STEP_NAMES = Object.freeze({login: '로그인', pass: '이용권', guide: '안내'});
 export const TICKET_RE = /^[-_A-Za-z0-9]{43}$/;
-const REASONS = new Set(['login', 'spoon', 'logout', 'manager', 'pass']);
+const REASONS = new Set(['login', 'spoon', 'logout', 'manager', 'pass', 'guide']);
 
 // 유료화 시각(2027-01-01 0시 한국 — 서버·PC munchkin-pass.cjs·album.js 와 같은 값) · 그 전 띠 글(사용자 글 그대로)
 export const PAID_FROM = Date.parse('2027-01-01T00:00:00+09:00');
-export const PAID_BANNER = '먼치킨 모바일은 2027년 1월 1일부터 PRO로 써요. 미리 결제한 이용권은 그날부터 시작해요.';
+export const PAID_BANNER = '유료화는 1월 1일부터이며, 이전에 결제한 내역은 자동으로 1월 1일부터 사용됩니다.';
 
 // 스푼 연결 단계 글 = 봇 시작 화면(app/public/bot-shell.js LINK_HERO_*) 그대로 — 시험이 같은지 본다
 export const LINK_HERO_TITLE = '스푼 연결만 하면 끝나요';
@@ -17,10 +18,6 @@ export const LINK_HERO_AGAIN = '스푼 다시 연결만 하면 돼요';
 export const LINK_HERO_TEXT = '방송하는 스푼 계정으로 로그인해 "허용"만 누르면 돼요. 그러면 방송을 켤 때 먼치킨이 들어와 인사·감사·명령어를 맡아요.';
 export const LINK_HERO_LABEL = '스푼 연결하기';
 export const LINK_HERO_WARN = '꼭 방송하는 스푼 계정으로 "허용"을 눌러 주세요. 봇 계정(먼치킨)이나 부계정으로 허용하면 봇이 방송에 들어가지 못해요.';
-// 매니저 단계 글 = bot-shell.js MANAGER_STEP_TEXT 그대로(방법 세 줄은 manager-note.js managerHow)
-export const MANAGER_STEP_TEXT = '먼치킨이 제대로 일하려면 꼭 해야 해요. 고정 매니저로 두면 방송마다 따로 지정하지 않아도 들어온 사람에게 바로 인사하고, 팔로우 감사도 나가요.';
-export const READY_TITLE = '이제 방송을 켜면 먼치킨이 들어가요';
-export const READY_OFF_TITLE = '준비가 끝났어요';
 // PC 먼치킨이 기록을 맡는 동안(/web/me readOnly — API.md v0.9) · 서버 409 pc-owner · stateText 와 같은 한 문장
 export const PC_READ_ONLY_TEXT = '먼치킨 BOT이 켜져 있어서 휴대폰에서는 볼 수만 있어요. 설정은 PC 에서 바꿔 주세요.';
 // /web/me state "error"(다른 회원이 먼저 연결한 스푼 계정 · 방송에 못 들어가 잠깐 쉬는 중) — ready 가 true 여도 이것부터(API.md v0.5)
@@ -68,11 +65,6 @@ export function signupProblem({loginId = '', pw = '', pw2 = '', nick = '', age =
 // 가입은 됐는데 닉네임을 못 정함(겹침 등) — 로그인된 채로 다음 단계에서 한 번 알린다
 export const nickLaterText = (reason) => ['가입했어요.', endSentence(reason), '닉네임은 먼치킨.com 내 정보에서 다시 정할 수 있어요.'].filter(Boolean).join(' ');
 
-// 받침이 있으면 a, 없으면 b(이름 끝 글자 — 한글이 아니면 b) — manager-note.js 와 같은 셈
-const josa = (word, a, b) => { const c = String(word ?? '').normalize('NFC').trim().slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b; };
-// bot-shell.js 시작하기 칸의 매니저 줄 제목과 같은 글
-export const managerTitle = (name) => `스푼 앱에서 봇 계정 ‘${name}’${josa(name, '을', '를')} 고정 매니저로 두기`;
-
 // 이 기기에서 방금 시작한 일인지 — 남이 보낸 링크(#bjlogin=<남의 표> · #logout)를 그대로 받지 않게(검토 12/7).
 //  카카오 로그인은 [카카오로 로그인]을 누른 뒤 15분 · 스푼 동의는 [스푼 연결하기] 뒤 10분 · 로그아웃은 관리 화면 [로그아웃] 뒤 1분.
 export const KAKAO_FRESH_MS = 15 * 60000;
@@ -85,6 +77,9 @@ export function recent(at, now, ms) {
   return d < ms && d > -60000;
 }
 export const KAKAO_AGAIN_TEXT = '로그인을 처음부터 다시 해 주세요. 이 화면에서 [카카오로 로그인]을 눌러 주세요.';
+// 안내를 보다가 로그인이 풀림
+export const GUIDE_RESUME = '하던 안내 이어 하기';
+export const RELOGIN_TEXT = '로그인이 풀렸어요. 다시 로그인하면 하던 곳부터 이어져요.';
 // 스푼 동의에서 돌아온 뒤: check 로 3초마다 최대 1분(API.md 2절) "연결됨"을 기다린다
 export const SPOON_WAIT_MS = 60000;
 export const SPOON_EVERY_MS = 3000;
@@ -127,44 +122,83 @@ export function parseReturn(hash) {
   return out;
 }
 
+// 서버의 안내 진행(/web/me guide — server/webbot/guide.mjs). 봇이 아직 없으면 처음 온 분, 칸이 없거나 모르면(옛 서버) done — 쓰던 분에게 안내가 뜨지 않는 쪽.
+export const GUIDE_SCENES = Object.freeze(['hello', 'link', 'records', 'join', 'like', 'gift', 'manager', 'start']);
+const SAYS = ['join', 'like', 'gift'];
+export function guideOf(me) {
+  const g = isObj(me) && isObj(me.guide) ? me.guide : null;
+  if (!g) return {state: isObj(me) && me.bot !== true ? 'new' : 'done', from: null, step: null};
+  return {state: ['new', 'moved'].includes(g.state) ? g.state : 'done', from: ['bot', 'studio', 'file'].includes(g.from) ? g.from : null, step: GUIDE_SCENES.includes(g.step) ? g.step : null};
+}
+function isObj(v) { return Boolean(v) && typeof v === 'object' && !Array.isArray(v); }
+// 스푼이 이어져 있나(다른 회원이 이미 연결한 계정이면 아님 — 내 계정으로 다시 연결)
+export function linkedNow(me) {
+  const spoon = isObj(me) && isObj(me.spoon) ? me.spoon : {};
+  return isObj(me) && me.bot === true && spoon.linked === true && me.state !== 'unlinked' && spoon.wrongAccount !== true;
+}
+
 // 지금 보일 단계. session = 먼치킨.com 표 · member = bakje member me(모르면 null) · me = VM /web/me(API.md 1절)
-//  managerOk = 이 기기에서 이 봇으로 매니저 안내 [확인했어요]를 눌렀다 · error = VM /web/me 실패({status}) — 0 = 인터넷
-//  recordsSkipped = 이 기기에서 이 봇으로 PC 기록 옮기기 [건너뛰기]를 눌렀다
-//  now = 지금 시각(1/1 0시가 지나면 누구나 무료 답도 막는다 — 시험용)
-export function pickStep({session = '', member = null, me = null, managerOk = false, error = null, recordsSkipped = false, now = Date.now()} = {}) {
+//  error = VM /web/me 실패({status}) — 0 = 인터넷 · now = 지금 시각(1/1 0시가 지나면 누구나 무료 답도 막는다 — 시험용)
+//  → login · pass · closed · trouble · spoon(쓰던 분이 스푼만 다시 연결) · guide(처음 안내) · enter(관리 화면으로)
+export function pickStep({session = '', member = null, me = null, error = null, now = Date.now()} = {}) {
   if (!TICKET_RE.test(String(session || ''))) return 'login';
   if (error) {
     // VM 이 표를 못 알아봄: 먼치킨.com 은 로그인돼 있으면 되돌이(관리 화면 ↔ 처음 흐름) 없이 멈춰 알린다, 아니면 다시 로그인
     if (error.status === 401) return member ? 'trouble' : 'login';
     return 'trouble';
   }
-  if (!me || typeof me !== 'object' || Array.isArray(me)) return 'trouble';
+  if (!isObj(me)) return 'trouble';
   // 휴대폰 먼치킨은 PRO·엠베서더·운영자만(API.md v0.7) — 공개 전엔 운영자 말고 모두 "아직 준비 중" · PRO 가 없으면 스푼 연결 전에 막는다
   //  (서버도 PRO 없는 새 휴대폰 봇의 [스푼 연결]을 403 no-pass·closed 로 막는다 — 스푼 화면까지 갔다 돌아오지 않게)
   if (me.pass && me.pass.closed === true) return 'closed';
-  //  12/31 까지는 누구나 무료(pass.free — 12/8 밤 사용자)라 이 단계 없이 지나간다(스푼·준비됨 화면에 한 줄)
+  //  12/31 까지는 누구나 무료(pass.free — 12/8 밤 사용자)라 이 단계 없이 지나간다
   if (passBlocked(me, now)) return 'pass';
-  const spoon = me.spoon && typeof me.spoon === 'object' ? me.spoon : {};
-  // 휴대폰 봇이 아직 없음 · 스푼 연결 안 됨 · 다른 회원이 이미 연결한 스푼 계정(다른 계정으로 다시 연결)
-  if (me.bot !== true || spoon.linked !== true || me.state === 'unlinked' || spoon.wrongAccount === true) return 'spoon';
-  // 기록이 빈 휴대폰 봇이면 PC 기록 옮기기를 한 번 묻는다(건너뛸 수 있음 — API.md v0.6-초안 records)
-  //  PC 먼치킨이 기록을 맡는 동안(readOnly — API.md v0.9)은 묻지 않는다(기록은 PC 와 저절로 이어지고, 옮기기는 서버가 409 pc-owner)
-  if (needRecords(me) && !recordsSkipped && me.readOnly !== true) return 'records';
-  // 방송 중 봇 엔진이 "매니저 맞음"을 알면 안내를 건너뛴다
-  if (!managerOk && !(me.manager && me.manager.state === 'ok')) return 'manager';
-  return 'ready';
+  if (guideOf(me).state !== 'done') return 'guide';
+  return linkedNow(me) ? 'enter' : 'spoon';
 }
 
-// 이 기기에서 "이 봇"을 가리키는 열쇠: 회원 + 연결한 스푼 계정(스푼 계정을 바꾸면 매니저 안내·준비됨을 다시 본다). 봇이 없으면 빈 글.
-export function botKey(me, memberId) {
-  const spoon = me && typeof me === 'object' && me.spoon && typeof me.spoon === 'object' ? me.spoon : null;
-  if (!me || me.bot !== true || !spoon || spoon.linked !== true) return '';
-  // spoon.nickname 은 회원 닉네임(API.md v0.4d — 스푼은 DJ 닉네임·태그를 안 줌)이라 열쇠에 넣지 않는다(닉네임을 바꿔도 매니저 안내가 다시 나오지 않게)
-  return `${String(memberId || 'm')}:${String(spoon.tag || 'spoon')}`;
+// 안내에서 보일 장면과 이어 갈 장면. saved = 옮겨 온 기록의 설정({settings} — 모르면 null) · greeted = 방금 로그인 화면을 본 분(인사를 또 하지 않는다)
+//  back = 스푼에서 막 돌아옴(연결 장면에서 이어서 확인) · again = [도움]의 다시 보기
+//  · 옮겨 온 분: 줄이 하나도 없는 답만 묻는다(꺼 둔 줄은 DJ 가 끈 것) · 봇을 쓰던 분에게는 매니저 얘기를 다시 하지 않는다
+//  · PC 가 기록을 맡는 동안(readOnly)은 저장이 안 되므로 고치는 장면을 빼고 끝낸다
+export function guidePlan({me, saved = null, greeted = false, back = false, again = false} = {}) {
+  const g = guideOf(me), linked = linkedNow(me), fixed = isObj(me) && me.readOnly === true, moved = !again && g.state === 'moved';
+  const empty = (k) => { const s = isObj(saved) && isObj(saved.settings) ? saved.settings : null; if (!s) return false; const list = k !== 'join' && s.thankSettings?.[k] !== undefined ? s.thankSettings[k] : s.autoSettings?.[k]; return !(Array.isArray(list) && list.length); };
+  const scenes = GUIDE_SCENES.filter((k) => {
+    if (k === 'hello') return !moved && !greeted;
+    if (SAYS.includes(k)) return !fixed && (!moved || empty(k));
+    if (k === 'manager') return !fixed && !(moved && (g.from === 'bot' || g.from === 'file'));
+    return true;
+  });
+  const after = (k) => scenes[scenes.indexOf(k) + 1];
+  if (again) return {scenes, start: linked ? scenes[0] : 'link'};
+  if (!linked) return {scenes, start: back || moved ? 'link' : scenes[0]};
+  if (back) return {scenes, start: 'link'};
+  // 적어 둔 장면이 이번엔 빠졌으면(예: PC 가 맡음) 그다음 장면부터
+  const at = g.step && !['hello', 'link'].includes(g.step) ? GUIDE_SCENES.slice(GUIDE_SCENES.indexOf(g.step)).find((k) => scenes.includes(k)) : null;
+  return {scenes, start: at || after('link')};
+}
+// 안내에서 보일 스푼 연결 상태. text 가 비면 안내의 기본 글
+export function guideLink(me, {waiting = false, fail = ''} = {}) {
+  if (linkedNow(me)) return {state: 'done'};
+  if (fail) return {state: 'retry', text: fail};
+  const spoon = isObj(me) && isObj(me.spoon) ? me.spoon : {};
+  if (spoon.wrongAccount === true) return {state: 'retry', text: `${endSentence(typeof me.stateText === 'string' ? me.stateText : '') || WRONG_ACCOUNT_TEXT}\n${WRONG_ACCOUNT_NEXT}`};
+  return waiting ? {state: 'waiting', text: SPOON_WAIT_TEXT} : {state: 'idle'};
+}
+// 끝 장면의 한 줄: 방송을 켜도 바로 들어가지 못하는 때만(없으면 '' — 안내의 기본 글)
+export function startText(me) {
+  if (!isObj(me)) return '';
+  if (me.pcIn === true) return '지금은 MUMU Studio 봇이 이 방송에 있어요.\n봇 연결을 끊으면 먼치킨 모바일이 들어가요.';
+  if (me.owner === 'pc' || me.state === 'pc') return me.pcApp === 'studio' ? '지금은 MUMU Studio가 켜져 있어요.\n끄면 먼치킨 모바일이 들어가요.' : '지금은 PC에서 먼치킨 봇이 일하고 있어요.\nPC 봇을 끄면 먼치킨 모바일이 들어가요.';
+  if (me.state === 'full' || me.seat?.full === true) return '지금은 봇 자리가 가득해요.\n자리가 나면 저절로 들어가요.';
+  if (me.on === false || me.state === 'off') return '지금은 먼치킨 모바일이 꺼져 있어요.\n관리 화면에서 켜면 들어가요.';
+  return '';
 }
 
-// 준비됨을 이미 한 번 본 기기면 관리 화면으로 바로(관리 화면이 까닭을 달고 돌려보냈으면 멈춘다 — 되돌이 없음)
-export const autoEnter = ({step, reason, seen, key}) => step === 'ready' && !reason && Boolean(key) && seen === key;
+// 관리 화면이 바로 되돌려 보냈나: 들어간 지 15초 안에 까닭을 달고 돌아왔으면 또 들어가지 않고 멈춘다(두 화면 사이를 끝없이 오가지 않게)
+export const BOUNCE_MS = 15000;
+export const bounced = ({reason, enteredAt, now}) => Boolean(reason) && reason !== 'guide' && recent(enteredAt, now, BOUNCE_MS);
 
 // 한국 날짜("1월 31일" · 해가 다르면 "2028년 1월 31일"). until 은 그 시각 "전까지" → 하루 앞 날짜까지
 function dayText(until, now) {
@@ -174,9 +208,9 @@ function dayText(until, now) {
   return `${u.year !== n.year ? u.year + '년 ' : ''}${u.month}월 ${u.day}일`;
 }
 // 휴대폰 먼치킨 = 먼치킨 PRO(월 5,000원 — 먼치킨 + 추억앨범 + 휴대폰 먼치킨) · 엠베서더 · 운영자만(12/8 사용자 결정 · 12월도 같음).
-//  PLUS 또는 PLUS 추억앨범(월 3,000원). 먼치킨.com 결제의 요금 코드는 그대로 — PRO = bundle(먼치킨 + 추억앨범)
+//  PLUS = 먼치킨만 또는 추억앨범만(월 3,000원). 먼치킨.com 결제의 요금 코드는 그대로 — PRO = bundle(먼치킨 + 추억앨범)
 export const PASS_TITLE = '먼치킨 PRO 이용권이 필요해요';
-export const PASS_NEED_TEXT = 'PRO는 월 5,000원이에요. PLUS의 모든 기능과 추억앨범, 먼치킨 모바일이 포함돼요.';
+export const PASS_NEED_TEXT = '먼치킨 모바일은 먼치킨 PRO 이용권으로 쓸 수 있어요. PRO 는 먼치킨·추억앨범·먼치킨 모바일을 함께 쓰는 월 5,000원 이용권이에요.';
 export const PASS_PRO_LABEL = 'PRO 보기';
 // 공개 전(API.md v0.7 pass.closed — 운영자만 열림): 서버 403 closed 글과 같은 말
 export const CLOSED_TITLE = '먼치킨 모바일은 아직 준비 중이에요';
@@ -209,13 +243,21 @@ export function passLine(pass, now = Date.now()) {
   if (freeNow(p, now)) return FREE_LINE;
   // 끝난 이용권이면 VM 이 ok=false 와 함께 끝난 때를 준다(API.md 1절) · 1/1 0시가 지난 누구나 무료 답도 막힌 글
   if (p.ok !== true || freeAnswer(p)) {
-    if (p.plan === 'plus') return '지금은 PLUS를 사용하고 있어요.';
+    if (p.plan === 'plus') return '지금 이용권은 먼치킨 PLUS예요.';
     return Number.isFinite(until) && until > 0 && until <= now ? `PRO 이용권이 ${dayText(until, now)}에 끝났어요.` : '아직 PRO 이용권이 없어요.';
   }
   if (p.kind === 'ambassador') return '엠베서더라 무료예요.';
   if (p.kind === 'operator') return '운영자 계정이라 무료예요.';
   if ((p.kind === 'paid' || p.kind === 'temp') && Number.isFinite(until) && until > 0) return `${dayText(until, now)}까지 ${p.kind === 'temp' ? '임시 ' : ''}PRO 이용권이 있어요.`;
   return '';
+}
+
+// 첫 화면에서 로그인이 풀렸을 때(web-shim.js 가 401 을 받으면 보내는 'mk-gate' 신호): 상태를 다시 물어 로그인 화면으로 간다(2026-12-23).
+//  look = 상태를 묻고 단계를 다시 고르는 일. 그 물음도 401 이면 같은 신호를 내므로, 묻는 동안 온 신호는 듣지 않는다(끝없이 되풀이하지 않게).
+export function gateWatch(look) {
+  let asking = 0;
+  const ask = async () => { asking++; try { return await look(); } finally { asking--; } };
+  return {ask, heard: () => (asking ? null : ask())};
 }
 
 // 문장 끝(. ? !)마다 줄을 나눈다(먼치킨.com 글 규칙 — 문장마다 다음 줄)
@@ -231,20 +273,23 @@ export const IMPORT_PATH = '/' + 'web/import-pc';   // '/' + … = 만들기 도
 export const IMPORT_MAX = 90 * 1024 * 1024;
 export const IMPORT_ACCEPT = '.munchkin,.json';
 export const IMPORT_TIMEOUT_MS = 15 * 60000;
-export const RECORDS_TITLE = '먼치킨 BOT 기록이 있나요?';
-export const RECORDS_MENU = 'PC 기록 옮겨 오기';
-export const RECORDS_TEXT = '같은 먼치킨 회원과 스푼 계정으로 PC 먼치킨을 켜면 기록이 저절로 이어져요.\n기록이 서로 다르면 PC에서 어떤 기록을 쓸지 골라 주세요.';
-export const RECORDS_ONE_WAY = 'PC를 켤 수 없을 때는 미리 만들어 둔 이사 파일로 옮길 수 있어요.';
-// 이사 파일 만드는 곳 = PC 설정 이사 창(app/public/settings-move-ui.js "이사 파일 (전부)" · [이사 파일 만들기] · 파일 이름 "먼치킨 기록 옮기기 …") — 2026-12-12 사용성 점검 51: 백업 창은 그 창으로 보내기만
+export const RECORDS_TITLE = '예전 기록 파일 올리기';
+export const RECORDS_ASK = '예전 기록 파일이 있어요';            // 안내의 스푼 연결 장면 아래 작은 단추
+export const RECORDS_FIRST = '먼저 스푼을 연결해 주세요.\n연결되면 파일을 고르는 화면이 나와요.';
+export const RECORDS_MENU = '다른 기기 기록 가져오기';   // 전체 메뉴 줄 이름(m/frame.js IMPORT_NAME)과 같아요
+export const RECORDS_TEXT = '먼치킨 봇을 쓰고 있었다면 이사 파일을 올려 주세요. 통장·애청지수·키우기·설정 같은 기록을 먼치킨 모바일로 옮겨요.';
+export const RECORDS_PLAIN = 'PC 기록은 그대로 남아요. 이사 파일에는 파일을 만든 때까지의 기록이 들어 있어요.';
+export const RECORDS_SYNCED = 'PC 기록은 그대로 남아요. 방송이 끝나면 PC와 저절로 이어져요.';   // 서버가 이어지기를 켠 DJ(sync-on.js)
+// 이사 파일 만드는 곳 = 새 봇 화면의 설정 → 데이터와 백업 → 기록 옮기기 → [이사 파일 만들기]. 무무는 같은 칸의 ‘설정을 먼치킨 봇으로 보내기’ [보내기](파일 모양은 둘 다 bot/backups.mjs packBackup)
 export const RECORDS_HOW = Object.freeze([
-  '먼치킨 BOT을 켜요.',
-  '오른쪽 위 ⋯ 메뉴에서 [설정 이사·내보내기]를 눌러요. ("백업·설정 이사"를 펼치면 있어요)',
-  '"이사 파일 (전부)" 칸의 [이사 파일 만들기]를 눌러요.',
-  '저장된 파일(먼치킨 기록 옮기기 날짜.munchkin)을 휴대폰으로 옮겨요. 카카오톡 나와의 채팅으로 보낸 뒤 휴대폰에 저장하면 돼요.'
+  'PC에서 쓰던 먼치킨 봇이나 MUMU Studio를 켜요.',
+  '[설정]에서 [데이터와 백업]을 눌러요.',
+  '먼치킨 봇은 ‘기록 옮기기’에서 [이사 파일 만들기]를 눌러요. MUMU Studio는 ‘먼치킨 봇으로 보내기’에서 [보내기]를 눌러요.',
+  '저장된 파일(이름 끝이 .munchkin)을 휴대폰으로 옮겨요. 카카오톡 나와의 채팅으로 보낸 뒤 휴대폰에 저장하면 돼요.'
 ]);
 export const RECORDS_PICK = '이사 파일 고르기';
-export const RECORDS_SKIP = '건너뛰기';
-export const RECORDS_LATER = '나중에 관리 화면 ⋯ 메뉴의 [PC 기록 옮겨 오기]에서도 할 수 있어요.';
+export const RECORDS_SKIP = '파일 없이 계속하기';
+export const RECORDS_LATER = '나중에 [전체]의 [다른 기기 기록 가져오기]에서도 할 수 있어요.';
 export const RECORDS_LIVE = '방송 중에는 옮길 수 없어요. 방송이 끝난 뒤 올려 주세요.';
 export const IMPORT_SENDING = (pct) => `파일을 올리는 중이에요… ${Math.max(0, Math.min(99, Math.floor(Number(pct) || 0)))}%`;
 export const IMPORT_WORKING = '기록을 옮기는 중이에요. 큰 파일이면 1~2분 걸려요.';
@@ -253,18 +298,13 @@ export const REPLACE_TITLE = '먼치킨 모바일 기록을 바꿀까요?';
 export const REPLACE_TEXT = '먼치킨 모바일에 이미 기록이 있어요. 바꾸면 지금 먼치킨 모바일 기록은 사라지고 이 파일의 기록으로 바뀌어요. 둘이 합쳐지지 않아요.';
 export const REPLACE_YES = '파일 기록으로 바꾸기';
 export const REPLACE_NO = '그대로 두기';
-// 기록이 빈 휴대폰 봇인지(서버가 records 칸을 줄 때만 — 없으면 묻지 않는다)
-export function needRecords(me) {
-  const r = me && typeof me === 'object' ? me.records : null;
-  return Boolean(r && typeof r === 'object' && r.has === false && r.importedAt == null);
-}
 export const IMPORT_TOO_BIG = '파일이 너무 커요. 90MB 까지 올릴 수 있어요.';
 const IMPORT_TEXT = Object.freeze({
-  'bad-file': '먼치킨 이사 파일이 아니거나 망가진 파일이에요. 먼치킨 BOT에서 이사 파일을 다시 만들어 주세요.',
+  'bad-file': '먼치킨 이사 파일이 아니거나 망가진 파일이에요. 먼치킨 봇에서 이사 파일을 다시 만들어 주세요.',
   'no-bot': '먼저 스푼을 연결해 주세요.',
   live: RECORDS_LIVE,
-  'wrong-account': '다른 스푼 계정의 파일이에요. 먼치킨 모바일에 연결한 스푼 계정으로 쓰던 먼치킨 BOT의 파일을 올려 주세요.',
-  'erase-left': '먼치킨 BOT에 못 끝낸 청취자 지우기가 남아 있어요. 먼치킨 BOT을 켜서 지우기를 끝낸 뒤 이사 파일을 새로 만들어 올려 주세요.',
+  'wrong-account': '다른 스푼 계정의 파일이에요. 먼치킨 모바일에 연결한 스푼 계정으로 쓰던 먼치킨 봇의 파일을 올려 주세요.',
+  'erase-left': '먼치킨 봇에 못 끝낸 청취자 지우기가 남아 있어요. 먼치킨 봇을 켜서 지우기를 끝낸 뒤 이사 파일을 새로 만들어 올려 주세요.',
   busy: '지금은 옮길 수 없어요. 잠시 뒤 다시 해 주세요.',
   'pc-owner': PC_READ_ONLY_TEXT,
   'too-big': IMPORT_TOO_BIG,

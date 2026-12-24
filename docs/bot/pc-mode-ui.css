@@ -42,6 +42,9 @@ dialog.pcm .pcm-note{margin-top:10px;color:var(--muted);font-size:var(--text-xs)
 /* ── 단추 줄 ── */
 dialog.pcm .pcm-acts{align-items:center;margin-top:20px}
 dialog.pcm .pcm-acts .pcm-again{margin-right:auto}
+/* 저절로 맞춘 뒤 안내(2026-12-19): [되돌리기]는 왼쪽 · [다른 단계 고르기][좋아요]는 오른쪽 · 좁으면 줄을 바꾼다 */
+dialog.pcm.pcm-applied .pcm-acts{flex-wrap:wrap;gap:8px}
+dialog.pcm.pcm-applied .pcm-acts .pcm-undo{margin-right:auto}
 /* 모드 목록: 단추 줄은 창 아래에 붙어 늘 보인다(낮은 창에서는 그 위 목록만 스크롤) */
 dialog.pcm.pcm-list{padding-bottom:0;overflow-x:hidden}
 dialog.pcm.pcm-list .pcm-acts{position:sticky;bottom:0;margin:16px -24px 0;padding:12px 24px 16px;background:inherit;border-top:1px solid var(--line)}

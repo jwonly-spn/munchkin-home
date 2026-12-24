@@ -3,7 +3,7 @@
 //  안내 창을 띄워 무조건 방송용 계정으로 해야 한다고 강력히 주의").
 //  - 왼쪽 줄 아래 "봇 연결" 단추(control-desk.js 가 붙인다). 고칠 일이 있으면 빨간 점.
 //  - 누르면 이 창: 지금 상태 + [스푼 다시 연결] + [하는 방법 보기](그림 다섯 단계 · 그래도 안 될 때).
-//  - 다시 연결이 필요할 때는 단추 한 번으로(원클릭): 창이 열리며 "방송하는 계정으로" 주의를 크게 보이고 4초 뒤 인터넷 창을 저절로 연다(지금 열기·취소).
+//  - 연결 전에 계정을 안내하고 [지금 열기]를 눌러야 인터넷 창을 연다.
 //  - 다른 곳의 "스푼 연결/다시 연결" 단추(머리줄 띠·스푼 연결 화면)도 window.junConnectHelp.connect() 로 같은 주의를 거친다.
 // 엔진·본체에 새로 묻는 것은 없다: studioWindow.spoonLink('status'|'connect'|'check') 와 GET /api/open-room 만 쓴다.
 import {linkCard, missingText} from './spoon-link-ui.js';
@@ -11,7 +11,6 @@ import {wrongAccountText, josa} from './bot-shell.js';
 // PC·휴대폰 기록 자동 잇기 상태 한 줄(2026-12-09 — sync-ui.js · 사진 후-3): 지금 상태 칸 바로 아래. 스위치가 꺼져 있으면 비운다.
 import {syncLine, syncLineHtml, syncRoomNeedsAdopt} from './sync-ui.js';
 
-const COUNT_SEC = 4;
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const call = (action) => (window.studioWindow?.spoonLink ? Promise.resolve(window.studioWindow.spoonLink(action)) : Promise.resolve({available: false}));
 const readRoom = async () => { try { const r = await fetch('/api/open-room', {cache: 'no-store'}); return r.ok ? await r.json() : {}; } catch { return {}; } };
@@ -49,16 +48,9 @@ export function connectHealth(s, r = {}) {
 
 const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>';
 
-const WARN_HTML = `<div class="ch-warn-head"><span class="ch-warn-mark" aria-hidden="true">!</span><h3>꼭 <u>방송하는 스푼 계정</u>으로 로그인하고 "허용"을 눌러 주세요</h3></div>
-  <ul class="ch-warn-list">
-    <li><b>봇 계정(먼치킨)</b>으로 로그인하면 <b>안 돼요.</b></li>
-    <li><b>부계정·다른 사람 계정</b>도 <b>안 돼요.</b> 그 계정의 방송에만 봇이 들어가요.</li>
-    <li>인터넷 창에 <b>다른 계정이 이미 로그인</b>돼 있으면, 로그아웃하고 <b>방송하는 계정</b>으로 다시 로그인해 주세요.</li>
-  </ul>`;
-
 const GUIDE_HTML = `<ol class="ch-steps">
   <li><div class="ch-fig"><span class="ch-fake-btn">스푼 다시 연결</span><span class="ch-tag">눌러요</span></div>
-    <div><b>먼치킨에서 [스푼 다시 연결]을 눌러요.</b><p>빨간 주의 글이 나오고, 몇 초 뒤 인터넷 창(크롬·엣지)이 저절로 열려요.</p></div></li>
+    <div><b>먼치킨에서 [스푼 다시 연결]을 눌러요.</b><p>계정을 확인한 뒤 [지금 열기]를 누르면 인터넷 창이 열려요.</p></div></li>
   <li><div class="ch-fig ch-browser"><div class="ch-bar"><i></i><i></i><i></i><span>developers.spooncast.net</span></div><div class="ch-page"><b>스푼 로그인</b><span class="ch-ok">✓ 방송하는 계정</span><span class="ch-no">✕ 봇 계정 · 부계정</span></div></div>
     <div><b>인터넷 창에서 <u>방송하는 스푼 계정</u>으로 로그인해요.</b><p>이미 그 계정으로 로그인돼 있으면 이 단계는 건너뛰어요. 인터넷 창이 안 보이면 화면 맨 아래 작업 표시줄의 크롬·엣지를 눌러 보세요.</p></div></li>
   <li><div class="ch-fig ch-browser"><div class="ch-bar"><i></i><i></i><i></i><span>권한 동의</span></div><div class="ch-page"><span class="ch-check">☑ 채팅 보기·보내기</span><span class="ch-check">☑ 입장·후원 알림</span><span class="ch-check">☑ 새로 생긴 권한</span><span class="ch-fake-btn ch-small">허용</span></div></div>
@@ -76,7 +68,7 @@ const GUIDE_HTML = `<ol class="ch-steps">
   <li><b>그래도 안 돼요</b> — 오른쪽 위 ⋯ 메뉴의 [문제 보고 파일 만들기]로 파일을 만들어 디스코드 🐞오류-제보에 올려 주세요.</li>
 </ul></details>`;
 
-let dialog = null, button = null, last = {s: null, r: null, h: null}, wasConnecting = false, justLinked = false, countTimer = 0, countLeft = 0, pollTimer = 0, bgTimer = 0, armedOk = false, armTimer = 0, lastAskKey = '';
+let dialog = null, button = null, last = {s: null, r: null, h: null}, wasConnecting = false, justLinked = false, confirming = false, pollTimer = 0, bgTimer = 0, armedOk = false, armTimer = 0, lastAskKey = '';
 
 // "이 계정이 맞아요"(두 번 눌러 확인): 지금 연결한 계정을 이 기록의 방송 계정으로 정한다(엔진 POST /api/open-room/owner {confirm:true} — 예전과 같은 길)
 async function confirmAccount(btn) {
@@ -123,12 +115,28 @@ function build() {
   dialog.innerHTML = `<div class="ch-head"><h2 id="ch-title">봇 연결</h2><button type="button" id="ch-close">닫기</button></div>
     <section class="ch-status" id="ch-status" aria-live="polite"></section>
     <div class="ch-sync" id="ch-sync"></div>
-    <section class="ch-warn" id="ch-warn" role="alert" hidden>${WARN_HTML}<div class="ch-count" id="ch-count"></div></section>
+    <section class="ch-prompt" id="ch-prompt" hidden>
+      <h3>방송하는 DJ 계정으로 "허용"을 눌러 주세요.</h3>
+      <p>다른 계정으로 로그인돼 있다면 먼저 로그아웃해 주세요.</p>
+      <div class="ch-actions"><button type="button" class="primary ch-big" id="ch-now">지금 열기</button><button type="button" id="ch-cancel">취소</button></div>
+    </section>
     <div class="ch-actions"><button type="button" class="primary ch-big" id="ch-connect">스푼 다시 연결</button><button type="button" id="ch-guide-toggle" aria-expanded="false">하는 방법 보기</button><button type="button" id="ch-check">상태 다시 확인</button></div>
     <p class="ch-when"><b>이럴 때 눌러요</b> · 방송을 켰는데 봇이 안 들어와요 · "스푼 다시 연결" 띠가 떠요 · 업데이트 뒤 "새 권한" 안내가 떠요 · 스푼 계정을 바꿨어요</p>
     <section class="ch-guide" id="ch-guide" hidden><h3>하는 방법</h3>${GUIDE_HTML}</section>`;
   document.body.append(dialog);
   dialog.querySelector('#ch-close').onclick = () => dialog.close();
+  dialog.querySelector('#ch-now').onclick = async () => {
+    if (!confirming) return;
+    confirming = false;
+    paintDialog();
+    try { await call('connect'); } catch (err) { toast(err.message); }
+    await refresh();
+  };
+  dialog.querySelector('#ch-cancel').onclick = () => {
+    confirming = false;
+    paintDialog();
+    dialog.querySelector('#ch-connect').focus();
+  };
   dialog.querySelector('#ch-connect').onclick = () => void connect();
   dialog.querySelector('#ch-check').onclick = async (e) => {
     const b = e.currentTarget; b.disabled = true;
@@ -137,7 +145,7 @@ function build() {
   };
   const tg = dialog.querySelector('#ch-guide-toggle');
   tg.onclick = () => showGuide(dialog.querySelector('#ch-guide').hidden);
-  dialog.addEventListener('close', () => { cancelCount(); clearInterval(pollTimer); pollTimer = 0; justLinked = false; });
+  dialog.addEventListener('close', () => { confirming = false; clearInterval(pollTimer); pollTimer = 0; justLinked = false; });
 }
 function showGuide(open) {
   const g = dialog.querySelector('#ch-guide'), tg = dialog.querySelector('#ch-guide-toggle');
@@ -155,7 +163,7 @@ function paintDialog() {
        ${ask.canConfirm ? '<p class="ch-note-muted">"이 계정이 맞아요"를 누르면 지금 연결한 계정을 이 기록의 방송 계정으로 정해요(계정을 바꿨을 때만 눌러 주세요).</p>' : ''}`
     : done
     ? `<div class="ch-line" data-tone="ok"><span class="ch-dot"></span><h3>✓ 연결됐어요!</h3></div><p>인터넷 창은 닫아도 돼요. 방송을 켜면 30초 안에 봇 계정이 들어와요.</p>`
-    : `<div class="ch-line" data-tone="${esc(h.tone)}"><span class="ch-dot"></span><h3>${esc(h.title || '확인하는 중')}</h3></div>${h.next ? `<p>${esc(h.next)}</p>` : ''}${(h.extra || []).filter((x) => x !== h.next).map((x) => `<p class="ch-note">${esc(x)}</p>`).join('')}`;
+    : `<div class="ch-line" data-tone="${esc(h.state === 'unlinked' ? 'busy' : h.tone)}"><span class="ch-dot"></span><h3>${esc(h.title || '확인하는 중')}</h3></div>${h.next ? `<p>${esc(h.next)}</p>` : ''}${(h.extra || []).filter((x) => x !== h.next).map((x) => `<p class="ch-note">${esc(x)}</p>`).join('')}`;
   if (st.__html !== html) {
     st.__html = html; st.innerHTML = html;
     st.querySelector('[data-ask=relink]')?.addEventListener('click', () => void connect());
@@ -166,41 +174,28 @@ function paintDialog() {
   if (sy.__html !== syHtml) { sy.__html = syHtml; sy.innerHTML = syHtml; }
   const c = dialog.querySelector('#ch-connect');
   c.textContent = s.connecting ? '허용을 기다리는 중…' : s.linked || s.relink ? '스푼 다시 연결' : '스푼 연결';
-  c.disabled = Boolean(s.connecting) || countLeft > 0;
-  c.classList.toggle('ch-urgent', Boolean(h.needsLink));
-  dialog.querySelector('#ch-warn').hidden = !(countLeft > 0 || s.connecting);
+  c.disabled = Boolean(s.connecting);
+  c.hidden = confirming;
+  st.hidden = confirming;
+  dialog.querySelector('#ch-prompt').hidden = !confirming;
+  dialog.querySelector('.ch-when').hidden = confirming;
 }
 
-function cancelCount() { clearInterval(countTimer); countTimer = 0; countLeft = 0; }
-function paintCount() {
-  const box = dialog.querySelector('#ch-count');
-  box.innerHTML = countLeft > 0
-    ? `<span class="ch-num">${countLeft}</span><span>초 뒤 인터넷 창이 열려요</span><button type="button" class="primary" id="ch-now">지금 열기</button><button type="button" id="ch-cancel">취소</button>`
-    : '<span>인터넷 창을 열었어요. 화면 맨 아래 작업 표시줄에서 인터넷 창을 찾아 <b>방송하는 계정</b>으로 "허용"을 눌러 주세요.</span>';
-  box.querySelector('#ch-now')?.addEventListener('click', () => { cancelCount(); void openBrowser(); });
-  box.querySelector('#ch-cancel')?.addEventListener('click', () => { cancelCount(); paintDialog(); toast('취소했어요.'); });
-}
-async function openBrowser() {
-  paintCount();
-  try { await call('connect'); } catch (err) { toast(err.message); }
-  await refresh();
-  if (!pollTimer) pollTimer = setInterval(() => { if (dialog?.open) void refresh(); }, 2000);
-}
-// 다시 연결(원클릭): 창을 띄우고 "방송하는 계정으로" 주의를 크게 보인 뒤, 4초 뒤 인터넷 창을 연다. 이미 기다리는 중이면 주의만 다시 보인다.
+// 여는 시점은 사용자가 정한다. 상태를 다시 읽어도 선택은 유지한다.
 export async function connect() {
   if (!dialog) build();
   if (!dialog.open) dialog.showModal();
   await refresh();
-  if (last.s?.connecting) { paintCount(); paintDialog(); return; }
+  if (!dialog.open || last.s?.connecting) return;
   if (!last.s?.available) { toast('지금은 스푼에 연결할 수 없어요.'); return; }
-  cancelCount(); justLinked = false; countLeft = COUNT_SEC; paintCount(); paintDialog();
-  countTimer = setInterval(() => {
-    countLeft -= 1;
-    if (countLeft <= 0) { cancelCount(); paintDialog(); void openBrowser(); return; }
-    paintCount(); paintDialog();
-  }, 1000);
+  justLinked = false;
+  confirming = true;
+  showGuide(false);
+  paintDialog();
+  dialog.querySelector('#ch-now').focus();
+  if (!pollTimer) pollTimer = setInterval(() => { if (dialog?.open) void refresh(); }, 2000);
 }
-// 창 열기. auto: 다시 연결하면 풀리는 일이면 바로 다시 연결을 시작한다(왼쪽 줄 단추 — 원클릭).
+// 창 열기. auto: 다시 연결이 필요하면 계정 안내부터 보여 준다.
 export async function open({auto = false, guide = false} = {}) {
   if (!dialog) build();
   if (!dialog.open) dialog.showModal();

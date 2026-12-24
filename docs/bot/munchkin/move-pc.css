@@ -1,0 +1,12 @@
+/* 다른 PC로 옮기기(move-pc.js). 창의 바탕은 bbang/screens/import.css 의 .moveDialog 를 써요. */
+.movePcRow [data-pc-note]{white-space:pre-line}
+.movePcRow>.row{gap:8px;flex:none}
+.movePc .movePcDay{font-size:16px;font-weight:650}
+.movePc .movePcSum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.movePc .movePcSum>div{padding:14px;border-radius:var(--r-m);background:var(--selected)}
+.movePc .movePcSum dt{font-size:13px;color:var(--sub)}
+.movePc .movePcSum dd{margin:4px 0 0;font-size:20px;font-weight:750;overflow-wrap:anywhere}
+.movePc [role=status]{white-space:pre-line}
+@media(max-width:560px){.movePcRow{flex-direction:column;align-items:stretch!important}.movePcRow>.row{width:100%}.movePcRow>.row button{flex:1;padding-inline:8px;white-space:nowrap}}
+.movePc .movePcTip{margin-top:12px;color:var(--sub);font-size:14px;line-height:1.55}
+.movePc .movePcTip span{white-space:nowrap}

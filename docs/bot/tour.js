@@ -23,11 +23,10 @@ const BOT_COMMON = [
   {sel: '.desk-nav-item', text: '전체 메뉴', title: '전체 메뉴', body: '모든 화면을 묶음별로 한눈에 봐요. 맨 위 찾기 칸에 "룰렛"처럼 적어도 돼요. 키보드 Ctrl+K 로도 열려요.'},
   {sel: '.desk-nav-item', text: '추억앨범', title: '추억앨범', body: '내 방송의 박제판·추억을 모아 두는 나만의 사이트예요. 여기서 신청하고, 최초 박제판이 저절로 올라가는지 봐요.'},
   // 유용한 도구(2026-11-28, 봇 프로그램만): 추억앨범 바로 아래 칸
-  {sel: '.desk-nav-item', text: '유용한 도구', title: '유용한 도구', body: '먼치킨 LIVE와 SoundDeck(효과음판)을 받는 곳이에요. 먼치킨 LIVE의 PC 송출과 라이브콜은 무료예요.'},
+  {sel: '.desk-nav-item', text: '유용한 도구', title: '유용한 도구', body: 'SoundDeck(효과음판)을 받는 곳이에요. 사운드덱은 1월 1일부터 PLUS와 PRO로 써요.'},
   {sel: '.ch-rail', title: '봇 연결', body: '봇이 방송에 안 들어오거나 "스푼 다시 연결"이 필요할 때 눌러요. 고칠 일이 있으면 빨간 점이 떠요. 한 번 누르면 하는 방법까지 안내해요.'},
   {sel: '.desk-help-btn', title: '도움', body: '처음 준비 순서를 보는 [사용 안내]와, 기능 쓰는 법을 묻는 [물어보기]가 여기 있어요.'},
   {sel: '#wg-seat', title: '방송 중 표시', body: '방송 중이면 빨간 ON AIR 등과 방송 시간이 보여요. 마우스를 올리면 입장 알림·매니저·봇 채팅 상태가 나와요. 옆의 노란 점은 손볼 일이 있다는 뜻이에요.'},
-  {sel: '#bot-studio-open', title: '송출(PC 방송)', body: 'PC로 방송할 때 쓰는 먼치킨 LIVE를 열어요. 켜져 있으면 송출 상태가 여기 보이고, 누르면 송출 창이 앞으로 와요.'},
   {sel: '#bot-state', title: '봇 상태', body: '지금 봇이 어떤지 한마디로 보여 줘요(방송 기다리는 중 · 방송 중 · 연결 안 됨 …). 누르면 스푼 연결 화면으로 가요.'},
   {sel: '#bot-sound', title: '소리 상태', body: '효과음·TTS가 이 PC에서 나오는지 알려 줘요. 빨간색이면 눌러서 확인해요.'},
   {sel: '#bot-sounds', title: '소리 정지', body: '지금 나오는 효과음·TTS를 모두 멈춰요. 키보드 Ctrl+. 도 같아요.'},
@@ -41,10 +40,10 @@ const BOT_COMMON = [
   {sel: 'body:not([data-program=bot]) #more-toggle', title: '더 보기 ⋯', body: '어두운 화면 · 화면 크게 보기 · 백업 · 문제 보고 파일 만들기가 여기 있어요.'},
 ];
 const BOT_PAGES = {
-  // 유용한 도구(2026-11-28 — toolbox-ui.js): 카드 두 장 · 이용권 안내
+  // 유용한 도구(2026-11-28 — toolbox-ui.js): SoundDeck 카드와 이용 안내
   toolbox: [
-    {sel: '.tbx-cards', title: '받을 수 있는 도구', body: '먼치킨 LIVE는 PC에서 바로 스푼 방송을 켜요. SoundDeck 은 단축키 한 번으로 효과음과 배경 음악을 틀어요. [받기]를 누르면 브라우저에서 먼치킨.com 이 열려요.'},
-    {sel: '.tbx-bonus', title: '무료 기본 기능', body: '먼치킨 LIVE의 PC 송출과 라이브콜은 무료예요. [자세히 보기]를 누르면 먼치킨.com/tools 이용 안내가 열려요.'},
+    {sel: '.tbx-cards', title: '받을 수 있는 도구', body: 'SoundDeck은 단축키 한 번으로 효과음과 배경 음악을 틀어요. [받기]를 누르면 브라우저에서 먼치킨.com 이 열려요.'},
+    {sel: '.tbx-bonus', title: '사운드덱', body: '1월 1일부터 PLUS와 PRO로 사운드덱을 써요. [자세히 보기]를 누르면 먼치킨.com/tools 이용 안내가 열려요.'},
     ...BOT_COMMON.slice(0, 5),
   ],
   home: [
@@ -119,7 +118,7 @@ export function studioSteps(doc = document) {
   const wg = doc.body?.dataset?.program === 'studio';
   const steps = [
     // 2026-11-06: 기본 배치(방송 설정 | 시청 화면 | DJ 채팅·봇)와 다른 자리를 말하고 있었다 — 칸 자리는 DJ가 바꿀 수 있어 자리 말 없이
-    {title: '먼치킨 LIVE', body: 'PC에서 스푼 방송을 내보내는 창이에요. 방송 설정 · 시청 화면 · DJ 채팅 · 봇 칸으로 나뉘어 있어요(칸 자리는 화면 구성에서 바꿔요). 차례로 볼게요.'},
+    {title: 'MUMU Studio', body: 'PC에서 스푼 방송을 내보내는 창이에요. 방송 설정 · 시청 화면 · DJ 채팅 · 봇 칸으로 나뉘어 있어요(칸 자리는 화면 구성에서 바꿔요). 차례로 볼게요.'},
     {sel: '#nextRequiredButton', title: '다음 할 일', body: '방송 전에 아직 할 준비가 있으면 이 단추가 그 자리로 데려가요.'},
     {sel: '#startButton', title: '방송 시작', body: '준비가 끝나면 여기서 방송을 시작해요. 실수로 누르지 않게 한 번 더 확인해요. 방송 중에는 [방송 종료]가 보이고, 끝낼 때도 한 번 물어요.'},
     {sel: '.dock-quick', title: '방송 도구', body: wg ? 'TTS·효과음 정지 · 박제(후원 이펙트 사진) · 자동 박제 · 캐치마인드예요. [TTS·효과음 정지]는 지금 나오는 봇 소리를 바로 멈춰요. 창이 좁으면 자동 박제 · 캐치마인드는 ⋯ 메뉴 맨 위에 있어요.' : '캐치마인드 · 박제(후원 이펙트 사진) · 자동 박제 · 연결 다시 잇기예요. 채팅·송출 계정 연결이 끊기면 [연결 다시 잇기]를 먼저 눌러요. 봇 상황판은 ⋯ 메뉴 안에 있어요.'},

@@ -191,7 +191,7 @@ export function installSeat({doc=globalThis.document,win=globalThis.window,seat=
  const clock=seat.querySelector('[data-wg-clock]'),lamp=seat.querySelector('.wg-lamp-s');
  const paint=()=>{
   const v=seatView({air:body.dataset.wgAir||'',live:body.dataset.wgLive==='1'}),on=v.on?'1':'0';
-  if(seat.dataset.on!==on){seat.dataset.on=on;lamp?.setAttribute('aria-label',v.on?'방송 중':'방송 전');}
+  if(seat.dataset.on!==on){seat.dataset.on=on;if(lamp){lamp.textContent=v.on?'방송 중':'방송 전';lamp.setAttribute('aria-label',lamp.textContent);}}
   if(clock&&clock.textContent!==v.text)clock.textContent=v.text;
  };
  const Obs=win?.MutationObserver||globalThis.MutationObserver;

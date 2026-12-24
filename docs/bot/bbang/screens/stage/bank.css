@@ -1,0 +1,126 @@
+/* 통장: 초록 표지에 줄 쳐진 종이. 종이 색은 밝은·어두운 화면에서 같아요(진짜 종이처럼). */
+.stg-bank{--paper:#f8f5e8;--paper2:#efebd9;--pen:#25302b;--faint:#5d6a60;--rule:#d5dac6;--cover:#1f4b3e;--gold:#e3c987;--in:#1c5aa8;--out:#b3362e}
+.stg-bank .ba{width:20px;height:20px;flex:none}
+.stg-bank .desk{display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px;height:clamp(480px,calc(100vh - 260px),760px);flex:none}
+.stg-bank .names{padding:14px;gap:10px;min-height:0}
+.stg-bank .names.asking{box-shadow:inset 0 0 0 2px var(--accent)}
+.stg-bank .find input{width:100%;height:44px;border-radius:11px;background:var(--layer);border:0;padding:0 14px;color:var(--text);font-size:15px}
+.stg-bank .names .stgChoose button{padding:0 6px;font-size:13px;height:34px}
+.stg-bank .list{overflow:auto;flex:1;min-height:0;scrollbar-width:thin;margin:0 -6px}
+.stg-bank .whom{padding:6px 10px 10px;font-weight:750}
+.stg-bank .none{padding:40px 0;text-align:center;color:var(--sub)}
+.stg-bank .nameRow{width:100%;height:52px;display:flex;align-items:center;gap:11px;padding:0 10px;border-radius:11px;background:transparent;text-align:left;color:var(--text)}
+.stg-bank .nameRow:hover{background:var(--hover)}
+.stg-bank .nameRow[aria-pressed=true]{background:var(--selected)}
+.stg-bank .nameRow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+.stg-bank .nameRow strong{font-weight:750}
+.stg-bank .nameRow .stgFace{width:34px;height:34px}
+.stg-bank .nameRow .stgFace .ba{width:19px;height:19px}
+.stg-bank .nameRow.all .stgFace{background:var(--cover);color:var(--gold)}
+.stg-bank .crest svg{width:100%;height:100%;display:block}
+.stg-bank .steps+button{justify-self:start}
+.stg-bank .book{min-height:0;display:flex;flex-direction:column;gap:12px;min-width:0}
+.stg-bank .cover{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--cover);border-radius:16px;padding:12px;position:relative}
+.stg-bank .leaf{background:var(--paper);color:var(--pen);position:relative}
+.stg-bank .top{border-radius:7px 7px 0 0;padding:20px 26px;display:flex;align-items:center;gap:22px;height:158px;flex:none;background-image:repeating-radial-gradient(circle at 88% 130%,transparent 0 9px,#2c6b5712 9px 10px)}
+.stg-bank .crest{width:84px;height:84px;color:var(--cover);flex:none}
+.stg-bank .owner{flex:1;min-width:0}
+.stg-bank .owner h2{font-size:17px;color:var(--pen);display:flex;align-items:center;gap:9px}
+.stg-bank .gradeTag{font-size:13px;font-weight:700;background:var(--cover);color:#fff;border-radius:20px;padding:3px 10px;letter-spacing:0}
+.stg-bank .sum{display:flex;align-items:baseline;gap:7px;margin-top:4px}
+.stg-bank .sum strong{font-size:54px;font-weight:800;letter-spacing:-.045em;line-height:1.1}
+.stg-bank .sum span{font-size:20px;font-weight:700}
+.stg-bank .today{display:flex;gap:28px;margin:0;text-align:right}
+.stg-bank .today dt{font-size:13px;font-weight:600;color:var(--faint)}
+.stg-bank .today dd{margin:4px 0 0;font-size:26px;font-weight:800;letter-spacing:-.03em}
+.stg-bank :is(.in,.today .in dd){color:var(--in)}
+.stg-bank :is(.out,.today .out dd){color:var(--out)}
+.stg-bank .fold{height:14px;flex:none;background:linear-gradient(#e6e1cb,#cfcab3 46%,#a9a48e 50%,#d8d3bd 54%,#efebd9);z-index:1}
+.stg-bank .lines{flex:1;min-height:0;border-radius:0 0 7px 7px;overflow:hidden}
+.stg-bank .ledger{height:100%;display:flex;flex-direction:column;position:relative}
+.stg-bank .lb{flex:1;min-height:0;overflow-y:scroll;scrollbar-width:thin;scrollbar-color:#b9bda7 transparent}
+.stg-bank .lb::-webkit-scrollbar{width:10px}
+.stg-bank .lr{display:grid;grid-template-columns:74px 130px minmax(0,1fr) 110px 110px;align-items:center;height:42px;padding:0 26px;border-bottom:1px solid var(--rule);gap:12px}
+.stg-bank .one .lr{grid-template-columns:74px minmax(0,1fr) 110px 110px 120px}
+.stg-bank .lh{padding-right:36px;height:36px;font-size:13px;font-weight:650;color:var(--faint);background:var(--paper2);flex:none}
+.stg-bank .lr>:is(.in,.out,.b),.stg-bank .lh span:nth-last-child(-n+2),.stg-bank .one .lh span:nth-last-child(-n+3){text-align:right}
+.stg-bank .lr>:is(.in,.out,.b){font-weight:750}
+.stg-bank .t{color:var(--faint)}
+.stg-bank .lr .n{height:30px;padding:0;background:none;color:var(--pen);font-weight:700;justify-content:flex-start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.stg-bank .lr .n:hover{text-decoration:underline}
+.stg-bank .w{display:flex;align-items:center;gap:9px;min-width:0}
+.stg-bank .w .ba{color:var(--cover)}
+.stg-bank .w em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-bank .moreLines{width:100%;height:42px;color:var(--faint)}
+.stg-bank .first{position:absolute;inset:36px 0 0;display:grid;place-items:center;font-size:18px;font-weight:700;color:var(--pen)}
+.stg-bank .foot{display:flex;align-items:center;gap:10px;min-height:48px;flex:none}
+.stg-bank .grow{flex:1}
+.stg-bank .big{height:48px;padding:0 24px;font-size:16px;font-weight:700;border-radius:12px}
+.stg-bank .did{font-weight:700}
+.stg-bank .slip{flex:1;border-radius:0 0 7px 7px;padding:18px 26px 20px;display:flex;flex-direction:column;gap:14px;justify-content:space-between;min-height:0}
+.stg-bank .slipHead{display:flex;justify-content:space-between;align-items:center}
+.stg-bank .slip .stgChoose{background:var(--paper2);width:300px}
+.stg-bank .slip .stgChoose button{color:var(--faint)}
+.stg-bank .slip .stgChoose button[aria-pressed=true]{background:#fff;color:var(--pen)}
+.stg-bank .slip .plain{color:var(--faint)}
+.stg-bank .much{display:flex;align-items:baseline;justify-content:center;gap:10px;font-size:22px;font-weight:700}
+#app .stg-bank .much input{width:260px;height:68px;border:0;border-bottom:2px solid var(--pen);border-radius:0;background:none;box-shadow:none;text-align:right;font-size:54px;font-weight:800;letter-spacing:-.04em;color:var(--pen);padding:0}
+.stg-bank .add .much input{color:var(--in)!important}
+.stg-bank .sub .much input{color:var(--out)!important}
+.stg-bank .coins{display:flex;justify-content:center;gap:12px;align-items:center}
+.stg-bank .coins button:not(.soft){width:64px;height:64px;border-radius:50%;background:#e9c767;color:#4a3508;padding:0;box-shadow:inset 0 0 0 4px #d9b24a,0 2px 0 #b58f33}
+.stg-bank .coins button:not(.soft):active{translate:0 2px;box-shadow:inset 0 0 0 4px #d9b24a}
+.stg-bank .coins i{font-style:normal;font-weight:800;font-size:16px}
+.stg-bank .coins .soft{background:var(--paper2);color:var(--pen);margin-left:4px}
+.stg-bank .why{display:flex;align-items:center;gap:12px;font-weight:650}
+#app .stg-bank .why input{flex:1;height:36px;border:0;border-bottom:1px solid var(--faint);border-radius:0;background:none;box-shadow:none;color:var(--pen);padding:0 4px}
+.stg-bank .why input::placeholder{color:var(--faint)}
+.stg-bank .turn{display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px}
+.stg-bank .turn .stgFace{background:var(--paper2);color:var(--pen)}
+.stg-bank .turn .was{color:var(--faint);margin-left:10px}
+.stg-bank .turn i{font-style:normal;color:var(--faint)}
+.stg-bank .turn strong{font-size:22px;font-weight:800}
+.stg-bank .slip .sure{height:52px;border-radius:12px;font-size:17px;font-weight:750;background:var(--in);color:#fff;width:100%}
+.stg-bank .slip.sub .sure{background:var(--out)}
+.stg-bank .slip.set .sure{background:var(--cover)}
+.stg-bank .slip .sure:disabled{background:var(--paper2);color:var(--faint);opacity:1}
+.stg-bank .useGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.stg-bank .use{border-radius:12px;box-shadow:var(--rim);padding:14px;display:flex;flex-direction:column;gap:12px;min-height:172px;min-width:0}
+.stg-bank .use label:first-child{display:grid;grid-template-columns:1fr auto;row-gap:10px;align-items:center;cursor:pointer}
+.stg-bank .pic{width:44px;height:44px;border-radius:12px;background:var(--cover);color:var(--gold);display:grid;place-items:center}
+.stg-bank .pic .ba{width:24px;height:24px}
+.stg-bank .use b{font-size:16px}
+.stg-bank .use label:first-child b{grid-row:2;grid-column:1/3}
+.stg-bank .use label input,.stg-bank .mini input{position:absolute;opacity:0;width:1px;height:1px}
+.stg-bank :is(.use,.mini) label>i,.stg-bank .mini>i{width:44px;height:26px;border-radius:16px;background:var(--edge2);position:relative;transition:background .16s;flex:none}
+.stg-bank .use label>i:before,.stg-bank .mini>i:before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;transition:translate .16s}
+.stg-bank input:checked+i{background:var(--accent)!important}
+.stg-bank input:checked+i:before{translate:18px 0;background:var(--ink)}
+.stg-bank input:focus-visible+i{outline:2px solid var(--accent);outline-offset:3px}
+.stg-bank .use.off .pic{filter:grayscale(1);opacity:.55}
+.stg-bank .useMore{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.stg-bank .useMore .stgWord{font-size:14px;padding:0 12px;height:32px}
+.stg-bank .useMore .stgStep{width:100%;min-height:0;gap:6px}
+.stg-bank .useMore .stgStep b{font-size:14px;font-weight:600}
+.stg-bank .useMore .stgStep>span{height:36px}
+.stg-bank .useMore .stgStep input{width:2.6em}
+.stg-bank .useMore .stgStep button{width:28px;height:32px}
+.stg-bank .mini{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;cursor:pointer}
+.stg-bank .mini>i{scale:.86}
+.stg-bank button.use{background:transparent;text-align:left;align-items:flex-start;justify-content:flex-start;height:auto;color:var(--text)}
+.stg-bank button.use:hover{background:var(--hover)}
+.stg-bank .use ul{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.55;color:var(--sub);width:100%}
+.stg-bank .use li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-bank .cnt{font-size:14px;font-weight:700;margin-top:auto}
+.stg-bank :is(.use label,.mini){position:relative}
+.stg-bank .rest{display:grid;gap:12px}
+.stg-bank .two{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.stg-bank .steps{display:grid;gap:8px}
+.stg-bank .step{display:grid;grid-template-columns:54px minmax(90px,1fr) auto auto auto auto;gap:12px;align-items:center}
+.stg-bank .step .stgStep{gap:0}
+#app .stg-bank .step>input{height:44px;border-radius:11px;box-shadow:var(--rim);background:transparent;padding:0 12px;min-width:0}
+#app .stg-bank .step .emo{text-align:center;padding:0;font-size:20px}
+@media(max-width:1180px){.stg-bank .desk{grid-template-columns:210px minmax(0,1fr)}.stg-bank .useGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.stg-bank .crest{display:none}.stg-bank .top{padding:16px 18px}.stg-bank .sum strong{font-size:42px}.stg-bank .today{gap:16px}.stg-bank .today dd{font-size:20px}.stg-bank .lr{grid-template-columns:52px 88px minmax(0,1fr) 72px 72px;padding:0 16px;gap:8px}.stg-bank .one .lr{grid-template-columns:52px minmax(0,1fr) 72px 72px 80px}.stg-bank .names .stgChoose button{padding:0 2px}}
+.stg-bank .nameRow small{font-weight:500;color:var(--sub)}
+.stg-bank .plusNote{gap:12px;justify-content:space-between;margin-top:14px}
+.stg-bank .why{margin:0 0 14px;color:var(--sub);font-size:14px}

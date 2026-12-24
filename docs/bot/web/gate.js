@@ -1,12 +1,14 @@
 // 먼치킨 웹(휴대폰) 처음 흐름 화면(먼치킨.com/bot/ — index.html, 2026-12-07 웹 봇 계획 5 Task 6).
-//  먼치킨.com 로그인 → 스푼 연결 → (기록이 빈 휴대폰 봇이면) PC 기록 옮기기(web-import.js — 건너뛸 수 있음) → 봇 계정 고정 매니저 안내 → 이용권 → "이제 방송을 켜면 먼치킨이 들어가요" → 관리 화면(manager.html).
+//  먼치킨.com 로그인 → 이용권 → 처음 안내(munchkin/guide/guide.js — 스푼 연결부터 첫 방송 준비까지) → 관리 화면. 쓰던 분은 바로 관리 화면(2026-12-23 모바일 첫 길).
+//  · 안내를 볼지·어디부터 볼지는 서버(/web/me guide)가 쥔다 → 다른 휴대폰에서도 하던 곳부터. 관리 화면의 [이어 하기]·[처음 안내 다시 보기]는 /bot/#guide 로 온다.
 //  · 단계 고르기·글은 gate-flow.js(문서 없이 — 시험), 여기는 그리기와 서버 부르기만.
 //  · 로그인 = 먼치킨.com 추억앨범과 같은 서버(bakje member · kakao-start)·같은 열쇠(localStorage mk_session·mk_me) — /bot/ 은 먼치킨.com 과 같은 출처라 앨범에서 로그인했으면 그대로 이어진다.
 //  · VM(/web/me · 스푼 연결 · 켜기 — API.md v0.4)은 얇은 층(web-shim.js MUNCHKIN_WEB)과 다리 흉내(web-bridge.js studioWindow.spoonLink)를 그대로 쓴다.
 //  · 주소의 표(#bjlogin=…)는 읽자마자 주소에서 지운다.
 import * as F from './gate-flow.js';
-import {managerHow, BOT_NAME_DEFAULT} from '../manager-note.js';
+import {BOT_NAME_DEFAULT} from '../manager-note.js';
 import {makeImport} from './web-import.js';
+import {sameDj} from './same-dj.js';
 // 문의 고르기 창(2026-12-12 — 디스코드 / 카카오톡. 주소는 web-bridge.js 가 쥔다)
 import {chooseSupport} from '../support-choice.js';
 
@@ -14,13 +16,13 @@ import {chooseSupport} from '../support-choice.js';
 const BAKJE = 'https://aksegkhhugqvvaidgvro.supabase.co/functions/v1/bakje/';
 const KEY = 'sb_publishable_45cIqG4dGLSlev-rmNiVDg_uG8szVzD';
 const NO_SESSION = new Set(['signup', 'login', 'ticket']);
-const MANAGER_KEY = 'mk_bot_manager_ok';   // 이 기기에서 매니저 안내 [확인했어요]를 누른 봇(gate-flow botKey)
-const READY_KEY = 'mk_bot_ready_seen';     // 이 기기에서 준비됨을 본 봇(다음부터는 관리 화면으로 바로)
-const RECORDS_KEY = 'mk_bot_records_skip'; // 이 기기에서 PC 기록 옮기기 [건너뛰기]를 누른 봇(gate-flow botKey)
+const LATER_KEY = 'mk_bot_guide_later';    // 이 기기에서 안내 [나중에 하기]를 누른 회원 — 열 때마다 다시 뜨지 않게(다른 휴대폰에서는 멈춘 곳부터 이어진다)
+const FILE_AT = 'mk_bot_file_at';          // 안내에서 [예전 기록 파일이 있어요]를 누른 때 — 스푼에 다녀오면 파일 올리는 화면부터
+const ENTER_AT = 'mk_bot_enter_at';        // 이 탭에서 관리 화면으로 넘긴 때(바로 되돌아오면 멈춘다 — gate-flow bounced)
 const KAKAO_AT = 'mk_bot_kakao_at';        // [카카오로 로그인]을 누른 때 — 이 표시 없이 온 #bjlogin=… (남이 보낸 링크)은 받지 않는다
 const SPOON_AT = 'mk_bot_spoon_at';        // [스푼 연결하기]로 스푼 동의에 간 때(web-bridge.js 가 적음) — 돌아오면 "연결됨"을 기다린다
 const LOGOUT_AT = 'mk_bot_logout';         // 관리 화면 [로그아웃]을 누른 때(이 탭 — web-bridge.js 가 적음)
-const HOME_TIP = '브라우저 메뉴에서 ‘홈 화면에 추가’를 누르면 앱처럼 바로 열 수 있어요.';
+const API_MS = 25000;                      // 안내가 설정을 읽고 적는 데 기다리는 시간(처음 켜는 봇은 준비에 몇 초 걸린다)
 const FAIL = '잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.';
 
 const web = window.MUNCHKIN_WEB;
@@ -33,7 +35,7 @@ const ls = {
 };
 // 이 탭에만 적은 것을 한 번 읽고 지운다
 function takeTab(k) { try { const v = sessionStorage.getItem(k) || ''; sessionStorage.removeItem(k); return v; } catch { return ''; } }
-const S = {step: '', member: null, me: null, error: null, reason: '', note: '', noteBad: false, ageNeed: false, idOpen: false, members: {password: true, kakao: true}, busy: false, waiting: false};
+const S = {step: '', greeted: false, bounce: false, member: null, me: null, error: null, reason: '', note: '', noteBad: false, ageNeed: false, idOpen: false, members: {password: true, kakao: true}, busy: false, waiting: false};
 // 다시 그려도 적은 것이 남게(메모리에만 — 저장하지 않음): 만 14세 체크 · 아이디 · 비밀번호
 const draft = {age: false, id: '', pw: '', su: {id: '', pw: '', pw2: '', nick: '', all: false, terms: false, privacy: false}};
 
@@ -98,7 +100,7 @@ function setSession(token, m) {
   if (!F.TICKET_RE.test(token || '')) throw Error('로그인을 처음부터 다시 해 주세요.');
   ls.set('mk_session', token); saveMe(m); S.member = m || null; meFresh = true;
 }
-function dropSession() { ls.del('mk_session'); ls.del('mk_me'); S.member = null; S.me = null; draft.pw = ''; meFresh = true; importBox = null; }
+function dropSession() { waitId++; S.waiting = false; ls.del('mk_session'); ls.del('mk_me'); S.member = null; S.me = null; draft.pw = ''; meFresh = true; importBox = null; }
 async function loadMembersConfig() {
   try { const m = (await bakje('members-config')).members; S.members = {password: m?.password !== false, kakao: m?.kakao === true}; }
   catch { S.members = {password: true, kakao: true}; }
@@ -111,11 +113,11 @@ function kakao(age14) {
 async function logout() {
   if (web.token()) await member('logout').catch(() => {});
   dropSession();
-  S.error = null; S.reason = ''; S.idOpen = false; S.signup = false;
+  S.error = null; S.reason = ''; S.idOpen = false; S.signup = false; S.note = '';
 }
 
 // ---------- 지금 상태 묻기 → 단계 ----------
-async function refresh() {
+async function look() {
   S.error = null;
   if (!F.TICKET_RE.test(web.token())) { S.member = null; S.me = null; return decide(); }
   const meOpts = meFresh ? {fresh: true} : {force: true};
@@ -124,25 +126,171 @@ async function refresh() {
   if (m.status === 'fulfilled') { S.member = m.value.member || null; saveMe(S.member); }
   else S.member = m.reason?.status === 401 ? null : savedMe();   // 인터넷 문제면 기억해 둔 계정으로
   if (v.status === 'fulfilled') S.me = v.value;
-  else { S.me = null; S.error = {status: Number(v.reason?.status) || 0}; }
+  else {
+    const status = Number(v.reason?.status) || 0;
+    if (guide && status !== 401) return;   // 안내를 보는 중 잠깐 끊김 — 적던 것을 지우지 않는다
+    S.me = null; S.error = {status};
+  }
   decide();
 }
-const keyNow = () => F.botKey(S.me, S.member && S.member.id);
-let opening = true;   // 페이지를 막 연 때만 관리 화면으로 바로 넘긴다(켜기·다시 확인 뒤엔 이 화면에 머문다)
+// 로그인이 풀렸다는 신호(mk-gate — 스푼 연결 등을 부르다 401)가 오면 다시 물어 로그인 화면으로(전에는 듣는 곳이 없어 문장만 보였다)
+const watch = F.gateWatch(look), refresh = watch.ask;
+window.addEventListener('mk-gate', () => void watch.heard());
+const myId = () => String((S.member && S.member.id) || '');
+const guideLeft = () => F.guideOf(S.me).state !== 'done';
+function enter() {
+  try { sessionStorage.setItem(ENTER_AT, String(Date.now())); } catch { /* 그대로 */ }
+  location.replace(web.base + web.screen);
+}
 function decide() {
-  const key = keyNow();
-  S.step = F.pickStep({session: web.token(), member: S.member, me: S.me, managerOk: Boolean(key) && ls.get(MANAGER_KEY) === key, error: S.error,
-    recordsSkipped: Boolean(key) && ls.get(RECORDS_KEY) === key});
-  if (S.step !== 'records' && !(importBox && importBox.busy())) importBox = null;   // 다음에 오면 새 칸으로
-  const enter = opening && F.autoEnter({step: S.step, reason: S.reason, seen: ls.get(READY_KEY), key});
-  opening = false;
-  if (enter) { location.replace(web.base + 'manager.html'); return; }
-  if (S.step === 'ready' && key) ls.set(READY_KEY, key);
+  const was = S.step;
+  let step = F.pickStep({session: web.token(), member: S.member, me: S.me, error: S.error});
+  const linked = F.linkedNow(S.me), back = F.recent(ls.get(SPOON_AT), Date.now(), F.SPOON_FRESH_MS);
+  // 이 기기에서 [나중에 하기]를 눌렀으면 저절로 열지 않는다(부르면 연다)
+  if (step === 'guide' && !guide && S.reason !== 'guide' && myId() && ls.get(LATER_KEY) === myId()) step = linked ? 'enter' : 'spoon';
+  if (step === 'guide' && S.me?.spoon?.otherRecords === true) step = 'spoon';   // 안내보다 먼저: 고를 단추가 여기 있다(same-dj.js)
+  // [도움]의 처음 안내 다시 보기
+  if (step === 'enter' && (S.reason === 'guide' || guide?.again)) step = 'guide';
+  // 예전 기록 파일을 올리려던 분은 연결된 뒤 파일부터
+  if (step === 'guide' && linked && !guide && F.recent(ls.get(FILE_AT), Date.now(), F.SPOON_FRESH_MS)) step = 'records';
+  if (S.step === 'records' && importBox && linked && (step === 'guide' || step === 'enter') && F.recent(ls.get(FILE_AT), Date.now(), F.IMPORT_TIMEOUT_MS)) step = 'records';
+  if (step === 'enter') {
+    let at = ''; try { at = sessionStorage.getItem(ENTER_AT) || ''; } catch { /* 그대로 */ }
+    if (!F.bounced({reason: S.reason, enteredAt: at, now: Date.now()})) { closeGuide(); ls.del(SPOON_AT); enter(); return; }
+    step = 'trouble'; S.bounce = true;
+  } else S.bounce = false;
+  S.step = step;
+  if (step === 'login') {
+    S.greeted = true;
+    if (was === 'guide' && !S.note) { S.note = F.RELOGIN_TEXT; S.noteBad = false; }
+  }
+  if (step !== 'records' && !(importBox && importBox.busy())) importBox = null;   // 다음에 오면 새 칸으로
+  if (step === 'guide') { void syncGuide(back); return; }
+  closeGuide();
   paint(true);
   // 스푼 동의에서 막 돌아왔으면 "연결됨"을 기다린다(아니면 표시를 지운다)
-  if (S.step !== 'spoon') ls.del(SPOON_AT);
-  else if (!S.busy && !S.waiting && F.recent(ls.get(SPOON_AT), Date.now(), F.SPOON_FRESH_MS)) setTimeout(() => void waitSpoon(), 0);
+  if (step !== 'spoon') ls.del(SPOON_AT);
+  else if (!S.busy && !S.waiting && back) setTimeout(() => void waitSpoon(), 0);
   else if (!S.busy && !S.waiting && !failAsked && !S.note) { failAsked = true; void lastFail(); }
+}
+
+// ---------- 처음 안내 ----------
+// 안내가 쓰는 봇 길(settings) — 처음 켜는 봇은 준비에 시간이 걸리지만 끝없이 기다리게 두지 않는다
+async function botApi(route, body) {
+  let timer = 0;
+  const late = new Promise((_, no) => { timer = setTimeout(() => no(Error('봇을 준비하는 데 시간이 걸리고 있어요.')), API_MS); });
+  try {
+    return await Promise.race([late, (async () => {
+      const res = await fetch('/api/bot/' + route, body === undefined ? undefined : {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+      const v = await res.json().catch(() => null);
+      if (!res.ok || !v) throw Error((v && typeof v.error === 'string' && v.error) || FAIL);
+      return v;
+    })()]);
+  } finally { clearTimeout(timer); }
+}
+// 안내 진행 적기 — 못 적어도 안내는 이어진다. 자리가 없으면(연결 전) 적을 곳이 없다
+async function tell(body) {
+  if (!S.me || S.me.bot !== true) return false;
+  try { return (await web.call('/' + 'web/guide', {method: 'POST', body: JSON.stringify(body)})).ok; } catch { return false; }
+}
+let guide = null;   // 열려 있는 안내 {ui, plan, drawn, again} · 여는 중이면 ui 가 없다
+function closeGuide() {
+  const g = guide; guide = null;
+  if (!g) return;
+  g.watch?.disconnect(); g.ui?.close();
+}
+// 옮겨 온 기록의 빈 답과 청취자 수(못 읽으면 빈 답이 없는 것으로 — 있는 설정을 다시 묻지 않는 쪽)
+async function movedParts() {
+  const g = F.guideOf(S.me);
+  if (!F.linkedNow(S.me) || g.state !== 'moved') { if (F.linkedNow(S.me)) void botApi('settings').catch(() => {}); return {saved: null, records: null}; }
+  const [saved, seen] = await Promise.all([S.me.readOnly === true ? null : botApi('settings').catch(() => null), botApi('guide').catch(() => null)]);
+  const people = Number(seen?.records?.people) || (g.from === 'file' ? Number(S.me.records?.importedPeople) : 0) || 0;
+  return {saved, records: people > 0 ? {people, from: g.from} : null};
+}
+async function syncGuide(back) {
+  if (guide) { if (back && !S.waiting) void waitSpoon(); else if (guide.ui && !S.waiting && F.linkedNow(S.me) && !guide.linked) void linkedNow(); return; }
+  const again = S.reason === 'guide' && !guideLeft();
+  const mine = guide = {ui: null, plan: null, linked: false, again};
+  S.reason = '';
+  paint(true);
+  const parts = await movedParts();
+  if (guide !== mine) return;
+  // 스푼에서 막 돌아왔으면 연결 장면에서 확인하는 모습부터 보인다
+  await openAt(mine, F.guidePlan({me: S.me, saved: parts.saved, greeted: S.greeted, back, again}), parts.records, back ? {state: 'waiting', text: F.SPOON_WAIT_TEXT} : F.guideLink(S.me));
+  if (guide !== mine) return;
+  if (back) void waitSpoon();
+  else if (!F.linkedNow(S.me) && !failAsked) { failAsked = true; void lastFail(); }
+}
+async function openAt(mine, plan, records, link) {
+  let openGuide;
+  try { ({openGuide} = await import('../munchkin/guide/guide.js')); }
+  catch { if (guide === mine) { guide = null; S.step = 'trouble'; S.error = {status: 0}; paint(true); } return; }
+  if (guide !== mine) return;
+  mine.plan = plan; mine.linked = link.state === 'done';
+  const drawn = new Promise((ok) => { mine.drawn = ok; });
+  mine.ui = openGuide({scenes: plan.scenes, start: plan.start, account: {name: (S.member && S.member.nickname) || ''}, link, records, api: botApi, botName: botName(),
+    dark: () => document.body.dataset.theme === 'on',
+    onLink: connect,
+    onStep: (step) => tell({step}),
+    onLater: async (step) => {
+      const linked = F.linkedNow(S.me);
+      mine.watch?.disconnect(); guide = null; waitId++; S.waiting = false;
+      if (myId()) ls.set(LATER_KEY, myId());
+      await Promise.race([tell({step}), new Promise((r) => setTimeout(r, 3000))]);
+      if (linked) enter(); else { S.step = 'spoon'; paint(true); }
+    },
+    onDone: async () => {
+      mine.watch?.disconnect(); guide = null;
+      if (mine.again) return enter();
+      const ok = await Promise.race([tell({done: true}), new Promise((r) => setTimeout(() => r(false), 5000))]);
+      // 못 적었으면 이 기기에서라도 다시 뜨지 않게(다음에 홈의 [하던 안내 이어 하기]로 끝낼 수 있다)
+      if (ok) ls.del(LATER_KEY); else if (myId()) ls.set(LATER_KEY, myId());
+      enter();
+    }});
+  mine.watch = new MutationObserver(() => dressScene(mine));
+  mine.watch.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['data-scene']});
+  await Promise.race([drawn, new Promise((r) => setTimeout(r, 4000))]);
+}
+// 휴대폰에서만 필요한 것을 장면에 더한다: 연결 장면의 [예전 기록 파일이 있어요] · 끝 장면에서 바로 못 들어가는 까닭
+function dressScene(mine) {
+  const box = document.querySelector('dialog.mgGuide[data-scene]');
+  if (guide !== mine || !box) return;
+  mine.drawn();
+  if (box.dataset.scene === 'link' && !box.querySelector('.g-file')) {
+    const wanted = () => F.recent(ls.get(FILE_AT), Date.now(), F.SPOON_FRESH_MS);
+    const small = h('p', {class: 'mgSmall g-file-note', role: 'status'});
+    const hint = () => small.replaceChildren(...(wanted() ? F.RECORDS_FIRST.split('\n').flatMap((x, i) => (i ? [h('br'), x] : [x])) : []));
+    const b = h('button', {type: 'button', class: 'mgPlain mgWide g-file', onclick: () => {
+      ls.set(FILE_AT, String(Date.now()));
+      if (F.linkedNow(S.me)) decideRecords(); else hint();
+    }}, F.RECORDS_ASK);
+    hint();
+    box.querySelector('.mgFoot')?.append(b, small);
+  }
+  if (box.dataset.scene === 'start' && F.linkedNow(S.me)) {
+    const text = F.startText(S.me), p = box.querySelector('.mgSub');
+    if (text && p && p.textContent !== text) p.textContent = text;
+  }
+}
+function decideRecords() { closeGuide(); waitId++; S.waiting = false; S.step = 'records'; paint(true); }
+// 안내 도중 연결됨: 자리에 옮겨 온 기록이 있으면 장면이 달라진다 → 그 장면들로 다시 열고 "연결됐어요"를 보인 뒤 이어 간다
+async function linkedNow() {
+  const mine = guide;
+  if (!mine || mine.linked) return;
+  mine.linked = true;
+  if (F.recent(ls.get(FILE_AT), Date.now(), F.SPOON_FRESH_MS)) return decideRecords();
+  const parts = await movedParts();
+  if (guide !== mine) return;
+  const plan = F.guidePlan({me: S.me, saved: parts.saved, greeted: S.greeted || !mine.plan.scenes.includes('hello'), back: true, again: mine.again});
+  if (plan.scenes.join() !== mine.plan.scenes.join()) {
+    closeGuide();
+    const next = guide = {ui: null, plan: null, linked: false, again: mine.again};
+    await openAt(next, plan, parts.records, {state: 'waiting', text: F.SPOON_WAIT_TEXT});
+    if (guide !== next) return;
+    next.linked = true; next.ui.setLink({state: 'done'});
+    return;
+  }
+  mine.ui.setRecords(parts.records); mine.ui.setLink({state: 'done'});
 }
 // 돌아온 표시 없이 스푼 단계를 보면(10분 넘게 지났거나 다른 탭) 페이지마다 한 번: 지난 잇기가 실패로 끝났으면 그 까닭을 보인다
 let failAsked = false;
@@ -150,7 +298,9 @@ async function lastFail() {
   let v = null;
   try { v = await bridge.spoonLink('status'); } catch { return; }
   const text = F.linkFailText(v);
-  if (text && S.step === 'spoon' && !S.busy && !S.waiting && !S.note) say(text, true);
+  if (!text || S.busy || S.waiting) return;
+  if (S.step === 'spoon' && !S.note) say(text, true);
+  else if (S.step === 'guide' && guide?.ui && !guide.linked) guide.ui.setLink({state: 'retry', text});
 }
 // check 로 3초마다 최대 1분(API.md 2절). 연결되면 다음 단계로, 아니면 다시 연결하라는 글.
 //  기다리는 동안에도 [스푼 연결하기]는 누를 수 있다(스푼 화면을 닫고 돌아온 DJ — VM 은 시작 15초 뒤면 새 주소를 준다, API.md v0.4f).
@@ -158,35 +308,43 @@ let waitId = 0;
 async function waitSpoon() {
   ls.del(SPOON_AT);
   const id = ++waitId;
-  S.waiting = true; say(F.SPOON_WAIT_TEXT);
+  const here = () => S.step === 'spoon' || S.step === 'guide';
+  S.waiting = true;
+  if (guide?.ui) guide.ui.setLink({state: 'waiting', text: F.SPOON_WAIT_TEXT}); else say(F.SPOON_WAIT_TEXT);
   let last = null;   // 마지막 답 — VM 이 실패로 끝냈으면 그 까닭 글을 보인다
   const end = await F.waitLinked({check: async () => (last = await bridge.spoonLink('check')), sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
-    now: Date.now, alive: () => id === waitId && S.step === 'spoon'});
+    now: Date.now, alive: () => id === waitId && here()});
   if (id !== waitId) return;   // 다시 연결을 눌러 새로 시작함
-  S.waiting = false;
-  if (end === 'stopped') { if (S.note === F.SPOON_WAIT_TEXT) S.note = ''; paint(); return; }   // 다른 단계로 감(로그아웃 등)
+  if (end === 'stopped') { S.waiting = false; if (S.note === F.SPOON_WAIT_TEXT) S.note = ''; paint(); return; }   // 다른 단계로 감(로그아웃 등)
+  meFresh = true;
   await refresh();
   if (id !== waitId) return;
-  if (S.step === 'spoon') say(end === 'failed' ? F.linkFailText(last) : F.SPOON_LATE_TEXT, true); else say('');
+  S.waiting = false;
+  const bad = end === 'failed' ? F.linkFailText(last) : F.SPOON_LATE_TEXT;
+  if (S.step === 'guide' && guide?.ui) {
+    if (F.linkedNow(S.me)) await linkedNow(); else guide.ui.setLink(F.guideLink(S.me, {fail: S.me?.spoon?.wrongAccount === true ? '' : bad}));
+  } else if (S.step === 'spoon') say(bad, true);
+  else if (S.note === F.SPOON_WAIT_TEXT) say('');
 }
 // [스푼 연결하기] — 동의 주소로 옮겨지면 하던 기다리기는 멈춘다(409 busy 면 VM 글을 보이고 기다리기는 그대로)
 //  403 no-pass·closed(PRO 없음·공개 전 — API.md v0.7)면 상태를 다시 물어 이용권·준비 중 단계로(그 단계가 까닭을 보인다)
-function connectSpoon() {
-  void busy(async () => {
-    try { await bridge.spoonLink('connect'); }
-    catch (e) {
-      if (e && e.status === 403 && (e.code === 'no-pass' || e.code === 'closed')) { await refresh(); if (S.step !== 'spoon') return; }
-      throw e;
-    }
-    waitId++; S.waiting = false;
-  });
+async function connect() {
+  const at = S.step;
+  try { await bridge.spoonLink('connect'); }
+  catch (e) {
+    if (e && e.status === 403 && (e.code === 'no-pass' || e.code === 'closed')) { await refresh(); if (S.step !== at) return; }
+    throw e;
+  }
+  ls.del(LATER_KEY);   // 연결하러 간 분은 돌아와 안내를 이어 본다
+  waitId++; S.waiting = false;
 }
+function connectSpoon() { void busy(connect); }
 // 봇 계정 이름(방송 중에 VM 이 알면 그 이름 — 아니면 기본 "먼치킨")
 const botName = () => (S.me && S.me.manager && typeof S.me.manager.botNick === 'string' && S.me.manager.botNick.trim()) || BOT_NAME_DEFAULT;
 
 // ---------- 단계 화면 ----------
 function stepsBar() {
-  const at = S.step === 'ready' ? F.STEPS.length : F.STEPS.indexOf(S.step);
+  const at = F.STEPS.indexOf(S.step);
   if (at < 0) return null;
   return h('ol', {class: 'g-steps', 'aria-label': '준비 순서'}, F.STEPS.map((k, i) => h('li', {class: i < at ? 'done' : i === at ? 'now' : null, 'aria-current': i === at ? 'step' : null},
     h('span', {class: 'g-dot', 'aria-hidden': 'true'}, i < at ? '✓' : String(i + 1)), h('span', {class: 'g-step-name'}, F.STEP_NAMES[k]))));
@@ -308,6 +466,7 @@ function loginView() {
   return [
     title('휴대폰으로 먼치킨 쓰기'),
     para('g-lead', '먼치킨.com 계정으로 로그인해 주세요. 추억앨범과 같은 계정이에요.'),
+    Date.now() < F.PAID_FROM ? para('g-small', F.FREE_LINE) : null,
     S.members.kakao ? [
       h('label', {class: 'g-check', for: 'g-age14'}, age, h('span', null, '만 14세 이상이에요', h('small', null, '처음 가입할 때 꼭 체크해 주세요'))),
       h('button', {type: 'button', class: 'g-btn kakao', onclick: go, disabled: S.busy || null}, kakaoMark(), h('span', null, '카카오로 로그인'))
@@ -332,68 +491,39 @@ function spoonView() {
     para('g-warn', F.LINK_HERO_WARN),
     note(),
     button(again ? '스푼 다시 연결하기' : F.LINK_HERO_LABEL, connectSpoon),
+    sameDj(me, web, {para, button, busy, paint, refresh}),
+    guideLeft() ? button(F.GUIDE_RESUME, () => { S.reason = 'guide'; decide(); }, 'g-link') : null,
     freeBox(me.pass)
   ];
 }
 
-// PC 기록 옮기기 — 칸(web-import.js)은 한 번 만들어 다시 그려도 그대로 둔다(올리는 중인 것이 사라지지 않게)
+// 예전 기록 파일 올리기 — 칸(web-import.js)은 한 번 만들어 다시 그려도 그대로 둔다(올리는 중인 것이 사라지지 않게). 끝나거나 건너뛰면 안내를 이어 간다
 let importBox = null;
 function recordsView() {
+  const go = () => { ls.del(FILE_AT); meFresh = true; S.step = ''; S.greeted = true; importBox = null; void busy(refresh); };
   if (!importBox) {
     importBox = makeImport({web, me: S.me || {},
       cls: {btn: 'g-btn', line: 'g-btn line', danger: 'g-btn danger', note: 'g-note', small: 'g-small', lead: 'g-lead', title: 'g-h2', how: 'g-how', box: 'g-import'},
-      skip: {label: F.RECORDS_SKIP, hint: F.RECORDS_LATER, onClick: () => { const key = keyNow(); if (key) ls.set(RECORDS_KEY, key); decide(); }},
-      next: {label: '다음', onClick: () => void busy(refresh)},
+      skip: {label: F.RECORDS_SKIP, hint: F.RECORDS_LATER, onClick: go},
+      next: {label: '다음', onClick: go},
       onLogin: () => { dropSession(); decide(); },
-      onSpoon: () => void refresh()});
+      onSpoon: () => { ls.del(FILE_AT); void refresh(); }});
   } else importBox.setMe(S.me || {});
   return [title(F.RECORDS_TITLE), importBox.el];
-}
-
-function managerView() {
-  const name = botName();
-  const how = managerHow(name).map((line) => {
-    const cut = line.indexOf(': ');
-    return h('li', null, cut > 0 && cut < 12 ? [h('b', null, line.slice(0, cut + 1)), ' ', lines(line.slice(cut + 2))] : lines(line));
-  });
-  return [
-    title(F.managerTitle(name)),
-    para('g-lead', F.MANAGER_STEP_TEXT),
-    h('ol', {class: 'g-how'}, how),
-    button('확인했어요', () => { const key = keyNow(); if (key) ls.set(MANAGER_KEY, key); decide(); })
-  ];
 }
 
 const paidBanner = () => (Date.now() < F.PAID_FROM ? para('g-band', F.PAID_BANNER) : null);
 // 12/31 까지 누구나 무료(PRO 없는 분) — 한 줄 + 작은 [PRO 보기](스푼 연결·준비됨 화면)
 const freeBox = (pass) => (F.freeNow(pass) ? [para('g-band', F.FREE_LINE), button(F.PASS_PRO_LABEL, () => { location.href = F.PRO_APPLY_URL; }, 'g-link small')] : null);
-// 이용권 안내의 입장 인사 예시에는 실제 방송 정보가 들어가지 않아요.
-function passExample() {
-  const figure = h('figure', {class: 'g-example'});
-  figure.innerHTML = `
-    <figcaption>PC를 꺼 둔 날 <span>사용 예시</span></figcaption>
-    <div class="g-sequence">
-      <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10M9 7l6 6m0-6-6 6"/></svg>PC 꺼짐</span>
-      <i aria-hidden="true">→</i>
-      <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="1.5" width="14" height="21" rx="2.5"/><path d="M11 19h2"/></svg>휴대폰으로 봇 켜기</span>
-    </div>
-    <div class="g-example-chat">
-      <p>청취자A님이 입장했어요.</p>
-      <div><img src="/munchkin-64.png" width="32" height="32" alt="">
-        <div><strong>먼치킨</strong><small>매니저</small><div class="g-example-reply">청취자A님, 어서 오세요!</div></div>
-      </div>
-    </div>`;
-  return figure;
-}
 function passView() {
   const me = S.me || {};
   const line = F.passLine(me.pass);
   return [
     title(F.PASS_TITLE),
-    para('g-lead', [line, F.PASS_NEED_TEXT].filter(Boolean).join(' ')),
+    para('g-lead', F.PASS_NEED_TEXT),
+    line ? para('g-small', line) : null,
     paidBanner(),
     note(),
-    passExample(),
     button(F.PASS_PRO_LABEL, () => { location.href = F.PRO_APPLY_URL; }),
     button('다시 확인하기', () => void busy(refresh), 'g-btn line')
   ];
@@ -409,36 +539,21 @@ function closedView() {
   ];
 }
 
-function readyView() {
-  const me = S.me || {};
-  const off = me.on === false || me.state === 'off';
-  // 방송에 못 들어가 잠깐 쉬는 중 등(state error) — ready 가 true 여도 ✓·"들어가요" 대신 서버 글부터(API.md v0.5)
-  const bad = !off && me.state === 'error';
-  const free = F.freeNow(me.pass);
-  const line = free ? '' : F.passLine(me.pass);
-  const open = () => { location.href = web.base + 'manager.html'; };
-  return [
-    bad ? null : h('div', {class: 'g-ok', 'aria-hidden': 'true'}, '✓'),
-    // 꺼져 있거나 기다림이 아니면(PC 가 맡음·자리 가득·방송 중 — 아래 서버 글) "방송을 켜면 들어가요"와 어긋나서 제목을 바꾼다
-    title(bad ? F.ERROR_TITLE : off || (me.state && me.state !== 'waiting') ? F.READY_OFF_TITLE : F.READY_TITLE),
-    bad ? para('g-lead', F.endSentence(typeof me.stateText === 'string' ? me.stateText : '') || F.ERROR_FALLBACK_TEXT)
-    : off ? para('g-lead', '먼치킨 모바일이 꺼져 있어요. 켜면 다음 방송부터 들어가요.')
-      : me.state && me.state !== 'waiting' && typeof me.stateText === 'string' && me.stateText ? para('g-lead', me.stateText) : para('g-lead', '방송 중에 쓰는 설정은 관리 화면에서 바꿀 수 있어요.'),
-    line ? para('g-small', line) : null,
-    free ? null : paidBanner(),
-    note(),
-    off ? button('먼치킨 모바일 켜기', () => void busy(async () => { await bridge.spoonLink('on'); await refresh(); })) : null,
-    button('먼치킨 관리 화면 열기', open, off ? 'g-btn line' : 'g-btn'),
-    para('g-tip', HOME_TIP),
-    freeBox(me.pass)
-  ];
-}
-
 function troubleView() {
+  // 관리 화면이 바로 되돌려 보냄 — 또 넘기지 않고 서버 글과 다시 여는 단추를 보인다
+  if (S.bounce) {
+    return [
+      title(F.ERROR_TITLE),
+      para('g-lead', F.endSentence(S.me && typeof S.me.stateText === 'string' ? S.me.stateText : '') || F.ERROR_FALLBACK_TEXT),
+      note(),
+      button('먼치킨 관리 화면 열기', enter),
+      button('문의하기', () => void chooseSupport({notify: (m) => say(m)}), 'g-link')
+    ];
+  }
   const relogin = S.error && S.error.status === 401;
   return [
     title(relogin ? '로그인을 다시 확인할게요' : '먼치킨 서버에 닿지 못했어요'),
-    para('g-lead', relogin ? '먼치킨.com 에는 로그인돼 있는데, 봇 서버가 이 로그인을 알아보지 못했어요. 로그아웃한 뒤 다시 로그인해 주세요.'
+    para('g-lead', relogin ? '먼치킨.com에는 로그인돼 있는데, 먼치킨 모바일에서 로그인을 확인하지 못했어요. 로그아웃한 뒤 다시 로그인해 주세요.'
       : S.error && S.error.status === 0 ? '서버가 잠깐 쉬는 중이거나 인터넷이 끊겼어요. 잠시 뒤 [다시 해 보기]를 눌러 주세요.' :'잠시 뒤 다시 해 주세요. 계속 안 되면 문의하기로 알려 주세요.'),
     note(),
     relogin ? button('다시 로그인하기', () => void busy(async () => { await logout(); decide(); })) : null,
@@ -447,13 +562,12 @@ function troubleView() {
   ];
 }
 
-const VIEWS = {login: loginView, spoon: spoonView, records: recordsView, manager: managerView, pass: passView, closed: closedView, ready: readyView, trouble: troubleView};
+const VIEWS = {login: loginView, spoon: spoonView, records: recordsView, pass: passView, closed: closedView, trouble: troubleView};   // guide 는 창 전체(뒤에는 '불러오는 중')
 let painted = '';
 function paint(moved = false) {
   const who = S.member && web.token() ? h('div', {class: 'g-who'}, h('span', null, (S.member.nickname || '먼치킨 회원') + ' 님'),
     button('로그아웃', () => void busy(async () => { await logout(); decide(); }), 'g-link small')) : null;
   const view = VIEWS[S.step];
-  root.classList.toggle('g-pass', S.step === 'pass');
   // 다시 그리면 제목이 새로 만들어진다 → 제목에 있던 초점은 새 제목으로 옮긴다(일 끝난 뒤 다시 그릴 때 초점이 페이지 맨 위로 날아가지 않게)
   const titleFocused = Boolean(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('g-h1'));
   root.replaceChildren(...[
@@ -470,6 +584,8 @@ async function start() {
   const back = F.parseReturn(location.hash);
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // 표·오류를 주소에서 바로 지운다
   S.reason = back.reason;
+  if (back.reason === 'guide') closeGuide();
+  if (back.ticket) S.greeted = true;
   paint();
   const cfg = loadMembersConfig();
   // 로그아웃은 이 탭의 [로그아웃] 단추로 온 것만(남이 보낸 #logout 링크로 로그아웃되지 않게)

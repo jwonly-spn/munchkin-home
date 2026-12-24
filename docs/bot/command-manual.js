@@ -1,3 +1,4 @@
+import {badge} from './plan-ui.js';
 // 명령어 모음(2026-11-07 — 보고서 12번 "DJ 설명서"): 지금 켜 둔 기능의 채팅 명령어를 한 쪽에. DJ 가 바꾼 명령어 이름 그대로(엔진 명령어 목록 GET command-help).
 // "청취자가 쓰는 명령어" · "DJ·매니저가 쓰는 명령어"로 나누고 기능별로 묶는다. [방송 공지에 붙일 글 복사]·기능마다 [복사]·[인쇄]·[파일로 저장].
 // 꺼 둔 기능 · 관리 점검용(연결 검사·진단·재시도…) · 호환 이름은 넣지 않는다(모두 보려면 ⋯ 메뉴 › 명령어 찾기).
@@ -29,23 +30,29 @@ export function audienceOf(r){
 }
 // 설명 글: 단축 명령어는 DJ 가 적은 답(앞 한 줄·60자), 문구 변수는 읽기 쉬운 말로
 const clip=(text,n)=>{const s=String(text||'').split('\n')[0].trim();return s.length>n?s.slice(0,n-1)+'…':s;};
+export function commandPreview(r,program){
+ if(program!=='bot'||globalThis.MUNCHKIN_WEB||!['shield','funding'].includes(r.page))return r.preview;
+ return String(r.preview||'').replace(/DJ\s*(?:는\s*)?무료/g,'DJ는 차감 없음').replaceAll('(무료)','(차감 없음)');
+}
 export function describe(r){
  const raw=String(r.preview||'').replace(/\{(?:nickname|user)\}/g,'닉네임').replace(/\{tag\}/g,'고유닉');
  return r.page==='hotkeys'?(raw?'봇이 답해요: '+clip(raw,60):'봇이 정해 둔 글로 답해요'):raw;
 }
-// rows = 엔진 명령어 목록(command-catalog 모양). program·studioLink: 봇 프로그램이 송출과 이어 쓰지 않으면 캐치마인드는 뺀다(명령어 찾기와 같은 규칙).
+// rows = 엔진 명령어 목록(command-catalog 모양). 봇 프로그램에는 그림 준비 화면이 없다.
 // → {listener:[{source,rows:[{name,text,alias}]}], staff:[…], off:꺼 둔 명령 수}
-export function manualSections(rows,{program='bot',studioLink=false}={}){
+export function manualSections(rows,{program='bot'}={}){
  const out={listener:[],staff:[],off:0},seen={listener:new Set(),staff:new Set()};
  const push=(side,r)=>{
   if(seen[side].has(r.name))return;seen[side].add(r.name);
   const source=String(r.source||r.page||'그 밖의 명령어');let g=out[side].find(x=>x.source===source);
   if(!g){g={source,rows:[]};out[side].push(g);}
-  g.rows.push({name:r.name.trim(),text:describe(r),alias:ALIAS.test(String(r.preview||''))});
+  const bot=program==='bot'&&!globalThis.MUNCHKIN_WEB;
+  const prefix=r.locked?(bot?'🔒 ':'잠김 · PLUS　'):'';
+  g.rows.push({name:r.name.trim(),text:prefix+describe({...r,preview:commandPreview(r,program)}),...(bot&&r.tier?{tier:r.tier,locked:r.locked}:{}),alias:ALIAS.test(String(r.preview||''))});
  };
  for(const r of Array.isArray(rows)?rows:[]){
   if(!r||typeof r.name!=='string')continue;
-  if(r.page==='catchmind'&&program==='bot'&&!studioLink)continue;
+  if(r.page==='catchmind'&&program==='bot')continue;
   if(r.enabled===false){if(String(r.permission)!=='호환 이름 예약')out.off++;continue;}
   const who=audienceOf(r);if(!who)continue;
   if(who!=='staff')push('listener',r);
@@ -58,7 +65,7 @@ const firstWord=name=>String(name).trim().split(/\s+/)[0];
 export function noticeText(sections,{title='📋 방송 명령어 (채팅에 그대로 쳐요)'}={}){
  const lines=[];
  for(const g of sections?.listener||[]){
-  const names=[...new Set(g.rows.filter(r=>!r.alias).map(r=>firstWord(r.name)))];
+  const names=[...new Set(g.rows.filter(r=>!r.alias&&!r.locked).map(r=>firstWord(r.name)))];
   if(names.length)lines.push(`${g.source}: ${names.join(' ')}`);
  }
  return lines.length?[title,...lines].join('\n'):'';
@@ -94,15 +101,16 @@ export async function renderManual({root,api,head,toast=()=>{},isCurrent=()=>tru
  ensureCss();
  const [{tabs,foldHtml,tipHtml,wireCalm},data]=await Promise.all([import('./calm-ui.js'),api('command-help')]);
  if(!isCurrent())return;
- const app=globalThis.window?.junApp,program=app?.program||'bot',studioLink=app?.build?.features?.studioLink===true;
+ const app=globalThis.window?.junApp,program=app?.program||'bot';
  // 먼치킨 모바일(휴대폰 — html[data-web])엔 [인쇄]·[파일로 저장]이 없어서 소개 글도 "복사해요"만
  const web=globalThis.document?.documentElement?.hasAttribute?.('data-web')===true;
- const sections=manualSections(data?.rows,{program,studioLink}),notice=noticeText(sections);
+ const sections=manualSections(data?.rows,{program}),notice=noticeText(sections);
  const count=k=>sections[k].reduce((n,g)=>n+g.rows.length,0);
  const sheet=()=>manualHtml(sections,{note:'지금 켜 둔 기능의 명령어예요. 채팅에 그대로 치면 돼요.',stamp:'먼치킨 · '+new Date().toLocaleDateString('ko-KR')});
- const groups=(key)=>sections[key].length?sections[key].map((g,i)=>`<section class="cm-group"><div class="cm-head"><h3>${esc(g.source)}</h3><button type="button" class="cm-copy" data-copy-group="${key}:${i}" aria-label="${esc(g.source)} 명령어 복사">복사</button></div><div class="cm-rows">${g.rows.map(r=>`<div class="cm-row"><code>${esc(r.name)}</code><span>${esc(r.text)}</span></div>`).join('')}</div></section>`).join(''):`<p class="calm-note">${key==='listener'?'청취자가 쓰는 명령어가 아직 없어요.':'DJ·매니저가 쓰는 명령어가 아직 없어요.'} 기능을 켜면 여기에 생겨요.</p>`;
- root.innerHTML=head(MANUAL_TITLE+' '+tipHtml('지금 켜 둔 기능의 명령어만 모았어요. DJ가 바꾼 이름 그대로예요. 꺼 둔 기능과 관리 점검용 명령어는 ⋯ 메뉴 › 명령어 찾기에서 볼 수 있어요.','명령어 모음 설명'),(web?'청취자에게 알려 줄 명령어를 복사해요.':'청취자에게 알려 줄 명령어를 복사하거나 인쇄해요.'))+
+ const groups=(key)=>sections[key].length?sections[key].map((g,i)=>`<section class="cm-group"><div class="cm-head"><h3>${esc(g.source)}</h3><button type="button" class="cm-copy" data-copy-group="${key}:${i}" aria-label="${esc(g.source)} 명령어 복사">복사</button></div><div class="cm-rows">${g.rows.map(r=>`<div class="cm-row"><code>${esc(r.name)}</code><span>${r.tier?badge(r.tier)+" ":""}${esc(r.text)}</span></div>`).join('')}</div></section>`).join(''):`<p class="calm-note">${key==='listener'?'청취자가 쓰는 명령어가 아직 없어요.':'DJ·매니저가 쓰는 명령어가 아직 없어요.'} 기능을 켜면 여기에 생겨요.</p>`;
+ root.innerHTML=head(MANUAL_TITLE+' '+tipHtml('지금 켜 둔 기능의 명령어만 모았어요. DJ가 바꾼 이름 그대로예요. 다른 봇의 명령어는 내 명령어 만들기에서 여러 줄을 붙여 넣고 저장해 주세요. 꺼 둔 기능과 관리 점검용 명령어는 ⋯ 메뉴 › 명령어 찾기에서 볼 수 있어요.','명령어 모음 설명'),(web?'청취자에게 알려 줄 명령어를 복사해요.':'청취자에게 알려 줄 명령어를 복사하거나 인쇄해요.'))+
   `<section class="panel cm-panel"><div class="calm-actions cm-actions"><button type="button" class="primary" data-cm="notice"${notice?'':' disabled'}>방송 공지에 붙일 글 복사</button><button type="button" data-cm="print" data-pc-only>인쇄</button><button type="button" data-cm="save" data-pc-only>파일로 저장</button><span class="calm-spacer"></span><span class="calm-tag">청취자 ${count('listener')}개 · DJ·매니저 ${count('staff')}개</span></div>`+
+  (web?'':globalThis.document?.body?.classList?.contains('bot-new')?'<p class="calm-note">영지전 명령어와 지난 결과는 키우기 → 영지전에서 확인해요. 같은 시간 비교와 채팅·선물 다시보기는 기록 → 방송에서 열어요. 설정에서 방송 설정 묶음은 봇 말투와 분위기, 기록 서버 보관은 백업과 옮기기에 있어요.</p>':'<p class="calm-note">같은 시간 비교, 채팅·선물 다시보기, 방송 설정 묶음, 기록 서버 보관은 채팅 명령어 없이 화면에서 써요. 방송 요약 리포트에서 확인해 주세요.</p>')+
   (notice?foldHtml('방송 공지에 붙일 글 미리 보기',`<pre class="cm-notice">${esc(notice)}</pre><p class="calm-note">${notice.length.toLocaleString('ko-KR')}자 · 청취자 명령어 이름만 기능마다 한 줄이에요.</p>`,{key:'manual-notice',plain:true}):'')+
   (sections.off?`<p class="calm-note">꺼 둔 기능의 명령어 ${sections.off}개는 넣지 않았어요. <button type="button" class="cm-link" data-cm="all">명령어 찾기에서 모두 보기</button></p>`:'')+
   `<div class="cm-tabs"></div></section>`;

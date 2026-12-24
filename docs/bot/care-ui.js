@@ -151,7 +151,9 @@ export function installCare({api, toast = () => {}, navigate = () => {}, here = 
         catch (e) { toast(e?.message || '사진을 만들지 못했어요.'); }
         finally { save.disabled = false; }
       };
-      d.querySelector('[data-care=report]').onclick = () => { void seen(); close('report'); void navigate('report'); };
+      d.querySelector('[data-care=report]').onclick = () => { void seen(); close('report');
+        if(document.body?.classList?.contains('bot-new')&&lk)void navigate('report',{kind:'summary:'+lk});
+        else void navigate('report'); };
     }, {onCancel: () => void seen()});
   }
   async function showFeedback() {
@@ -197,6 +199,9 @@ export function installCare({api, toast = () => {}, navigate = () => {}, here = 
       // 다른 창이 떠 있으면 다음 차례에(업데이트 소식(.wn-back — dialog 가 아닌 덮개)·봇 연결 창 위에 겹치지 않게)
       if (document.querySelector(OTHER_WINDOWS)) return;
       // 대시보드에 [스푼 연결하기]가 이미 크게 보이면(bot-shell.js setupHtml 의 bot-hero) 같은 말의 큰 창을 또 띄우지 않는다(이번에 켠 동안은 다시 묻지 않는다)
+      // 처음 안내(munchkin/guide/launch.js)를 띄울지 정하는 중이면 다음 차례에, 이번 실행에 이미 물었으면 다시 묻지 않는다
+      if (p?.mode === 'modal' && window.junApp?.guide === 'wait') return;
+      if (p?.mode === 'modal' && p.step === 'link' && window.junApp?.guide === 'shown') { setFlag('relink-link'); return; }
       if (p?.mode === 'modal' && p.step === 'link' && heroShown(document)) { setFlag('relink-link'); return; }
       if (p?.mode === 'modal' && !flag('relink-' + p.step)) { if (!(await mine())) return; setFlag('relink-' + p.step); try { startup?.mark?.(); } catch {} await showRelink(p); return; }
       if (liveNow(room, link) || status?.imported !== true) return;

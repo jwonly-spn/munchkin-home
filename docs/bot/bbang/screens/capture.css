@@ -1,0 +1,96 @@
+/* 찍은 장면(박제) 창(capture.js openCapture, 2026-12-22 시안 2 기획\무무-시안-20261222\박제창-2.html 그대로):
+   위 띠(제목 · 설명 · [자동 찍기 설정] · [닫기]) / 왼쪽 고른 박제의 장면 전부(9:16 6줄 칸 · 큰 단추) · 오른쪽 자동 박제 목록(작은 그림 줄). 창은 화면을 넘지 않는다. */
+dialog.sceneShelf{width:min(1220px,96vw);max-width:96vw;height:min(812px,calc(100dvh - 48px));max-height:calc(100dvh - 48px);padding:0;border-radius:var(--r-xl);overflow:hidden;display:none;flex-direction:column;box-shadow:var(--rim),var(--lift-high)}
+dialog.sceneShelf[open]{display:flex}
+.sceneShelf button.line{background:none;box-shadow:var(--stroke);color:var(--text)}
+.sceneShelf button.line:hover:not(:disabled){background:var(--hover)}
+.sceneShelf button svg{flex:none}
+/* 위 띠 */
+.sceneShelf>.shelfBar{flex:none;height:84px;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:0 20px 0 28px;border-bottom:1px solid var(--edge)}
+.shelfBar>h2{font-size:24px!important;font-weight:760!important;letter-spacing:-.04em;white-space:nowrap}
+.shelfBar>p{flex:1;min-width:0;margin:0 0 0 12px;font-size:14px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}
+dialog.sceneShelf>.shelfBar>button,dialog.sceneShelf>.shelfBar>button[aria-label="닫기"]{border-radius:var(--r-m)!important;height:42px;padding:0 14px;gap:8px;font-size:14px;border-radius:var(--r-m);background:none;color:var(--text);box-shadow:var(--stroke)}
+dialog.sceneShelf>.shelfBar>button:hover{background:var(--hover)!important}
+.shelfBar>button svg{width:18px;height:18px}
+/* 배경 창(ready.css)의 .shelf · .shelfMain · .shelfInfo 와 이름이 같아 이 창 안에서는 그 값을 지운다 */
+.sceneShelf .shelf{flex:1;min-height:0;height:auto;margin:0;gap:0;display:grid;grid-template-columns:minmax(0,1fr) 344px}
+/* 왼쪽: 고른 박제의 장면들(크게) */
+.sceneShelf .shelfMain{overflow:hidden;position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;gap:16px;padding:20px 26px 22px 28px;border-right:1px solid var(--edge)}
+.shelfEmpty{margin:auto;text-align:center;color:var(--sub);font-size:15px;line-height:1.6}
+.shelfHead{flex:none;display:flex;align-items:flex-end;gap:14px}
+.sceneShelf .shelfInfo{min-width:0;flex:1;background:none;padding:0;border-radius:0;font-size:inherit}
+.shelfInfo h3{margin:0;font-size:26px;font-weight:780;letter-spacing:-.03em;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shelfInfo h3 em{font-style:normal;font-size:20px;font-weight:700;color:var(--sub);margin-left:8px}
+.shelfInfo p{margin:6px 0 0!important;font-size:14px;color:var(--quiet)}
+.pickHead{margin-left:auto;flex:none;display:flex;align-items:center;gap:10px}
+.pickCount{font-size:16px;font-weight:700;color:var(--text);white-space:nowrap}
+.pickHead .pickAll{height:40px;padding:0 14px;font-size:14px;border-radius:var(--r-m)}
+.frameGrid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-content:start;gap:14px 12px;padding:3px}
+.frameTile{box-sizing:border-box;cursor:pointer;position:relative;display:block;height:0;padding-bottom:177.78%;/* 9:16 — aspect-ratio 는 넘치는 칸에서 줄이 눌려 겹친다 */ border-radius:var(--r-l);overflow:hidden;background:#0b0b0e;box-shadow:0 0 0 1px var(--edge2);outline:none}
+.frameTile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.5);transition:filter var(--t-state) var(--e-state)}
+.frameTile:not(.on):hover img{filter:brightness(.7)}
+.frameTile.on{box-shadow:0 0 0 4px var(--text)}
+.frameTile.on img{filter:none}
+.frameTile:focus-visible{box-shadow:0 0 0 4px var(--text),0 0 0 7px var(--edge2)}
+.frameTile .tick{position:absolute;right:7px;top:7px;z-index:3;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:2px solid #fff;background:#0006;display:grid;place-items:center;color:#fff}
+.frameTile .tick svg{width:16px;height:16px;stroke-width:3;opacity:0}
+.frameTile.on .tick{background:#fff;color:#111}
+.frameTile.on .tick svg{opacity:1}
+.tileBest{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:22px 40px 8px 8px;font-size:11px;font-weight:700;color:#fff;background:linear-gradient(transparent,#000c);pointer-events:none}
+.sceneShelf .tileZoom{position:absolute;right:6px;bottom:6px;z-index:3;width:30px;height:30px;min-height:0;padding:0;border-radius:8px;background:#fffd;color:#111;display:grid;place-items:center;box-shadow:0 1px 4px #0008}
+.sceneShelf .tileZoom:hover{background:#fff;color:#111}
+.sceneShelf .tileZoom svg{width:15px;height:15px}
+.shelfActions{flex:none;display:flex;gap:10px;align-items:center}
+.shelfActions>button{height:60px;border-radius:var(--r-l);gap:10px}
+.shelfActions>button svg{width:22px;height:22px}
+.shelfActions>button[hidden]{display:none}
+.shelfActions>.savePhoto{flex:1;font-size:19px;font-weight:700}
+.shelfActions>.savePhoto:disabled{background:var(--text);color:var(--panel);opacity:.35;cursor:default}
+.shelfActions>.saveVideo{flex:none;padding:0 20px;font-size:16px;font-weight:600}
+.shelfDone{flex:1;display:flex;align-items:center;gap:12px;height:60px;border-radius:var(--r-l);padding:0 8px 0 16px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--text);font-size:17px;font-weight:700}
+.shelfDone[hidden]{display:none}
+.shelfDone .doneMark{flex:none;width:30px;height:30px;border-radius:50%;background:var(--text);color:var(--panel);display:grid;place-items:center}
+.shelfDone .doneMark svg{width:17px;height:17px;stroke-width:2.6}
+.shelfDone>div{min-width:0}
+.shelfDone b{display:block;font-weight:700}
+.shelfDone small{display:block;font-size:13px;color:var(--sub);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shelfDone .openFolder{margin-left:auto;flex:none;height:44px;padding:0 16px;gap:8px;font-size:15px;font-weight:700;border-radius:var(--r-m);background:var(--text);color:var(--panel)}
+.shelfDone .openFolder:hover:not(:disabled){background:color-mix(in srgb,var(--text) 86%,var(--panel));color:var(--panel)}
+.shelfDone .openFolder svg{width:20px;height:20px}
+/* 오른쪽: 자동 박제 목록(작게) */
+.shelfList{min-height:0;display:flex;flex-direction:column;background:var(--rail)}
+.shelfCount{flex:none;margin:0!important;padding:18px 20px 12px;display:flex;align-items:baseline;gap:8px}
+.shelfCount b{font-size:18px;font-weight:760;color:var(--text)}
+.shelfCount span{font-size:14px;color:var(--sub)}
+.shelfCards{flex:1;min-height:0;overflow:auto;padding:3px 12px 16px;display:flex;flex-direction:column;gap:6px}
+.sceneCard{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:var(--r-l);background:var(--panel);box-shadow:0 0 0 1px var(--edge)}
+.sceneCard:hover{box-shadow:0 0 0 1px var(--edge2)}
+.sceneCard.on{box-shadow:0 0 0 2.5px var(--text)}
+.sceneCard:focus-visible{box-shadow:0 0 0 2.5px var(--text),0 0 0 5px var(--edge2)}
+.sceneCover{position:relative;flex:none;display:block;width:44px;aspect-ratio:9/16;border-radius:var(--r-s);overflow:hidden;background:#0b0b0e}
+.sceneCover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sceneText{flex:1;min-width:0;display:flex;flex-direction:column}
+.sceneText b{font-size:16px;font-weight:720;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sceneText b em{font-style:normal;font-weight:600;color:var(--sub);margin-left:4px}
+.sceneText small{font-size:13px;color:var(--quiet);margin-top:3px}
+.sceneSide{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.sceneNew{height:20px;padding:0 7px;border-radius:var(--r-full);background:var(--live,#e0464a);color:#fff;font-style:normal;font-size:11px;font-weight:750;display:flex;align-items:center}
+.sceneFrames{font-size:13px;color:var(--sub);font-weight:650;display:flex;align-items:center;gap:3px}
+.sceneFrames svg{width:13px;height:13px}
+.sceneSaved{font-size:12px;color:var(--text);font-weight:700;display:flex;align-items:center;gap:2px}
+.sceneSaved svg{width:13px;height:13px;stroke-width:2.6}
+.sceneChev{flex:none;display:grid;color:var(--quiet)}
+.sceneChev svg{width:16px;height:16px}
+.sceneCard.on .sceneChev{color:var(--text)}
+/* 크게 보기: 창 위에 덮는다(← → · Esc) */
+.sceneViewer{position:absolute;inset:84px 0 0;z-index:5;display:flex;flex-direction:column;gap:12px;padding:16px 20px 20px;background:var(--panel)}
+.sceneViewer img{flex:1;min-height:0;width:100%;object-fit:contain;background:#0b0b0e;border-radius:var(--r-l)}
+.sceneViewer .viewNav{position:absolute;top:calc(50% - 60px);width:56px;height:96px;border-radius:var(--r-l);background:#000000a0;color:#fff;font-size:44px;line-height:1}
+.sceneViewer .viewNav:hover:not(:disabled){background:#000000d0;color:#fff}
+.sceneViewer .viewNav:disabled{opacity:0;pointer-events:none}
+.sceneViewer .prev{left:32px}.sceneViewer .next{right:32px}
+.viewBar{flex:none;display:flex;gap:10px;justify-content:center;align-items:center}
+.viewBar button{height:48px;padding:0 22px;gap:8px;font-size:16px;font-weight:700;border-radius:var(--r-l)}
+.viewBar button svg{width:20px;height:20px}
+.viewCount{font-size:15px;font-weight:700;color:var(--sub);margin-right:6px}
+@media(max-width:1100px){.sceneShelf .shelf{grid-template-columns:minmax(0,1fr) 300px}.frameGrid{grid-template-columns:repeat(4,minmax(0,1fr))}.sceneShelf .shelfMain{padding:18px 20px}.shelfBar>p{display:none}}

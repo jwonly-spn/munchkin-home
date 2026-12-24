@@ -1,0 +1,85 @@
+/* 새 놀이 화면이 함께 쓰는 모양(본보기: 키우기 홈). 색은 tokens.css 값만 써서 밝은·어두운 화면에 모두 맞아요.
+   놀이마다의 그림·색은 stage/<놀이>.css 에서 .stg-<놀이> 로 시작해 정해요. */
+.stgHead{min-height:42px}
+.stgHead>.row{gap:10px;min-width:0}
+.stgHead h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;outline:none}
+.stgHead .saved{color:var(--quiet);font-size:13px;white-space:nowrap}
+.stgHead .stgRetry{display:none}
+.stgHead .saved[data-bad]{color:var(--text);font-weight:700}
+.stgHead .saved[data-bad]+.stgRetry{display:inline-flex}
+.stgHead [aria-pressed=true] svg{fill:currentColor}
+.stg{display:flex;flex-direction:column;gap:16px;min-height:100%;font-variant-numeric:tabular-nums;word-break:keep-all}
+.stg *{box-sizing:border-box}
+.stg h2{font-size:17px;font-weight:700;letter-spacing:-.02em;margin:0}
+.stg p{margin:0}
+.stg small{color:var(--sub)}
+.stgTop{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr);gap:16px;flex:1 0 auto}
+.stgGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stgGrid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stgPane,.stgHero{background:var(--panel);border-radius:14px;box-shadow:var(--rim);min-width:0}
+.stgPane{padding:20px;display:flex;flex-direction:column;gap:14px}
+.stgPane>header{min-height:30px;flex:none}
+.stgHero{position:relative;min-height:400px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:26px 28px}
+.stgArt{position:absolute;inset:0;display:grid;place-items:center}
+.stgSay,.stgGo{position:relative;z-index:1}
+.stgSay{max-width:min(460px,60%);pointer-events:none}
+.stgNow{font-size:14px;font-weight:700}
+.stgSay h2{font-size:clamp(26px,3vw,40px);line-height:1.2;font-weight:800;letter-spacing:-.045em;margin:4px 0 8px;overflow-wrap:anywhere}
+.stgSay p{font-weight:550;line-height:1.5}
+.stgGo{gap:8px;flex-wrap:wrap;margin-top:auto}
+.stgHero.dark{color:#fff;box-shadow:none}
+.stgHero.dark :is(.stgSay h2,.stgSay p,.stgNow){color:#fff}
+.stg button svg{flex:none}
+.stg .stgDo{height:auto;min-height:76px;width:100%;display:flex;align-items:center;justify-content:flex-start;gap:16px;text-align:left;padding:14px 18px;border-radius:12px;background:transparent;box-shadow:var(--rim);white-space:normal}
+.stgDo svg{width:24px;height:24px}
+.stgDo small{display:block;margin-top:3px;font-size:13px}
+.stg .stgDo:hover:not(:disabled){background:var(--hover)}
+.stg .stgDo.main{background:var(--accent);color:var(--ink);box-shadow:none}
+.stg .stgDo.main small{color:inherit;opacity:.84}
+.playPage .stgLink{height:30px;padding:0 4px;font-size:14px;gap:4px;color:var(--sub)}
+.stgLink svg{width:16px;height:16px}
+.stgFacts{margin:0;display:flex;flex-direction:column}
+.stgFacts>div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+.stgFacts>div:last-child{border:0}
+.stgFacts dt{color:var(--sub)}
+.stgFacts dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.stgEmpty{flex:1;min-height:120px;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;color:var(--sub);line-height:1.7}
+.stgWords{display:flex;flex-wrap:wrap;gap:8px}
+.stg .stgWord{height:36px;padding:0 14px;border-radius:18px;background:var(--layer);font-weight:700;font-size:15px}
+.stgPeople{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:auto;max-height:360px;scrollbar-width:thin}
+.stgPeople li{display:flex;align-items:center;gap:12px;padding:9px 2px;min-height:54px}
+.stgPeople li+li{border-top:1px solid var(--line)}
+.stgPeople .grow{min-width:0}
+.stgPeople b,.stgPeople small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stgPeople strong{white-space:nowrap}
+.stgRank{font-style:normal;font-weight:800;min-width:1.6em;text-align:center;color:var(--quiet)}
+.stgPeople li:nth-child(-n+3) .stgRank{color:var(--text)}
+.stgFace{width:36px;height:36px;border-radius:50%;background:var(--layer);display:grid;place-items:center;font-weight:700;flex:none;overflow:hidden}
+.stgFace :is(img,svg){width:100%;height:100%;object-fit:contain}
+.stgSwitch,.stgStep{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px}
+.stgSwitch{cursor:pointer}
+.stgSwitch.off{opacity:.5;cursor:default}
+.stgSwitch small{display:block;margin-top:3px;font-size:13px}
+.stgSwitch input{position:absolute;opacity:0;width:1px;height:1px}
+.stgSwitch i{width:44px;height:26px;border-radius:16px;background:var(--edge2);position:relative;transition:background .16s;flex:none}
+.stgSwitch i:before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;transition:translate .16s}
+.stgSwitch input:checked+i{background:var(--accent)}
+.stgSwitch input:checked+i:before{translate:18px 0;background:var(--ink)}
+.stgSwitch input:focus-visible+i{outline:2px solid var(--accent);outline-offset:3px}
+.stgStep>span{display:flex;align-items:center;border-radius:11px;box-shadow:var(--rim);height:44px;padding:0 3px}
+.stgStep input{width:4.6em;border:0;background:none!important;box-shadow:none!important;text-align:center;font-weight:700;font-size:16px;color:var(--text);appearance:textfield}
+.stgStep input::-webkit-inner-spin-button{display:none}
+.stgStep em{font-style:normal;color:var(--sub);margin-right:6px}
+.stgStep button{font-size:20px;font-weight:500}
+.stgField{display:grid;gap:8px}
+#app .stgField input{height:46px;border-radius:11px;box-shadow:var(--rim);background:transparent;padding:0 14px;width:100%}
+.stgChoose{display:flex;background:var(--layer);border-radius:12px;padding:4px;gap:2px;overflow-x:auto;scrollbar-width:none}
+.stg .stgChoose button{flex:1;height:38px;border-radius:9px;background:transparent;font-weight:600;color:var(--sub);white-space:nowrap;padding:0 14px}
+.stg .stgChoose button[aria-pressed=true]{background:var(--panel);color:var(--text);font-weight:750;box-shadow:0 1px 4px #0002}
+.stgFold{background:var(--panel);border-radius:14px;box-shadow:var(--rim)}
+.playPage .stgFold summary{padding:16px 20px;font-weight:650;color:var(--text)}
+.stgFold>div{padding:4px 20px 20px;display:grid;gap:14px}
+@media(max-width:1180px){.stgTop{grid-template-columns:1fr}.stgGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.stgHero{min-height:340px}}
+@media(max-width:760px){.stgGrid,.stgGrid.two{grid-template-columns:1fr}.stgSay{max-width:100%}.stgHead h1{font-size:20px}.stgHead .saved:not([data-bad]){display:none}}
+@media(max-width:620px){.stgHead{gap:6px}.stgHead>.row{gap:4px}.stgHead>.row:first-child{flex:1}.stgHead>.row:last-child{flex:none}.stgHead .stgPower{padding:0 6px}.stgHead .stgPower span{display:none}}
+@media(prefers-reduced-motion:reduce){.stg *{transition:none!important;animation:none!important}}

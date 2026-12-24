@@ -1,0 +1,43 @@
+.stg-reaction .stgTop{grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);height:600px;flex:none}
+.stg-reaction .desk{position:relative;border-radius:16px;overflow:hidden;color:#fff;background:radial-gradient(#ffffff12 1px,#0000 1.5px) 0 0/26px 26px,radial-gradient(80% 75% at 50% 42%,#51456a,#2b2539 60%,#191620)}
+.stg-reaction .desk>h2{position:absolute;top:24px;left:0;right:0;text-align:center;font-size:20px;font-weight:750;color:#e6dcf5}
+.stg-reaction .row{position:absolute;left:0;right:0;bottom:84px;display:flex;justify-content:center;gap:22px}
+.stg-reaction .mini{width:84px;height:auto;flex:none;opacity:.6}
+.stg-reaction .mini:nth-child(even){translate:0 -16px}
+.stg-reaction .note{position:absolute;left:50%;top:78px;translate:-50% 0;width:min(440px,84%);height:320px}
+.stg-reaction .env{position:absolute;left:50%;bottom:52px;translate:-50% 0;width:min(330px,78%);height:auto;filter:drop-shadow(0 12px 18px #0007)}
+.stg-reaction .pocket{bottom:0}
+.stg-reaction .letter{position:absolute;left:0;right:0;top:0;min-height:228px;max-height:264px;border-radius:10px;padding:24px 26px;background:#fff6e4;color:#2a2036;box-shadow:0 0 0 3px #ffcf86,0 18px 34px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.stg-reaction .letter small{color:#7a6170;font-size:16px;font-weight:650}
+.stg-reaction .letter b{font-size:34px;line-height:1.28;font-weight:850;letter-spacing:-.045em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.stg-reaction .letter span{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:16px;background:#2a2036;color:#fff;font-weight:650;font-size:14px}
+.stg-reaction .letter span svg{width:18px;height:18px}
+.stg-reaction .letter i{width:24px;height:24px;color:#b0854a}
+.stg-reaction .wait{position:absolute;left:0;right:0;bottom:-10px;text-align:center;font-size:19px;font-weight:750;color:#e6dcf5}
+.stg-reaction .wait small{display:block;font-size:14px;font-weight:500;color:#cfc3e2;margin-top:2px}
+.stg-reaction .bar{position:absolute;left:28px;right:28px;bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stg-reaction .say{display:flex;align-items:center;gap:12px}
+.stg-reaction .say small{color:#cfc3e2;font-weight:600}
+.stg-reaction .bar .stgWord{height:46px;border-radius:23px;background:#ffffff1f;color:#fff;font-size:19px;font-weight:800;padding:0 22px}
+.stg-reaction .go{height:46px;padding:0 26px;border-radius:12px;background:#ffcf86;color:#2a2036;font-weight:800;font-size:16px}
+.stg-reaction .go:hover:not(:disabled){background:#ffdca6}
+.stg-reaction .list{min-height:0}
+.stg-reaction .list h2 small{font-weight:500;margin-left:4px}
+.stg-reaction .rows{flex:1;overflow:auto;scrollbar-width:thin;margin:0 -8px;display:flex;flex-direction:column}
+.stg-reaction .line{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:10px;flex:none}
+.stg-reaction .line.hit{background:var(--layer)}
+.stg-reaction .line>i{width:20px;height:14px;border-radius:3px;flex:none}
+#app .stg-reaction .line>input{flex:1;min-width:0;height:44px;border:0;background:none;box-shadow:none;padding:0 6px;font-size:15px;font-weight:600;text-overflow:ellipsis}
+#app .stg-reaction .line>input:focus{box-shadow:var(--rim)}
+.stg-reaction .tune{height:34px;padding:0 11px;border-radius:17px;display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;color:var(--sub);cursor:pointer;flex:none;background:none}
+.stg-reaction .tune:hover{background:var(--hover)}
+.stg-reaction .tune svg{width:16px;height:16px}
+.stg-reaction .tune input{position:absolute;opacity:0;width:1px;height:1px}
+.stg-reaction .tune:focus-within{outline:2px solid var(--accent)}
+.stg-reaction .tune.on{background:color-mix(in srgb,#a99bd0 34%,transparent);color:inherit}
+.stg-reaction form{display:flex;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+#app .stg-reaction form input{flex:1;min-width:0;height:46px;border-radius:11px;box-shadow:var(--rim);background:transparent;padding:0 14px}
+.stg-reaction form button{height:46px;padding:0 20px}
+@media(max-width:1180px){.stg-reaction .stgTop{grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);height:540px}.stg-reaction .letter b{font-size:26px}.stg-reaction .say small{display:none}}
+.stg-reaction .go:disabled{opacity:.6}
+@media(max-width:760px){.stg-reaction .stgTop{grid-template-columns:minmax(0,1fr);height:auto}.stg-reaction .desk{height:500px}.stg-reaction .letter b{font-size:22px}.stg-reaction .bar{left:16px;right:16px}.stg-reaction .list{min-height:260px}}

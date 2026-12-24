@@ -93,12 +93,12 @@ export function giveSearchRows(text,{list=people,actions=options?.actions||[]}={
 
 // ── 창 ──
 // row = {tag, nickname} · action/amount = 처음 고른 것(기능 찾기에서 왔을 때) · openCard = [청취자 카드](없으면 단추 없음)
-export async function openGiveMenu({api,toast=()=>{},row,action='',amount=0,openCard=null}={}){
+export async function openGiveMenu({api,toast=()=>{},row,action='',amount=0,openCard=null,valid=null}={}){
  const tag=String(row?.tag||'').trim().toLowerCase(),nickname=String(row?.nickname||'').trim()||'청취자';
  if(!/^jl-\d{1,15}$/.test(tag)){if(typeof openCard==='function')return openCard(row);return;}
  document.querySelector('dialog.gv-dialog')?.close();
  const d=document.createElement('dialog');d.className='ask-dialog mk-feel wd-dialog gv-dialog';d.setAttribute('aria-labelledby','gv-title');
- d.innerHTML=`<h2 id="gv-title">${esc(nickname)}님</h2><p class="gv-sub" data-gv-sub>${esc(GIVE_TEXT.loading)}</p><div class="gv-body" data-gv-body></div>`
+ d.innerHTML=`<h2 id="gv-title">${esc(nickname)}님${valid?` · ${esc(tag)}`:''}</h2><p class="gv-sub" data-gv-sub>${esc(GIVE_TEXT.loading)}</p><div class="gv-body" data-gv-body></div>`
   +`<div class="ask-actions gv-actions">${typeof openCard==='function'?`<button type="button" class="gv-card" data-gv="card">${esc(GIVE_TEXT.card)}</button><span class="calm-spacer"></span>`:''}<button type="button" data-gv="cancel">${esc(GIVE_TEXT.cancel)}</button><button type="button" class="primary" data-gv="go" disabled>${esc(GIVE_TEXT.loading)}</button></div>`;
  document.body.append(d);
  const prev=document.activeElement;
@@ -142,6 +142,7 @@ export async function openGiveMenu({api,toast=()=>{},row,action='',amount=0,open
   if(what==='cancel'){close();return;}
   if(what==='card'){close();void openCard?.(row);return;}
   if(what==='go'&&!go.disabled){
+   if(valid&&!valid(tag)){close();return toast('청취자를 다시 선택해 주세요.');}
    const a=cur(),body={action:a.id,tag,amount:st.amount,...(a.roulette?{roulette:st.roulette}:{})};
    close();
    void laterToast({label:`${nickname}님 ${giveLabel(a,st.amount)}`,run:()=>api('dj-give',body),toast,done:resultText});

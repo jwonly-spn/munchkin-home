@@ -34,10 +34,11 @@ function palette(doc){
 const FONT='"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
 function round(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 // 카드 한 장(1080×1350)을 캔버스에 그린다 → canvas
-export async function drawCard(view,{doc=document}={}){
+// light: 화면 색을 읽지 않고 밝은 값으로(새 화면 — 어두운 옷에서도 그림은 같게)
+export async function drawCard(view,{doc=document,light=false}={}){
  try{await doc.fonts?.ready;}catch{}
  const W=1080,H=1350,P=80,c=doc.createElement('canvas');c.width=W;c.height=H;
- const ctx=c.getContext('2d'),col=palette(doc),card=view.card,tiles=tilesOf(view),all=restLines(view),chips=seenChips(view);
+ const ctx=c.getContext('2d'),col=palette(light?null:doc),card=view.card,tiles=tilesOf(view),all=restLines(view),chips=seenChips(view);
  ctx.fillStyle=col.bg;ctx.fillRect(0,0,W,H);
  ctx.textBaseline='alphabetic';
  // 머리: 먼치킨 · 날짜
@@ -73,8 +74,8 @@ export async function drawCard(view,{doc=document}={}){
 }
 const toBlob=c=>new Promise((res,rej)=>{try{c.toBlob(b=>b?res(b):rej(Error('사진을 만들지 못했어요.')),'image/png');}catch(e){rej(e);}});
 // 저장: 보통은 PNG 내려받기(저장할 곳을 묻는 창). copy=true(송출 안 먼치킨 화면 — 내려받기가 막힘)면 클립보드에 사진 복사. → 알릴 글
-export async function saveCard(view,{doc=document,copy=false}={}){
- const blob=await toBlob(await drawCard(view,{doc}));
+export async function saveCard(view,{doc=document,copy=false,light=false}={}){
+ const blob=await toBlob(await drawCard(view,{doc,light}));
  if(copy){
   if(typeof ClipboardItem!=='function'||!navigator.clipboard?.write)throw Error('이 화면에서는 사진을 복사할 수 없어요. 먼치킨 창에서 저장해 주세요.');
   await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);return '사진을 복사했어요. 붙여 넣어 쓰세요.';

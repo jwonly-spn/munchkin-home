@@ -15,7 +15,7 @@ export const FIRST_CHOICE_TEXT=Object.freeze({
  blank:'백지로 시작하기',blankSub:'처음부터 하나하나 직접 정해요. 인사·감사 글은 비어 있어요.',
  rec:'추천 설정으로 시작하기',recSub:'추천대로 써 보다가 불편한 곳만 바꿔요.',badge:'추천',
  sumTitle:'추천 설정으로 시작하면',
- sum:Object.freeze(['들어오고 나갈 때 인사, 후원·좋아요·하트·팔로우 감사 인사를 채팅에 보내요','출석·채팅·좋아요 포인트와 통장·룰렛을 켜요','초성퀴즈·OX·밸런스 게임·럭키 드로우 같은 채팅 게임과 신청곡을 켜요']),
+ sum:Object.freeze(['들어오고 나갈 때 인사, 후원·좋아요·하트·팔로우 감사 인사를 채팅에 보내요','출석·채팅·좋아요 포인트와 통장·룰렛을 켜요','초성퀴즈·OX·밸런스 게임과 신청곡을 켜요']),
  more:'켜고 끄는 것 모두 보기',legend:'줄 그은 것은 꺼 둬요.',
  foot:'추천 설정은 [도움] › [추천 설정 다시 적용]에서 언제든 다시 맞출 수 있어요. 첫 방송까지 남은 일은 홈 맨 위 카드에서 이어 해요.',
  busy:'맞추는 중…',
@@ -70,11 +70,12 @@ export async function openFirstChoice({api,toast=()=>{},onApplied=()=>{},info=nu
  const d=doc.createElement('dialog');d.className='mk-feel fc-dialog';d.setAttribute('closedby','none');d.setAttribute('aria-labelledby','fc-title');d.setAttribute('aria-describedby','fc-sub');d.dataset.firstChoice='1';
  d.innerHTML=`<div class="fc-wrap"><div class="fc-scroll">`
   +`<div class="fc-head"><img class="fc-cat" src="${esc(CAT_URL)}" alt="" width="420" height="396" decoding="async" draggable="false"><h2 id="fc-title">${esc(T.title)}</h2><p id="fc-sub">${esc(T.sub)}</p></div>`
+  +`<div class="fc-sum"><p class="fc-sum-title">${esc(T.sumTitle)}</p><ul>${T.sum.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`
+  +summaryHtml(state.preview?.summary)
   +`<div class="fc-picks" role="group" aria-label="시작 방법">`
   +`<button type="button" class="fc-pick" data-fc="blank"><span class="fc-ico">${ICON_BLANK}</span><b>${esc(T.blank)}</b><span>${esc(T.blankSub)}</span></button>`
   +`<button type="button" class="fc-pick fc-rec" data-fc="recommended"><span class="fc-badge">${esc(T.badge)}</span><span class="fc-ico">${ICON_REC}</span><b>${esc(T.rec)}</b><span>${esc(T.recSub)}</span></button>`
-  +`</div><div class="fc-sum"><p class="fc-sum-title">${esc(T.sumTitle)}</p><ul>${T.sum.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`
-  +summaryHtml(state.preview?.summary)
+  +`</div>`
   +`<p class="fc-err" role="alert"></p></div><p class="fc-foot">${esc(T.foot)}</p></div>`;
  let busy=false,chosen=false,fails=0;
  const err=d.querySelector('.fc-err');

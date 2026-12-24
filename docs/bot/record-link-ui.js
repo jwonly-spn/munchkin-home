@@ -1,17 +1,18 @@
 // 기록 잇기: 스푼 API 봇은 청취자를 새 번호(jl-1, jl-2 …)로만 알려 준다. 예전에 쌓은 통장·애청지수·룰렛·산책 기록은
 // 예전 고유닉으로 남아 있어서, 이어 주면 그 기록을 그대로 쓴다.
-//  - 신청: 청취자가 "!기록연결 예전고유닉"으로 신청하면 DJ가 확인하고 잇는다.
+//  - 신청: 청취자가 "!기록연결 내고유닉"으로 신청하면 DJ가 확인하고 잇는다.
 //  - 빠르게 잇는 도우미(2026-10-02 사용자 결정): 아직 이어지지 않은 새 번호 청취자 옆에 비슷한 예전 기록(닉네임·통장 잔액·애청지수 레벨·
 //    마지막으로 본 날)을 보여 주고, DJ가 맞는 것만 골라 한 번에 잇는다. 아무것도 미리 고르지 않는다. 다른 기록을 찾아 고를 수도 있다.
 //    잇기 전에 한 번 더 묻고, 사람마다 결과를 보여 준다. 잘못 이었으면 "풀기"로 되돌린다.
 //  - 합치기(2026-10-14 사용자 "합치기를 만들어" — 예전 2026-10-03 의 "예전 기록으로 옮기기"(통장 잔액 수정 칸을 미리 채워 한 건씩)를 바꿨다):
 //    이으면 새 번호(jl-번호)로 쌓인 기록(애청지수·키우기 냥·포인트·통장·룰렛권 …)이 예전 기록에 저절로 합쳐진다. 통장·룰렛은 방송 관리(봇)가 켜져 있을 때 합쳐진다.
 //    이은 결과·이어진 청취자 줄에 무엇을 합쳤는지 보여 준다("합쳤어요 · 애청지수 채팅 6 · 복권 게이지 3 · 냥 120 · 룰렛권 1").
-//    이 기능 전에 이어 둔 청취자는 "이어진 청취자"의 "숨은 기록 합치기"에서 DJ 가 누른다(저절로 합치지 않는다). 합친 기록은 풀어도 다시 나뉘지 않는다.
+//    이 기능 전에 이어 둔 청취자는 "이어진 청취자"의 "숨은 기록 합치기"에서 DJ 가 누른다(저절로 합치지 않는다). 풀면 통장·포인트·룰렛권·애청지수는 합치기 전 양으로 나뉘고 나머지는 예전 기록에 남는다(합치기 전 양이 안 적힌 예전 합치기는 나뉘지 않는다).
 // 화면 조각(PickSet·confirmLines·resultLines·suggestionText·matchPill·mergeParts·mergeText·mergeNote)은 문서 없이 돈다(노드 시험에서 바로 불러 쓴다).
 import {waitingPanel} from './spoon-link-ui.js';
 import {forgetPerson} from './focused-chat.js';
 import {enterKey} from './calm-ui.js';
+import {phoneMode, mountPhone} from './record-link-phone.js';
 const about = (r) => `통장 ${Number(r?.balance || 0).toLocaleString('ko-KR')}스푼 · 애청지수 Lv.${Number(r?.level || 0)}`;
 const when = (at) => at ? new Date(at).toLocaleString('ko-KR', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
 const day = (at) => Number(at) > 0 ? new Date(Number(at)).toLocaleDateString('ko-KR', {month: 'long', day: 'numeric'}) : '';
@@ -108,6 +109,8 @@ const ensureCss = () => { if (typeof document === 'undefined' || !document.head 
 export async function renderRecordLinks({root, api, escape, head, toast, isCurrent, tab: firstTab = null, filter: firstFilter = ''}) {
   // buried: 숨은 기록 합치기 목록(엔진 open-links/hidden — 이어진 청취자 탭을 열 때·합친 뒤에만 묻는다) · merging: 합치는 중(단추를 잠근다)
   let data = null, timer = null, lastKey = '', filter = String(firstFilter || '').trim(), tab = firstTab, helper = null, results = [], asking = false, busy = false, stopped = false, buried = null, merging = false;
+  // phone: 휴대폰(웹 봇 좁은 화면)이면 시안대로 만든 휴대폰 화면(record-link-phone.js). "모든 기능 보기"로 지금 화면을 연다.
+  let phone = null;
   const picks = new PickSet(), found = new Map(), doc = typeof document === 'undefined' ? null : document;
   // 청취자 지우기 탭(2026-10-04 사용자: 기록 잇기 청취자를 DJ가 선택 삭제·전체 삭제): 고른 새 번호(jl-번호)
   const removePicks = new Set();
@@ -125,6 +128,7 @@ export async function renderRecordLinks({root, api, escape, head, toast, isCurre
     if (!isCurrent()) { stop(); return; }
     const key = JSON.stringify(next);
     // 빠르게 잇기 화면은 저절로 다시 그리지 않는다(고르던 것이 흔들리지 않게). 새로고침 단추·잇기 뒤에만.
+    if (phone) { if (!auto || key !== lastKey) { data = next; lastKey = key; if (auto && !phone.busy()) phone.paint(); } plan(); return; }
     if (!auto || (key !== lastKey && !typing() && tab !== 'helper' && tab !== 'remove')) { data = next; lastKey = key; paint(); }
     plan();
   };
@@ -144,6 +148,30 @@ export async function renderRecordLinks({root, api, escape, head, toast, isCurre
   };
   const act = async (body, ok) => { try { const r = await api('open-links', body); toast(typeof ok === 'function' ? ok(r) : ok); } catch (e) { toast(e.message); } await refresh(); };
   // 잇기 결과: 합친 기록도 한 줄로(통장·룰렛은 봇이 켜져 있으면 바로, 아니면 켜면)
+  function reviewMerge(trigger, lines, submit) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'rl-confirm';
+    dialog.setAttribute('aria-label', '합칠 기록 확인');
+    dialog.style.cssText = 'width:min(32rem,90vw);max-height:80vh;overflow:auto;padding:20px;border-radius:16px;color:inherit;background:var(--panel,Canvas);border:1px solid var(--line,GrayText)';
+    dialog.innerHTML = '<h2>기록 ' + lines.length + '건을 합칠까요?</h2><ul></ul><p>풀면 예전 기록은 합치기 전 양까지만 갖고, 나머지 통장·포인트·룰렛권·애청지수는 새 번호로 돌아가요. 키우기·후원 순위·칭호·주식은 예전 기록에 남아요. 이 기능이 생기기 전에 합친 기록은 풀어도 나뉘지 않아요.</p><div class="toolbar"><button type="button" autofocus>취소</button><button type="button" class="primary">확인하고 합치기</button></div>';
+    const list = dialog.querySelector('ul');
+    for (const line of lines) {
+      const item = document.createElement('li');
+      item.textContent = line;
+      list.append(item);
+    }
+    const [cancel, yes] = dialog.querySelectorAll('button');
+    cancel.onclick = () => dialog.close();
+    yes.onclick = () => {
+      if (!dialog.open || !trigger.isConnected || trigger.disabled) return;
+      trigger.disabled = true;
+      dialog.close();
+      void submit();
+    };
+    dialog.onclose = () => dialog.remove();
+    trigger.parentNode.append(dialog);
+    dialog.showModal();
+  }
   const linkedToast = (p) => (r) => { const note = mergeNote(r.merge, {running: running()}); return `${r.nickname || p.tag}님을 @${r.tag} 기록과 이었어요.${note ? ' ' + note : ''}`; };
   // 숨은 기록 합치기(한 사람 ids:[id] 또는 모두 all:true). 합치는 동안 단추를 잠그고, 끝나면 목록을 다시 묻는다.
   const mergeHidden = async (body) => {
@@ -203,23 +231,25 @@ export async function renderRecordLinks({root, api, escape, head, toast, isCurre
     const shown = (d.people || []).filter((p) => !filter || [p.nickname, p.tag, p.linked?.tag, p.request?.tag].some((v) => String(v || '').toLowerCase().includes(low)));
     const waiting = shown.filter((p) => p.request), linked = shown.filter((p) => p.linked);
     if (tab === 'requests') {
-      body.innerHTML = `<details class="rl-about"><summary>청취자가 채팅에 <b>${escape(cmd)} 예전고유닉</b>을 치면 여기에 떠요. 본인이 맞는지 보고 이어 주세요. <u>자세히</u></summary><div>
-        <p>청취자가 채팅에 <b>${escape(cmd)} 예전고유닉</b> 을 쳐요. (예: ${escape(cmd)} abc123) 거두려면 <b>${escape(cmd)} 취소</b>.</p>
+      body.innerHTML = `<details class="rl-about"><summary>청취자가 채팅에 <b>${escape(cmd)} 내고유닉</b>을 치면 여기에 떠요. 본인이 맞는지 보고 이어 주세요. <u>자세히</u></summary><div>
+        <p>청취자가 채팅에 <b>${escape(cmd)} 내고유닉</b> 을 쳐요. (예: ${escape(cmd)} abc123) 거두려면 <b>${escape(cmd)} 취소</b>.</p>
         <p>신청한 고유닉 그대로만 이어요. <b>남의 고유닉을 대고 신청할 수도 있으니</b> 본인이 맞는지 꼭 확인해 주세요. 잘못 이었으면 "이어진 청취자"에서 <b>풀기</b>로 되돌릴 수 있어요.</p>
-        <p>이으면 jl-번호로 쌓인 기록(애청지수·키우기 냥·포인트·통장·룰렛권)도 예전 기록에 <b>합쳐져요</b>. 합친 기록은 풀어도 다시 나뉘지 않아요.</p></div></details>
+        <p>이으면 jl-번호로 쌓인 기록(애청지수·키우기 냥·포인트·통장·룰렛권)도 예전 기록에 <b>합쳐져요</b>. 풀면 예전 기록은 합치기 전 양까지만 갖고, 나머지 통장·포인트·룰렛권·애청지수는 새 번호로 돌아가요. 키우기·후원 순위·칭호·주식은 예전 기록에 남아요.</p></div></details>
         <div id="rl-waiting"></div>`;
     } else {
       body.innerHTML = `<details class="rl-about"><summary>잘못 이었으면 "풀기"를 두 번 눌러 되돌려요. <u>자세히</u></summary><div>
         <p>이은 뒤부터 쌓인 기록은 예전 기록에 남아요.</p>
         <p>이을 때 jl-번호로 쌓인 기록(애청지수·키우기 냥·포인트·통장·룰렛권)은 예전 기록에 합쳐져요. 통장·룰렛은 봇이 켜져 있을 때 합쳐져요(꺼져 있으면 켤 때).</p>
-        <p><b>합친 기록은 "풀기"를 해도 다시 나뉘지 않아요.</b> 아직 합치지 못한 통장·룰렛 기록은 풀면 새 번호에 그대로 남아요.</p></div></details>
+        <p><b>풀면 예전 기록은 합치기 전 양까지만 갖고, 나머지 통장·포인트·룰렛권·애청지수는 새 번호로 돌아가요.</b> 키우기·후원 순위·칭호·주식은 예전 기록에 남아요. 이 기능이 생기기 전에 합친 기록은 풀어도 나뉘지 않아요. 아직 합치지 못한 통장·룰렛 기록은 풀면 새 번호에 그대로 남아요.</p></div></details>
         <div id="rl-hidden"></div><div id="rl-linked"></div>`;
     }
     const fill = (box, rows, empty, make) => { const el = body.querySelector(box); if (!el) return; if (!rows.length) { el.innerHTML = `<p class="empty">${empty}</p>`; return; } for (const p of rows.slice(0, 200)) el.append(make(p)); };
     const row = (p, text, buttons, extra = '') => { const el = document.createElement('div'); el.className = 'rl-row'; el.innerHTML = `<div><b>${escape(p.nickname || '이름 없음')}</b> <span class="muted">${escape(p.tag)}${p.seenAt ? ' · ' + escape(when(p.seenAt)) : ''}</span><p>${text}</p></div><div class="toolbar">${buttons}</div>${extra}`; return el; };
     fill('#rl-waiting', waiting, filter ? '찾는 청취자가 없어요.' : d.official === false ? '스푼 API 봇을 켜고 방송하면 여기에 신청이 떠요.' : '아직 신청이 없어요.', (p) => {
       const el = row(p, `예전 고유닉 <b>@${escape(p.request.tag)}</b> 의 기록을 이어 달라고 신청했어요. <span class="muted">(${escape(about(p.request))})</span>`, '<button class="primary" data-link>잇기</button><button data-dismiss>거절</button>');
-      el.querySelector('[data-link]').onclick = () => act({action: 'link', id: p.id, tag: p.request.tag}, linkedToast(p));
+      el.querySelector('[data-link]').onclick = (e) => reviewMerge(e.currentTarget,
+        [p.tag + ' → 예전 기록 @' + p.request.tag + ' · ' + about(p.request)],
+        () => act({action: 'link', id: p.id, tag: p.request.tag}, linkedToast(p)));
       el.querySelector('[data-dismiss]').onclick = () => act({action: 'dismiss', id: p.id}, '신청을 지웠어요.');
       return el;
     });
@@ -241,19 +271,20 @@ export async function renderRecordLinks({root, api, escape, head, toast, isCurre
     if (buried?.error) { box.innerHTML = `<section class="panel error">${escape(buried.error)}</section>`; return; }
     if (!all.length) { box.innerHTML = ''; return; }
     box.innerHTML = `<section class="panel rl-hidden"><div class="panel-head"><h2>숨은 기록 합치기 ${all.length}명</h2><div class="toolbar"><button type="button" class="primary" id="rl-merge-all"${merging ? ' disabled' : ''}>${merging ? '합치는 중…' : `모두 합치기 (${all.length}명)`}</button></div></div>
-      <p class="muted">이 기능이 생기기 전에 이은 청취자는 jl-번호로 쌓인 기록이 따로 남아 있어요(채팅 명령에서 보이지 않아요). 합치면 예전 기록에 더해지고, <b>풀어도 다시 나뉘지 않아요</b>.</p><div id="rl-hidden-list"></div></section>`;
+      <p class="muted">이 기능이 생기기 전에 이은 청취자는 jl-번호로 쌓인 기록이 따로 남아 있어요(채팅 명령에서 보이지 않아요). 합치면 예전 기록에 더해져요. 풀면 예전 기록은 합치기 전 양까지만 갖고, 나머지 통장·포인트·룰렛권·애청지수는 새 번호로 돌아가요. 키우기·후원 순위·칭호·주식은 예전 기록에 남아요. <b>이 기능이 생기기 전에 합친 기록은 풀어도 나뉘지 않아요.</b></p><div id="rl-hidden-list"></div></section>`;
+    const describe = r => r.tag + ' → @' + r.linked + ' · ' + (mergeParts(r.found).join(' · ') || '남은 기록');
     const list = box.querySelector('#rl-hidden-list');
     if (!rows.length) list.innerHTML = '<p class="empty">찾는 청취자가 없어요.</p>';
     for (const r of rows.slice(0, 200)) {
       const el = document.createElement('div'); el.className = 'rl-row';
       el.innerHTML = `<div><b>${escape(r.nickname || '이름 없음')}</b> <span class="muted">${escape(r.tag)} → @${escape(r.linked)}</span><p>${escape(mergeParts(r.found).join(' · ') || '남은 기록')}</p></div><div class="toolbar"><button type="button" data-merge${merging ? ' disabled' : ''}>합치기</button></div>`;
-      el.querySelector('[data-merge]').onclick = () => void mergeHidden({ids: [r.id]});
+      el.querySelector('[data-merge]').onclick = (e) => reviewMerge(e.currentTarget, [describe(r)], () => mergeHidden({ids: [r.id]}));
       list.append(el);
     }
     if (rows.length > 200) list.insertAdjacentHTML('beforeend', '<p class="muted">200명까지 보여요. 찾기로 좁히거나 "모두 합치기"를 눌러 주세요.</p>');
     // 모두 합치기는 한 번 더 눌러야 한다(풀기와 같은 방식)
-    const every = box.querySelector('#rl-merge-all'); let sure = 0;
-    every.onclick = () => { if (Date.now() - sure > 5000) { sure = Date.now(); every.textContent = '한 번 더 누르면 모두 합쳐요'; setTimeout(() => { if (every.isConnected && Date.now() - sure >= 5000 && !merging) every.textContent = `모두 합치기 (${all.length}명)`; }, 5100); return; } void mergeHidden({all: true}); };
+    const every = box.querySelector('#rl-merge-all');
+    every.onclick = () => reviewMerge(every, all.map(describe), () => mergeHidden({all: true}));
   }
   // ── 청취자 지우기: 새 번호 청취자 목록에서 골라 기록을 모두 지운다(청취자 카드의 "이 청취자 기록 모두 지우기"와 같은 지우기) ──
   function paintRemove(body) {
@@ -312,7 +343,7 @@ export async function renderRecordLinks({root, api, escape, head, toast, isCurre
     body.innerHTML = `<details class="rl-about"${introOpen ? ' open' : ''}><summary>새 번호 청취자 옆의 예전 기록 가운데 <b>본인이 맞는 것만</b> 골라 이어 주세요. <u>자세히</u></summary><div>
         <p>아직 이어지지 않은 새 번호 청취자 옆에 <b>닉네임이 비슷한 예전 기록</b>을 보여 줘요. 통장 잔액·애청지수 레벨·마지막으로 본 날을 보고 골라 주세요. 미리 골라 둔 것은 없어요.</p>
         <p>닉네임이 같아도 다른 사람일 수 있어요. 잘못 이었으면 "이어진 청취자"에서 풀기로 되돌릴 수 있어요.</p>
-        <p>이으면 새 번호로 쌓인 기록(애청지수·키우기 냥·포인트·통장·룰렛권)이 예전 기록에 합쳐져요. 합친 기록은 풀어도 다시 나뉘지 않아요.</p></div></details>
+        <p>이으면 새 번호로 쌓인 기록(애청지수·키우기 냥·포인트·통장·룰렛권)이 예전 기록에 합쳐져요. 풀면 예전 기록은 합치기 전 양까지만 갖고, 나머지 통장·포인트·룰렛권·애청지수는 새 번호로 돌아가요. 키우기·후원 순위·칭호·주식은 예전 기록에 남아요.</p></div></details>
       ${results.length ? `<section class="panel rl-results" role="status"><div class="panel-head"><h2>방금 이은 결과</h2><button type="button" id="rl-results-close">닫기</button></div><ul>${results.map((r) => `<li class="${r.ok ? 'rl-ok' : 'rl-fail'}"><span aria-hidden="true">${r.ok ? '✓' : '✕'}</span> ${escape(r.text)}</li>`).join('')}</ul></section>` : ''}
       ${h?.error ? `<section class="panel error">${escape(h.error)}</section>` : ''}
       <div id="rl-people" class="rl-people">${!h ? '<p class="muted">불러오는 중이에요.</p>' : !people.length ? `<p class="empty">${filter ? '찾는 청취자가 없어요.' : '이을 새 번호 청취자가 없어요. 스푼 API 봇으로 방송하면 여기에 보여요.'}</p>` : ''}</div>
@@ -382,7 +413,7 @@ export async function renderRecordLinks({root, api, escape, head, toast, isCurre
       return;
     }
     // 잇기 전에 한 번 더 묻는다(누가 어느 기록과 이어지는지 다시 보여 준다).
-    bar.innerHTML = `<div class="rl-confirm" role="alertdialog" aria-label="잇기 확인"><b>${n}명을 이을까요?</b><ul>${confirmLines(picks.rows()).map((t) => `<li>${escape(t)}</li>`).join('')}</ul><p class="muted">이은 뒤부터 예전 기록이 쓰여요. 새 번호로 쌓인 기록은 예전 기록에 합쳐지고, 풀어도 다시 나뉘지 않아요. 연결은 풀기로 되돌릴 수 있어요.</p><div class="toolbar"><button type="button" class="primary" id="rl-yes"${busy ? ' disabled' : ''}>네, 이어요</button><button type="button" id="rl-no"${busy ? ' disabled' : ''}>취소</button></div></div>`;
+    bar.innerHTML = `<div class="rl-confirm" role="alertdialog" aria-label="잇기 확인"><b>${n}명을 이을까요?</b><ul>${confirmLines(picks.rows()).map((t) => `<li>${escape(t)}</li>`).join('')}</ul><p class="muted">이은 뒤부터 예전 기록이 쓰여요. 새 번호로 쌓인 기록은 예전 기록에 합쳐져요. 연결은 풀기로 되돌릴 수 있어요. 풀면 예전 기록은 합치기 전 양까지만 갖고, 나머지 통장·포인트·룰렛권·애청지수는 새 번호로 돌아가요. 키우기·후원 순위·칭호·주식은 예전 기록에 남아요.</p><div class="toolbar"><button type="button" class="primary" id="rl-yes"${busy ? ' disabled' : ''}>네, 이어요</button><button type="button" id="rl-no"${busy ? ' disabled' : ''}>취소</button></div></div>`;
     bar.querySelector('#rl-no').onclick = () => { asking = false; paintBar(bar); };
     bar.querySelector('#rl-yes').onclick = () => void linkPicked();
   }
@@ -402,5 +433,8 @@ export async function renderRecordLinks({root, api, escape, head, toast, isCurre
     await loadHelper(); await refresh();
   }
   doc?.addEventListener?.('visibilitychange', wake);
+  if (phoneMode() && !firstTab) phone = mountPhone({root, api, escape, head, toast, isCurrent, refresh, getData: () => data, full: () => { phone = null; paint(); }});
   await refresh();
+  phone?.paint();
+  return stop;
 }

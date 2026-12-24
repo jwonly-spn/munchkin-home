@@ -1,0 +1,28 @@
+/* 미니 바(mini.html): 높이 56px 한 줄. 빈 곳을 잡고 끌면 옮겨져요. 화면을 크게 보면 폭이 줄어 덜 급한 것부터 숨겨요 */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--panel);color:var(--text);font:500 13px/1.2 var(--font,Pretendard,sans-serif)}
+main{display:flex;align-items:center;gap:12px;height:100%;padding:0 8px 0 14px;border:1px solid var(--line);-webkit-app-region:drag;user-select:none;white-space:nowrap}
+img{flex:none}
+[hidden]{display:none!important}
+.state{display:flex;align-items:center;gap:6px;flex:none}
+.state i{width:8px;height:8px;border-radius:50%;background:var(--sub)}
+.state[data-state=live] i{background:#ff5a5f}
+.nums{display:flex;gap:12px;color:var(--sub)}
+.nums b{color:var(--text);font-variant-numeric:tabular-nums}
+.bell,.say{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden}
+.bell>span,.say{overflow:hidden;text-overflow:ellipsis}
+.say{display:block}
+main:has(.bell:not([hidden]),.say:not([hidden])) .nums{display:none}
+main:has(.say:not([hidden])) .bell{display:none}
+.acts{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+button{-webkit-app-region:no-drag;height:32px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+button:hover{background:var(--layer)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button:disabled{opacity:.45;cursor:default}
+.main,[data-pass],.armed{background:var(--accent)!important;border-color:var(--accent);color:var(--ink)}
+.x{width:32px;padding:0;border:0;font-size:19px;font-weight:400}
+.bell button{height:26px;padding:0 8px}
+main:has([data-pass]:not([hidden])) [data-sound]{display:none}
+@media(max-width:600px){main{gap:8px;padding-left:10px}.nums{gap:8px}.nums>span+span{display:none}button{padding:0 9px}}
+@media(max-width:480px){main>img,.nums{display:none}}

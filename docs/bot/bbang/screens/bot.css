@@ -1,0 +1,269 @@
+.botDesk{display:flex;flex-direction:column;padding:32px 3% 26px;gap:22px;overflow:auto}
+.botDesk header{flex:none}
+.botDesk header p{margin-top:6px;color:var(--sub)}
+.botDesk header .row{gap:8px}
+.botDesk svg{width:17px;height:17px;color:var(--sub)}
+.botDesk .primary svg{color:inherit}
+#botSave:empty{display:none}
+.botGrid,.botWide{min-width:0;min-height:0;flex:1}
+.botGrid{display:grid;grid-template-columns:minmax(204px,.83fr) minmax(394px,1.74fr) minmax(246px,1.04fr);gap:18px;grid-template-rows:minmax(0,1fr)}
+.botGrid>section,.botWide>section{border-radius:var(--r-xl);background:var(--panel);box-shadow:var(--stroke);padding:22px;overflow:auto;min-width:0;min-height:0}
+.botGrid .botMenu{display:flex;flex-direction:column;padding-inline:11px;gap:16px}
+.botMenu h2{margin-left:10px}
+.botMenu>div{overflow:auto;min-height:0;flex:1}
+.botMenu>.soft{margin-inline:3px;flex:none;height:40px}
+.botItem,.botList{box-shadow:var(--stroke);border-radius:var(--r-m);padding:12px;white-space:normal;overflow-wrap:anywhere;text-align:left;width:100%;height:auto;min-height:48px;justify-content:flex-start}
+.botItem{margin-bottom:4px;gap:10px;font-weight:500}
+.botItem[aria-current=true]{color:var(--accent);background:var(--weak);box-shadow:inset 0 0 0 1px var(--mark)}
+.botItem[aria-current=true] svg{color:inherit}
+.botDesk header button>i,.botDesk .lit{display:inline-block;background:var(--edge2);width:7px;height:7px;border-radius:50%;flex:none}
+.botDesk .lit{background:var(--ok)}
+.botDesk .plusLabel{font-size:10px;padding:2px 4px}
+.botEdit,.botStack{display:flex;flex-direction:column;gap:20px}
+.botEdit>*,.botStack>*{flex:none;min-width:0;overflow-wrap:anywhere}
+.botEdit h2{font-size:18px}
+.botBar,.botFlags{display:flex;background:var(--rail);border-radius:var(--r-m);padding:4px;gap:3px}
+.botBar button{flex:1;color:var(--sub);padding:0 4px;gap:4px;height:36px}
+.botDesk [aria-pressed=true]{color:var(--accent);background:var(--layer)}
+.botFlags{background:var(--layer);box-shadow:var(--rim);height:39px;padding:3px;gap:0}
+.botFlags button{height:33px;font-size:13px;color:var(--sub);padding:0 12px;min-width:58px}
+.botDesk :is(.botFlags,.botEdit>.botBar) button[aria-pressed=true]{background:var(--panel);box-shadow:var(--stroke);font-weight:700;color:var(--accent)}
+.botEdit>.botBar{align-items:stretch}
+.botEdit>.botBar button{height:auto;min-height:36px}
+.botMessage small{font-size:13px}
+.botPills{position:relative;margin-top:12px}
+.botDesk :is(input,select,textarea),.botBox input,.botPills>div{width:100%;background:var(--layer);box-shadow:var(--rim);padding:10px 14px;border:0;border-radius:var(--r-m);font:inherit;color:var(--text);min-width:0}
+.botDesk :is(input,textarea,select):focus-visible,.botBox input:focus-visible,.botDesk summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.botDesk input[type=checkbox]{appearance:auto;width:20px;height:20px;box-shadow:none;accent-color:var(--accent)}
+.botDesk .botPills textarea,.botPills>div{display:block;font-size:16px;letter-spacing:normal;line-height:1.95;padding:14px 16px;height:171px;resize:vertical}
+.botPills>div{position:absolute;inset:0;pointer-events:none;height:auto;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere}
+.botPills:focus-within>div{display:none}
+.botPills span,.botTone .botItem span span{color:var(--accent);background:var(--weak);font-size:14px;padding:3px 7px;border-radius:var(--r-l)}
+.botMessage.short textarea{height:96px}
+.botInsert,.botNumbers,.botWrap,.botAudio{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.botInsert{margin-top:12px;font-size:13px;color:var(--sub)}
+.botInsert button,.botNumbers button{height:32px;padding:0 10px;font-size:13px;color:var(--sub)}
+.botInsert button:first-child{margin-left:4px}
+.botRankHint p{margin:8px 0 0;font-size:13px;color:var(--sub)}
+.botNumbers{margin-top:3px}
+.botNumbers button[aria-pressed=true],.botWrap button[aria-pressed=true]{background:var(--weak)}
+.botNumbers .plain{margin-left:auto;font-size:14px}
+.botNumbers+small{margin-top:-10px}
+.botDesk summary{cursor:pointer;min-height:38px;display:flex;align-items:center;gap:8px;color:var(--sub)}
+.botDesk summary:not(:has(svg))::before{content:'›';font-size:18px}
+.botDesk details[open]>summary::before{transform:rotate(90deg)}
+.botChat{display:flex;flex-direction:column}
+.botChat .between{flex-wrap:wrap;gap:4px}
+.botChat .plain{max-width:100%;font-size:13px}
+.botBubble{overflow-wrap:anywhere;background:var(--bg);border-radius:var(--r-l);padding:18px 16px;flex:1;overflow:auto;margin:18px 0}
+.botBubble>.row{align-items:flex-start;gap:10px}
+.botBubble>div{margin-top:18px}
+.botBubble i{display:grid;place-items:center;background:var(--layer);border-radius:50%;width:34px;height:34px}
+.botBubble b{font-size:13px;margin-right:6px}
+#botText,.botList p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;margin-top:4px}
+.botChat>.primary{height:40px;flex:none}
+.botChat>small{text-align:center;padding-top:10px}
+.botDesk .botSwitch{display:flex;padding:0;justify-content:space-between;gap:12px;width:100%}
+.botSwitch i{background:var(--edge2);width:38px;height:22px;border-radius:var(--r-xl);padding:3px;flex:none}
+.botSwitch i:before{content:'';display:block;background:white;width:16px;height:16px;border-radius:100%}
+.botSwitch[aria-checked=true] i{background:var(--accent)}
+.botSwitch[aria-checked=true] i:before{margin-left:auto;background:var(--ink)}
+.botField,.fl-field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-block:6px}
+.botField span{flex:none}
+.botDesk :is(.botField,.fl-field) :is(input,textarea,select){flex:1;max-width:68%}
+.botDesk .botField input[type=number]{max-width:110px}
+.botNamed,.botReward{border-bottom:1px solid var(--line);padding-block:6px}
+.botDesk .botList .botSwitch{width:auto}
+.botList .between{flex-wrap:wrap}
+.botAudio .cut{width:100%}
+.botAudio .botField{width:100%}
+.botWide{display:flex;flex-direction:column;gap:18px}
+.botWide>.row{border-bottom:1px solid var(--line)}
+.botWide .botBar{background:none;flex-wrap:wrap;padding:0}
+.botWide .botBar button{padding:0 12px;height:46px}
+.botWide .botBar [aria-pressed=true]{background:none;border-radius:0;box-shadow:inset 0 -2px var(--accent)}
+.stickerGrid{grid-template-columns:1fr 2.4fr 1.5fr}
+.soundGrid{grid-template-columns:1fr 2.65fr}
+.botWide .botItem{justify-content:space-between}
+.botWide .botSearch,.stickerGrid h2{margin-bottom:18px}
+.botTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.botTiles button{flex-direction:column;justify-content:center;min-height:114px;background:var(--rail);text-align:center}
+.botTiles svg{width:30px;height:30px}
+.botBox .botStack,.botBox input{margin-top:14px}
+.botBox .botStack{gap:8px;max-height:55vh;overflow:auto}
+.botBox button{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:1250px){
+ .botDesk{padding:16px 16px 18px;gap:12px}
+ .botGrid{gap:12px}
+ .botGrid:not(.soundGrid,.stickerGrid){grid-template-columns:182px minmax(355px,1.65fr) minmax(220px,1fr)}
+ .botGrid>section{padding:16px}
+ .botGrid .botMenu{padding-inline:7px;gap:12px}
+ .botItem{min-height:40px;gap:6px;padding:9px}
+ .botEdit{gap:14px}
+ .botDesk .botBar button{font-size:13px;gap:2px;padding:0 5px}
+ .botBar .plusLabel{font-size:9px;padding:2px}
+ .botEdit>.botBar button:has(em){flex-direction:column;height:42px}
+ .botDesk .botPills textarea{height:133px}
+ .botDesk header button{padding-inline:10px;font-size:13px}
+ .botDesk header .row{gap:4px}
+ .botBubble{margin-block:14px;padding:14px 12px}
+ .botBubble i{width:26px;height:26px}
+ .botChat h2{font-size:15px}
+}
+
+.botDesk{padding-top:34px}
+.botDesk .botBar button{flex:auto}
+.botDesk .botBubble i svg{color:var(--accent)}
+.botDesk .botPills textarea{resize:none}
+.botDesk .botChat .plain{padding:0 4px}
+.botDesk .botChat .plain svg:first-child{width:28px;height:28px;background:var(--layer);border-radius:50%;padding:6px;color:var(--accent)}
+@media(max-width:1250px){.botDesk{padding-top:18px}}
+
+.botListen{background:var(--bg);width:100%;border-radius:var(--r-l);padding:22px;text-align:center;margin-bottom:16px}
+.botWave{width:100%;max-height:150px;display:block;margin:0 auto 16px}
+.botListen small{margin-right:12px}
+.botDesk .soundGrid .botItem span{flex:1}
+.botDesk .soundGrid [aria-pressed=true] svg{color:var(--accent);fill:currentColor}
+.botDesk .botBar button,.botDesk .botItem{overflow-wrap:anywhere}
+.botDesk input::placeholder,.botBox input::placeholder{color:var(--quiet)}
+
+.botFlows .botMenu small{display:block;margin:5px 0;font-size:12px}
+.botFlows .botMenu .primary{flex:none}
+.botFlows .botEdit .botSwitch{width:auto}
+.botFlows .botList p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--sub)}
+.botFlows .botBubble{white-space:pre-wrap;overflow-wrap:anywhere}
+.botFlows .botChat .botField{margin-top:16px}
+.botFlows .botMenu .botItem{justify-content:flex-start}
+
+.stickerGrid img,.stickerGrid h2 svg{width:46px;height:46px;object-fit:contain}
+.stickerGrid img:not([hidden])+svg{display:none}
+.botDesk .botPills>textarea{resize:none}
+
+.botCommands>.botBar,.botCommands>button,.botCommands>.botFind{flex:none}
+.botCommands>.botBar button{font-size:13px;white-space:normal;padding:0 2px}
+.botCommands .botItem small{display:block;margin-top:6px}
+.botCommands .botItem[hidden]{display:none}
+.botManual{white-space:pre-wrap;line-height:1.7}
+
+.botCommandBar{flex:none;box-shadow:inset 0 -1px var(--edge2);padding-bottom:6px}
+.botCommandBar button{padding:0 6px}
+.botCommandBar+.botGrid{grid-template-columns:minmax(210px,.94fr) minmax(355px,1.72fr) minmax(230px,1.14fr)}
+.botCommands .botItem .grow{min-width:0}
+.botCommands .botItem b{font-weight:600}
+.botCommands .botBar{background:var(--layer);box-shadow:var(--rim)}
+.botCommands .botBar [aria-pressed=true]{color:var(--text);background:var(--panel)}
+.botCommands+.botEdit>.botField{flex-direction:column;align-items:stretch;margin:0}
+.botCommands+.botEdit>.botField input{max-width:none}
+.botMove{justify-content:flex-end;margin-top:auto;flex-wrap:wrap;gap:5px}
+.botMove button{padding-inline:9px}
+.botCommands~.botChat>.between{flex-wrap:nowrap}
+.botCommands~.botChat>.between h2{flex:none}
+.botCommands~.botChat>.between button{min-width:0;gap:3px;padding:0}
+@media(max-width:1150px){.botCommands~.botChat>.between h2{font-size:14px}}
+.botMove button[aria-label]{font-size:20px}
+
+.botPair{display:flex;align-items:center;gap:8px}
+.botPair .botField{flex:1;min-width:0;flex-direction:column;align-items:stretch;font-size:13px}
+.botPair .botField input{max-width:none}
+.botTones .botItem,.botTone .botItem{box-shadow:none;margin-bottom:12px}
+.botTones .botItem{min-height:46px}
+.botTone summary{font-weight:600;color:var(--text)}
+.botDesk .botFind{position:relative}
+.botTone .botFind{margin:8px 0 16px}
+.botFind svg{position:absolute;top:50%;transform:translateY(-50%);left:12px;pointer-events:none}
+.botDesk .botFind input{padding-left:38px}
+.botToneChat button.botBubble.primary{display:block;flex:none;max-height:70%;height:auto;text-align:left;background:var(--bg);font-weight:400;color:var(--text)}
+.botToneChat #botText{display:block}
+.botToneChat button.botBubble:hover:not(:disabled){box-shadow:var(--rim)}
+.botTone .botItem{display:flex;align-items:flex-start;flex-direction:column-reverse;gap:5px}
+.botToneLine[hidden],.botDraft[hidden]{display:none}
+.botToneLine .botItem{flex:1;min-width:0;margin:0}
+.botToneLine{margin-bottom:12px}
+.botToneLine .icon{flex:none}
+.botTextBox textarea{background:var(--layer);border-radius:var(--r-m);padding:14px;color:var(--text);width:100%;min-height:145px;resize:vertical;font:inherit;margin:16px 0}
+.botTextBox .row{justify-content:flex-end;gap:8px}
+.botBubble .botInputChat{margin-top:0}
+.botTrigger{margin-top:4px;overflow-wrap:anywhere}
+.botCommands:not(.botMisc)~.botChat>.primary{color:var(--text);background:var(--layer)}
+.botTones .botItem[aria-current=true]{box-shadow:inset 0 0 0 1px var(--mark)}
+.botTone .botItem>span{white-space:pre-wrap;max-width:100%;line-height:1.75;font-weight:400}
+
+@media(max-width:1040px){
+ .botDesk{padding-inline:12px;gap:12px}
+ .botDesk .botGrid:not(.soundGrid,.stickerGrid){grid-template-columns:150px minmax(0,1fr) 195px;gap:8px}
+ .botGrid>section{padding:10px}
+ .botGrid .botChat>.primary{white-space:normal;min-height:44px;padding:4px;line-height:1.25}
+}
+
+.botDesk{padding:24px var(--space-x);gap:18px}
+@media(min-width:1321px){.botGrid:not(.stickerGrid,.soundGrid){grid-template-columns:clamp(215px,19vw,310px) minmax(394px,1fr) clamp(260px,24vw,420px)}}
+.botGrid .botItem:not([aria-current=true]){box-shadow:none}
+.botItem[aria-current=true]{font-weight:650}
+.botBubble{line-height:1.6}
+@media(max-height:780px){.botDesk{padding-block:14px;gap:12px}}
+
+.botGrid .botMenu.reactions{padding-block:14px;gap:10px}
+.botLookup{flex:none;background:var(--layer);box-shadow:var(--rim);border-radius:var(--r-m);padding-inline:12px;gap:8px}
+.botLookup svg{flex:none}
+.botDesk .botLookup input{width:0;flex:1;height:40px;box-shadow:none;padding:0;background:none;font-size:14px}
+.botLookup:focus-within{outline:2px solid var(--accent)}
+.botDesk .botLookup input:focus-visible{outline:0}
+.reactionList h3{color:var(--quiet);font-size:13px;margin:15px 10px 7px}
+.reactionList h3:first-child{margin-top:4px}
+.reactionList .botItem{height:auto;min-height:42px;padding:8px 10px;box-shadow:none;margin:0 0 2px}
+.reactionList .botItem[aria-current=true]{background:var(--selected);font-weight:700}
+.reactionResults button{width:100%;padding:10px;display:grid;text-align:left;justify-content:stretch;height:auto;white-space:normal;gap:3px}
+.reactionResults button:first-child{background:var(--weak)}
+.reactionResults p{font-size:14px;padding:12px}
+.botMuted{padding:11px 14px;background:var(--layer);color:var(--sub);margin-top:12px;font-size:13px;border-radius:var(--r-m);line-height:1.6}
+.botMuted+.botBubble{margin-top:10px}
+.botBox .botStack button:has(.botExplain){padding:10px 14px;min-height:60px;height:auto;text-align:left}
+.botExplain{display:block;margin-top:3px}
+@media(max-width:1250px){.reactionList .botItem{gap:6px;padding-inline:8px}.reactionList .botItem .plusLabel{font-size:11px}}
+
+
+
+
+/* 후원 글 읽기: 봇 TTS 도구(tts-ui.js)가 그리는 칸을 무무 모양으로 */
+.botTts h3{margin:8px 0 0}
+.botTts :is(.toolbar,.st-tts-row){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.botTts :is(.muted,small,.st-tts-line,.st-tts-state p){margin:0;color:var(--quiet);font-size:13px;line-height:1.55}
+.botTts .error{margin:0;color:var(--negative)}
+.botTts .calm-tag{display:inline-block;margin-right:4px;padding:1px 8px;border-radius:var(--r-full);background:var(--layer);color:var(--text);font-size:12px}
+.botTts .calm-tag.ok{background:color-mix(in srgb,var(--ok) 22%,var(--panel))}
+:is(#app,body) .botTts label.field{display:flex;flex:1;align-items:center;justify-content:space-between;gap:10px;background:none;box-shadow:none;padding:0;outline:none}
+.botTts button:not(.primary,[role=switch],.calm-tip>button){background-color:var(--layer)}
+.botTts label.field select{flex:1;max-width:68%}
+.botTts .st-azure-key input{flex:1 1 260px;min-width:180px}
+.botTts .st-azure-key select{flex:0 1 240px;width:auto}
+.botTts .st-tts-state{margin-top:10px;display:flex;flex-direction:column;gap:2px}
+.botTts .st-progress{width:100%}
+.botTts details>div{display:flex;flex-direction:column;gap:10px;padding:6px 0 4px}
+.botTts details>summary small{color:var(--quiet);font-weight:400}
+.botTts .azure-guide ol{margin:6px 0;padding-left:20px;line-height:1.6}
+.botTts .calm-tip{position:relative;flex:none}
+.botTts .calm-tip>button{width:20px;height:20px;min-width:0;min-height:0;padding:0;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;line-height:1;background:var(--layer);box-shadow:var(--stroke);color:var(--sub)}
+.botTts .calm-tip-pop{position:fixed;z-index:30;max-width:280px;padding:8px 10px;border-radius:var(--r-m);background:var(--panel);box-shadow:var(--rim);color:var(--text);font-size:12.5px;line-height:1.5}
+
+.muBoard{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:start}
+.muBoard .botStack{min-width:0;overflow-wrap:anywhere}
+.muBoard .row{flex-wrap:wrap}
+.muBoard textarea{font:inherit;border-radius:var(--r-m);background:var(--bg);padding:12px;color:var(--text);width:100%;resize:vertical}
+@media(max-width:840px){.muBoard{grid-template-columns:1fr}}
+
+.muSceneTabs{display:flex;gap:6px;flex-wrap:wrap;padding-block:8px}
+.muSceneTabs [aria-pressed=true]{background:var(--accent);color:var(--ink)}
+.muScene{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;container-type:inline-size}
+.muScene>section{padding:12px;border-radius:var(--r-l);border:1px solid var(--line);min-width:0;overflow:auto;overflow-wrap:anywhere}
+.muScene>section .row{flex-wrap:wrap}
+.muScene h3,.muScene p{margin:6px 0}
+.muScene button{margin:2px}
+@container (max-width:460px){.muScene>section{grid-column:1/-1!important}}
+
+:is(.muSceneEditor,.muVault){width:min(680px,93vw);max-height:86vh;overflow:auto}
+:is(.muSceneEditor,.muVault) .pStack{display:grid;gap:14px;margin-top:16px}
+.muSceneEditor .pRow{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}
+.muSceneEditor .pRow strong{flex:1 1 100%}
+.muSceneEditor .pField{display:grid;gap:6px;flex:1 1 120px}
+.muSceneEditor :is(input,select){min-width:0;width:100%;font:inherit;background:var(--layer);color:var(--text);border:1px solid var(--edge2);padding:10px;border-radius:var(--r-m)}
+.muSceneEditor [role=alert]{color:var(--negative)}

@@ -8,8 +8,7 @@ export const LABS_KEY='jun-labs';
 export const LABS=Object.freeze([
  {key:'wheel',title:'돌아가는 룰렛 판',desc:'청취자가 !룰렛을 치면 내 화면에 작은 룰렛 판이 돌아가요. 결과는 지금처럼 채팅으로도 나가요.',where:'콘텐츠 › 룰렛 · 꾸미기',ready:true},
  {key:'shopUpload',title:'먼치킨 가게에 올리기',desc:'내 테마·배치·효과음 묶음을 다른 DJ와 나눠요. 올리기는 먼치킨 회원만 할 수 있어요. 받기는 실험실 없이도 누구나 돼요.',where:'콘텐츠 › 먼치킨 가게',ready:true},
- {key:'flowsNew',title:'자동화 새 조합',desc:'"이럴 때 → 이렇게" 카드를 처음부터 새로 만들어요. 지금 있는 인사·스티커 보상 카드는 실험실 없이도 고칠 수 있어요.',where:'콘텐츠 › 자동화',ready:true},
- {key:'voiceAi',title:'AI 목소리 바꾸기',desc:'그래픽 카드로 목소리를 바꿔요. 아직 만들고 있어요.',where:'먼치킨 LIVE › 소리',ready:false},
+ {key:'voiceAi',title:'그래픽 카드로 목소리 바꾸기',desc:'그래픽 카드로 목소리를 바꿔요. 아직 만들고 있어요.',where:'MUMU Studio › 소리',ready:false},
  {key:'voiceCommand',title:'음성 명령',desc:'Ctrl+Alt+C 를 누르는 동안 "다음 곡", "퀴즈 시작"처럼 말하면 바로 버튼이 움직여요. 목소리는 이 PC 안에서만 알아들어요.',where:'방송 중 › 바로 버튼 판',ready:true},
 ]);
 const read=()=>{try{const v=JSON.parse(globalThis.localStorage?.getItem(LABS_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}};

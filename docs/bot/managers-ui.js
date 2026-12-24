@@ -128,11 +128,12 @@ export function logRowHtml(r,escape,{running=false}={}){
 }
 function ensureStyle(){if(typeof document==='undefined'||document.getElementById(MGR_STYLE_ID))return;const el=document.createElement('style');el.id=MGR_STYLE_ID;el.textContent=MGR_CSS;document.head.append(el);}
 
-export async function render({root,api,escape,head,toast,isCurrent,openListenerCard}){
+export async function render({root,api,escape,head,toast,isCurrent,openListenerCard,compact=false}){
  ensureStyle();
  const title=head?head('매니저 명령','DJ는 언제나 쓸 수 있어요. 매니저는 여기서 켠 일만 할 수 있어요.'):'<h1>매니저 명령</h1>';
  root.innerHTML=title+'<section class="panel"><p class="muted">불러오는 중이에요.</p></section>';
- let data=await api('f/managers'),settingsDoc=await api('settings');
+ const [dataAtOpen,settingsDoc]=compact?await Promise.all([api('f/managers'),api('settings')]):[await api('f/managers'),await api('settings')];
+ let data=compact&&settingsDoc.settings?.managerSettings?{...dataAtOpen,settings:settingsDoc.settings.managerSettings}:dataAtOpen;
  if(!isCurrent())return;
  let revision=settingsDoc.revision,groupRevisions=settingsDoc.groupRevisions,saved=structuredClone(data.settings),draft=structuredClone(data.settings);
  // pendingSaves: 저장을 기다리는 수(0일 때만 다른 창에서 바뀐 설정을 받아들인다) · generation: 저장이 실패하면 올려서 그 뒤에 눌러 둔 저장을 버린다
@@ -176,7 +177,7 @@ export async function render({root,api,escape,head,toast,isCurrent,openListenerC
      try{const r=await api('settings',{revision,groupRevisions,changes:{managerSettings:next}});revision=r.revision;groupRevisions=r.groupRevisions;saved=next;setState(message);}
      catch(e){
       generation++;toast(e.message);draft=structuredClone(saved);
-      if(/다른 곳에서 변경/.test(e.message)){try{const latest=await api('settings');revision=latest.revision;groupRevisions=latest.groupRevisions;}catch{}setState('다른 곳에서 바뀐 설정이 있어요. 화면을 다시 불러왔어요.');}
+      if(/다른 곳에서 변경/.test(e.message)){try{const latest=await api('settings');revision=latest.revision;groupRevisions=latest.groupRevisions;if(compact&&latest.settings?.managerSettings){saved=structuredClone(latest.settings.managerSettings);draft=structuredClone(saved);}}catch{}setState('다른 곳에서 바뀐 설정이 있어요. 화면을 다시 불러왔어요.');}
       else setState('저장하지 못했어요. '+e.message);
       if(isCurrent())paintSettings();
      }
@@ -194,7 +195,7 @@ export async function render({root,api,escape,head,toast,isCurrent,openListenerC
    const active=actionOn(draft,a.key),limit=a.unit?draft.actions?.[a.key]||{}:null;
    return `<li class="mgr-act" data-act="${a.key}"><span class="t">${escape(a.title)}</span><span class="mgr-sub">${escape(a.text)}${limit&&!active?' 기본으로 꺼져 있어요.':''}</span>
     <button type="button" class="mgr-toggle" data-toggle="${a.key}" aria-pressed="${active}" aria-label="${escape(a.title)} ${active?'켜짐':'꺼짐'}"${on?'':' disabled'}>${active?'켜짐':'꺼짐'}</button>
-    ${limit&&active?`<div class="mgr-limits">
+    ${limit&&(active||compact)?`<div class="mgr-limits">
      <label class="mgr-field"><span>한 번에 최대</span><input type="number" inputmode="numeric" min="1" step="1" data-limit="${a.key}:maxPerCommand" value="${escape(limit.maxPerCommand)}"><small>${a.unit}</small></label>
      <label class="mgr-field"><span>한 방송에 매니저마다 최대</span><input type="number" inputmode="numeric" min="1" step="1" data-limit="${a.key}:maxPerLivePerManager" value="${escape(limit.maxPerLivePerManager)}"><small>${a.unit} · 매니저 한 명이 이번 방송에 줄 수 있는 합계</small></label></div>`:''}</li>`;
   }).join('');
@@ -211,7 +212,7 @@ export async function render({root,api,escape,head,toast,isCurrent,openListenerC
    <li><code>${escape(s.helpCmd)}</code> 매니저가 지금 쓸 수 있는 명령을 채팅에 보여 줘요.</li>
    <li><code>${escape(s.pointsCmd)} 대상 수량</code> 포인트를 줘요. 예: <code>${escape(s.pointsCmd)} jl-3 100</code> · ${pOn?'매니저는 '+escape(limitText(s,'points')):'지금은 DJ만'}</li>
    <li><code>${escape(s.lottoCmd)} 대상 수량</code> 복권을 줘요. 예: <code>${escape(s.lottoCmd)} jl-3 1</code> · ${lOn?'매니저는 '+escape(limitText(s,'lotto')):'지금은 DJ만'}</li>
-  </ul><p class="mgr-sub">대상은 닉네임이나 jl 번호로 적어요(청취자 카드·목록에서 jl 번호를 눌러 복사). 닉네임이 같은 사람이 여럿이면 봇이 jl 번호를 물어봐요.</p>
+  </ul><p class="mgr-sub">대상은 닉네임이나 청취자 번호로 적어요(청취자 카드·목록에서 청취자 번호를 눌러 복사). 닉네임이 같은 사람이 여럿이면 봇이 청취자 번호를 물어봐요.</p>
   <p class="mgr-sub"><code>${escape(s.helpCmd)}</code> 명령을 치면 이렇게 나와요.${parts.length>1?' 길어서 채팅 두 번에 나눠 보내요.':''}</p>
   ${parts.map(t=>`<div class="mgr-preview">${escape(t)}</div>`).join('')}`;
  }

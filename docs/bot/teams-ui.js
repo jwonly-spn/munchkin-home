@@ -141,8 +141,8 @@ export const bannerResume=state=>{const c=state?.current;return !!c&&c.sameLive=
 // 점수 세는 법(가중치가 1이 아니면 숫자까지)
 export function scoreHelp(chatW=1,heartW=1){
  const cw=Number.isFinite(Number(chatW))?Number(chatW):1,hw=Number.isFinite(Number(heartW))?Number(heartW):1;
- if(cw===1&&hw===1)return '점수 = 채팅(5초에 한 번까지) + 하트(무료·유료).';
- const chat=`채팅 1번에 ${fmt(cw)}점(5초에 한 번까지)`,heart=`하트 1개에 ${fmt(hw)}점(무료·유료)`;
+ if(cw===1&&hw===1)return '점수 = 채팅(5초에 한 번까지) + 좋아요·하트지원.';
+ const chat=`채팅 1번에 ${fmt(cw)}점(5초에 한 번까지)`,heart=`하트 1개에 ${fmt(hw)}점(좋아요·하트지원)`;
  if(!cw)return `점수 = ${heart}. 채팅은 세지 않아요.`;
  if(!hw)return `점수 = ${chat}. 하트는 세지 않아요.`;
  return `점수 = ${chat} + ${heart}.`;
@@ -224,7 +224,7 @@ export async function render({root,api,head,toast,isCurrent=()=>true,changed,sav
    <details class="calm-fold cg-in-card" data-calm-key="teams-settings"><summary><span><i class="ui-gear" aria-hidden="true"></i>설정</span><span class="calm-sub">점수 세는 법 · 자동 시작 · 명령어</span></summary><div class="calm-fold-body">
     <div class="tm-row2">
      <label class="tm-field"><b>채팅 1번의 점수</b><input type="number" data-adv="chatWeight" min="0" max="100" step="1" value="${s.chatWeight??1}"><span class="tm-help">같은 사람의 채팅은 5초에 한 번까지만 세요. 명령어(!)는 세지 않아요.</span></label>
-     <label class="tm-field"><b>하트 1개의 점수</b><input type="number" data-adv="heartWeight" min="0" max="100" step="1" value="${s.heartWeight??1}"><span class="tm-help">좋아요(무료 하트)와 하트지원(유료 하트)을 모두 세요.</span></label>
+     <label class="tm-field"><b>하트 1개의 점수</b><input type="number" data-adv="heartWeight" min="0" max="100" step="1" value="${s.heartWeight??1}"><span class="tm-help">좋아요와 하트지원(유료 하트)을 모두 세요.</span></label>
      <label class="tm-field"><b>보상 받는 최소 점수</b><input type="number" data-adv="minScore" min="1" max="1000000" step="1" value="${s.minScore??1}"></label>
     </div>
     <label class="tm-check"><input type="checkbox" data-adv="autoStart"${s.autoStart?' checked':''}> 방송이 시작되면 자동으로 시작</label><p class="tm-help">방송 처음부터 점수를 세요. 같은 방송에서는 한 번만 자동으로 시작해요.</p>

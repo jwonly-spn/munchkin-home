@@ -125,6 +125,8 @@ export function installEmbedMode({doc=globalThis.document,win=globalThis.window,
  const params=new URLSearchParams(search);
  if(!params.get('page')){params.set('page','home');try{win.history?.replaceState?.(win.history.state??null,'',(win.location?.pathname||'')+'?'+params.toString()+(win.location?.hash||''));}catch{}}
  S.shown=params.get('page')||'home';
+ // 무무 놀이 안 화면(12/18 — bare=1): 머리 줄·화면 이름 줄·관리 화면 머리를 숨기고 그 화면 본문만 보여 준다(밖의 무무 화면이 머리·뒤로 가기를 맡는다).
+ if(params.get('bare')==='1')doc.body.dataset.embedBare='1';
  const workspace=doc.querySelector('.workspace')||doc.body,content=doc.getElementById('content');
  // 머리 줄(높이 40px — embed-mode.css 가 관리 화면 칸 맨 위로 놓는다)
  const head=mk(doc,'div','embed-head');head.setAttribute('role','group');head.setAttribute('aria-label','먼치킨 화면');

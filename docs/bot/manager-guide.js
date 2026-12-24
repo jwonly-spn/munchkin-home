@@ -132,7 +132,7 @@ function phone(doc, screen, name) {
   p.append(s); return p;
 }
 
-// 큰 창을 띄운다 → {box, done(), close()}. kind 'first'(첫 방송 안내) | 'fixed'(방송 끝 고정 매니저 안내)
+// 큰 창을 띄운다 → {box, done(), close()}. kind 'first'(첫 방송 안내) | 'how'(홈에서 지정 방법 보기) | 'fixed'(방송 끝 고정 매니저 안내)
 //  how = 고정 매니저 하는 법 줄(manager-note.js managerHow 의 뒤 두 줄) · onFixedDone = [해 뒀어요] · onClose({done})
 export function showManagerGuide({doc = globalThis.document, kind = 'first', botName = '', how = [], onFixedDone = null, onClose = null} = {}) {
   if (!doc?.body) return null;
@@ -163,12 +163,13 @@ export function showManagerGuide({doc = globalThis.document, kind = 'first', bot
       li.append(phone(doc, st.screen, n), cap); steps.append(li);
     });
     shape = el(doc, 'p', 'mgg-shape', GUIDE_TEXT.shape);
-    status = el(doc, 'p', 'mgg-status', GUIDE_TEXT.watching); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+    status = el(doc, 'p', 'mgg-status', kind === 'how' ? '방송이 끝나면 봇 계정을 고정 매니저로 등록해 두세요. 봇이 DJ를 팔로우한 뒤에 등록할 수 있어요.' : GUIDE_TEXT.watching); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
     box.append(steps, shape, status);
   }
   const acts = el(doc, 'div', 'mgg-acts');
   const close = el(doc, 'button', 'mgg-close', kind === 'fixed' ? '다음에' : '나중에'); close.type = 'button';
   const ok = el(doc, 'button', 'mgg-ok', kind === 'fixed' ? '해 뒀어요' : '지정했어요'); ok.type = 'button';
+  if (kind === 'how') { close.hidden = true; ok.textContent = '닫기'; }
   acts.append(close, ok); box.append(acts); back.append(box);
   let ended = false, isDone = false;
   const finish = (didIt) => {
@@ -180,6 +181,7 @@ export function showManagerGuide({doc = globalThis.document, kind = 'first', bot
   const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); finish(false); } };
   close.addEventListener('click', () => finish(false));
   ok.addEventListener('click', () => {
+    if (kind === 'how') { finish(false); return; }
     if (kind === 'fixed' || isDone) { finish(true); return; }
     if (ok.dataset.wait === '1') { finish(false); return; }
     // 첫 방송 [지정했어요] — 프로그램은 스푼 앱에서 한 일을 볼 수 없다. 다음 입장 알림을 기다린다고 알리고 단추는 [닫기]로

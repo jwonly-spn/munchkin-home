@@ -231,11 +231,17 @@ export async function openListenerCard({api, toast, tag, navigate, onChange} = {
   // 지정 채팅 ☆: 누르면 송출 창의 지정 채팅에 넣거나 뺀다(focused-chat.js). 채팅 줄과 같은 고유닉(지금 고유닉·jl 번호)으로.
   try { dialog.querySelector('[data-pp-close]').before(starButton(cardStar(card), {onError: (t) => toast?.(t)})); } catch {}
   const links = dialog.querySelector('[data-pp-links]'); if (links) links.onclick = () => { dialog.close(); if (navigate) navigate('openlinks'); else toast?.('메뉴의 기록 잇기에서 볼 수 있어요.'); };
+  wireErase(dialog, {api, toast, card, onChange});
+  return dialog;
+}
+
+// 본 창과 옆 카드에서 같은 확인 문구, 요청, 실패 처리를 사용한다.
+function wireErase(dialog, {api, toast, card, onChange, onCancel}) {
   const open = dialog.querySelector('[data-pp-erase-open]');
   if (open) {
     const box = dialog.querySelector('[data-pp-confirm]'), word = dialog.querySelector('[data-pp-word]'), go = dialog.querySelector('[data-pp-erase]'), msg = dialog.querySelector('[data-pp-erase-msg]');
     open.onclick = () => { box.hidden = false; open.hidden = true; word.focus(); };
-    dialog.querySelector('[data-pp-erase-cancel]').onclick = () => { box.hidden = true; open.hidden = false; word.value = ''; go.disabled = true; msg.textContent = ''; };
+    dialog.querySelector('[data-pp-erase-cancel]').onclick = () => { if (onCancel) return onCancel(); box.hidden = true; open.hidden = false; word.value = ''; go.disabled = true; msg.textContent = ''; };
     word.oninput = () => { go.disabled = word.value.trim() !== '지우기'; };
     go.onclick = async () => {
       go.disabled = true; word.disabled = true; msg.textContent = '지우고 있어요.';
@@ -244,13 +250,23 @@ export async function openListenerCard({api, toast, tag, navigate, onChange} = {
         // 이 PC의 지정 채팅 목록과 열린 창의 화면 메모리에서도 그 사람을 뺀다(엔진이 넓혀 지운 이어진 jl 번호·예전 고유닉까지).
         for (const t of forgetTags(card, r)) { try { forgetPerson(t); } catch {} }
         const text = eraseResultText(r, card.nickname), left = eraseLeftText(r);
-        toast?.(text); onChange?.(r);
+        toast?.(onCancel&&left?[text,left].join(' '):text); onChange?.(r);
+        if (onCancel && r.ok) return;
         if (r.ok) { dialog.innerHTML = `<div class="pp-top"><div class="pp-title"><h2 class="pp-name">지웠어요</h2><p class="pp-sub">${esc(text)} 다시 오면 처음 온 사람으로 보여요.</p>${left ? `<p class="pp-hint">${esc(left)}</p>` : ''}</div><button type="button" class="pp-close" data-pp-close aria-label="닫기">×</button></div>`; dialog.querySelector('[data-pp-close]').onclick = () => dialog.close(); }
         else { msg.textContent = [text, left].filter(Boolean).join(' '); word.disabled = false; go.disabled = false; }
       } catch (e) { msg.textContent = e.message; word.disabled = false; go.disabled = word.value.trim() !== '지우기'; }
     };
   }
-  return dialog;
+}
+
+export function inlineErase(root, {api, toast, card, status, onChange, onCancel}) {
+  if (card.isDj) return;
+  ensureStyle();
+  const holder = document.createElement('div');
+  holder.innerHTML = cardHtml(card, {backups: status?.backups, note: status?.backupNote});
+  root.replaceChildren(holder.querySelector('.pp-danger'));
+  wireErase(root, {api, toast, card, onChange, onCancel});
+  root.querySelector('[data-pp-erase-open]').click();
 }
 
 // 방송 상황판의 기다리는 일 알림(board-ui.js 의 boardNotice 약속): 기록 삭제 요청이 있을 때만. data = 상황판의 features.people
@@ -264,7 +280,7 @@ export async function render({root, api, head, toast, isCurrent, navigate, chang
   ensureStyle();
   let query = '', list = null, status = null, timer = null, hovering = false, alive = true;
   const current = () => alive && (!isCurrent || isCurrent());
-  root.innerHTML = (head ? head('청취자 카드', savedText('청취자 한 명의 기록을 한 장에 모아 봐요. 모두 이 PC에만 있는 기록이에요.')) : '<h1>청취자 카드</h1>') + `<div class="pp-scope">
+  root.innerHTML = (head ? head('청취자 카드', savedText('청취자 한 명의 기록을 한 장에 모아 봐요.<br>기록은 이 PC에 저장돼요.<br>먼치킨 모바일을 쓰면 먼치킨 서버에도 저장해 이어 줘요.')) : '<h1>청취자 카드</h1>') + `<div class="pp-scope">
     <div data-pp-notice></div>
     <section class="panel pp-ask" data-pp-asks hidden></section>
     <section class="panel"><h2>청취자 찾기 ${tipHtml('이름을 누르면 카드가 열려요.\n비워 두면 지금 방송에서 본 사람과 최근에 본 사람이 나와요.')}</h2>

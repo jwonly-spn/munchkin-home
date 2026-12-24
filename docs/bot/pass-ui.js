@@ -1,61 +1,36 @@
-// 먼치킨 이용권 화면(2026-11-07 사용자 "2027년 1월 1일부터 이용권을 사지 않은 DJ 의 먼치킨은 바로 막기") — 배포용 봇 프로그램 · 2026-11-23 부터 송출도
-//  (본체 desktop/munchkin-pass.cjs 가 막을지 정하고 view.applies 로 알린다. 개인용·심사용·운영자 PC 의 송출은 applies:false — 이 화면이 아무것도 그리지 않는다).
-//  · 1월 1일 전(2026-11-23 부터 — 사용자 "결제창 … 상단에 유료화는 1월 1일 부터 이며 이전에 결제한 내역은 자동으로 1월 1일 부터 사용됩니다 로 표시 · 모든 사람들이 볼 수 있게"):
-//    1월 1일을 덮는 이용권이 없으면 작은 띠 한 줄 "유료화는 1월 1일부터이며, … 사용됩니다. · [이용권 신청]"(passNotice · passNoticeBand — 하루에 한 번 닫기).
-//    띠 한 줄 자리(#bot-notices — bot-shell.js)는 다른 안내 띠(로그인 안내 등)와 같이 쓴다: 띠마다 "설명 고르기 + 그리기" 함수 하나씩.
-//    이용권 화면(⋯ 메뉴 › 내 계정 — album-ui.js)에는 같은 글 + [이용권 신청]을 맨 위에 늘(passTopNotice — 이용권이 있어도, 닫기 없음).
-//  · 1월 1일부터 이용권이 없으면: 머리 아래 빨간 띠(passAlert — bot-shell alertFor 가 부른다) · 머리줄 "이용권 필요"(passPill) ·
-//    "이용권이 필요해요" 창(openPassDialog — 이번에 켠 동안 처음 한 번 저절로, 띠의 [자세히]·머리줄을 누르면 다시).
-//  신청은 브라우저의 먼치킨.com/album(account('web',{go:'apply',plan:'munchkin'}) — 먼치킨 계정으로 로그인된 채 · 2026-11-23 부터 "먼치킨" 이용권이 골라진 채로 열린다).
-//  이 화면은 안내와 지금 상태만.
-//  송출(2026-11-23 사용자 "1월 1일 부터는 당연히 송출도 먼치킨 봇을 결제 한 사람만 쓸 수 있다"): 같은 띠·창을 송출 창에도(mountStudioPass — 송출 창 맨 위 띠 ·
-//   방송 시작 전에 막혔으면 "이용권이 필요해요" 창). 글은 STUDIO_PASS_TEXT(봇 글의 주어만 송출로), 모양은 송출 화이트 갤러리 띠(.update-banner)·묻는 창.
-//  입금 확인 전 먼저 쓰기(2026-12-06 사용자 결정 — 본체 view.temp·tempUntil): 계좌이체 "입금했어요"를 누른 분은 운영자 확인 전에도 최대 2일 먼저 쓴다.
-//   1월 1일부터 그 동안은 막히지 않고 안내 띠 "입금 확인 중이에요 · 확인 전에도 ○월 ○일 ○시까지 먼저 쓸 수 있어요."(한국 시각 — passTempLine)
-//   · 창 첫 줄·[다시 확인] 알림도 같은 글. 확인되면(temp 없이) 보통 글, 거절되거나 그 시각이 지나면 막힌 글(본체가 막는다).
-// 위쪽(PASS_TEXT·passNotice·passAlert·passPill·passDialogHtml)은 문서 없이 돈다(봇 엔진이 bot-shell.js 를 불러 송출 창 알림 띠에도 쓴다 — 노드 시험도).
+// 기본 방송은 무료. 추가 기능 미리보기는 plan-ui.js에서 직접 선택할 때만 연다.
 const esc0=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const PASS_TEXT=Object.freeze({
- soon:'BOT·LIVE 기본은 무료예요. 미리 결제한 이용권은 2027년 1월 1일부터 시작해요.',
- applyOpened:'브라우저에서 이용권 신청 화면을 열었어요. "PLUS"을 골라 두었어요.',
+ // 안내 띠(사용자 글 그대로 — 띄어쓰기·쉼표만 다듬음, 2026-11-23)
+ soon:'2027년 1월 1일부터 일부 기능에 PLUS 또는 PRO 이용권이 필요해요.',
+ applyOpened:'브라우저에서 이용권 신청 화면을 열었어요. "PLUS 먼치킨 봇"을 골라 두었어요.',
  title:'이용권이 필요해요',
  // 같은 창을 막히지 않았을 때 열면(입금 확인 전 먼저 쓰는 중의 [자세히] 등 — 2026-12-06) 제목
  titleOk:'먼치킨 이용권',
- need:'봇의 추가 기능을 쓰려면 이용권이 필요해요.',
+ need:'추가 기능은 PLUS 또는 PRO로 쓸 수 있어요.',
  // 창 첫 줄(막히지 않았을 때) · [다시 확인]으로 풀렸을 때 알림
- ok:'이용권을 확인했어요.',
- okToast:'이용권을 확인했어요.',
- carrying:'지금 방송은 끝까지 이어져요. 다음 방송부터는 추가 기능에만 이용권이 필요해요.',
+ ok:'이용권을 확인했어요. 봇이 방송에서 일해요.',
+ okToast:'이용권을 확인했어요. 추가 기능을 쓸 수 있어요.',
+ carrying:'이용 기간이 끝나도 기본 방송은 계속할 수 있어요.',
  login:'먼치킨 계정으로 로그인해야 이용권을 확인할 수 있어요.',
  offline:'인터넷에 오래 닿지 않아 이용권을 확인하지 못했어요. 인터넷 연결을 확인한 뒤 [다시 확인]을 눌러 주세요.',
- free:'입장 인사·후원 감사와 명령어 10개 등 봇 기본 기능은 무료예요.',
+ free:'PC 송출·라이브콜·직접 박제·제목·공지·배경 변경, 내 명령어 개수 제한 없이, 기본 인사·후원 감사, 반복·예약, 후원 소리와 글 읽기, 팔로우 감사, 퇴장 인사, 말투, 신청곡 자동재생, 오늘 방송 요약·진단, 옮겨오기와 백업을 써요. 초성퀴즈·OX·밸런스·룰렛·주사위·키우기 시즌 2·펀딩·순위 알림·가위바위보·포인트 경매·방 대항전·하트 게이지·운세·낚시·애청지수, DJ 통장 관리와 잔액 조회도 포함해요.',
  // 다시 묻는 간격(본체 munchkin-pass.cjs — 2026-12-06): 확인을 기다리는 신청이 있으면 3분마다(막히기 시작한 때부터 24시간까지), 없으면 30분마다. [다시 확인]은 바로.
  // wait(막혔고 기다리는 신청이 아직 안 보일 때 — 검토 Minor 2, 2026-12-06 밤): 입금 확인 전 먼저 쓰기(서버 temp — 1월 1일부터 · 한 사람에 처음 한 번)를 알린다.
  //  "입금했어요"를 누른 뒤 봇은 다음 30분 확인 때 알아요 → [다시 확인]을 누르면 바로. 봇·송출 같은 글(봇 이야기 없음).
  wait:'이용권을 신청하고 "입금했어요"를 누른 뒤 [다시 확인]을 누르면, 운영자가 확인하기 전에도 2일 먼저 쓸 수 있어요(1월 1일부터 · 처음 한 번). 운영자 확인은 최대 24시간 걸려요.',
- waiting:'입금 확인을 기다리고 있어요. 운영자가 확인하면(최대 24시간) 몇 분 안에 이용권이 적용돼요.',
+ waiting:'입금 확인을 기다리고 있어요. 운영자가 확인하면(최대 24시간) 몇 분 안에 추가 기능이 열려요.',
  notSent:'신청은 했지만 아직 "입금했어요"를 누르지 않았어요. 이체한 뒤 신청 화면에서 눌러 주세요.',
  how:'신청은 브라우저의 먼치킨.com에서 해요. 먼치킨 계정으로 로그인된 채로 열려요.',
- plans:'지난 방송 통계와 무제한 명령어는 PLUS나 PRO로 써요.',
- keep:'이용권이 끝나도 통장·키우기 같은 기록은 그대로예요.',
+ // 어떤 이용권이면 되는지(2026-12-08 요금제 이름): 봇은 먼치킨 봇이 든 이용권 — PLUS (봇)·PRO. PLUS (추억앨범)만으로는 안 됨
+ storage:'서버에는 통계·묶음 설정·건수만, 채팅 원문은 PC에만 보관해요.',
+ plans:'PLUS 월 3,000원 · 청취자가 통장으로 메뉴 구매·룰렛·펀딩·뽑기판·실드를 쓸 수 있어요. 지정 인사, 후원 세부 조건, 자동화, 봇 매니저, 구독자 혜택, 스티커별 보상, 최초 박제판 자동 등록, 효과음 상점, 입장 효과음, !변조, 휴대폰 리모컨도 포함해요. 캐치마인드·인생게임·러시안 룰렛·추억의 뽑기판·럭키 드로우·업다운·타자 대결·리액션 뽑기·청취자 대결·팀 대항전·후원 경매·냥스피·추첨·복권 명령·자동 미니게임, 지난 방송 통계·진단·비교·다시보기·서버 보관, 녹화·재방송·방송 설정 묶음·자동 박제·사운드덱도 PLUS에 들어 있어요. PRO 월 5,000원 · PLUS에 추억앨범과 편지함, 휴대폰 먼치킨을 더해요.',
+ keep:'이용 기간이 끝나도 저장한 기록은 그대로예요.',
  // 입금 확인 전 먼저 쓰기(2026-12-06): {until} = 한국 시각 "12월 8일 15시"(passTime) — 봇·송출 같은 글
  temp:'입금 확인 중이에요 · 확인 전에도 {until}까지 먼저 쓸 수 있어요.',
  tempOver:'입금 확인 전에 먼저 쓰는 기간은 {until}까지였어요.'
 });
-// 송출 창(2026-11-23): 봇 글에서 주어만 송출로 바꾼 것. 안내 띠·로그인·인터넷·신청 글은 봇과 같다.
-// 본체가 보내는 알림은 이전 글로 식별하고, 화면에는 새 이용권 안내를 보여 줘요.
-const STUDIO_PASS_NOTICE='이용권이 없어 먼치킨 LIVE를 방송에 쓸 수 없어요.';
-export const STUDIO_PASS_TEXT=Object.freeze({...PASS_TEXT,
- need:'먼치킨 LIVE의 추가 기능을 쓰려면 이용권이 필요해요.',
- carrying:'지금 방송은 끊기지 않고 끝까지 이어져요. 다음 방송부터는 추가 기능에만 이용권이 필요해요.',
- ok:'이용권을 확인했어요.',
- okToast:'이용권을 확인했어요.',
- free:'PC 송출과 라이브콜 등 LIVE 기본 기능은 무료예요.',
- waiting:'입금 확인을 기다리고 있어요. 운영자가 확인하면(최대 24시간) 몇 분 안에 다시 쓸 수 있어요.',
- keep:'방송 설정·프리셋·배경은 그대로예요.',
- plans:'녹화·재방송은 PLUS나 PRO로 써요.'
-});
-// [이용권 신청]이 여는 신청 화면(2026-11-23): "먼치킨" 이용권이 골라진 채로(추억앨범 [신청하기]는 album-ui.js 가 고르지 않고 연다)
+export const STUDIO_PASS_TEXT=PASS_TEXT;
 export const PASS_APPLY=Object.freeze({go:'apply',plan:'munchkin'});
 // 화면이 본체의 이용권 상태를 다시 보는 간격: 봇 첫 화면의 느린 새로 고침(bot-shell.js refreshSlow — 이용권·연결·키우기)과 같은 값 하나. 송출 띠도 이 값을 쓴다.
 export const PASS_VIEW_MS=15000;
@@ -72,7 +47,7 @@ export const passDay=(ms,{dots=false}={})=>{const t=passLastDay(ms);if(!t)return
 export const passTime=ms=>{const n=Number(ms);if(!Number.isFinite(n)||n<=0)return'';const d=new Date(n+9*3600000),m=d.getUTCMinutes();return`${d.getUTCMonth()+1}월 ${d.getUTCDate()}일 ${d.getUTCHours()}시${m?` ${m}분`:''}`;};
 // 입금 확인 전 먼저 쓰는 중이면 그 안내 글, 아니면 ''(1월 1일부터 · 막히지 않았을 때 · 끝 시각을 알 때만). text: 송출이면 STUDIO_PASS_TEXT
 export function passTempLine(view,room=null,{text:T=PASS_TEXT}={}){
- if(view?.applies!==true||view.phase!=='paid'||view.temp!==true||passBlocked(view,room))return'';
+ if(view?.plusLocked||view?.applies!==true||view.phase!=='paid'||view.temp!==true||passBlocked(view,room))return'';
  const t=passTime(view.tempUntil);return t?T.temp.replace('{until}',t):'';
 }
 // 지금 막혔는가(이용권이 없어 새 방송에 봇이 들어가지 않는다). view = 본체 account('pass') · room = /api/open-room(엔진이 알면 room.pass)
@@ -120,7 +95,7 @@ export function passDialogHtml(view,{room=null,escape=esc0,status='',text:T=PASS
  const acts=[blocked&&v.reason==='login'?'<button type="button" class="primary" data-pass="login">로그인</button>':blocked?'<button type="button" class="primary" data-pass="apply">이용권 신청 ↗</button>':'',
   '<button type="button" data-pass="check">다시 확인</button>','<button type="button" data-pass="close">닫기</button>'].filter(Boolean).join('');
  return `<p class="pass-lead">${escape(lead)}</p>${lines.map(t=>`<p>${escape(t)}</p>`).join('')}`
-  +(blocked?`<p class="pass-small">${escape(T.free)}<br>${escape(T.plans)}<br>${escape(T.how)}</p>`:'')
+  +(blocked?`<p class="pass-small">${escape(T.free)}<br>${escape(T.plans)}<br>${escape(T.storage)}<br>${escape(T.how)}</p>`:'')
   +`<p class="pass-status" role="status">${escape(status)}</p><div class="ask-actions">${acts}</div>`;
 }
 
@@ -213,14 +188,14 @@ export async function openPassDialog({toast=()=>{},room=null,view=null,text=PASS
 //  live: 송출이 방송 중(상태의 broadcast.state 가 idle 이 아님)
 export function studioPassBand(view,{hiddenDay=null,now=Date.now(),live=false}={}){
  const soon=passNotice(view,{hiddenDay,now,text:STUDIO_PASS_TEXT});
- if(soon)return{...soon,tone:'notice',close:true};
+ if(soon&&!live)return{...soon,tone:'notice',close:true};
  const a=passAlert(view,{pass:{carrying:live===true}},{text:STUDIO_PASS_TEXT});
  if(!a)return null;
  return a.tone==='warn'?{key:'pass-live',tone:'warn',text:a.text,action:null,more:a.more}:a;
 }
 // 송출 창에 붙인다: index.html 의 #passBanner(송출 화이트 갤러리 띠 .update-banner — studio-layout.js 가 맨 위 줄로 옮긴다)를 채우고 15초마다 본체에 다시 묻는다.
 //  blocked(): 방송 시작 단추가 시작 묻는 창 전에 부른다 — 막혔으면 "이용권이 필요해요" 창을 열고 true. open(): 엔진이 이용권으로 거절했을 때(JUN_PASS_REQUIRED).
-//  휴대폰 방송에 붙이지 못했다는 본체 알림(studio:notice — STUDIO_PASS_NOTICE 와 같은 글자)을 받으면 이번에 켠 동안 처음 한 번 그 창을 연다.
+//  휴대폰 방송에 붙이지 못했다는 본체 알림(studio:notice — STUDIO_PASS_TEXT.need 와 같은 글자)을 받으면 이번에 켠 동안 처음 한 번 그 창을 연다.
 //  본체 다리가 없거나(브라우저 미리 보기) 자리가 없으면 null.
 export function mountStudioPass({getState=()=>null,toast=()=>{},doc=typeof document==='undefined'?null:document,win=typeof window==='undefined'?null:window,every=PASS_VIEW_MS,now=()=>Date.now()}={}){
  const el=doc?.getElementById?.('passBanner');
@@ -246,7 +221,6 @@ export function mountStudioPass({getState=()=>null,toast=()=>{},doc=typeof docum
  }
  async function load(){view=await passView();paint();return view;}
  const timer=setInterval(()=>void load(),every);timer?.unref?.();
- win?.studioWindow?.onNotice?.((text)=>{if(text===STUDIO_PASS_NOTICE&&passFirstShow())void load().then(v=>open(v));});
  void load();
- return{load,paint,open:()=>open(),async blocked(){const v=await load();if(!passBlocked(v,null))return false;void open(v);return true;},stop(){clearInterval(timer);}};
+ return{load,paint,open:()=>open(),async blocked(){return false;},stop(){clearInterval(timer);}};
 }

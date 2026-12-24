@@ -1,0 +1,147 @@
+/* 저장·확인 이벤트를 갖고 있는 양식은 슬롯 안에 그대로 둔다. */
+body.bot-new #content .sectionForm{--accent:var(--cp-v);--violet:var(--cp-v);line-height:1.5;overflow-wrap:anywhere}
+body.bot-new #content .sectionForm :is(.page-head,.panel):first-child{margin-top:0}
+body.bot-new #content .sectionForm .page-head:not(:has(button,.jf-switch)),body.bot-new #content .sectionForm :is(.page-head p,.rp-only){display:none}
+body.bot-new #content .sectionForm details:not(.calm-tip){border:1px solid var(--mk-edge)!important;border-radius:10px;margin:10px 0;padding:10px 14px!important;background:var(--cp-bg);box-shadow:none;outline:none}
+body.bot-new #content .sectionForm summary{outline:none;cursor:pointer;font:520 14px/1.6 Pretendard,sans-serif}
+body.bot-new #content .sectionForm :is(button,select,input,textarea){font-family:Pretendard,sans-serif;max-width:100%;letter-spacing:-.02em}
+body.bot-new #content .sectionForm button{white-space:normal;line-height:1.45;min-width:0;padding:7px 12px}
+body.bot-new #content .sectionForm button.primary{border-radius:9px;background:#6041dc;color:white;box-shadow:none;border:0;min-height:38px}
+body.bot-new #content .sectionForm :is(.st-hint,.muted,.calm-note,.rp-sub){font:450 13px/1.6 Pretendard,sans-serif}
+body.bot-new #content .sectionForm :is(.pr-bar,.rp-top label){display:none}
+body.bot-new #content .sectionForm .rp-top{float:right;margin:0 0 4px 8px}
+body.bot-new #content .sectionForm .rp-big{font:450 13px/1.6 Pretendard,sans-serif;margin:6px 0 14px}
+body.bot-new #content .sectionForm .summaryChart{margin:18px 0 0}
+body.bot-new #content .sectionForm .rp-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;clear:both}
+body.bot-new #content .sectionForm .rp-nums>div{display:flex;flex-direction:column;background:var(--cp-bg);border:1px solid var(--mk-edge);border-radius:10px;min-width:0;gap:10px;padding:14px}
+body.bot-new #content .sectionForm .rp-nums b{font-weight:620;font-size:22px;color:var(--cp-ink)}
+body.bot-new #content .sectionForm .rp-nums span{order:-1}
+body.bot-new #content .sectionForm .rp li{outline:none;border-radius:0;border-bottom:1px solid var(--cp-line);padding:7px 0}
+body.bot-new #content .sectionForm .rp :is(.rp-line,.rp-cols){max-width:100%}
+body.bot-new #content .sectionForm .rp .rp-line .stroke{stroke:var(--cp-v)}
+body.bot-new #content .sectionForm .rp .rp-line .area{opacity:0}
+body.bot-new #content .sectionForm .pr-layout{grid-template-columns:minmax(0,1fr) minmax(200px,38%);gap:12px}
+body.bot-new #content .sectionForm .pr-top{flex-wrap:wrap}
+body.bot-new #content .sectionForm .pr-log{max-height:520px}
+body.bot-new #content .sectionForm .alb{max-width:none;margin:0}
+body.bot-new #content .sectionForm .alb :is(.alb-card,.alb-sec,.alb-hero,.alb-soon,.alb-beta){border:0;border-radius:0;box-shadow:none;padding:14px 0;background:none;border-bottom:1px solid var(--cp-line)}
+body.bot-new #content .sectionForm .alb .alb-hero{grid-template-columns:1fr 40%;color:var(--cp-ink)}
+body.bot-new #content .sectionForm .alb .alb-hero h2{font-size:22px;line-height:1.3}
+body.bot-new #content .sectionForm .alb :is(.alb-cta,.alb-lines li){outline:none}
+body.bot-new #content .sectionForm .alb .alb-hero-art img{max-width:100%;height:auto}
+@media(max-width:1250px){
+ body.bot-new #content .sectionForm .rp-nums>div{padding:9px}
+ body.bot-new #content .sectionForm :is(.pr-layout,.alb .alb-hero,.alb-perk-grid){grid-template-columns:1fr}
+}
+
+body.bot-new #content .sectionForm :is(.page-head h1,.fl-sec h2){font:610 16px/1.5 Pretendard,sans-serif}
+body.bot-new #content .sectionForm[data-screen=hotkeys] :is(.hk-help,.hk-var-ex,.st-vars){font-size:13px}
+body.bot-new #content .sectionForm[data-screen=hotkeys] .st-list{margin-top:18px}
+body.bot-new #content .sectionForm:is([data-screen=hotkeys],[data-screen=sound]) .core-table :is(table,tbody),
+body.bot-new #content .sectionForm:is([data-screen=hotkeys],[data-screen=sound]) .core-table{display:block;min-width:0!important;width:100%!important;background:none;border:0;box-shadow:none;overflow:visible}
+body.bot-new #content .sectionForm .core-table :is(thead,.ct-num),body.bot-new #content .sectionForm[data-screen=sound]>.tabs{display:none}
+body.bot-new #content .sectionForm .core-table tr:not([hidden]){display:flex;flex-direction:column;gap:12px;padding:14px 0;box-shadow:none;background:transparent;border-bottom:1px solid var(--cp-line)}
+body.bot-new #content .sectionForm .core-table tr td:not(.ct-num){display:flex;gap:9px;align-items:center;padding:0!important;position:static;width:100%!important;min-width:0;background:transparent;border:0;box-shadow:none;white-space:normal;text-align:left}
+body.bot-new #content .sectionForm .core-table td[data-label]::before{content:attr(data-label);flex:0 0 100px;color:var(--cp-ink);font:500 14px Pretendard,sans-serif}
+body.bot-new #content .sectionForm .core-table :is(label,input,textarea,select,.st-audio){min-width:0;max-width:100%}
+body.bot-new #content .sectionForm .core-table :is(.ct-main,.ct-key) :is(input,textarea){width:100%}
+body.bot-new #content .sectionForm .core-table .st-audio{flex-wrap:wrap}
+body.bot-new #content .sectionForm .core-table .row-actions{flex-wrap:wrap}
+body.bot-new #content .sectionForm .hk-preview{border:1px solid var(--mk-edge)!important;border-radius:15px;padding:14px!important}
+body.bot-new #content .sectionForm .hk-preview h2{margin-top:0}
+body.bot-new #content .sectionForm .hk-line{background:var(--cp-soft);padding:12px;border-radius:10px}
+body.bot-new #content .sectionForm :is(.fl-main,.fl-flow){display:flex;flex-direction:column;gap:14px}
+body.bot-new #content .sectionForm :is(.fl-builder,.fl-card,.fl-box,.fl-try,.qd-fill,.qv){box-shadow:none;border:1px solid var(--mk-edge)!important;border-radius:12px;padding:14px!important;background:var(--cp-bg);position:static;max-height:none}
+body.bot-new #content .sectionForm .fl-library{grid-template-columns:repeat(auto-fit,minmax(185px,1fr))}
+body.bot-new #content .sectionForm .fl-library button{min-height:72px;text-align:left}
+body.bot-new #content .sectionForm .fl-arrow{display:none}
+body.bot-new #content .sectionForm .fl-flow{gap:8px}
+body.bot-new #content .sectionForm .fl-slot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:6px}
+body.bot-new #content .sectionForm .fl-sec,.sectionForm .fl-row{flex-wrap:wrap}
+body.bot-new #content .sectionForm .fl-list>.fl-sec h2{margin-right:auto}
+body.bot-new #content .sectionForm .fl-chip{max-width:100%;min-width:0;overflow-wrap:anywhere}
+body.bot-new #content .sectionForm .fl-blocks{display:flex;flex-wrap:wrap;gap:6px}
+body.bot-new #content .sectionForm .fl-block{width:auto}
+body.bot-new #content .sectionForm .fl-save{background:var(--cp-bg);border:0;box-shadow:none;position:sticky;bottom:0}
+body.bot-new #content .sectionForm[data-mode=list] :is(.fl-builder,.fl-box),
+body.bot-new #content .sectionForm[data-mode=blocks] .fl-builder,
+body.bot-new #content .sectionForm:is([data-mode=draft],[data-mode=recipe]) .fl-main,
+body.bot-new #content .sectionForm[data-mode=draft] .fl-builder>:nth-child(n+3),
+body.bot-new #content .sectionForm[data-mode=recipe] .fl-builder>:nth-child(-n+2){display:none}
+body.bot-new #content .sectionForm .qd{display:flex;flex-direction:column;gap:12px}
+body.bot-new #content .sectionForm .qd-grid{order:-1;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+body.bot-new #content .sectionForm .qd-btn{display:flex;align-items:start;flex-direction:column;min-height:83px;justify-content:center;background:var(--cp-soft);padding:10px 14px;text-align:left}
+body.bot-new #content .sectionForm .qd-btn b{font-size:14px}
+body.bot-new #content .sectionForm .qd-btn span{font-size:13px}
+body.bot-new #content .sectionForm .qd-btn[data-empty] span{display:none}
+body.bot-new #content .sectionForm .qd :is(.qd-picks,.qd-top){display:flex;flex-wrap:wrap;gap:9px}
+body.bot-new #content .sectionForm .qd :is(.qd-pick,.qd-routine){flex:1;min-width:145px}
+body.bot-new #content .sectionForm .qd [data-settings]{order:-1}
+body.bot-new #content .sectionForm .qd .qd-kbd{position:static;background:none;padding:0;color:var(--cp-v);box-shadow:none;border:0}
+body.bot-new #content .sectionForm .qd :is(.qv,.qd-fill){margin:0}
+body.bot-new #content .sectionForm :is(.set-switch,.jf-switch-b)[aria-checked=true]{background:#39765e!important;color:#fff}
+body.bot-new #content .sectionForm .jf-switch-b{padding:0}
+
+body.bot-new #content .sectionForm .fl-list{display:flex;flex-direction:column;gap:12px;min-width:0;width:100%}
+body.bot-new #content .sectionForm .fl-list .fl-card{width:100%;max-width:none}
+body.bot-new #content .sectionForm :is(.fl-main,.fl-builder,.fl-list){grid-column:1/-1}
+body.bot-new #content .sectionForm .core-table td{height:auto!important;min-height:0!important;order:initial!important}
+body.bot-new #content .sectionForm input[type=checkbox]:checked{background-color:#46836c!important;accent-color:#46836c}
+body.bot-new #content .sectionForm :is(.st-list,.core-table tr){border-radius:0;box-shadow:none;border-inline:0}
+body.bot-new #content .sectionForm details>summary:not(:focus-visible){outline:none}
+body.bot-new #content .sectionForm .fl-slot>span{overflow-wrap:anywhere;white-space:normal}
+body.bot-new #content .sectionForm .core-table :is(.ct-key,.ct-main){height:auto!important;min-height:0!important}
+body.bot-new #content .sectionForm .core-table .ct-main textarea{min-height:76px!important;height:76px}
+body.bot-new #content .sectionForm :is(.st-vars,.st-add){display:flex;flex-wrap:wrap;gap:6px}
+body.bot-new #content .sectionForm .st-list .core-table tr[hidden]{display:none!important}
+
+body.bot-new #content .sectionForm .set-row{display:grid;grid-template-columns:minmax(145px,36%) 1fr;align-items:center;min-height:58px;border:0;border-bottom:1px solid var(--cp-line);padding:8px 0;gap:12px}
+body.bot-new #content .sectionForm .set-row-words b{font:520 14px Pretendard,sans-serif;color:var(--cp-ink)}
+body.bot-new #content .sectionForm .set-row-words small{display:none}
+body.bot-new #content .sectionForm .set-row-do{display:flex;justify-content:start;min-width:0}
+body.bot-new #content .sectionForm .set-row .set-switch{border-radius:20px;width:36px;height:21px;min-height:21px;background:#858995;padding:0;position:relative}
+body.bot-new #content .sectionForm .set-switch i{display:block;position:absolute;inset:3px auto auto 3px;width:15px;height:15px;border-radius:50%;background:white;transform:none}
+body.bot-new #content .sectionForm .set-switch[aria-checked=true] i{left:18px}
+body.bot-new #content .sectionForm .set-seg{display:flex;gap:3px;background:var(--cp-soft);border-radius:10px;padding:3px}
+body.bot-new #content .sectionForm .set-seg button[aria-pressed=true]{background:#6041dc;color:white}
+body.bot-new #content .sectionForm .set-range{padding:0!important;accent-color:var(--cp-v)}
+body.bot-new #content .sectionForm .sl-card{padding:12px 0!important}
+body.bot-new #content .sectionForm .sl-fold{border-radius:10px;border:1px solid var(--mk-edge)!important;padding:12px 15px!important}
+body.bot-new #content .sectionForm .sl-fold:not([open]){background:var(--cp-soft)!important}
+body.bot-new #content .sectionForm .sl-fold li{outline:none;margin-block:5px}
+body.bot-new #content .sectionForm .bc-paint-panel{position:static;display:block;color:var(--cp-ink);background:var(--cp-bg);max-width:none;width:100%;box-shadow:none;margin:12px 0}
+body.bot-new #content .sectionForm .bc-paint-row{display:flex;align-items:center;gap:10px;padding:12px 0}
+body.bot-new #content .sectionForm .bc-paint-wrow{display:flex;gap:10px;margin-top:10px}
+body.bot-new #content .sectionForm .bc-paint-words{flex:1}
+body.bot-new:not(.bot-extra) #rm-menu{top:88px!important;right:40px!important}
+body.bot-new :is(dialog.operations-dialog,dialog.pr,dialog.ask,.tool-dialog,dialog.alb-dialog){border-radius:16px;border:1px solid var(--mk-edge);font-family:Pretendard,sans-serif}
+body.bot-new :is(dialog.operations-dialog,dialog.pr) :is(input,button,select){border:1px solid var(--mk-edge);border-radius:9px;font-family:Pretendard,sans-serif}
+body.bot-new #content .sectionForm:is([data-screen=tone],[data-screen=mood]) :is(.tn-card,.md-card){box-shadow:none;border:1px solid var(--mk-edge);background:var(--cp-bg);border-radius:12px}
+
+body.bot-new #content .sectionForm .set-row .set-switch[aria-checked=false]{background:#858995!important}
+body.bot-new #content .sectionForm .set-row .set-switch[aria-checked=true]{background:#46836c!important}
+body.bot-new #content .sectionForm .set-seg button[aria-pressed=true]:not(.primary){background:#6041dc!important;color:white!important}
+body.bot-new #content .sectionForm .bot-setup-card{display:block!important}
+body.bot-new #content .sectionForm .bot-setup-card ol{display:grid;gap:8px;padding:0;list-style:none}
+body.bot-new #content .sectionForm .bot-step{display:flex;align-items:center;min-height:42px;gap:10px}
+body.bot-new #content .sectionForm .bot-step svg{width:20px;height:20px;stroke:#46836c;fill:none;stroke-width:2}
+
+body.bot-new>#opm-panel{position:fixed;top:88px;right:40px;border:1px solid var(--mk-edge);border-radius:14px}
+body.bot-new:not(.bot-native) #content :is(.panel,details:not(.calm-tip)){border:1px solid var(--mk-edge);border-radius:14px;box-shadow:none}
+body.bot-new:not(.bot-native) #content :is(input,textarea,button,select){font-family:Pretendard,sans-serif;border-radius:9px}
+
+body.bot-new #content .sectionForm .core-table tr td{flex:0 0 auto!important}
+body.bot-new #content .sectionForm[data-screen=hotkeys] .hk-import:not([open]){margin:0}
+body.bot-new #content .sectionForm[data-screen=hotkeys] .st-list .core-table td{flex-wrap:wrap}
+body.bot-new #content .sectionForm[data-screen=hotkeys] .st-list .core-table :is(.ct-main,.ct-key)::before{flex:1 0 100%}
+body.bot-new #content .sectionForm[data-screen=hotkeys] .st-list{order:-1;margin:0}
+body.bot-new #content .sectionForm[data-screen=hotkeys]>.panel:has(.hk-import){display:flex;flex-direction:column;gap:8px}
+body.bot-new #content .sectionForm[data-screen=hotkeys] .hk-import[open]{order:-2}
+body.bot-new #content .sectionForm[data-screen=hotkeys] .st-list .core-table .ct-use{order:-1!important;justify-content:space-between}
+body.bot-new #content .sectionForm .fl-list .fl-card{max-width:none!important}
+body.bot-new #content .sectionForm .fl-list .fl-flow{flex-flow:row wrap;align-items:center}
+body.bot-new #content .sectionForm .fl-list .fl-flow .fl-slot{max-width:100%}
+
+body.bot-new.bot-extra #content .sectionForm .page-head:has(.desk-find:not([hidden])){display:flex}
+
+body.bot-new #content .set-row[data-set-row] .set-row-words small{display:block!important;line-height:1.5;max-width:34em;white-space:normal}

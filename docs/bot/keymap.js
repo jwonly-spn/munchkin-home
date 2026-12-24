@@ -126,6 +126,11 @@ export function currentApp(doc=globalThis.document,win=globalThis.window){
  return'bot';
 }
 const forApp=(a,app)=>a.apps.includes(app);
+// 봇의 새 화면(2026-12-23)은 무무와 같은 화면이라 currentApp 이 'studio' 예요. 봇 키는 onBotKey 로 적은 것만 거기서도 받아요(무무는 부르지 않아요).
+const faceKeys=new Set();
+const receives=(a,app)=>forApp(a,app)||app==='studio'&&faceKeys.has(a.id);
+export const allowBotKey=id=>{faceKeys.add(id);};
+export const onBotKey=(id,fn)=>{allowBotKey(id);return onKeyAction(id,fn);};
 // 전역으로 받고 싶은 globalOk 줄(바로 버튼 판이 정한다 — 처음엔 비어 있음 = 그 창이 앞에 있을 때만)
 const globalWanted=new Set();
 const canGlobal=(a,app)=>app!=='web'&&(a.scope==='global'||(a.globalOk===true&&globalWanted.has(a.id)));
@@ -136,6 +141,9 @@ export function setGlobalWanted(ids){
  globalWanted.clear();for(const id of next)globalWanted.add(id);
  syncGlobalKeys();
 }
+// 화면이 정한 키로 어디서나 받을 것(먼치킨 봇의 바로 버튼 F1~F8). 할 일은 onKeyAction 에 같은 이름으로 적어 둔다.
+let globalFixed=[];
+export function setGlobalFixed(list){globalFixed=[...(list||[])];syncGlobalKeys();}
 export const globalWantedIds=()=>[...globalWanted];
 
 // ── 저장 ──
@@ -204,10 +212,10 @@ export const pauseKeys=on=>{paused=Boolean(on);};
 export function dispatchKey(e,{app=currentApp(),saved=store.read(),doc=globalThis.document}={}){
  if(paused||!e||e.defaultPrevented||e.isComposing||e.keyCode===229)return false;
  const key=eventKey(e);if(!key)return false;
- const typing=typingEl(e.target),modal=Boolean(doc?.querySelector?.('dialog[open]'));
+ const typing=typingEl(e.target?.shadowRoot?.activeElement||e.target),modal=Boolean(doc?.querySelector?.('dialog[open]'));
  const chatOnly=Boolean(doc?.body?.classList?.contains('bot-chat-page'));
  for(const a of KEY_ACTIONS){
-  if(!a.ready||a.scope==='fixed'||!forApp(a,app==='web'?'web':app)||keyOf(a.id,saved)!==key)continue;
+  if(!a.ready||a.scope==='fixed'||!receives(a,app==='web'?'web':app)||keyOf(a.id,saved)!==key)continue;
   if(app!=='web'&&globalLive.has(a.id))continue; // 본체가 전역으로 받는 중이면 여기서 또 받지 않는다(바로 버튼을 전역으로 고른 때도)
   if(e.repeat&&!a.hold)continue;
   if(typing&&!a.typing)continue;
@@ -241,7 +249,7 @@ export function syncGlobalKeys(){
  clearTimeout(globalTimer);
  globalTimer=setTimeout(()=>{
   const app=currentApp();if(app==='web')return;
-  const want=KEY_ACTIONS.filter(a=>a.ready&&canGlobal(a,app)&&forApp(a,app)&&handlers.get(a.id)?.length).map(a=>({id:a.id,accelerator:toAccelerator(keyOf(a.id))})).filter(x=>x.accelerator);
+  const want=KEY_ACTIONS.filter(a=>a.ready&&canGlobal(a,app)&&receives(a,app)&&handlers.get(a.id)?.length).map(a=>({id:a.id,accelerator:toAccelerator(keyOf(a.id))})).filter(x=>x.accelerator).concat(globalFixed);
   globalLive.clear();for(const w of want)globalLive.add(w.id);
   if(!globalOff&&typeof sw.onGlobalKey==='function'){try{globalOff=sw.onGlobalKey(id=>{for(const fn of handlers.get(id)||[]){try{if(fn({type:'global',id})!==false)break;}catch{}}});}catch{globalOff=null;}}
   Promise.resolve(sw.globalKeys(want)).then(r=>{globalFailed=Array.isArray(r?.failed)?r.failed.filter(id=>ACTION_BY_ID.has(id)):[];for(const id of globalFailed)globalLive.delete(id);for(const fn of[...failListeners]){try{fn(globalKeyFailures());}catch{}}},()=>{});

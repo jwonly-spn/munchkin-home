@@ -96,6 +96,8 @@ function ghostClose(d){
   const g=d.cloneNode(true),dcs=globalThis.getComputedStyle?.(d);
   // 복사본은 open 을 떼서 dialog[open] 을 찾는 화면 코드·시험(Esc·Ctrl+S·[확인] 누르기)에 잡히지 않게 — 보이는 모양(display)만 그대로 옮긴다
   g.removeAttribute('open');g.removeAttribute('id');for(const el of g.querySelectorAll('[id]'))el.removeAttribute('id');
+  // inert라도 같은 이름의 라디오를 문서에 붙이면 원본의 공개 범위·토픽 선택이 풀린다.
+  for(const radio of g.querySelectorAll('input[type="radio"][name]'))radio.removeAttribute('name');
   // 소리·영상·바깥 화면은 복사하지 않는다(다시 불러오거나 소리가 나지 않게)
   for(const el of g.querySelectorAll('video,audio,iframe,object,embed'))el.remove();
   g.classList.add('mk-ghost');g.inert=true;g.setAttribute('aria-hidden','true');g.setAttribute('popover','manual');

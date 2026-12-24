@@ -1,0 +1,88 @@
+/* 말랑 젤리 — 시안 그대로예요. 이 파일 하나만 읽어요(appearance.js). */
+@font-face{font-family:MKJelly;font-weight:400 650;font-display:swap;src:url(/bot/munchkin/looks/art/jelly-bold.woff2) format("woff2")}
+@font-face{font-family:MKJelly;font-weight:651 900;font-display:swap;src:url(/bot/munchkin/looks/art/jelly-heavy.woff2) format("woff2")}
+/* A 말랑 젤리 — 쿠션처럼 통통한 칸, 누르면 쏙 들어가는 젤리 단추, 발바닥 */
+:root[data-appearance][data-appearance]{
+ --accent:#b0255a;--ink:#fff;--ok:#1c7a63;--negative:#a5304f;
+ --bg:#fbf1f5;--rail:#fff;--panel:#fff;--layer:#fdf3f7;--edge:#f8e1ea;--edge2:#eec4d3;--line:#7a2a4a1a;
+ --text:#3d2436;--sub:#6d4d60;--quiet:#765064;--hover:#ff8fb01c;--selected:#ffe3ec;--haze:transparent;--sheen:transparent;--ring:#f59ab855;
+ --stroke:none;--rim:none;--r-m:16px;--r-l:20px;--r-xl:30px;
+ --lift-low:none;--lift-high:0 3px 0 #f3cfdc,0 26px 60px -20px #c9698c80;color-scheme:light}
+body,button,input{font-family:MKJelly,Pretendard,sans-serif!important;letter-spacing:-.02em}
+body{background:radial-gradient(70% 60% at 88% 0,#efe6ff,transparent),radial-gradient(60% 70% at 0 100%,#ffe4d8,transparent),var(--bg)!important}
+#app,#app>main{background:none!important}
+/* 왼쪽 메뉴: 떠 있는 쿠션 하나 */
+.mumuRail{margin:12px 0 12px 12px;border-radius:32px;background:#fff!important;box-shadow:0 3px 0 #f3d5e0,0 22px 44px -26px #c9698c99;border:0!important}
+.mkBrand{color:#3d2436}.mkBrand .mkFace{--eye:#fff;color:#f48fb0}.mkWord b{color:#3d2436}.mkWord small{color:#cc3a6c}
+.mumuRail button{border-radius:999px}
+#nav14 .current,#nav14 button.current:hover{background:linear-gradient(#c23a69,#a92356)!important;color:#fff!important;box-shadow:inset 0 3px 0 #ffffff66,inset 0 -4px 0 #c944705c,0 8px 16px -8px #e0658d!important;text-shadow:none}
+#nav14 .current:after{width:20px!important;height:20px!important;clip-path:none!important;-webkit-mask:url(/bot/munchkin/looks/art/paw.svg) center/contain no-repeat;mask:url(/bot/munchkin/looks/art/paw.svg) center/contain no-repeat;transform:rotate(14deg)}
+#nav14 .plusLabel,.plusLabel{border-radius:99px}
+#find{background:#fdf3f7!important;box-shadow:inset 0 2px 0 #f6dbe5!important;border:0!important}
+button.muAsk{border:0;background:#ffe9f0;border-radius:999px}
+/* 칸: 통통한 쿠션 */
+.pane,#modes,.prepCard{background:#fff!important;border:0!important;border-radius:30px!important;box-shadow:0 3px 0 #f6dbe5,0 24px 44px -30px #c9698cb0!important}
+h1{font-size:28px!important;font-weight:800!important}h2,h3{font-weight:800!important}
+/* 젤리 단추 */
+button.primary,#start{background:linear-gradient(#c73a6b,#ab2255)!important;color:#fff!important;border-radius:999px!important;font-weight:800!important;box-shadow:inset 0 3px 0 #ffffff4d,inset 0 -5px 0 #9e214c73,0 12px 22px -10px #cc3a6cb0!important}
+:root[data-pc-mode=best] :is(button.primary,#start){transition:transform .12s,box-shadow .12s}
+#start{height:60px!important;font-size:18px!important}
+button.primary:active,button.soft:active{transform:translateY(3px) scale(.985)!important}
+button.soft,.jobGrid button,#vAccount,.chatTools button,.takeHead button,#pack,#manageSongs,#letterNotice{border:0!important;border-radius:999px;background:#fdf0f5!important;box-shadow:inset 0 -3px 0 #f5d6e1!important}
+/* 준비 상태 */
+#modes{gap:0!important;padding:4px}#modes button{border-radius:24px!important;background:none!important;box-shadow:none!important}
+#modes button>svg{width:42px!important;height:42px!important;padding:11px;border-radius:16px;background:#efe8ff;color:#7653c9!important}#modes #mode0>svg{background:#ffe6ed;color:#cc3a6c!important}#modes #mode2>svg{background:#fff0cf;color:#9a6a00!important}
+.mkOk{background:#f1e4ea}#modes .on .mkOk{background:#46b795 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5.600 10.400 3 3 5.800-6.400' fill='none' stroke='%23fff' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* 놀이 그림 */
+.mkPic{border-radius:22px!important;box-shadow:0 3px 0 #eedfea}.mkPlay.on .mkPic{outline:3px solid #f08aab;outline-offset:3px}.mkPlay b{font-weight:800!important}.mkPlay.on b{color:#cc3a6c}
+/* 할 일 스위치: 발바닥이 굴러가요 */
+.takeGrid .switch{border:0!important;border-radius:22px!important;background:#fdf5f8!important;box-shadow:none!important;padding:0 14px 0 8px!important}
+.mkDo>svg{width:34px!important;height:34px!important;padding:8px;border-radius:13px;background:#ffe3ec;color:#cc3a6c!important}
+.mkDo:nth-child(4n+2)>svg{background:#efe8ff;color:#7653c9!important}.mkDo:nth-child(4n+3)>svg{background:#fff0cf;color:#96650a!important}.mkDo:nth-child(4n)>svg{background:#daf5ea;color:#1c7a63!important}
+.switch input{width:52px!important;height:30px!important;padding:3px!important;border-radius:99px!important;background:#e7d3dc!important;box-shadow:inset 0 3px 0 #0000000f}
+.switch input:before{width:24px!important;height:24px!important;background:#fff url(/bot/munchkin/looks/art/paw.svg) center/15px no-repeat!important;box-shadow:0 2px 3px #7a2a4a33;background-blend-mode:normal}
+.switch input:checked{background:linear-gradient(#f590af,#e4648d)!important}.switch input:checked:before{transform:translateX(22px) rotate(18deg)!important;background-color:#fff!important}
+/* 미리 보기: 고양이가 칸 위에 앉아요 */
+.previewStage{background:linear-gradient(170deg,#ffd3e0,#e4d6ff)!important;border-radius:34px!important}
+.mkScene{background:url(/bot/munchkin/looks/art/paws.svg)}
+.phone{background:linear-gradient(#a7709c,#4a2f57)!important;border:6px solid #fff!important;box-shadow:0 18px 40px -18px #7a3a5c99}
+.phone:before{background:linear-gradient(#3d243680,transparent 34%,transparent 52%,#2c1730cc)!important}
+.mkSay .mkFace{color:#fff;--eye:#cc3a6c}.mkTalk .mkSay p{background:#ffffffeb;color:#3d2436;text-shadow:none;border-radius:4px 16px 16px 16px;padding:7px 11px;font-weight:700}
+#preview .mkCat.sit{width:158px;height:149px;right:-10px;bottom:calc(var(--floor) - 22px);filter:drop-shadow(0 6px 5px #8a3a5c40)}
+.ready{padding-top:20px!important}.need{border:0!important;border-radius:20px!important;background:#fff3cf!important;color:#7a5200!important}
+.mkState i{background:#f5b83d;box-shadow:0 0 0 4px #f5b83d33}
+/* 방송 중 */
+.mkRoom{background:linear-gradient(#ffd9e5,#ecdfff);border-radius:30px 30px 0 0}.mkRoom .mkCat{width:206px;height:148px;bottom:58px;z-index:1}
+.mkRoom:before{content:"";position:absolute;left:50%;bottom:50px;width:250px;height:46px;transform:translateX(-50%);border-radius:50%;background:#f7a5be;box-shadow:inset 0 -8px 0 #e67f9f,0 10px 16px -8px #a83d6480}
+.mkRoom p{bottom:8px}.mkRoom p b{color:#3d2436}.mkRoom p small{color:#6d4d60}
+.mkDidList svg{width:34px!important;height:34px!important;padding:8px;border-radius:13px;background:#ffe3ec;color:#cc3a6c}.mkDidList li:nth-child(even) svg{background:#efe8ff;color:#7653c9}.mkDidList li:nth-child(3) svg{background:#fff0cf;color:#96650a}
+.mkDidList small,.mkDidList time{color:var(--quiet)}
+.message .avatar{background:#f3ecff!important;color:#7653c9!important;border-radius:15px!important}.mkBot .avatar{background:#ffe3ec!important;color:#f48fb0!important}.mkBot .avatar .mkFace{--eye:#fff}
+.mkBot p{width:fit-content;background:#ffeaf1;border-radius:5px 18px 18px 18px;padding:7px 13px;color:#3d2436!important}
+.mkGift{margin:4px 0;padding:11px 14px!important;border-radius:20px;background:#fff3cf;color:#7a5200}.mkGift svg{color:#a87200}
+.compose{border:0!important;border-radius:999px!important;background:#fdf0f5!important;box-shadow:inset 0 3px 0 #f5d9e3!important}.compose button{border-radius:999px!important}#send{background:#cc3a6c!important;color:#fff!important}
+#songs #nowSong,#autoGames{background:#f6f0ff!important;border-radius:24px!important;border:0!important}.mkDisc{background:#7d5bd0;color:#fff}.mkBar{background:#e2d6fb}.mkBar i{background:#7d5bd0}
+.jobGrid button{border-radius:24px!important;font-weight:800}.jobGrid button svg{color:#cc3a6c}.jobGrid button:nth-child(3n+2) svg{color:#7653c9}.jobGrid button:nth-child(3n) svg{color:#1c7a63}
+.liveInfo .bigStat,.stats>*{border:0!important}.liveInfo .stats>*{background:#fff!important;border-radius:20px!important;box-shadow:0 3px 0 #f6dbe5!important}
+footer.row{background:none!important;border:0!important}footer .channel{background:#fff!important;border:0!important;border-radius:999px!important;box-shadow:0 3px 0 #f6dbe5!important}
+#end{border:0!important;background:#4a2c40!important;color:#fff!important;border-radius:999px!important;box-shadow:inset 0 -4px 0 #2b1524!important}
+.gamePip{border:4px solid #fff!important;border-radius:28px!important;box-shadow:0 4px 0 #f0bccd,0 26px 50px -18px #8a3a5c99!important}
+.gamePip header{padding:7px 6px 7px 14px}.mkQuiz{background:linear-gradient(#ffd9e5,#e8dcff);border-radius:20px!important}.mkCho b{background:#fff;color:#cc3a6c;border-radius:15px!important;box-shadow:0 4px 0 #eab4c7;font-weight:800}.mkTime{background:#fff9}.mkTime i{background:#e4648d}
+.mkFace{color:#f48fb0;--eye:#fff}
+#muChatbot{background:#fff!important;color:#3d2436!important;border:0!important;box-shadow:0 3px 0 #f3cfdc,0 14px 28px -12px #a83d6480!important;border-radius:999px!important}
+.mkPhone .mkTabs{border-radius:28px 28px 0 0;box-shadow:0 -3px 0 #f6dbe5,0 -16px 30px -20px #c9698c99}.mkTabs button{color:var(--quiet)}.mkTabs .current{color:#cc3a6c;font-weight:800}.mkTabs .current svg{background:#ffe3ec;border-radius:99px;padding:4px 14px;width:50px!important;height:28px!important;margin:-3px 0}
+.mkPhone .mkHelp{background:#fff;border-radius:99px;box-shadow:0 3px 0 #f6dbe5}
+
+:root[data-sian=live] #muChatbot{transform:translate(6px,-12px)}:root[data-sian=live] #muChatbot{color:var(--sub)!important}:root[data-sian=live] .mumuRail button.muAsk{color:var(--sub)!important}
+#modes{padding:6px}.mkPhone #modes button>svg{margin:0 auto}
+.mkRoom .mkScene{bottom:58px;opacity:.7}
+/* 챗봇 단추의 분홍 얼굴 · 분홍 글씨도 읽히게 */
+#muChatbot img{background:#f48fb0}
+.plusLabel,#nav14 .plusLabel{color:var(--accent)!important}
+/* 좁은 화면: 젤리 줄은 더 좁아서 키우기 이름과 시즌 표를 두 줄로 둬요 */
+@media(max-width:620px){html.mkPhone .mumuRail .railSeason{flex-direction:column;justify-content:center;height:auto!important;min-height:52px!important;flex:none;padding-block:5px}}
+.mkBrand .mkWord small,.mumuRail .mkWord small{color:#a5215a!important}
+/* 휴대폰 방송 중: 고양이가 좋아요 숫자를 가리지 않게 아래 줄 빈 자리에 앉혀요 */
+html.mkPhone .liveInfo>.mkCat{top:auto!important;bottom:8px!important;height:54px!important;width:66px!important;right:12px!important}
+.pList .avatar:is(.tone2,.tone4){color:#10604b!important}
+@media(max-width:620px){html.mkPhone .mumuRail .railSeason,html.mkPhone .mumuRail .railSeason:after{border-radius:16px!important}}

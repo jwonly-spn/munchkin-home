@@ -1,8 +1,15 @@
 // 최초 박제판 그리기(봇 화면 firstboard-ui.js · 박제판 일꾼 firstboard-agent.js 가 함께 쓴다).
 // 박제판 그림 위에 칸마다 이름을 적는다. 칸은 그림의 비율(0~1) 네모라 그림 크기가 달라도 같은 자리에 적힌다.
 // 글자는 칸에 들어가는 가장 큰 크기로(긴 닉네임은 작아진다), 테두리(stroke)를 먼저 그리고 그 위에 글자색.
-export const FONT_FAMILY=Object.freeze({jun:"JunSans,'Malgun Gothic',sans-serif",malgun:"'Malgun Gothic',sans-serif",gungsuh:"Gungsuh,GungsuhChe,serif",batang:"Batang,BatangChe,serif"});
-export const FONT_LABEL=Object.freeze({jun:'프리텐다드',malgun:'맑은 고딕',gungsuh:'궁서',batang:'바탕'});
+export const FONT_FAMILY=Object.freeze({jun:"JunSans,'Malgun Gothic',sans-serif",malgun:"'Malgun Gothic',sans-serif",gungsuh:"Gungsuh,GungsuhChe,serif",batang:"Batang,BatangChe,serif",jua:"BoardJua,'Malgun Gothic',sans-serif",pen:"BoardPen,'Malgun Gothic',sans-serif",gulim:"Gulim,GulimChe,sans-serif",dotum:"Dotum,DotumChe,sans-serif"});
+export const FONT_LABEL=Object.freeze({jun:'프리텐다드',malgun:'맑은 고딕',gungsuh:'궁서',batang:'바탕',jua:'주아',pen:'손글씨',gulim:'굴림',dotum:'돋움'});
+// 앱에 들어 있는 글꼴 가운데 화면 css 가 미리 부르지 않는 것 — 처음 쓸 때 한 번 부른다
+const FONT_FILE={jun:['JunSans','PretendardVariable.woff2',{weight:'100 900'}],jua:['BoardJua','Jua-Regular.ttf'],pen:['BoardPen','NanumPenScript-Regular.ttf']},fontWait=new Map();
+export function loadBoardFont(key){
+ const f=FONT_FILE[key];if(!f||typeof FontFace!=='function'||key==='jun'&&[...document.fonts||[]].some(x=>x.family.replace(/["']/g,'')===f[0]))return Promise.resolve();
+ if(!fontWait.has(key))fontWait.set(key,new FontFace(f[0],`url(/bot/fonts/${f[1]})`,f[2]||{}).load().then(x=>{document.fonts.add(x);}).catch(()=>{fontWait.delete(key);}));
+ return fontWait.get(key);
+}
 export const STYLE_DEFAULTS=Object.freeze({color:'#7b3fc6',stroke:'#ffffff',strokeW:18,font:'jun',bold:true});
 // 배사로 보낼 그림: 송출 임시 배경 한도(4MB — src/link/link.mjs CATCH_IMAGE_MAX)보다 넉넉히 작게
 export const BG_MAX_BYTES=3.6*1024*1024,BG_MAX_SIDE=2400;
@@ -11,7 +18,7 @@ const style=s=>({...STYLE_DEFAULTS,...(s&&typeof s==='object'?s:{})});
 export const SYS_FONT_RE=/^sys:[^"'`\\;{}<>\u0000-\u001f\u007f]{1,60}$/;
 export const fontLabel=f=>SYS_FONT_RE.test(f||'')?f.slice(4):FONT_LABEL[f]||FONT_LABEL.jun;
 const familyOf=f=>SYS_FONT_RE.test(f||'')?`"${f.slice(4)}",'Malgun Gothic',sans-serif`:FONT_FAMILY[f]||FONT_FAMILY.jun;
-export const fontOf=(s,px)=>`${style(s).bold!==false?'800':'500'} ${Math.max(1,Math.round(px))}px ${familyOf(style(s).font)}`;
+export const fontOf=(s,px)=>`${style(s).italic===true?'italic ':''}${style(s).bold!==false?'800':'500'} ${Math.max(1,Math.round(px))}px ${familyOf(style(s).font)}`;
 
 // 칸 번호(2026-10-27 사용자 "스티커 이름은 적을 필요 없어" — 칸은 번호로 부른다): 그림 위 자리 차례 — 위에서 아래로 줄을 묶고(가운데 높이가
 //  칸 높이의 60% 안이면 같은 줄), 줄 안에서는 왼쪽부터. 엔진(채팅 알림·방송판 칸)과 화면이 같은 번호를 쓴다. → Map(칸 번호표 → 번호)
@@ -47,13 +54,13 @@ export function drawNames(ctx,board,fills,{W,H,guide=false,only=null}={}){
    if(label){const px=fitSize(p=>{ctx.font=fontOf({...s,bold:true},p);return ctx.measureText(label).width;},w,h*0.7);ctx.font=fontOf({...s,bold:true},px);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(60,50,170,.75)';ctx.fillText(label,x+w/2,y+h/2);}
    ctx.restore();continue;
   }
-  const {px,lines}=fitName(ctx,s,name,w,h);
+  const fit=fitName(ctx,s,name,w,h),lines=fit.lines,px=s.size?Math.max(8,fit.px*s.size/100):fit.px;
   ctx.save();ctx.font=fontOf(s,px);ctx.textAlign='center';ctx.textBaseline='middle';
-  const cx=x+w/2,gap=px*1.08;
+  const cx=x+w/2,gap=px*1.08,shade=on=>{ctx.shadowColor=on?'rgba(0,0,0,.45)':'transparent';ctx.shadowBlur=on?px*.14:0;ctx.shadowOffsetY=on?px*.07:0;};
   lines.forEach((line,i)=>{
    const cy=y+h/2+(i-(lines.length-1)/2)*gap;
-   if(s.strokeW>0){ctx.lineJoin='round';ctx.miterLimit=2;ctx.lineWidth=px*s.strokeW/100*2;ctx.strokeStyle=s.stroke;ctx.strokeText(line,cx,cy);}
-   ctx.fillStyle=s.color;ctx.fillText(line,cx,cy);
+   if(s.strokeW>0){ctx.lineJoin='round';ctx.miterLimit=2;ctx.lineWidth=px*s.strokeW/100*2;ctx.strokeStyle=s.stroke;shade(s.shadow===true);ctx.strokeText(line,cx,cy);}
+   shade(s.shadow===true&&!(s.strokeW>0));ctx.fillStyle=s.color;ctx.fillText(line,cx,cy);
   });
   ctx.restore();
  }
@@ -70,18 +77,27 @@ export function fitName(ctx,s,name,w,h){
  return two>one*1.15?{px:two,lines}:{px:one,lines:[name]};
 }
 // 글꼴이 다 불러와진 뒤에 그린다(처음 그릴 때 기본 글꼴로 그려지지 않게)
-export async function readyFont(s){try{await document.fonts?.load?.(fontOf(s,40),'가나다ABC');}catch{}}
+//  글꼴이 글자 묶음마다 나뉘어 있어서, 적을 글(text)도 같이 넘겨야 그 글자가 온다
+export async function readyFont(s,text=''){try{await loadBoardFont(style(s).font);await document.fonts?.load?.(fontOf(s,40),'가나다ABC'+text);}catch{}}
 export function loadImage(src){
  return new Promise((resolve,reject)=>{const img=new Image();img.decoding='async';img.onload=()=>resolve(img);img.onerror=()=>reject(Error('박제판 그림을 읽지 못했어요.'));img.src=src;});
 }
 // 박제판 한 장(그림 + 이름). maxSide 를 주면 긴 쪽을 그 크기까지 줄인다(배사). 없으면 그림 원래 크기(그림 저장).
 export async function renderBoard({image,board,fills,maxSide=0,guide=false}){
- await readyFont(board?.style);
+ await readyFont(board?.style,Object.values(fills||{}).map(x=>x?.name||'').join(''));
  const iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height,k=maxSide&&Math.max(iw,ih)>maxSide?maxSide/Math.max(iw,ih):1;
  const W=Math.max(1,Math.round(iw*k)),H=Math.max(1,Math.round(ih*k)),canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
  const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,W,H);
  drawNames(ctx,board,fills,{W,H,guide});
  return canvas;
+}
+// 휴대폰 방송 배경: 세로 그림(1080×1920) 가운데에 판을 통째로 넣고 위아래는 흐린 배경으로 채운다(세로로 긴 판은 그대로)
+export function tallBoard(canvas){
+ if(canvas.width/canvas.height<=.62)return canvas;
+ const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingQuality='high';
+ const bh=Math.round(canvas.height*W/canvas.width),y=Math.round((H-bh)/2),edge=Math.max(2,Math.round(canvas.height*.035)),low=canvas.height-edge;
+ // 위아래는 판의 맨 위·맨 아래 색만 부드럽게 이어서 채운다(제목이나 이름이 번져 보이지 않게)
+ g.filter='blur(60px)';g.drawImage(canvas,0,0,canvas.width,edge,-140,-140,W+280,H/2+140);g.drawImage(canvas,0,low,canvas.width,edge,-140,H/2,W+280,H/2+140);g.filter='none';g.fillStyle='rgba(0,0,0,.38)';g.fillRect(0,0,W,H);g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=50;g.fillRect(0,y,W,bh);g.restore();g.drawImage(canvas,0,y,W,bh);return c;
 }
 export const toBlob=(canvas,type='image/png',quality)=>new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('그림을 만들지 못했어요.')),type,quality));
 // 배사로 보낼 JPEG(4MB 한도 안으로 — 넘으면 질을 낮추고, 그래도 크면 줄인다) → {base64, format}

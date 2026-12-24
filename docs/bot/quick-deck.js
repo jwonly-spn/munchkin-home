@@ -3,7 +3,7 @@
 // 8칸은 방송판 배치(boardLayout.quick — 엔진 board-cards.mjs)를 그대로 쓴다 → 송출 봇 칸 F1~F8 · 휴대폰 리모컨 바로 버튼과 같은 번호 = 같은 일.
 // 단추를 누르면 POST /api/bot/cards/act {key,act}(상황판 칸 단추·송출·휴대폰과 같은 길 — 지금 할 수 있는 일만). 청취자가 치는 !명령을 대신 치지 않는다.
 // F키 받는 범위(boardLayout.hotkeys — 송출과 같은 값): 'focus' 먼치킨 창이 앞에 있을 때만(처음) · 'global' 다른 창이 앞에 있어도 · 'off' 안 씀.
-//  'global' 이어도 먼치킨 송출이 켜져 있으면 송출이 전역으로 받으므로(같은 8칸) 봇은 전역 키를 걸지 않는다(단축키 지도 69줄). 글 칸 안에서는 F키를 받지 않는다.
+// 상대 창이 전역 키 인수를 명시한 동안에만 등록을 양보한다. 글 칸 안에서는 F키를 받지 않는다.
 // 맨 위 [오프닝]·[클로징](routine-ui.js) · [시작 전 점검](start-check.js).
 import {QUICK_ACTIONS,QUICK_RECOMMENDED} from './board-scenes.js';
 import {onKeyAction,keyOf,keyLabel,setGlobalWanted,onKeysChange} from './keymap.js';
@@ -17,7 +17,7 @@ export const DECK_TEXT=Object.freeze({
  pick:'단추 고르기',recommend:'추천으로 채우기',check:'시작 전 점검',
  // 빈 판 맨 위 큰 안내(2026-12-12 사용성 점검 9번 — [추천으로 채우기]가 한참 아래 "단추 고르기" 안에만 있었음)
  fillHead:'아직 넣은 단추가 없어요',fillSub:'많이 쓰는 단추 8개로 먼저 채워 두고, 나중에 아래 단추 고르기에서 바꿀 수 있어요.',
- hotkeyHead:'F1~F8 키 받기',studioNote:'송출 창 F1~F8 도 같은 단추예요.',
+ hotkeyHead:'F1~F8 키 받기',
 });
 export const HOTKEY_MODES=Object.freeze([['focus','먼치킨 창이 앞에 있을 때만'],['global','다른 창이 앞에 있어도'],['off','안 써요']]);
 export const QUICK_IDS=Object.freeze([1,2,3,4,5,6,7,8].map(n=>'quick.'+n));
@@ -38,7 +38,7 @@ export function deckSlots(quick,cards){
 // 빈 판이면 추천 8칸
 export const isEmptyQuick=quick=>!(Array.isArray(quick)&&quick.some(Boolean));
 export const recommendedQuick=()=>QUICK_RECOMMENDED.map(r=>[r[0],r[1]]);
-// 전역 키를 걸지: DJ 가 '다른 창이 앞에 있어도'를 골랐고 · 송출이 켜져 있지 않고 · 이 창이 먼치킨 본 창일 때만
+// 전역 키를 걸지: DJ 가 '다른 창이 앞에 있어도'를 골랐고 · 상대 앱이 바로 버튼 키를 맡지 않았고 · 이 창이 먼치킨 본 창일 때만
 export const wantGlobal=({mode,studioOnline,mainWindow})=>mode==='global'&&studioOnline!==true&&mainWindow===true;
 // 키를 받을지(앱 안 키 · 전역 키 둘 다): 안 씀이면 아니고, 글 칸에 커서가 있으면 아니다(이 창이 앞에 있을 때)
 export function takeKey({mode,type,focused,typing}){
@@ -59,7 +59,7 @@ export async function refreshDeck({api,cards=true}={}){
  const [lay,board,link]=await Promise.all([
   api('f/board/layout').then(r=>r?.layout||null).catch(()=>null),
   cards?api('board').then(r=>r?.cards||null).catch(()=>null):Promise.resolve(state.cards),
-  getJson('/api/bot/link').then(r=>r?.online===true).catch(()=>false),
+  getJson('/api/bot/link').then(r=>r?.online===true&&r?.peer?.quickKeys===true).catch(()=>false),
  ]);
  if(lay)state.layout=lay;state.cards=board;state.studioOnline=link;state.at=Date.now();
  syncGlobal();tell();return state;
@@ -88,7 +88,8 @@ async function saveLayout(api,change,toast){
 }
 
 // ── 키(앱을 켤 때 한 번 — manager.js applyProgram) ─────────────
-let keysInstalled=false;
+let keysInstalled=false,playPad;
+export function bindSoundPads(handler){playPad=handler;}
 export function installQuickKeys({api,toast=()=>{},navigate=()=>{},has=()=>true}={}){
  if(keysInstalled)return;keysInstalled=true;
  let pressing=false;
@@ -96,6 +97,7 @@ export function installQuickKeys({api,toast=()=>{},navigate=()=>{},has=()=>true}
   if(pressing)return;pressing=true;
   try{
    if(!state.layout||Date.now()-state.at>5000)await refreshDeck({api});
+   if(state.layout?.hotkeys==='off'||await playPad?.(n))return;
    const slot=deckSlots(state.layout?.quick,state.cards)[n-1];
    if(!slot.key){toast(`F${n} 에 넣은 단추가 없어요. 바로 버튼 판 › 단추 고르기에서 정해요.`);return;}
    if(!slot.ok){toast(`${slot.label}: 지금은 할 수 없어요.`);return;}
@@ -107,13 +109,14 @@ export function installQuickKeys({api,toast=()=>{},navigate=()=>{},has=()=>true}
   if(!has())return false;
   const type=e?.type==='global'?'global':'app';
   const focused=(()=>{try{return document.hasFocus();}catch{return false;}})();
-  if(!takeKey({mode:state.layout?.hotkeys||'focus',type,focused,typing:isTyping(document.activeElement)}))return false;
+  const active=document.activeElement;
+  if(!takeKey({mode:state.layout?.hotkeys||'focus',type,focused,typing:isTyping(active?.shadowRoot?.activeElement||active)}))return false;
   void run(i+1);
  }));
  const routine=kind=>()=>{if(!has())return false;void runRoutine(kind,{api,send:sendBotChat,navigate,toast});};
  onKeyAction('bot.opening',routine('opening'));
  onKeyAction('bot.closing',routine('closing'));
- // 범위·송출 켜짐은 창이 앞에 올 때 · 1분마다(전역을 골랐을 때만 — 송출이 켜지면 키를 송출에 넘기려고) 다시 본다
+ // 창이 앞에 올 때와 전역 키를 쓰는 동안 1분마다 상대 앱이 키를 맡았는지 다시 확인한다.
  const again=()=>{void refreshDeck({api,cards:false}).catch(()=>{});};
  again();
  globalThis.addEventListener?.('focus',again);
@@ -137,7 +140,7 @@ function routineHtml(r){
 }
 function settingsHtml(layout,routine){
  const quick=Array.isArray(layout?.quick)?layout.quick:[];
- const opts=sel=>`<option value="">비워 두기</option>`+QUICK_ACTIONS.map(([k,a,l])=>`<option value="${esc(k+':'+a)}"${sel===k+':'+a?' selected':''}>${esc(l)}</option>`).join('');
+ const opts=sel=>`<option value="">비워 두기</option>`+QUICK_ACTIONS.filter(([k,a])=>k+':'+a!=='kiugi:bet'||sel==='kiugi:bet').map(([k,a,l])=>`<option value="${esc(k+':'+a)}"${sel===k+':'+a?' selected':''}>${esc(l)}</option>`).join('');
  const slots=[0,1,2,3,4,5,6,7].map(i=>{const q=quick[i],v=Array.isArray(q)?q[0]+':'+q[1]:'';const k=keyOf('quick.'+(i+1));return `<label class="qd-pick"><span>${k?esc(keyLabel(k)):(i+1)+'번'}</span><select data-pick="${i}">${opts(v)}</select></label>`;}).join('');
  const mode=layout?.hotkeys||'focus';
  const modes=HOTKEY_MODES.map(([v,l])=>`<button type="button" class="wd-btn" data-mode="${v}" aria-pressed="${v===mode}">${esc(l)}</button>`).join('');
@@ -145,9 +148,9 @@ function settingsHtml(layout,routine){
  return `<details class="qd-set panel"><summary>${DECK_TEXT.pick}</summary>`
   +`<div class="qd-set-row"><h3>단추 8칸</h3><button type="button" class="ghost small" data-recommend>${DECK_TEXT.recommend}</button></div><div class="qd-picks">${slots}</div>`
   +`<h3>${DECK_TEXT.hotkeyHead}</h3><div class="qd-modes" role="group" aria-label="${DECK_TEXT.hotkeyHead}">${modes}</div>`
-  +`<p class="muted qd-note">글 칸에 글을 적는 동안에는 F키를 받지 않아요. ${DECK_TEXT.studioNote} 먼치킨 LIVE가 켜져 있으면 ‘다른 창이 앞에 있어도’는 송출이 받아요. 키는 단축키 설정에서 바꿔요.</p>`
+  +`<p class="muted qd-note">글 칸에 글을 적는 동안에는 F키를 받지 않아요. 키는 단축키 설정에서 바꿔요.</p>`
   +`<h3>오프닝</h3><div class="qd-steps-set">${steps('opening')}</div><h3>클로징</h3><div class="qd-steps-set">${steps('closing')}</div>`
-  +`<p class="muted qd-note">인사 채팅은 봇 이름으로 나가요(${CHAT_MAX}자까지). 송출 시작·배경 바꾸기는 송출 창에서 해요.</p></details>`;
+  +`<p class="muted qd-note">인사 채팅은 봇 이름으로 나가요(${CHAT_MAX}자까지).</p></details>`;
 }
 
 export async function renderQuickDeck({root,api,escape=esc,head,toast=()=>{},isCurrent=()=>true,navigate=()=>{}}){
@@ -178,7 +181,7 @@ export async function renderQuickDeck({root,api,escape=esc,head,toast=()=>{},isC
  watchers.add(paint);
  const offRoutine=onRoutine(r=>{progress.innerHTML=routineHtml(r);for(const b of root.querySelectorAll('[data-routine]'))b.disabled=Boolean(r&&!r.end);});
  const offKeys=onKeysChange(()=>{lastGrid='';setPainted=false;paint();});
- root.addEventListener('click',async e=>{
+ const onDeckClick=async e=>{
   const b=e.target?.closest?.('button');if(!b||!root.contains(b))return;
   if(b.dataset.routine){void runRoutine(b.dataset.routine,{api,send:sendBotChat,navigate,toast});return;}
   if(b.dataset.check!==undefined){void import('./start-check.js').then(m=>m.openStartCheck({api,toast,navigate})).catch(()=>toast('시작 전 점검을 열지 못했어요.'));return;}
@@ -192,7 +195,8 @@ export async function renderQuickDeck({root,api,escape=esc,head,toast=()=>{},isC
   armed=null;clearTimeout(armTimer);b.disabled=true;
   try{const text=await pressSlot(slot,{api,toast});if(text)toast(text);}catch(err){toast(err.message);}
   finally{b.disabled=false;lastGrid='';void refreshDeck({api}).catch(()=>{});}
- });
+ };
+ root.addEventListener('click',onDeckClick);
  let textTimer=0;
  const routineNow=()=>{const r=readRoutine();for(const c of setBox.querySelectorAll('[data-step]')){const [k,id]=c.dataset.step.split(':');r[k][id].on=c.checked;}for(const t of setBox.querySelectorAll('[data-text]')){const [k,id]=t.dataset.text.split(':');r[k][id].text=t.value;}return r;};
  setBox.addEventListener('change',async e=>{
@@ -205,5 +209,5 @@ export async function renderQuickDeck({root,api,escape=esc,head,toast=()=>{},isC
  const poll=poller(async()=>{await refreshDeck({api});},3000,{alive:isCurrent});
  await refreshDeck({api}).catch(()=>{});paint();
  if(isEmptyQuick(state.layout?.quick))setBox.querySelector('details')?.setAttribute('open','');
- return()=>{poll.stop();watchers.delete(paint);offRoutine();offKeys();offVoice();clearTimeout(armTimer);clearTimeout(textTimer);};
+ return()=>{root.removeEventListener('click',onDeckClick);poll.stop();watchers.delete(paint);offRoutine();offKeys();offVoice();clearTimeout(armTimer);clearTimeout(textTimer);};
 }

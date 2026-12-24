@@ -1,7 +1,7 @@
 // 송출 "목소리 바꾸기"(음성 변조, 2026-12-12 대격변 묶음 7) 화면. 송출 프로그램만 studio-layout.js 가 늦게 불러온다(봇 설치본에는 이 파일이 없다 — tools/strip-lists.mjs).
 //  ① 윗줄 목소리 단추(상태 표시창 바로 옆): 꺼져 있으면 작은 단추, 켜져 있으면 크게 "🤖 로봇 목소리 켜짐" — 누르면 켜고 끈다(Ctrl+Alt+V 와 같다).
 //  ② 소리 탭 "목소리 바꾸기" 카드(목소리 에코 카드 바로 위 — 소리가 지나는 차례도 변조 → 에코): 켜기 · 목소리 9가지(고른 것은 기억) · 변조한 내 목소리 듣기 ·
-//     5초 녹음해서 목소리마다 들어 보기(이어폰으로만 — 저장하지 않는다) · 맨 끝 "실험실 · AI 목소리 — 준비 중"(누를 수 없다).
+//     5초 녹음해서 목소리마다 들어 보기(이어폰으로만 — 저장하지 않는다) · 맨 끝 "실험실 · 목소리 변환 — 준비 중"(누를 수 없다).
 //  엔진 길: POST /api/voice-change {on|voice|monitor} → 상태 voiceChange. 소리 처리는 desktop/voice-change.js(이 화면은 사본 voice-change-kit.js 로 미리 듣기만).
 import {onKeyAction} from './keymap.js';
 
@@ -23,7 +23,7 @@ export const VC_TEXT = Object.freeze({
   previewLive: '방송 중에는 미리 듣기 소리가 방송에 섞일 수 있어 방송 뒤에 해 주세요.',
   recording: (n) => `녹음 중이에요… ${n}초`,
   micFail: '마이크를 열지 못했어요. 소리 탭의 오디오 장치를 확인해 주세요.',
-  lab: '실험실 · AI 목소리', labSoon: '준비 중',
+  lab: '실험실 · 목소리 변환', labSoon: '준비 중',
   requestFailed: '바꾸지 못했어요. 잠시 뒤 다시 눌러 주세요.'
 });
 const T = VC_TEXT;
@@ -94,7 +94,7 @@ export function mountVoiceChange(doc = document, win = window, {post, device = (
     face.append(el('span', 'vc-icon', icon), el('strong', '', name), el('small', key === 'female' ? 'vc-sub vc-fun' : 'vc-sub', sub));
     label.append(input, face); grid.append(label); return input;
   });
-  // 실험실 칸: AI 목소리는 만들지 않는다(누를 수 없는 줄 하나만)
+  // 실험실 칸: 그래픽 카드로 목소리는 만들지 않는다(누를 수 없는 줄 하나만)
   const lab = el('div', 'vc-voice vc-lab'); lab.setAttribute('aria-disabled', 'true');
   const labFace = el('span', 'vc-face'); labFace.append(el('span', 'vc-icon', '🧪'), el('strong', '', T.lab), el('small', 'vc-sub', T.labSoon)); lab.append(labFace); grid.append(lab);
   const note = el('p', 'hint vc-note'); note.setAttribute('role', 'status'); note.hidden = true;

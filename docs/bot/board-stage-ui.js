@@ -47,10 +47,10 @@ export function splitTitle(text){
 // 아무 일 없음. onAir 면 켜진 ON AIR 등 + 방송 시간(time), 아니면 꺼진 등 + "방송 전"
 // check: 방송 전이면 [시작 전 점검] 단추(2026-12-12 대격변 묶음 3 — start-check.js · 봇 프로그램 본 창만)
 // 방송을 켜는 곳(2026-12-12 사용성 점검 6번 — "방송은 어떻게 시작해요?"가 어디에도 없고 ON AIR 가 단추처럼 보여 눌러 봤음)
-export const START_HOW_TEXT='스푼 앱이나 먼치킨 LIVE에서 방송을 켜면 봇이 저절로 들어와요.';
+export const START_HOW_TEXT='스푼 앱이나 MUMU Studio에서 방송을 켜면 봇이 저절로 들어와요.';
 export function idleHtml(escape,{onAir=false,time='',enter='none',check=false}={}){
  return `<div class="wg-view wg-idle" data-on="${onAir?1:0}" data-enter="${enter}">`
-  +`<div class="wg-sign" data-sign role="img" aria-label="${onAir?'ON AIR — 방송 중':'방송 전'}"><span class="wg-lit">ON AIR</span></div>`
+  +`<div class="wg-sign" data-sign role="img" aria-label="${onAir?'방송 중':'방송 전'}"><span class="wg-lit">${onAir?'방송 중':'방송 전'}</span></div>`
   +(onAir?`<div class="wg-clock" data-clock>${escape(time)}</div>`:'<p class="wg-clock wg-off">방송 전</p>')
   +pic('aegyo-1','wg-sit')
   +`<p class="wg-helper">${onAir?'먼치킨이 방송을 듣고 있어요':'방송을 기다리고 있어요'}</p>`
@@ -60,7 +60,7 @@ export function idleHtml(escape,{onAir=false,time='',enter='none',check=false}={
 // 첫 응답을 받기 전(또는 받지 못해 지난 모습도 없을 때)의 조용한 자리: 꺼진 등 + 한 줄. 첫 진짜 모습이 오면 통째로 바뀐다
 export const CHECKING_TEXT='상황을 확인하고 있어요';
 export function checkingHtml(escape){
- return `<div class="wg-view wg-idle wg-checking" data-on="0" data-enter="none" data-checking><div class="wg-sign" data-sign role="img" aria-label="${escape(CHECKING_TEXT)}"><span class="wg-lit">ON AIR</span></div><p class="wg-helper">${escape(CHECKING_TEXT)}</p></div>`;
+ return `<div class="wg-view wg-idle wg-checking" data-on="0" data-enter="none" data-checking><div class="wg-sign" data-sign role="img" aria-label="${escape(CHECKING_TEXT)}"><span class="wg-lit">확인 중</span></div><p class="wg-helper">${escape(CHECKING_TEXT)}</p></div>`;
 }
 // 다음 알림 수(없으면 숨김)
 const nextHtml=(num,rest)=>`<p class="wg-next" data-next${rest>0?'':' hidden'}>다음 알림 <b data-next-n>${rest>0?num(rest):''}</b></p>`;

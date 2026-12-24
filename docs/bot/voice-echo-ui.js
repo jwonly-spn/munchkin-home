@@ -156,7 +156,7 @@ export function mountVoiceEcho(audioPage, {post = async () => ({}), device = () 
   minus.addEventListener('click', () => step(-1)); plus.addEventListener('click', () => step(1));
   number.addEventListener('change', () => { const text = String(number.value).trim(), value = /^\d{1,4}$/.test(text) ? Number(text) : NaN; if (okMs(value)) void send('/api/voice-echo', {syncMs: value}); else paint(); });
   auto.addEventListener('click', () => void send('/api/voice-echo', {syncMs: null}));
-  toSplit.addEventListener('click', () => { if (model.settings) void send('/api/input-mixer', {...model.settings, mode: 'split'}); });
+  toSplit.addEventListener('click', () => { if (model.settings) void send('/api/input-mixer', {mode: 'split'}); });
   // 딸깍 소리로 재기: 방송 전에만. 재고(3초쯤) 잰 값으로 맞춘다 — 못 재면 값은 그대로 두고 까닭을 적는다.
   measure.addEventListener('click', async () => {
     if (measuring || model.busy) return;

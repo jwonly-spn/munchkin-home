@@ -1,0 +1,91 @@
+#app:has(.rmFirst)>.mumuRail{display:none}
+#app:has(.rmFirst) .rmFirst{
+  --vinyl:#8f8bfa;--shine:#dfedff;--groove:#3227a6;--tint:#edeeff;
+  --disc:clamp(140px,26vh,244px);
+  display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;
+  min-height:0;overflow:auto;padding:0 24px;isolation:isolate;
+  background:radial-gradient(ellipse 70% 57% at 50% 36%,var(--tint),transparent),var(--bg)
+}
+:root[data-palette=mono] #app:has(.rmFirst) .rmFirst{
+  --vinyl:#84848a;--shine:#fdfdff;--groove:#1b1b20;--tint:var(--panel)
+}
+.rmFirst .rmLockup{justify-self:start;width:156px;height:auto;align-self:start;margin:27px 0 26px 8px}
+#app:has(.rmFirst)+#muLoginHelp{
+  color:var(--sub);background:transparent;border:0;top:17px;right:20px;height:44px;font-weight:600
+}
+#app:has(.rmFirst)+#muLoginHelp:hover{background:var(--hover)}
+#muLoginHelp span{background:none;color:inherit;border:1.6px solid currentColor;font-size:13px}
+.rmLogin{display:flex;align-items:center;flex-direction:column;text-align:center;width:100%;min-width:0}
+.rmPlayer{width:min(100%,960px);display:flex;align-items:center;justify-content:center;gap:3%;margin:10px 0 clamp(24px,4.6vh,46px)}
+.rmDisc{
+  width:var(--disc);aspect-ratio:1;position:relative;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:
+    repeating-radial-gradient(circle,transparent 0 2px,#ffffff40 2.4px,transparent 3px 4px,#15105230 4.5px,transparent 5px),
+    conic-gradient(from -18deg,var(--vinyl),var(--groove) 11%,var(--vinyl) 17%,var(--shine) 22%,var(--vinyl) 28%,
+     var(--groove) 39%,var(--vinyl) 48%,var(--shine) 55%,var(--vinyl) 62%,var(--groove) 71%,var(--vinyl) 81%,var(--shine) 88%,var(--vinyl));
+  box-shadow:inset 0 0 0 2px #ffffff70,inset 0 0 0 5px #130f5730,0 2px 0 var(--groove),0 12px 22px -8px #11084236
+}
+.rmLabel{
+  width:47%;aspect-ratio:1;border-radius:50%;overflow:hidden;isolation:isolate;display:grid;place-items:center;background:white;
+  box-shadow:0 0 0 5px #ffffff32,0 0 0 7px #1f185640,inset 0 1px 5px #0002
+}
+.rmLabel img{width:82%;border-radius:50%;filter:invert(1);mix-blend-mode:multiply}
+.rmArm{width:100%;height:100%;position:absolute;inset:0;translate:8% -6%;filter:drop-shadow(1px 4px 3px #0004);color:var(--vinyl)}
+.rmWave{
+  flex:1;min-width:0;height:calc(var(--disc)*.44);display:flex;justify-content:space-between;align-items:center;
+  mask-image:linear-gradient(90deg,transparent,#000 45%,#000 80%,transparent)
+}
+.rmWave:last-child{transform:scaleX(-1)}
+.rmWave i{width:1.65%;min-height:3px;background:var(--vinyl);border-radius:var(--r-m);opacity:.4}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.bbang-no-motion) body:not(.sStill) .rmWave i{animation:rmSound 1.6s ease-in-out 2}
+  .rmWave i:nth-child(3n){animation-delay:.3s}
+  .rmWave i:nth-child(3n+1){animation-delay:.6s}
+}
+@keyframes rmSound{50%{transform:scaleY(.5)}}
+.rmLogin h1{font-weight:780;font-size:clamp(28px,4.2vh,36px);line-height:1.3;letter-spacing:-.045em}
+.rmLogin p{font-size:17px;color:var(--sub);line-height:1.55;margin:10px 0 clamp(24px,3.6vh,36px)}
+.rmLogin #connect{width:min(100%,360px);height:56px;font-size:17px;border-radius:var(--r-xl);gap:12px;font-weight:700}
+.rmLogin #connect svg{width:21px;height:21px}
+#rmNotice{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;margin-top:16px}
+#rmNotice svg{width:16px;height:16px}
+.rmThemes{align-self:end;padding:28px 0 clamp(24px,4.8vh,56px)}
+.rmThemes mumu-theme{background:var(--panel);border-radius:var(--r-full);padding:4px;gap:0}
+.rmThemes mumu-theme button{height:44px;padding:0 16px;border-radius:var(--r-full);gap:8px;font-weight:550}
+.rmThemes mumu-theme button[aria-pressed=true],.rmThemes mumu-theme button[aria-pressed=true]:hover:not(:disabled){
+  background:var(--selected);color:var(--accent);font-weight:700
+}
+.rmThemes mumu-theme button[aria-pressed=false]:before{content:"";width:13px;height:13px;border-radius:50%;background:var(--swatch,#8989f2)}
+.rmThemes button[value=milk]:before{--swatch:white;box-shadow:inset 0 0 0 1px #adaeb6}
+.rmThemes button[value=space]:before{--swatch:#1a1a1a;box-shadow:inset 0 0 0 1px #888}
+.rmThemes mumu-theme button[aria-pressed=true]:before{background:none;box-shadow:none;margin-inline:3px}
+@media(max-width:540px){
+  #app:has(.rmFirst) .rmFirst{padding-inline:12px;--disc:clamp(132px,44vw,188px)}
+  .rmFirst .rmLockup{width:120px;margin:24px 0 28px 5px}
+  #app:has(.rmFirst)+#muLoginHelp{right:8px;top:11px;padding-inline:9px;font-size:13px}
+  .rmLogin p{font-size:15px}.rmLogin #connect{width:min(94%,340px)}
+  .rmThemes mumu-theme{border-radius:23px}
+  .rmThemes mumu-theme button{padding-inline:7px;gap:5px;font-size:12px}
+  .rmWave i:nth-child(2n){display:none}.rmWave i{width:3.5%}
+}
+@media(max-height:630px){
+  .rmPlayer{margin:4px 0 16px}.rmThemes{padding:16px 0}
+  .rmLogin p{margin:6px 0 18px}.rmLogin #connect{height:48px}
+}
+/* 내 계정 창(2026-12-19 시안 기획/무무-계정-주요공지-20261219/시안-내계정.png): 먼치킨 계정 → 남은 기간 → 스푼 계정 → 단추 두 개(지금 부품 그대로) */
+dialog.meBox{width:480px}
+.meList{margin-top:18px;border-radius:var(--r-l);background:var(--layer);overflow:hidden}
+.meRow{padding:16px 18px;display:grid;gap:6px}
+.meRow+.meRow{border-top:1px solid var(--edge)}
+.meRow small{font-size:12.5px;color:var(--quiet);font-weight:600}
+.meLine{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.meLine b{font-size:16px;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+.meLine .meSub{color:var(--sub);font-size:14px}
+.meLine .meEnd{margin-left:auto;color:var(--sub);font-size:13.5px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.meTier{font-style:normal;font-size:12px;font-weight:750;padding:3px 8px;border-radius:var(--r-s);background:var(--selected);color:var(--accent)}
+.meDot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.meOff .meDot{background:var(--negative)}
+.meLine .meDays{color:var(--accent);font-weight:700}
+dialog.meBox .buttons{margin-top:20px;justify-content:stretch;flex-wrap:nowrap;gap:8px}
+dialog.meBox .buttons button{flex:1 1 auto;white-space:nowrap}
+dialog.meBox .meLive{display:block;margin-top:10px;color:var(--quiet);font-size:13px}

@@ -1,5 +1,6 @@
 // 먼치킨 웹(휴대폰) 띠(2026-12-07, 웹 봇 계획 5 Task 7) — 관리 화면 머리줄 바로 아래 한 줄. web-mode.js 가 부른다.
 //  휴대폰에만 있는 세 가지만 알린다(VM GET /web/me — API.md 1절):
+//   · MUMU Studio가 켜져 있음(owner "pc" · pcApp "studio" — 2026-12-19): 무무 글로(그 밖 PC 쪽은 아래 PC 먼치킨 글)
 //   · PC 먼치킨이 맡음(owner "pc" — 1/1 전 임시 규칙: PC 봇이 켜진 방송엔 휴대폰 봇이 안 들어감 · readOnly 면 설정도 PC 에서)
 //   · 휴대폰 봇 확인(state "error" — 다른 회원이 먼저 연결한 스푼 계정 · 방송에 못 들어가 잠깐 쉬는 중. ready 가 true 여도 — API.md v0.5)
 //   · 봇 자리 가득(seat.full — 방송을 켰는데 자리가 없어 못 들어감, 자리가 나면 저절로 들어감)
@@ -14,6 +15,13 @@ import {ERROR_TITLE, WRONG_ACCOUNT_TEXT, WRONG_ACCOUNT_NEXT, ERROR_FALLBACK_TEXT
 export const BAND_TEXT = Object.freeze({
   pcTitle: '먼치킨 BOT이 이 방송을 맡고 있어요',
   pc: '먼치킨 BOT이 켜져 있는 동안 먼치킨 모바일은 이 방송에 들어가지 않아요.',
+  // MUMU Studio가 켜져 있음(2026-12-19 — /web/me pcApp 'studio'): 무무 신호(켜져 있음 — 5분마다)가 살아 있는 동안 먼치킨 모바일이 들어가지 않는다
+  //  앱 이름은 봇 화면 규칙대로 MUMU Studio(12/18 지원 님 "MUMU Studio 로 통일해")
+  studioTitle: 'MUMU Studio가 켜져 있어요',
+  studio: 'MUMU Studio가 켜져 있는 동안 먼치킨 모바일은 이 방송에 들어가지 않아요.',
+  // DJ 가 무무 봇을 휴대폰 방송에 직접 연결함(/web/me pcIn). 한 방송에는 봇이 하나만 들어간다
+  studioInTitle: 'MUMU Studio 봇이 이 방송에 있어요',
+  studioIn: 'MUMU Studio에서 봇 연결을 끊으면 먼치킨 모바일이 다시 들어가요.',
   pcReadOnlyTitle: '먼치킨 BOT이 켜져 있어요',
   pcReadOnly: '휴대폰에서는 볼 수만 있어요. 설정은 PC 에서 바꿔 주세요.',
   fullTitle: '봇 자리가 가득해요',
@@ -27,7 +35,7 @@ export const BAND_TEXT = Object.freeze({
   takeoverFail: '지금은 이어받지 못했어요. 잠시 뒤 다시 해 주세요.'
 });
 export const BAND_MS = 10000;
-export const TAKEOVER_PATH = '/bot/web/takeover';
+export const TAKEOVER_PATH = '/web/takeover';
 
 // state error 글: 서버 글(stateText) · 다른 회원이 먼저 연결한 스푼 계정이면 "내 계정으로 다시 연결" 한 문장 더(처음 흐름 스푼 단계와 같은 말)
 export function errorText(me) {
@@ -39,12 +47,14 @@ export function errorText(me) {
 // /web/me → 띠 하나(없으면 null). PC 가 맡으면 다른 것은 상관없어서 PC 가 먼저 · 확인 띠는 자리 가득보다 먼저.
 export function bandFor(me) {
   if (!me || typeof me !== 'object') return null;
+  if (me.pcIn === true) return {kind: 'pc', title: BAND_TEXT.studioInTitle, text: BAND_TEXT.studioIn};
   // PC 먼치킨이 기록을 맡는 동안(readOnly — API.md v0.9)은 방송과 상관없이 볼 수만(서버 글과 같은 말을 제목 + 두 문장으로)
   if (me.readOnly === true) return {kind: 'pc', title: BAND_TEXT.pcReadOnlyTitle, text: BAND_TEXT.pcReadOnly};
   // PC 가 방송 중에 멈춤 → 이어받기 단추(DJ 가 눌러야만 들어감) · 누른 뒤엔 들어가는 중
   const tk = me.takeover && typeof me.takeover === 'object' ? me.takeover : null;
   if (tk && tk.going === true) return {kind: 'takeover', title: BAND_TEXT.takeoverGoTitle, text: BAND_TEXT.takeoverGo};
   if (tk && tk.can === true) return {kind: 'takeover', title: BAND_TEXT.takeoverTitle, text: BAND_TEXT.takeover, action: 'takeover', button: BAND_TEXT.takeoverButton};
+  if ((me.owner === 'pc' || me.state === 'pc') && me.pcApp === 'studio') return {kind: 'pc', title: BAND_TEXT.studioTitle, text: BAND_TEXT.studio};
   if (me.owner === 'pc' || me.state === 'pc') return {kind: 'pc', title: BAND_TEXT.pcTitle, text: BAND_TEXT.pc};
   if (me.state === 'error') return {kind: 'error', title: ERROR_TITLE, text: errorText(me)};
   if ((me.seat && me.seat.full === true) || me.state === 'full') return {kind: 'full', title: BAND_TEXT.fullTitle, text: BAND_TEXT.full};

@@ -14,14 +14,14 @@ export const HELP_AUTO_MAX = 3;
 export const FIRST_STEPS = Object.freeze([
   {key: 'records', title: '기록 시작하기', text: '처음 켜면 먼치킨이 새 기록을 저절로 만들어 둬요(이 PC에 에디봇 통장 기록이 있으면 홈에서 직접 골라요). 에디봇·ZIZI·에디냥이나 다른 PC에서 쓰던 기록은 홈 아래쪽에서 가져올 수 있어요.', page: 'home', go: '홈 열기'},
   {key: 'link', title: '스푼 연결하기(방송하는 계정으로)', text: '‘스푼 연결’ 화면에서 [스푼 연결]을 누르고, 브라우저가 열리면 방송하는 DJ 계정으로 로그인해서 ‘허용’을 눌러요. 다른 계정으로 허용하면 봇이 방송에 들어가지 못해요. 방송을 켜기 전에 미리 해 두세요.', page: 'spoonlink', go: '스푼 연결 열기'},
-  {key: 'manager', title: '봇 계정을 고정 매니저로 두기 (꼭 해 주세요)', text: '꼭 해 주세요. 먼치킨이 제대로 일하려면 봇 계정이 매니저여야 해요. 매니저가 아니면 입장 인사가 늦거나 빠지고, 팔로우 감사는 나가지 않아요. 스푼은 DJ를 팔로우한 계정만 고정 매니저로 받아요. 봇은 첫 방송에 들어오면 저절로 DJ님을 팔로우해요. 첫 방송에서는 스푼 앱 청취자 목록에서 봇 계정을 이 방송의 매니저로 지정하고(몇 초 안에 반영돼요), 방송이 끝나면 고정 매니저로 두세요. 다음 방송부터는 따로 지정하지 않아도 돼요.', page: '', go: ''},
-  {key: 'join', title: '입장 알림 확인하기', text: '방송을 켜고 누가 들어왔을 때 위쪽 줄에 ‘입장 알림 ✓’가 보이면 끝이에요. 입장 알림은 봇 계정이 매니저일 때만 와요.', page: '', go: ''}
+  {key: 'manager', title: '봇 계정을 고정 매니저로 두기 (꼭 해 주세요)', text: '꼭 해 주세요. 먼치킨이 제대로 일하려면 봇 계정이 매니저여야 해요. 매니저가 아니면 입장 인사가 늦거나 빠지고, 팔로우 감사는 나가지 않아요. 스푼은 DJ를 팔로우한 계정만 고정 매니저로 받아요. 봇은 첫 방송에 들어오면 저절로 DJ님을 팔로우해요. 홈의 ‘첫 방송 준비’에서 [지정 방법 보기]를 누르면 그림으로 볼 수 있어요. 첫 방송에서는 스푼 앱 청취자 목록에서 봇 계정을 이 방송의 매니저로 지정하고(몇 초 안에 반영돼요), 방송이 끝나면 고정 매니저로 두세요. 다음 방송부터는 따로 지정하지 않아도 돼요.', page: '', go: ''},
+  {key: 'join', title: '입장 알림 확인하기', text: '첫 방송 준비를 마친 뒤에도 확인할 수 있어요. 방송을 켜고 누가 들어왔을 때 위쪽 줄에 ‘입장 알림 ✓’가 보이면 끝이에요. 입장 알림은 봇 계정이 매니저일 때만 와요.', page: '', go: ''}
 ]);
 export const FIRST_TITLE = '방송 전에 해 둘 것';
 // 새 기능 길잡이(2026-12-12 사용성 점검 29번 — 사용 안내에 3분 첫 설정·송출·휴대폰 이어 쓰기 이야기가 없었음)
-export const SETUP_LEAD = Object.freeze({go: '3분 첫 설정 하기', text: '질문 세 개로 방송 종류·통장·입장 인사를 내 방송에 맞게 맞춰 드려요.'});
+export const SETUP_LEAD = Object.freeze({go: '3분 첫 설정 하기', text: '선택 사항이에요. 질문 세 개로 방송 화면·후원 통장·입장 인사를 내 방송에 맞춰요.'});
 export const MORE_WAYS = Object.freeze([
-  {title: '먼치킨 LIVE로 방송하기', text: '먼치킨 LIVE는 PC로 스푼 방송을 켜는 프로그램이에요. 먼치킨 BOT과 같이 깔려요. 먼치킨 LIVE에서 방송을 켜면 봇이 저절로 들어오고, 송출 창 안에서 먼치킨 화면도 같이 써요.'},
+  {legacy: true, title: 'MUMU Studio로 방송하기', text: '예전 통합판(JUN LIVE)에서는 방송 설정에서 제목과 소리를 확인하고 방송을 시작해요.'},
   {title: '먼치킨 모바일로 이어 쓰기', text: '휴대폰 브라우저에서 먼치킨.com/bot 을 열고 먼치킨 계정으로 로그인해요. PRO 이용권이면 PC의 먼치킨 BOT과 기록이 저절로 하나로 이어져요(같은 스푼 계정으로 연결해 주세요).'}
 ]);
 export const FIX_LEAD = Object.freeze({go: '고장 찾기 열기', text: '안 되는 것을 고르면 먼치킨이 원인을 차례로 살펴봐요. 아무것도 바꾸지 않아요.'});
@@ -55,7 +55,7 @@ export const LISTENER_COMMANDS = Object.freeze([
 ]);
 // 먼치킨 모바일(휴대폰 웹봇 — 휴대폰 스푼 앱으로 방송하고 봇만 이 화면으로 쓰는 DJ)에 맞춘 글(2026-12-12 지원 님 "어차피 못쓰는데 왜 있지 싶은건 전부 없애"):
 //  PC 폴더 기록 가져오기·송출(먼치킨 LIVE)·이미 쓰는 중인 먼치킨 모바일 안내·왼쪽 메뉴·키보드·소리 상태·문제 신고 파일 이야기는 빼고 휴대폰 화면 말로.
-export const PHONE_RECORDS_TEXT = '같은 먼치킨 회원과 스푼 계정으로 PC 먼치킨을 켜면 기록이 저절로 이어져요.\n기록이 서로 다르면 PC에서 어떤 기록을 쓸지 골라 주세요.\nPC를 켤 수 없을 때는 미리 만들어 둔 이사 파일로 옮길 수 있어요.';
+export const PHONE_RECORDS_TEXT = '스푼을 연결하면 먼치킨이 새 기록을 저절로 만들어 둬요. 먼치킨 BOT에서 쓰던 기록은 ⋯ 메뉴의 ‘PC 기록 옮겨 오기’로 가져올 수 있어요.';
 export const PHONE_WATCH_TIPS = Object.freeze([
   '아래 [홈]에서 후원 감사·지금 방에 있는 사람·바로 시작을 한눈에 봐요. 다른 화면은 아래 [콘텐츠]·[청취자]·[전체]에서 열어요.',
   '아래 [채팅]으로 방송 채팅을 읽고, 봇 이름으로 글을 보낼 수 있어요.',
@@ -86,16 +86,17 @@ export function helpAutoReady(spoon, {otherOpen = false} = {}) {
 const BASIC = (v) => String(v ?? '');
 // 창 안쪽 HTML(escape 는 화면 글을 안전하게 바꾸는 함수)
 // progress: 대시보드 "방송 전에 해 둘 것"의 판단({records, link, manager, join} — 없으면 표시 없이). 끝낸 단계는 번호 대신 ✓ 와 "끝냈어요".
-export function helpHtml(escape = BASIC, {discord = false, support = false, progress = null, phone = onPhone()} = {}) {
+export function helpHtml(escape = BASIC, {discord = false, support = false, progress = null, phone = onPhone(), bot = globalThis.document?.body?.dataset?.program === 'bot'} = {}) {
   const list = (items) => `<ul>${items.map((t) => `<li>${escape(t)}</li>`).join('')}</ul>`;
   const goButton = (r) => (r.page && r.go ? `<button type="button" data-help-page="${escape(r.page)}">${escape(r.go)}</button>` : '');
   const done = (s) => Boolean(progress && typeof progress === 'object' && progress[s.key] === true);
-  const stepText = (s) => (phone && s.key === 'records' ? PHONE_RECORDS_TEXT.split('\n').map((line) => escape(line)).join('<br>') : escape(s.text));
-  const steps = FIRST_STEPS.map((s, i) => `<li class="help-step"${done(s) ? ' data-done="true"' : ''}><span class="help-n" aria-hidden="true">${done(s) ? '✓' : i + 1}</span><div><b>${escape(s.title)}</b>${done(s) ? ' <span class="help-done">끝냈어요</span>' : ''}<p>${stepText(s)}</p>${done(s) ? '' : goButton(s)}</div></li>`).join('');
+  const stepText = (s) => (phone && s.key === 'records' ? PHONE_RECORDS_TEXT : s.text);
+  const steps = FIRST_STEPS.map((s, i) => `<li class="help-step"${done(s) ? ' data-done="true"' : ''}><span class="help-n" aria-hidden="true">${done(s) ? '✓' : i + 1}</span><div><b>${escape(s.title)}</b>${done(s) ? ' <span class="help-done">끝냈어요</span>' : ''}<p>${escape(stepText(s))}</p>${done(s) ? '' : goButton(s)}</div></li>`).join('');
   const checks = TROUBLE_CHECKS.map((s) => `<li><b>${escape(s.title)}</b> ${escape(s.text)} ${goButton(s)}</li>`).join('');
   const commands = LISTENER_COMMANDS.map(([c, d]) => `<li><code>${escape(c)}</code> ${escape(d)}</li>`).join('');
-  const ways = phone ? '' : MORE_WAYS.map((w) => `<h4>${escape(w.title)}</h4><p>${escape(w.text)}</p>`).join('');
-  return `<h3>${FIRST_TITLE}</h3><p class="help-lead"><button type="button" class="primary" data-help-tool="setup">${escape(SETUP_LEAD.go)}</button> ${escape(SETUP_LEAD.text)}</p><ol class="help-steps">${steps}</ol>${ways}
+  const ways = phone ? '' : MORE_WAYS.filter(w => !bot || !w.legacy).map((w) => `<h4>${escape(w.title)}</h4><p>${escape(w.text)}</p>`).join('');
+  const guide = typeof window !== 'undefined' && window.junGuide;
+  return `<h3>${FIRST_TITLE}</h3><p class="help-lead"><button type="button" class="primary" data-help-tool="setup">${escape(guide ? '처음 안내 다시 보기' : SETUP_LEAD.go)}</button> ${escape(guide ? '스푼 연결과 인사·감사 말을 하나씩 다시 골라요.' : SETUP_LEAD.text)}</p><ol class="help-steps">${steps}</ol>${ways}
 <h3>방송 중에는 이렇게 봐요</h3>${list(phone ? PHONE_WATCH_TIPS : WATCH_TIPS)}
 <h3>봇이 방송에 안 들어와요</h3><p class="help-lead"><button type="button" class="primary" data-help-tool="fix">${escape(FIX_LEAD.go)}</button> ${escape(FIX_LEAD.text)}</p><ol class="help-checks">${checks}</ol><p>${escape(phone ? PHONE_TROUBLE_LAST : TROUBLE_LAST)}</p><p><button type="button" data-help-tool="health">봇이 한 일 열기</button></p>
 <h3>청취자에게 알려 주면 좋은 명령어</h3><ul class="help-commands">${commands}</ul><p><button type="button" data-help-tool="commands">명령어 찾기 열기</button></p>

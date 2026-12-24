@@ -11,7 +11,7 @@ import {laterToast} from './undo-band.js';
 export const SETUP_KEY='jun-first-setup';
 export const SETUP_TEXT=Object.freeze({
  title:'3분 첫 설정',
- cardTitle:'3분 첫 설정',cardSub:'질문 세 개로 내 방송에 맞게 맞춰 드려요.',cardGo:'시작하기',cardLater:'다음에',
+ cardTitle:'3분 첫 설정',cardSub:'방송 화면, 후원 통장, 입장 인사를 내 방송에 맞게 바꿔요.',cardGo:'시작하기',cardLater:'다음에',
  // 쉬운 말(2026-12-12 사용성 점검 11·22번 — "상황판"을 처음 사람은 모름 · "스푼을 통장에 모아"는 진짜 스푼이 빠지는 줄 오해)
  q1:'어떤 방송을 주로 해요?',q1Sub:'방송 중 화면에 먼저 보일 것이 바뀌어요.',
  q2:'통장을 쓸까요?',q2Sub:'후원한 만큼 청취자마다 통장 잔액이 쌓여요(DJ 가 받는 스푼은 그대로). 룰렛·메뉴판에 써요.',
@@ -132,9 +132,9 @@ export function installFirstSetup({api,toast=()=>{},firstStatus=null}={}){
    const status=globalThis.window?.junApp?.status?.()||null;
    if(!cardWanted({key:readKey(),status,spoon,room})||document.body.dataset.workspacePage!=='home'||content.querySelector('.fs-card'))return;
    const card=document.createElement('section');card.className='panel fs-card';card.setAttribute('aria-label',SETUP_TEXT.cardTitle);
-   card.innerHTML=`<div class="fs-card-words"><b>${esc(SETUP_TEXT.cardTitle)}</b><span>${esc(SETUP_TEXT.cardSub)}</span></div><div class="fs-card-acts"><button type="button" class="ghost" data-fs-card="later">${esc(SETUP_TEXT.cardLater)}</button><button type="button" class="primary" data-fs-card="go">${esc(SETUP_TEXT.cardGo)}</button></div>`;
+   card.innerHTML=`<div class="fs-card-words"><b>${esc(SETUP_TEXT.cardTitle)} <em>선택</em></b><span>${esc(SETUP_TEXT.cardSub)}</span></div><div class="fs-card-acts"><button type="button" class="ghost" data-fs-card="later">${esc(SETUP_TEXT.cardLater)}</button><button type="button" class="ghost" data-fs-card="go">${esc(SETUP_TEXT.cardGo)}</button></div>`;
    card.addEventListener('click',e=>{const b=e.target?.closest?.('[data-fs-card]');if(!b)return;writeKey('done');card.remove();if(b.dataset.fsCard==='go')void openFirstSetup({api,toast});});
-   const head=content.querySelector(':scope > .page-head');
+   const head=content.querySelector(':scope > #bot-setup')||content.querySelector(':scope > .page-head');
    if(head)head.after(card);else content.prepend(card);
   }finally{busy=false;}
  }

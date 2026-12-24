@@ -13,9 +13,11 @@ export const SYNC_EVERY_MS = 5000, SYNC_SLOW_MS = 30000;
 export const SYNC_UI_TEXT = Object.freeze({
   liveNote: '기록은 저절로 하나로 이어져요',
   chooseTitle: '어느 기록으로 할까요?',
-  chooseBody: Object.freeze(['PC 와 먼치킨 모바일 기록이 달라요.', '한 번만 고르면 그다음부터는 저절로 같아져요.']),
+  chooseBody: Object.freeze(['PC와 먼치킨 모바일 기록이 달라요.', '한 번만 고르면 그다음부터는 저절로 같아져요.']),
   pickPc: 'PC 기록으로', pickPhone: '휴대폰 기록으로',
-  chooseNote: '고르지 않은 쪽 기록은 따로 보관해 둬요.',
+  // 저절로 넣은 후원은 고르지 않은 쪽 통장과 함께 빠질 수 있다(12/24). 본문이 보관을 이미 말하면 뒤 문장(chooseLost)만
+  chooseNote: '고르지 않은 쪽 기록은 따로 보관해 둬요.\n그쪽에서 새로 받은 후원은 통장에서 빠질 수 있어요.',
+  chooseLost: '고르지 않은 쪽에서 새로 받은 후원은 통장에서 빠질 수 있어요.',
   choose: '고르기',
   okLead: 'PC·휴대폰 기록 하나로', okTail: '먼치킨 모바일로 방송해도 이어져요', okWhen: '마지막 맞춘 때',
   backup: '백업 보기', close: '닫기',
@@ -23,12 +25,17 @@ export const SYNC_UI_TEXT = Object.freeze({
   trust: '확인하고 그대로 쓰기', trustTwice: '한 번 더 누르면 그대로 써요',
   // 다른 스푼 계정(조정자 판정 2026-12-09): 휴대폰 자리가 없는 회원도 서버가 맡아 둔 조각 때문에 받으므로 "휴대폰에 이은"이라 쓰지 않는다
   wrongAccount: '서버에 있는 기록과 스푼 계정이 달라서 기록을 잇지 않아요.',
-  noBackups: '위쪽 ⋯ 메뉴에서 "백업"을 눌러 주세요.',
-  failed: '요청을 처리하지 못했어요.',
+  noBackups: '설정 → 백업과 옮기기에서 백업을 볼 수 있어요.',
+  // 무슨 일인지 + 이제 뭘 누르면 되는지(12/18 봇 화면 18번) — 고르기 창·띠 단추 어디서 나도 맞게 "한 번 더 눌러 주세요"
+  failed: '기록을 맞추지 못했어요. 인터넷 연결을 확인하고 한 번 더 눌러 주세요.',
+  // 맞추지 못해 기다리는 띠의 다음 할 일(12/18 봇 화면 18번)
+  needAdoptNext: '[다시 해 보기]를 누르거나 문의하기로 알려 주세요.',
+  // 휴대폰을 골랐는데 엔진이 "비어 있는 항목" 확인으로 다시 물을 때(12/18 전체 검토 2번) — 한 번 더 눌러야 적용된다는 것을 알린다
+  pickAgain: '그래도 휴대폰 기록을 쓰려면 [휴대폰 기록으로]를 한 번 더 눌러 주세요.',
   // 방 상태 'sync' 의 짧은 말(머리줄 첫 칸·스푼 연결 카드 제목·채팅 칸 머리) — 문제가 아니라 "누가 맡음"으로(과제 7 보고)
-  roomWeb: '먼치킨 모바일이 맡음', roomOtherPc: '다른 PC 가 맡음', roomAdopting: '먼치킨 모바일 기록으로 맞추는 중', roomNeedAdopt: '기록 맞추지 못해 기다림', roomHold: '기록 맞춰 보는 중',
+  roomWeb: '먼치킨 모바일이 맡음', roomOtherPc: '다른 PC가 맡음', roomAdopting: '먼치킨 모바일 기록으로 맞추는 중', roomNeedAdopt: '기록 맞추지 못해 기다림', roomHold: '기록 맞춰 보는 중',
   // 스푼 연결 카드 제목만 "…요" 문장으로(다른 카드 제목과 같은 결 — 검토 5절)
-  cardWeb: '먼치킨 모바일이 이 방송을 맡고 있어요', cardOtherPc: '다른 PC 가 이 방송을 맡고 있어요', cardAdopting: '먼치킨 모바일 기록으로 맞추는 중이에요',
+  cardWeb: '먼치킨 모바일이 이 방송을 맡고 있어요', cardOtherPc: '다른 PC가 이 방송을 맡고 있어요', cardAdopting: '먼치킨 모바일 기록으로 맞추는 중이에요',
   cardNeedAdopt: '기록을 맞추지 못해 기다리고 있어요', cardHold: '기록을 맞춰 보는 중이에요',
   // 고르기 창 맨 아래 오른쪽 옅은 단추(Esc 와 같음 — 창만 닫고 띠는 남는다)
   later: '나중에 고르기'
@@ -38,10 +45,10 @@ export const SYNC_UI_TEXT = Object.freeze({
 export const SYNC_ENGINE_TEXT = Object.freeze({
   otherDj: '다른 스푼 계정의 기록이에요. 맞추지 않았어요.',
   holdStarting: '먼치킨 모바일 서버와 기록을 맞춰 보는 중이에요. 잠시만 기다려 주세요.',
-  webLive: '먼치킨 모바일이 이 방송을 맡고 있어요. 방송이 끝나면 PC 가 이어받아요.',
-  otherPc: '다른 PC 의 먼치킨이 맡고 있어요. 그 PC 를 끄면 3분 뒤 이 PC 가 맡아요.',
+  webLive: '먼치킨 모바일이 이 방송을 맡고 있어요. 방송이 끝나면 PC가 이어받아요.',
+  otherPc: '다른 PC의 먼치킨이 맡고 있어요. 그 PC를 끄면 3분 뒤 이 PC가 맡아요.',
   adopting: '먼치킨 모바일 기록으로 맞추는 중이에요. 끝나면 방송에 들어가요.',
-  needAdopt: '먼치킨 모바일 기록으로 맞추지 못해서 방송에 들어가지 않고 기다려요.'
+  needAdopt: '먼치킨 모바일 기록으로 맞추지 못해 봇이 기다리고 있어요.'
 });
 const T = SYNC_UI_TEXT;
 const WRONG_KEY = 'sync-wrong-account';
@@ -71,7 +78,7 @@ export function syncStateBand(s, {hidden = null} = {}) {
   if ((s.state === 'web-live' || s.state === 'other-pc') && text) return {key: 'sync-' + s.state, tone: 'info', text, note: T.liveNote, actions: []};
   if (s.state === 'adopting' && text) return {key: 'sync-adopting', tone: 'info', text, note: '', actions: []};
   if (s.state === 'need-adopt' && text) {
-    return {key: 'sync-need-adopt', tone: 'warn', text, note: str(s.reason), actions: [{label: T.retry, go: 'sync-retry', primary: true}, {label: T.pcGo, go: 'sync-pc', twice: T.pcGoTwice, gap: SYNC_TWICE_GAP_MS}]};
+    return {key: 'sync-need-adopt', tone: 'warn', text, note: str(s.reason) || T.needAdoptNext, actions: [{label: T.retry, go: 'sync-retry', primary: true}, {label: T.pcGo, go: 'sync-pc', twice: T.pcGoTwice, gap: SYNC_TWICE_GAP_MS}]};
   }
   if (s.state === 'choose' && text) return {key: 'sync-choose', tone: 'info', text, note: '', actions: syncChoice(s) ? [{label: T.choose, go: 'sync-choose', primary: true}] : []};
   if (s.state === 'off' && s.why === 'wrong-account') return isHidden(WRONG_KEY) ? null : {key: WRONG_KEY, tone: 'info', text: T.wrongAccount, note: '', actions: [{label: T.close, go: 'sync-dismiss'}], closable: true};
@@ -87,6 +94,8 @@ export function syncNoticeBand(s) {
   // 맞추기 표시가 남음: 글이 "백업으로 되돌린 뒤…·백업 화면에서 확인" 쪽이라 [백업 보기]를 진하게, 덮는 [확인하고 그대로 쓰기]는 옅게(두 번)
   const trust = {label: T.trust, go: 'sync-trust', twice: T.trustTwice, gap: SYNC_TWICE_GAP_MS};
   // 휴대폰 기록으로 맞췄어요(서버가 앞섬 · 휴대폰 기록을 고름): 사진 후-4 — [백업 보기] [닫기]
+  // 고른 뒤 물음 한도를 넘어 못 물은 후원이 통장에서 빠졌다 — 닫을 때까지 남는다
+  if (n.code === 'gifts-left') return {key, tone: 'warn', text: nText, note: '', actions: [{...backups, primary: true}, close]};
   if (n.code === 'server-won' || n.code === 'phone-picked') return {key, tone: 'info', text: nText, note: '', actions: [{...backups, primary: true}, close]};
   // 맞추기 표시가 남아 기록을 뽑지 못함(busy) — 백업으로 되돌리거나, 확인하고 그대로 쓴다
   if (n.code === 'adopt-pending') return {key, tone: 'warn', text: nText, note: '', actions: [{...backups, primary: true}, trust]};
@@ -108,7 +117,9 @@ export function syncChoice(s) {
   // 두 쪽이 같은 날 저장이면 날짜만으로는 가를 수 없어 시각까지 적는다
   const withTime = sameDay(pc.savedAt, phone.savedAt);
   const sub = (side) => { const people = Number.isFinite(Number(side.people)) ? Number(side.people) : 0, day = syncDay(side.savedAt, {withTime}); return `청취자 ${people.toLocaleString('ko-KR')}명${day ? ` · ${day} 저장` : ''}`; };
-  return {title: T.chooseTitle, body: [...T.chooseBody], picks: [{pick: 'pc', label: T.pickPc, sub: sub(pc), primary: true}, {pick: 'phone', label: T.pickPhone, sub: sub(phone), primary: false}], note: T.chooseNote};
+  const body = s.choose.checkRecords ? [s.text] : [...T.chooseBody];
+  // 본문이 이미 "고르지 않은 쪽은 백업에 남아요"라고 말하면 아래 줄은 후원 이야기만 둬요(같은 말을 두 번 하지 않게 — 12/18 봇 결함 8번)
+  return {title: T.chooseTitle, body, picks: [{pick: 'pc', label: T.pickPc, sub: sub(pc), primary: true}, {pick: 'phone', label: T.pickPhone, sub: sub(phone), primary: false}], note: body.some((t) => str(t).includes('백업에 남아요')) ? T.chooseLost : T.chooseNote};
 }
 
 // ── 상태 한 줄(봇 연결 창 · 스푼 연결 화면) ──
@@ -172,11 +183,11 @@ const STYLE_ID = 'sync-ui-style';
 const CSS = `.bot-notices:empty{display:none}
 .bot-notices{display:grid;gap:8px;padding:8px 30px 0}
 .bot-notice-band.sync-band{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 10px 8px 16px;border-radius:12px;background:var(--blue-soft);color:var(--ink);font-size:13.5px;line-height:1.5}
-.bot-notice-band.sync-band>span{flex:1 1 260px;min-width:0;font-weight:650;word-break:keep-all;overflow-wrap:break-word}
+.bot-notice-band.sync-band>span{flex:1 1 260px;min-width:0;white-space:pre-line;font-weight:650;word-break:keep-all;overflow-wrap:break-word}
 .bot-notice-band.sync-band>span small{font-weight:500;color:var(--muted);margin-left:8px}
 .bot-notice-band.sync-band button{min-height:32px;padding:0 14px;font-size:13px}
 .bot-notices .bot-alert-strip.sync-band{gap:8px 12px;padding:9px 10px 9px 16px;border-radius:12px;font-size:13.5px;font-weight:600;line-height:1.5}
-.bot-notices .bot-alert-strip.sync-band>span{flex:1 1 280px;word-break:keep-all;overflow-wrap:break-word}
+.bot-notices .bot-alert-strip.sync-band>span{flex:1 1 280px;white-space:pre-line;word-break:keep-all;overflow-wrap:break-word}
 .bot-notices .bot-alert-strip.sync-band>span small{display:block;font-weight:500}
 .bot-notices .bot-alert-strip.sync-band button{min-height:34px;padding:0 14px;font-size:13px}
 @media(max-width:1200px){.bot-notices{padding:8px 22px 0}}
@@ -186,12 +197,12 @@ dialog.sync-choose :is(h2,p,b,span){word-break:keep-all;overflow-wrap:break-word
 dialog.sync-choose .sync-pick{display:grid;gap:4px;align-content:center;width:100%;height:auto;min-height:84px;margin:0;padding:14px 16px;text-align:left;white-space:normal;line-height:1.4}
 .sync-pick-name{font-size:var(--text-md);font-weight:700}
 .sync-pick-sub{font-size:var(--text-xs);font-weight:500;opacity:.8}
-dialog.sync-choose .sync-choose-note{margin-top:12px;font-size:var(--text-xs)}
+dialog.sync-choose .sync-choose-note{margin-top:12px;white-space:pre-line;font-size:var(--text-xs)}
 dialog.sync-choose .sync-choose-error{margin-top:10px;padding:8px 12px;border-radius:var(--radius);background:var(--warn-soft);color:var(--warn-ink);font-size:var(--text-xs)}
 dialog.sync-choose [hidden]{display:none!important}
 dialog.sync-choose h2:focus{outline:none}
 @media(max-width:480px){.sync-picks{grid-template-columns:1fr}}
-.sync-line{margin:12px 0 0;padding:10px 16px;border-radius:12px;background:var(--blue-soft);color:var(--ink);font-size:13.5px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
+.sync-line{margin:12px 0 0;padding:10px 16px;border-radius:12px;background:var(--blue-soft);color:var(--ink);font-size:13.5px;line-height:1.5;white-space:pre-line;word-break:keep-all;overflow-wrap:break-word}
 .sync-line b{font-weight:700}
 .sync-line span{margin-left:4px;color:var(--muted)}`;
 export function ensureSyncStyle(doc = typeof document === 'undefined' ? null : document) {
@@ -322,7 +333,12 @@ export function openSyncChoice(s, {client = winOf()?.junSync, doc = typeof docum
       if (guardMs > 0 && now() - openedAt < guardMs) return;
       for (const x of buttons) x.disabled = true;
       err.hidden = true;
-      try { await client.choose(p.pick); d.close(); }
+      try {
+        const next = await client.choose(p.pick);
+        if (next?.state === 'choose' && next.choose?.checkRecords) {
+          err.textContent = p.pick === 'phone' ? `${next.text} ${T.pickAgain}` : next.text; err.hidden = false; h.focus?.();
+        } else d.close();
+      }
       catch (e) { err.textContent = e?.message || T.failed; err.hidden = false; }
       finally { for (const x of buttons) x.disabled = false; }
     };
@@ -332,7 +348,7 @@ export function openSyncChoice(s, {client = winOf()?.junSync, doc = typeof docum
   const foot = el(doc, 'div', 'ask-actions sync-choose-foot'), later = el(doc, 'button', '', T.later);
   later.type = 'button'; later.setAttribute('data-sync-later', ''); later.onclick = () => d.close();
   foot.append(later);
-  d.append(picks, el(doc, 'p', 'sync-choose-note', m.note), err, foot);
+  d.append(picks, ...(m.note ? [el(doc, 'p', 'sync-choose-note', m.note)] : []), err, foot);
   d.addEventListener('close', () => d.remove());
   doc.body.append(d);
   d.showModal();
@@ -355,7 +371,7 @@ export function installSyncUi({doc = typeof document === 'undefined' ? null : do
   let dialog = null, wasChoose = false, owed = false;
   const show = (opts) => { dialog = openSyncChoice(c.status(), {client: c, doc, now, ...opts}); return dialog; };
   const openChoice = () => { owed = false; return show({}); };   // 띠 [고르기]로 열면 미뤄 둔 저절로 띄우기는 끝(Esc 로 닫은 뒤 다시 안 뜸 — 마지막 고침 2)
-  const otherOpen = () => Boolean(doc.querySelector('dialog[open]') || doc.querySelector('[role="dialog"][aria-modal="true"]'));
+  const otherOpen = () => Boolean(doc.querySelector('dialog[open]') || [...doc.querySelectorAll('[role="dialog"][aria-modal="true"]')].some((e) => !e.hidden));   // 숨겨 둔 창(새 화면의 핫픽스 창)은 세지 않는다
   const maybeOpen = (s) => {
     const choose = isStatus(s) && s.state === 'choose' && Boolean(syncChoice(s));
     if (choose && !wasChoose) owed = true;

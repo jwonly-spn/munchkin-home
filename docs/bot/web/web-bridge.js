@@ -116,6 +116,88 @@
       });
   }
 
+  // 추억앨범 편지함(12/23 — 봇 편지함 화면 album.js · 편지함 열기 notice.js). PC 본체 account.cjs letters() 와 같은 길 · 같은 검사:
+  //  box = 공개 rpc(세션 없음) · photo = 이 서버의 bakje-letters 서명 주소만(6MB · JPEG) · 나머지 = 함수 bakje-letter/<action> 에 세션으로 POST, 서버 답 그대로.
+  //  편지함 서버는 모든 곳에서 부를 수 있어요(CORS * · x-bj-session 허용 — 박제관 bakje-letter).
+  var LETTER_ACTIONS = ['list', 'mark', 'remove', 'block', 'unblock-all', 'settings', 'live'];
+  var LETTER_ALBUM_RE = /^[a-z][a-z0-9-]{1,30}$/;
+  var LETTER_PHOTO_PATH = '/storage/v1/object/sign/bakje-letters/', LETTER_PHOTO_MAX = 6291456;
+  var LETTER_NET_TEXT = '인터넷이 끊겨 편지함에 닿지 못했어요. 잠깐 뒤 다시 눌러 주세요.';
+  var LETTER_PHOTO_TEXT = '편지 사진을 열지 못했어요.';
+  function bakjeOrigin() { var u = parse(BAKJE); return u ? u.origin : ''; }
+  function letterAnswer(res) {
+    if (res.status === 401) web.gate('login');
+    return res.json().catch(function () { return {}; }).then(function (r) {
+      if (res.ok && r && typeof r === 'object') return r;
+      return {ok: false, status: res.status, loggedOut: res.status === 401, error: (r && typeof r.error === 'string' && r.error) || FAIL_TEXT};
+    });
+  }
+  function letterNet() { return {ok: false, network: true, status: 0, error: LETTER_NET_TEXT}; }
+  function base64(bytes) {
+    var s = '', step = 32768;
+    for (var i = 0; i < bytes.length; i += step) s += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+    return root.btoa(s);
+  }
+  // [사진으로 저장]: PC 는 사진 폴더에 넣고, 휴대폰은 브라우저의 내려받기로 저장해요(서버에 안 보내요).
+  function saveLetter(p) {
+    if (typeof p.base64 !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(p.base64)) return {ok: false, error: '사진을 만들지 못했어요.'};
+    var a = root.document.createElement('a');
+    a.href = 'data:image/jpeg;base64,' + p.base64;
+    a.download = '편지 ' + (String(p.name || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(0, 30) || '익명') + '.jpg';
+    root.document.body.appendChild(a); a.click(); a.remove();
+    return {ok: true};
+  }
+  // 최초 박제판을 추억앨범에(m/album-board.js). 앨범 사이트에서 DJ 계정으로 글을 올릴 때와 같은 길이에요(회원 로그인만, 기기 열쇠 없음).
+  //  owner = bakje owner {action, payload:{…, album}} · put = 서버가 준 한 번짜리 올리기 주소 · feed = 앨범에 올라온 글 목록
+  var ALBUM_OWNER_ACTIONS = ['upload', 'post', 'edit'];
+  function albumOwner(album, action, payload) {
+    if (ALBUM_OWNER_ACTIONS.indexOf(action) < 0 || !LETTER_ALBUM_RE.test(String(album))) return Promise.reject(Error('INVALID_ALBUM_ACTION'));
+    var p = {}; for (var k in payload) p[k] = payload[k]; p.album = album;
+    return web.nativeFetch(BAKJE + 'owner', {method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store',
+      headers: {apikey: BAKJE_KEY, 'Content-Type': 'application/json', 'x-bj-session': web.token()}, body: JSON.stringify({action: action, payload: p})})
+      .then(letterAnswer, letterNet);
+  }
+  function albumFeed(album) {
+    return web.nativeFetch(BAKJE + 'feed?' + new root.URLSearchParams({apikey: BAKJE_KEY, album: String(album)}), {method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store'})
+      .then(letterAnswer, letterNet);
+  }
+  function albumPut(file, blob) {
+    if (!file || !/^p\/[a-z0-9]+\/[a-z0-9]+(-t)?\.jpg$/.test(file.path) || !file.token) return Promise.resolve(false);
+    return web.nativeFetch(bakjeOrigin() + '/storage/v1/object/upload/sign/bakje/' + file.path + '?token=' + encodeURIComponent(file.token), {method: 'PUT', mode: 'cors', credentials: 'omit', body: blob,
+      headers: {apikey: BAKJE_KEY, 'Content-Type': 'image/jpeg', 'cache-control': 'max-age=31536000', 'x-upsert': 'false'}})
+      .then(function (res) { return res.ok; }, function () { return false; });
+  }
+  function letters(action, payload) {
+    var p = payload && typeof payload === 'object' ? payload : {}, origin = bakjeOrigin();
+    if (action === 'save') return Promise.resolve(saveLetter(p));
+    if (action === 'box') {
+      if (typeof p.album !== 'string' || !LETTER_ALBUM_RE.test(p.album)) return Promise.resolve({ok: false, error: FAIL_TEXT});
+      return web.nativeFetch(origin + '/rest/v1/rpc/bj_letters_box?p_album=' + encodeURIComponent(p.album), {method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store', headers: {apikey: BAKJE_KEY}})
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (d) {
+          if (!d || typeof d !== 'object' || typeof d.open !== 'boolean') return {ok: false, error: FAIL_TEXT};
+          return {ok: true, open: d.open, mode: d.mode === 'anyone' ? 'anyone' : 'member', n: Number(d.n) || 0, last: Number(d.last) || 0};
+        }, letterNet);
+    }
+    if (action === 'photo') {
+      var u = typeof p.url === 'string' && p.url.length < 4000 ? parse(p.url) : null;
+      if (!u || !origin || u.origin !== origin || u.username || u.password || u.href.indexOf(origin + LETTER_PHOTO_PATH) !== 0) return Promise.resolve({ok: false, error: LETTER_PHOTO_TEXT});
+      return web.nativeFetch(u.href, {method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store', redirect: 'error'})
+        .then(function (res) { return res.ok ? res.arrayBuffer() : null; })
+        .then(function (buf) {
+          var b = buf ? new root.Uint8Array(buf) : null;
+          if (!b || b.length < 4 || b.length > LETTER_PHOTO_MAX || b[0] !== 0xff || b[1] !== 0xd8) return {ok: false, error: LETTER_PHOTO_TEXT};
+          return {ok: true, base64: base64(b), type: 'image/jpeg'};
+        }, letterNet);
+    }
+    if (LETTER_ACTIONS.indexOf(action) < 0) return Promise.reject(Error('INVALID_LETTER_ACTION'));
+    var body = {album: p.album};
+    ['id', 'state', 'on', 'mode'].forEach(function (k) { if (Object.prototype.hasOwnProperty.call(p, k)) body[k] = p[k]; });
+    return web.nativeFetch(BAKJE.replace(/bakje\/?$/, 'bakje-letter/') + action, {method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store',
+      headers: {apikey: BAKJE_KEY, 'Content-Type': 'application/json', 'x-bj-session': web.token()}, body: JSON.stringify(body)})
+      .then(letterAnswer, letterNet);
+  }
+
   function account(action, payload) {
     var p = payload && typeof payload === 'object' ? payload : {};
     // 회원 정보: 먼치킨.com 이 적어 둔 것(mk_me — 로그인 방식·본인인증) 위에 VM 이 아는 닉네임
@@ -189,10 +271,36 @@
     return Promise.reject(Error('INVALID_POPUPS_ACTION'));
   }
 
+  // 주요공지(12/23): PC 본체 main.cjs 의 studio:major-notices 와 같은 답. 거르기 · 읽은 표시는 app/desktop/major-notices.cjs 그대로(web-notices.js 가 실어 와요).
+  //  봇 글(bot · all)만, 읽은 표시와 마지막에 받은 글은 이 휴대폰에. 30분마다, 그리고 화면을 다시 켰을 때 새 글을 봐요.
+  var NOTICE_EVERY = 30 * 60000, noticeBox = null, noticeListeners = [];
+  function notices() {
+    if (noticeBox) return noticeBox;
+    var options = {program: 'bot', dir: '', apiKey: BAKJE_KEY, fetchImpl: function (url, init) { return web.nativeFetch(url, init); }};
+    if (localPreview()) { var home = bakjeOrigin(); options.url = home + '/fake-notices/none'; options.oldUrl = ''; options.restUrl = home + '/fake-notices/list?select=id'; }
+    noticeBox = new root.MUNCHKIN_NOTICES.MajorNotices(options);
+    var last = root.Date.now(), again = function () {
+      if (root.document && root.document.hidden) return;
+      last = root.Date.now();
+      noticeBox.refresh().then(function (r) { if (r && r.changed) noticeListeners.forEach(function (fn) { fn(); }); }, function () { /* 다음에 다시 */ });
+    };
+    root.setInterval(again, NOTICE_EVERY);
+    if (root.document) root.document.addEventListener('visibilitychange', function () { if (root.Date.now() - last >= NOTICE_EVERY) again(); });
+    return noticeBox;
+  }
+  function majorNotices(action, id) {
+    if (action === 'list') return notices().open();
+    if (action === 'refresh') return notices().refresh().then(function () { return notices().view(); });
+    if (action === 'read') return notices().markRead(String(id || ''));
+    return Promise.reject(Error('INVALID_MAJOR_NOTICES_ACTION'));
+  }
+
   root.studioWindow = {
     spoonLink: spoonLink,
     popups: popups,
     account: account,
+    letters: letters,
+    albumBoard: {owner: albumOwner, feed: albumFeed, put: albumPut},
     pcMode: pcMode,
     windowHidden: function () { return Promise.resolve(Boolean(root.document && root.document.hidden)); },
     openDiscord: function () { return openTab(LINKS['']); },
@@ -201,4 +309,8 @@
     openKakao: function () { return KAKAO_OK ? openTab(KAKAO) : Promise.reject(Error(KAKAO_WAIT_TEXT)); },
     kakaoReady: function () { return Promise.resolve(KAKAO_OK); }
   };
+  if (root.MUNCHKIN_NOTICES) {
+    root.studioWindow.majorNotices = majorNotices;
+    root.studioWindow.onMajorNotices = function (fn) { noticeListeners.push(fn); };
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

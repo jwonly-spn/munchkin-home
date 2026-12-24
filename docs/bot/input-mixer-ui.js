@@ -108,11 +108,46 @@ export function paintViewerMeters(root,s){
  putText(db,dbText);if(db&&db.hidden!==!dbText)db.hidden=!dbText;
 }
 
+// 스튜디오와 LIVE가 같은 입력칸을 읽고 같은 경로로 저장한다.
+function applyLabel(){
+ const button=get('saveInputMixer');
+ if(button)button.textContent=saving?'적용 중…':dirty?'입력 설정 적용 · 저장 필요':'입력 설정 적용';
+}
+const edits=new Map();
+export async function saveInputMixer(fields){
+ if(!loaded||saving)return false;
+ if(Array.isArray(fields))for(const key of fields)edits.set(key,++editRevision);
+ const config={},revision=editRevision,button=get('saveInputMixer'),message=get('inputMixerState');
+ for(const key of edits.keys()){
+  const el=get(ids[key]);
+  if(!el.reportValidity())return false;
+  if(el.type==='number'&&String(el.value).trim()===''){message.textContent='음량을 0~100 사이로 입력해 주세요.';el.focus();return false;}
+  config[key]=el.type==='checkbox'?el.checked:el.type==='number'?Number(el.value):el.value;
+ }
+ if(!edits.size){message.textContent='변경한 입력 설정이 없어요.';return false;}
+ saving=true;applyLabel();button.disabled=true;
+ try{
+  const r=await fetch('/api/input-mixer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(config)}),s=await r.json();
+  if(!r.ok)throw Error(s.error||'입력 설정을 저장하지 못했어요.');
+  for(const [key,rev] of edits)if(rev<=revision)edits.delete(key);
+  dirty=edits.size>0;
+  message.textContent=dirty?'앞서 바꾼 입력 설정을 적용했어요. 그 뒤에 바꾼 설정도 적용해 주세요.':'입력 설정을 적용했어요.';
+  return true;
+ }catch(e){message.textContent='입력 설정을 저장하지 못했어요. '+e.message;return false;}
+ finally{saving=false;applyLabel();button.disabled=false;}
+}
+
 // 화면 연결(이벤트 붙이기): 화면(송출 창·소리 확인 시험의 가짜 화면)에서만. node 에서 불러 쓰는 시험(meterModel 등)에서는 하지 않는다.
 if(typeof document!=='undefined'&&typeof window!=='undefined'){
-for(const key of keys)get(ids[key])?.addEventListener('input',()=>{dirty=true;editRevision++;show();});
+window.junMixerPending=()=>dirty||saving;
+
+// 세부 화면을 연 뒤 다른 곳에서 바뀐 음소거·음량을 과거 값으로 덮지 않는다.
+
+for(const key of keys)get(ids[key])?.addEventListener('input',()=>{
+ edits.set(key,++editRevision);dirty=true;applyLabel();show();
+});
 window.addEventListener('jun-input-status',({detail:s})=>{try{paintViewerMeters(get('viewerMeters'),s);}catch(error){if(!meterWarned){meterWarned=true;globalThis.console?.warn?.('소리 막대를 그리지 못했어요(처음 한 번만 적어요)',error);}}const m=s.inputMixer;if(!m||!get('inputMode'))return;if(!dirty&&!saving){for(const key of keys){const el=get(ids[key]);if(typeof m.settings[key]==='boolean')el.checked=m.settings[key];else el.value=m.settings[key];}loaded=true;show();}else paintSuggest();const busy=s.startInProgress||s.broadcast.state!=='idle'||m.active||m.preparing;get('checkInputMixer').disabled=busy||!m.available||dirty||m.settings.mode!=='split';get('inputMode').disabled=busy||!m.available;get('pcEnabled').disabled=busy||!m.available;get('micLevel').value=m.micPeak;get('pcLevel').value=m.pcPeak;get('saveInputMixer').disabled=saving||!m.available;get('inputMixerState').textContent=!m.available?'따로 받기는 먼치킨 LIVE에서 쓸 수 있어요.':dirty?'변경한 입력 설정을 적용해 주세요.':m.error?m.error:m.active?(s.broadcast.state==='idle'?'15초 소리 확인 중 · 소리를 저장하거나 방송으로 보내지 않아요.':'마이크와 PC 소리를 방송에 연결했어요.'):m.preparing?'오디오 입력 준비 중…':m.checked?`최근 입력 확인 · 마이크 ${m.micDetected?'감지됨':'감지 안 됨'} · PC ${m.settings.pcEnabled?(m.pcDetected?'감지됨':'감지 안 됨 · Windows 기본 재생 장치를 확인하세요'):'사용 안 함'}`:'방송을 시작하면 고른 입력을 연결해요.';try{paintMeters(s);paintDeviceTip();}catch(error){if(!meterWarned){meterWarned=true;globalThis.console?.warn?.('소리 막대를 그리지 못했어요(처음 한 번만 적어요)',error);}}});
-get('saveInputMixer')?.addEventListener('click',async()=>{if(!loaded||saving)return;const config={};for(const key of keys){const el=get(ids[key]);if(!el.reportValidity())return;config[key]=el.type==='checkbox'?el.checked:el.type==='number'?Number(el.value):el.value;}const revision=editRevision;saving=true;get('saveInputMixer').disabled=true;try{const r=await fetch('/api/input-mixer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(config)}),s=await r.json();if(!r.ok)throw Error(s.error);dirty=revision!==editRevision;get('inputMixerState').textContent=dirty?'앞서 바꾼 입력 설정을 적용했어요. 그 뒤에 바꾼 설정도 적용해 주세요.':'입력 설정을 적용했어요.';}catch(e){get('inputMixerState').textContent=e.message;}finally{saving=false;get('saveInputMixer').disabled=false;}});
+get('saveInputMixer')?.addEventListener('click',saveInputMixer);
 get('checkInputMixer')?.addEventListener('click',async()=>{get('checkInputMixer').disabled=true;try{const r=await fetch('/api/input-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:get('deviceSelect').value})}),s=await r.json();if(!r.ok)throw Error(s.error);window.dispatchEvent(new CustomEvent('jun-input-status',{detail:s}));}catch(e){get('inputMixerState').textContent=e.message;get('checkInputMixer').disabled=false;}});
 window.addEventListener('jun-studio-mode',()=>paintSuggest());
 window.junHasUnsavedChanges=()=>dirty;window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});

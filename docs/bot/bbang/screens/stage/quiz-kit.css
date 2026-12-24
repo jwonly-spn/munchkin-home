@@ -1,0 +1,80 @@
+/* 퀴즈 네 화면(초성 · 업다운 · OX · 밸런스)이 같이 쓰는 모양. 큰 그림 안은 놀이 색이라 밝은·어두운 화면에서 같아요. */
+.stg:is(.stg-chosung,.stg-updown,.stg-ox,.stg-balance){
+ .qHero{position:relative;border-radius:18px;overflow:hidden;min-height:440px;display:flex;flex-direction:column;padding:24px 28px 26px;color:var(--gi);background:var(--gb);container-type:inline-size}
+ .qBar{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:44px}
+ .qHero.live{min-height:max(440px,calc(100dvh - 164px))}
+ .qMid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;min-height:0;padding:10px 0}
+ .qGo{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;min-height:58px}
+ .qGo button{height:52px;padding:0 22px;border-radius:14px;font-size:16px;font-weight:700;background:#fff;color:#1b1b1f;box-shadow:none}
+ .qGo button:hover:not(:disabled){background:#f1f1f1}
+ .qGo button.qStart,.qGo button.main{background:#17171b;color:#fff;height:58px;padding:0 34px;font-size:19px}
+ .qGo button:is(.qStart,.main):hover:not(:disabled){background:#33333b}
+ .qGo button.qStart:disabled{opacity:.42}
+ .qGo button:focus-visible{outline:3px solid #17171b;outline-offset:3px}
+ .qGo .bare{background:transparent;color:inherit}
+ .qGo .bare:hover:not(:disabled){background:#0000000f}
+ .qWhy{color:inherit;font-size:15px;font-weight:650}
+ .qSteps{display:flex;align-items:center;gap:14px}
+ .qSteps b{font-size:24px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+ .qSteps small{font-size:16px;font-weight:700;color:inherit;opacity:.75}
+ .qSteps span{display:flex;gap:6px}
+ .qSteps i{width:12px;height:12px;border-radius:50%;background:currentColor;opacity:.2}
+ .qSteps i.past{opacity:.55}
+ .qSteps i.now{opacity:1;width:26px;border-radius:8px}
+ .qTime{display:flex;align-items:center;gap:14px;flex:1;max-width:420px;justify-content:flex-end}
+ .qTime span{flex:1;height:14px;border-radius:8px;background:#00000020;overflow:hidden}
+ .qTime span i{display:block;height:100%;border-radius:8px;background:currentColor;transition:width 3s linear}
+ .qTime b{font-size:30px;font-weight:800;letter-spacing:-.03em;min-width:2.2em;text-align:right}
+ .qTime.hurry span i{background:#e5352b}
+ .qFace{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none;background:#17171b;color:#fff}
+ .qBubble{display:flex;align-items:center;gap:12px;color:#17171b}
+ .qBubble p{background:#fff;border-radius:6px 20px 20px 20px;padding:9px 20px 11px;line-height:1.25}
+ .qBubble small{display:block;font-size:13px;color:#5c5c66}
+ .qBubble p b{font-size:24px;font-weight:800;letter-spacing:-.03em}
+ .qTick{width:40px;height:40px;border-radius:50%;background:#10a35a;color:#fff;display:grid;place-items:center}
+ .qTick svg{width:24px;height:24px;stroke-width:3}
+ .qCrown{width:50px;height:38px;display:block}
+ .qLeft{display:flex;align-items:center;gap:16px;min-width:0}
+ .qCmd{height:auto;min-height:0;font-size:22px;font-weight:800;background:#fff;color:#17171b;border-radius:12px;padding:5px 18px;box-shadow:none;position:relative}
+ .qCmd:hover:not(:disabled){background:#eee}
+ .qGift{font-size:15px;font-weight:700;background:#ffffffb8;color:#17171b;border-radius:20px;padding:8px 14px;white-space:nowrap}
+ .qTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .qTiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .qTile{height:auto;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;border-radius:12px;background:var(--layer);color:var(--sub);font-size:14px;font-weight:600;white-space:nowrap;letter-spacing:-.02em;position:relative;box-shadow:none}
+ .qTile i{font-style:normal;font-size:26px;line-height:1.1;filter:grayscale(1);opacity:.55}
+ .qTile:hover:not(:disabled){background:var(--selected)}
+ .qTile[aria-pressed=true]{background:var(--panel);color:var(--text);font-weight:750;box-shadow:inset 0 0 0 2px var(--accent)}
+ .qTile[aria-pressed=true] i{filter:none;opacity:1}
+ .qAlert{border-radius:12px;padding:12px 18px;background:var(--layer);box-shadow:var(--rim);line-height:1.6}
+ .qAlert:empty,.qEmpty:empty{display:none}
+ .stgField select{height:46px;border-radius:11px;box-shadow:var(--rim);background:var(--panel);color:var(--text);border:0;padding:0 12px;font:inherit}
+ .qPodium{list-style:none;margin:0;padding:0;display:flex;align-items:flex-end;justify-content:center;gap:12px;width:min(560px,100%)}
+ .qPodium li{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+ .qPodium li>b{font-size:18px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .qPodium li>span:last-child{width:100%;border-radius:14px 14px 0 0;background:#fff;color:#17171b;display:flex;flex-direction:column;align-items:center;justify-content:center}
+ .qPodium strong{font-size:34px;font-weight:850;line-height:1.1}
+ .qPodium small{font-size:15px;font-weight:650;color:#4a4a52}
+ .qPodium .p1>span:last-child{height:150px}.qPodium .p2>span:last-child{height:112px}.qPodium .p3>span:last-child{height:86px}
+ .qPodium .p1 .qFace{width:60px;height:60px;font-size:24px}
+ .qPodium .p1 strong{font-size:46px}
+ .qAdd{display:flex;gap:8px}
+ .qAdd input{flex:1;min-width:0;height:46px;border-radius:11px;box-shadow:var(--rim);background:transparent;padding:0 14px;color:var(--text)}
+ .qAdd button{height:46px;flex:none}
+ .qChips{display:flex;flex-wrap:wrap;gap:7px;max-height:150px;overflow:auto;scrollbar-width:thin}
+ .qChips button{height:36px;border-radius:18px;padding:0 8px 0 14px;background:var(--layer);font-weight:600;font-size:15px;gap:4px}
+ .qChips svg{width:15px;height:15px;opacity:.6}
+ .qList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:auto;max-height:300px;scrollbar-width:thin}
+ .qList li{display:flex;align-items:center;gap:10px;min-height:50px;padding:5px 0}
+ .qList li+li{border-top:1px solid var(--line)}
+ .qList .grow{min-width:0;font-weight:600;line-height:1.4}
+ .qBulk{width:100%;min-height:110px;border-radius:11px;box-shadow:var(--rim);background:transparent;color:var(--text);border:0;padding:12px 14px;font:inherit;line-height:1.6;resize:vertical}
+}
+@media(max-width:1180px){.stg:is(.stg-chosung,.stg-updown,.stg-ox,.stg-balance){.qHero{min-height:400px;padding:20px}}}
+@media(prefers-reduced-motion:reduce){.stg:is(.stg-chosung,.stg-updown,.stg-ox,.stg-balance) *{transition:none!important;animation:none!important}}
+.stg:is(.stg-chosung,.stg-updown,.stg-ox,.stg-balance) .qGift{background:#fff}
+.stg:is(.stg-chosung,.stg-updown,.stg-ox,.stg-balance) .qAdd button{background:var(--layer);padding:0 18px;border-radius:11px}
+.stg:is(.stg-chosung,.stg-updown,.stg-ox,.stg-balance) .qAdd button:hover{background:var(--selected)}
+@media(max-width:620px){.stg:is(.stg-chosung,.stg-updown,.stg-ox,.stg-balance) .qAdd.own{flex-wrap:wrap}.stg:is(.stg-chosung,.stg-updown,.stg-ox,.stg-balance) .qAdd.own input:not([type=radio]){flex:1 1 200px}.stg-balance .qAdd.own input:not([name=q]){flex-basis:120px!important}}
+.qTry{font-size:26px;font-weight:800;line-height:1.5;white-space:pre-line;margin:20px 0 24px}
+dialog.qTryBox{width:min(480px,calc(100vw - 32px))}
+.qTryBox .primary{width:100%;height:54px}

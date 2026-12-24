@@ -88,7 +88,7 @@ function manager(){
  // 키우기·추억앨범(2026-11-05 사용자 결정): 아래쪽(봇 연결·찾기·도움말 위)에 두 칸. 이 판에 없는 화면(#navigation 에 단추가 없는 것 — 추억앨범은 봇 프로그램만)은 숨긴다.
  // 유용한 도구(2026-11-28 — 먼치킨 송출·SoundDeck 받기, 봇 프로그램만): 추억앨범 바로 아래 · 봇 연결·도움 위.
  const extra=node('div','desk-nav-extra');
- for(const [key,label,title] of [['kiugi','키우기','키우기 — 몬스터·보스·영토 지도·냥'],['album','추억앨범','추억앨범 — 내 방송의 박제판과 추억을 모아 두는 사이트'],['toolbox','유용한 도구','먼치킨 LIVE·SoundDeck 받기']]){
+ for(const [key,label,title] of [['kiugi','키우기','키우기 — 몬스터·보스·영토 지도·냥'],['album','추억앨범','추억앨범 — 내 방송의 박제판과 추억을 모아 두는 사이트'],['toolbox','유용한 도구','SoundDeck 받기']]){
   const b=button('',()=>window.junApp.navigate(key),'desk-nav-item');b.innerHTML=icon(key)+`<span>${label}</span>`;b.dataset.deskPage=key;b.title=title;b.hidden=true;extra.append(b);
  }
  // 찾기 칸은 2026-11-05 뺐다 — 전체 메뉴와 같은 창을 열어서(맨 위 찾기 칸, Ctrl+K) 같은 단추가 둘이었다.
@@ -175,7 +175,7 @@ function allMenuSections({allMenuRows,BOT_QUIET_PAGES=[],simplePage=()=>true,NEW
  // 메뉴 이름만(꼬리표 "스푼 승인 대기 중"·배지 같은 덧붙인 글은 뺀다)
  const name=k=>{const b=nav(k)?.cloneNode(true);if(!b)return'';b.querySelectorAll('.wait-tag,.badge,small,kbd').forEach(e=>e.remove());return b.textContent.trim();};
  // 간단 모드: 자주 쓰는 화면만([모든 메뉴 보기]를 누른 동안은 모두 — 간단 모드에 있는 줄은 data-simple 로 표시해 나머지를 흐리게)
- const on=simpleNow(),mark=(b,key)=>{if(on&&simplePage(key))b.dataset.simple='1';return b;};
+ const on=simpleNow(),mark=(b,key)=>{window.junApp?.markPlan?.(b,key);if(on&&simplePage(key))b.dataset.simple='1';return b;};
  const groups=allMenuRows({has:k=>Boolean(nav(k)),label:name,quiet:k=>document.body.dataset.program==='bot'&&BOT_QUIET_PAGES.includes(k),simple:on&&!revealAll});
  // 2026-11-05 사용자 "전체 메뉴가 너무 복잡해": 묶음마다 칸 하나(아이콘·이름·한 줄 설명), 묶음 화면의 탭(미니게임·OX·신청곡…)은 줄 대신 그 아래 작은 단추로 모은다.
  // 게임·이벤트처럼 따로 화면이 없는 묶음 이름도 누르면 그 묶음(마지막으로 본 탭)을 연다.
@@ -239,7 +239,7 @@ function installFlyouts(nav){
    if(r.kind==='head'){fly.append(node('p','desk-fly-sub',r.text));continue;}
    // 게임·이벤트처럼 따로 화면이 없는 묶음 이름도 누르면 그 묶음(마지막으로 본 탭)
    const b=button(r.text,()=>{close();window.junApp.navigate(r.key);},'desk-all-item'+(r.kind==='tab'?' desk-all-sub':r.kind==='page'?'':' desk-all-family'));
-   b.setAttribute('role','menuitem');if(r.key===current)b.setAttribute('aria-current','page');if(r.fresh)newTag(b,m.newTag);fly.append(b);
+   b.setAttribute('role','menuitem');if(r.key===current)b.setAttribute('aria-current','page');if(r.fresh)newTag(b,m.newTag);window.junApp?.markPlan?.(b,r.key);fly.append(b);
   }
   // 화면 크게 보기(body zoom 115%·130%)를 켜면 getBoundingClientRect·innerHeight 는 화면 픽셀인데 fly 의 left·top 은 배율이 다시 곱해진다 →
   // 배율로 나눠 놓는다(2026-11-06 — 130% 에서 펼침이 아이콘에서 30% 떨어져 떠서 마우스를 옮기는 사이에 닫혔다).

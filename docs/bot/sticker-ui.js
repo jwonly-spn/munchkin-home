@@ -96,7 +96,7 @@ export async function render({root,api,escape=esc0,head,toast=()=>{},isCurrent=(
  let data=null,tab='book',filter='selling',query='',sel=null,picking=false,edit=null,roulettes=null,busy=false;
  let open=new Set();try{const v=JSON.parse(localStorage.getItem(OPEN_KEY)||'null');if(Array.isArray(v))open=new Set(v.map(String));}catch{}
  const alive=()=>isCurrent();
- root.innerHTML=(head?head('스티커'):'<h1>스티커</h1>')+'<div class="sk" id="sk-box"><section class="sk-card"><p class="sk-sub">불러오는 중이에요.</p></section></div>';
+ root.innerHTML=(head?head('스티커 앨범'):'<h1>스티커 앨범</h1>')+'<div class="sk" id="sk-box"><section class="sk-card"><p class="sk-sub">불러오는 중이에요.</p></section></div>';
  headTip(root,'스푼 스티커를 카테고리별로 모아 보고, 스티커마다 보상(통장 % 더·룰렛권·복권·펀딩/마실·쿠폰)을 걸 수 있어요. 새 스티커가 나오면 업데이트 없이 저절로 보여요.');
  const box=root.querySelector('#sk-box'),$=s=>box.querySelector(s);
  const all=()=>(data?.catalog?.categories||[]).flatMap(c=>c.stickers.map(s=>({...s,catTitle:c.title})));
@@ -116,7 +116,7 @@ export async function render({root,api,escape=esc0,head,toast=()=>{},isCurrent=(
  // ── 그리기 ──
  function paint(){
   const sw=switchHtml('스티커 쓰기',data.enabled,{attrs:'data-onoff'});
-  box.innerHTML=`<div class="calm-tabs" role="tablist">${[['book','도감'],['reward','보상']].map(([id,l])=>`<button type="button" role="tab" data-tab="${id}" aria-selected="${id===tab}">${l}</button>`).join('')}</div>`
+  box.innerHTML=`<div class="calm-tabs" role="tablist">${[['book','앨범'],['reward','보상']].map(([id,l])=>`<button type="button" role="tab" data-tab="${id}" aria-selected="${id===tab}">${l}</button>`).join('')}</div>`
    +(data.enabled?'':`<p class="sk-warn">스티커가 꺼져 있어요. 켜면 받은 스티커를 세고 보상을 줘요.</p>`)
    +(data.catalog?'':`<p class="sk-warn">스티커 목록을 아직 못 받았어요. 인터넷이 이어지면 저절로 보여요.</p>`)
    +(tab==='book'?bookHtml():rewardHtml())+`<span data-sw hidden>${sw}</span>`;

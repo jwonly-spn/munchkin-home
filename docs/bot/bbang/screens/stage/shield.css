@@ -1,0 +1,30 @@
+.stg-shield{--front-fill:#1f3a73;--crack-line:#c0392b;--moves-text:#9dbdff;--down-text:#ff9b8f}
+.stg-shield .stgHero{min-height:410px;padding:15px 14px 20px;gap:14px;align-items:center;background:radial-gradient(#a4d7ff21 1px,transparent 1px) center/28px 28px,radial-gradient(ellipse at 50% 38%,#2b4d78,#142644 59%,#091326);box-shadow:inset 0 0 0 1px #99cfe636}
+.stg-shield .crest{position:relative;display:grid;place-items:center;width:100%;flex:1}
+.stg-shield .shield{position:absolute;width:100%;height:100%;max-height:410px;filter:drop-shadow(0 12px 15px #03081888)}
+.stg-shield .pulse{position:absolute;height:100%;aspect-ratio:1;border:3px solid #abf3ff;border-radius:50%;opacity:0}
+.stg-shield .count{position:relative;display:grid;justify-items:center;font-size:var(--n);line-height:1;font-weight:850;letter-spacing:-.04em;color:white;text-shadow:0 2px 6px #101527}
+.stg-shield .count small{color:inherit;font-size:18px;letter-spacing:0;margin-top:5px;font-weight:700}
+.stg-shield .taps{display:flex;gap:9px;align-items:center;justify-content:center;width:100%}
+.stg-shield .taps i{width:3%}
+.stg-shield .tap{height:48px;width:min(20%,82px);padding:0;border-radius:14px;font-size:19px;font-weight:800;background:#ecf7ff;color:#17324d;box-shadow:inset 0 -3px #b0c9df}
+.stg-shield .taps .tap:hover:not(:disabled){background:#cbe9ff;color:#0d294a}
+.stg-shield .buy,.stg-shield .log{display:grid}
+.stg-shield .hand{display:grid;gap:16px;align-content:start}
+.stg-shield .price{display:flex;align-items:center;justify-content:center;gap:24px;padding:22px 0;border-radius:14px;background:var(--layer);flex:1}
+.stg-shield .price span{display:grid;justify-items:center;gap:8px;font-size:18px}
+.stg-shield .price svg{width:66px;height:66px}
+.stg-shield .price em{font-style:normal;font-size:30px;font-weight:300;color:var(--sub)}
+.stg-shield .price.dim{opacity:.4}
+.stg-shield .moves{list-style:none;margin:0;padding:0;overflow:auto;max-height:270px;scrollbar-width:thin}
+.stg-shield .moves li{display:grid;grid-template-columns:74px 1fr auto 74px;gap:14px;align-items:center;min-height:52px}
+.stg-shield .moves li+li{border-top:1px solid var(--line)}
+.stg-shield .moves strong{font-size:19px;font-weight:800;color:var(--front-fill)}
+.stg-shield .moves .down{color:var(--crack-line)}
+:root[data-appearance=dark] .stg-shield .moves strong{color:var(--moves-text)}
+:root[data-appearance=dark] .stg-shield .moves .down{color:var(--down-text)}
+.stg-shield .moves span{min-width:0}
+.stg-shield .moves b,.stg-shield .moves span small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-shield .moves em{font-style:normal;text-align:right;color:var(--sub);font-weight:650}
+.stg-shield .row.two{gap:10px}
+.stg-shield .row.two button{flex:1;height:48px}

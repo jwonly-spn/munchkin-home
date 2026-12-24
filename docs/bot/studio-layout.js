@@ -188,7 +188,8 @@ export function stackRows(col,shown,rail=false){return col?.stack==='tabs'&&show
 // 송출 화이트 갤러리(2026-11-20 과제 4 — 송출 프로그램에서만. 통합판·봇은 위의 가로 아이콘 탭 줄 그대로): 탭 겹친 열 = 왼쪽 세로 탭 줄(TAB_RAIL_WIDTH — 그림 + 이름) | 판.
 //  좁은 창(몸통 너비 NARROW_FROM 아래 — 200% 배율 683px)에서는 판을 접고 탭 줄만 그림으로(TAB_RAIL_NARROW) 남긴다 — 탭을 누르면 그 탭을 고른 채 [크게 보기] 창이 열린다.
 //  (LAYOUT_VERSION · 열 너비 352 · 328 · 저장 모양은 그대로 — DJ가 저장한 배치를 옮기는 길을 건드리지 않는다)
-export const TAB_RAIL_WIDTH=72,TAB_RAIL_NARROW=48,NARROW_FROM=800;
+// 윗줄이 좁아져도 설정 240 + 경계 8 + 미리보기 224 + 경계 8 + 채팅 240이 들어가면 판을 유지한다.
+export const TAB_RAIL_WIDTH=72,TAB_RAIL_NARROW=48,NARROW_FROM=720;
 export function railOnly(bodyWidth){return Number.isFinite(bodyWidth)&&bodyWidth>0&&bodyWidth<NARROW_FROM;}
 // 새 편지 수: 편지함 탭을 본 뒤에 온 편지만
 export function unseenCount(ids,seen){let n=0;for(const id of ids)if(!seen.has(id))n++;return n;}
@@ -498,7 +499,13 @@ function build(){
  // 맨 위 줄(2026-11-17 A5-2): 왼쪽 이름 · 가운데 상태 표시창(LCD, studio-lcd.js) · 오른쪽 [모드: 이름 ▾] 캐치마인드·박제(quick) 나머지 단추(tools) 방송 시작·종료(go, 맨 끝).
  // 모드 단추는 setupStudioMode 가 tools 끝에 붙인 것을 오른쪽 묶음 맨 앞으로 옮긴다(같은 요소 — 이벤트·id 그대로). 방송 종료는 따로 떨어진 맨 오른쪽 끝에 둬 실수로 누르기 어렵다.
  top.append(lcd);
- const right=node('div','dock-right');right.append(quick,tools,go);const modeBox=tools.querySelector('.mode-switch');if(modeBox)right.prepend(modeBox);top.append(right);if($('versionWarning'))top.append($('versionWarning'));
+ const right=node('div','dock-right');
+ // 송출 전용 아래 줄은 도구와 시작·종료 단추가 같은 격자에서 자리를 나눠 쓴다.
+ if(separate){
+  right.append(tools);
+  const bottom=node('div','dock-bottom');bottom.append(quick,go);top.append(bottom);
+ }else right.append(quick,tools,go);
+ const modeBox=tools.querySelector('.mode-switch');if(modeBox)right.prepend(modeBox);top.append(right);if($('versionWarning'))top.append($('versionWarning'));
 
  const body=node('div','dock-body');
  // 숨긴 칸·따로 띄운 칸을 두는 숨은 보관 칸(문서 안에 남겨 app.js 가 id 로 찾을 수 있게)
@@ -949,6 +956,8 @@ function build(){
   munchkin.fit({railShown,railHeight,tabs:tabs.length,tabsHeight,narrow:dock.dataset.railOnly==='1'});
  }
  function report(){
+  // 시청 창이 올인원 메뉴와 편집 창을 가리지 않게 한다.
+  if(window.junLiveSlots){window.studioWindow?.layoutSlots?.(window.junLiveSlots());return;}
   const viewerOn=shownOf('viewer')&&!viewer.box.hidden;
   // 자동 너비: 높이에 맞는 가장 큰 휴대폰 + 칸 테두리(2px). 소리 막대 칸은 columnTemplate 이 더한다(VIEWER_SIDE).
   // stage = 소리 막대·도구 줄·가벼운 모드 표시를 뺀 휴대폰 자리 — 휴대폰은 그 칸에 맞는 가장 큰 크기(비율 그대로, 넓은 화면에서 남는 너비는 그대로 둔다)

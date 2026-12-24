@@ -1,3 +1,4 @@
+import {startCountdown} from './game-start.js';
 // 콘텐츠 카드판(UIUX 고침 5 — 2026-12-12 지원 님이 검토 s3 시안 A "카드판"을 고름 · 같은 날 "시안이랑 다른데?" → 시안 모양 그대로 다시).
 //  머리: "콘텐츠" + 한 줄 + 오른쪽 [콘텐츠 찾기](치면 카드·칩을 거른다)
 //  ★ 내가 쓰는 것: 즐겨찾기('jun-pinned' — 머리줄 ☆ 즐겨찾기와 같은 목록) 가운데 콘텐츠 화면만, 맨 위 얇은 칩 한 줄(없으면 안 보인다)
@@ -33,12 +34,12 @@ export const CONTENT_CARDS=Object.freeze([
  {key:'fortune'},
  {key:'pick',group:'pickSettings',canStart:true}
 ].map(Object.freeze));
-export const CONTENT_MANAGE=Object.freeze([['funding','펀딩 목표와 모인 스푼'],['shield','실드 더하기·빼기'],['firstboard','최초 박제판 기록'],['sticker','스티커 도감·스티커별 보상'],['flows','조건이 맞으면 저절로 하는 일'],['mkshop','다른 DJ 와 설정 주고받기']]);
+export const CONTENT_MANAGE=Object.freeze([['funding','펀딩 목표와 모인 스푼'],['shield','실드 더하기·빼기'],['firstboard','최초 박제판 기록'],['sticker','스티커 앨범·스티커별 보상'],['flows','조건이 맞으면 저절로 하는 일'],['mkshop','다른 DJ 와 설정 주고받기']]);
 export const PLAY_TEXT=Object.freeze({
  title:'콘텐츠',sub:'켜 둔 기능만 위에 보여요. 카드를 누르면 설정이 열려요.',search:'콘텐츠 찾기',
  mine:'★ 내가 쓰는 것',on:'켜 둔 기능',off:'더 켤 수 있는 게임',manage:'관리 화면',fresh:'새',
  start:'시작',settings:'설정',noOn:'켜 둔 기능이 없어요. 아래에서 눌러 켜 보세요.',none:'찾는 콘텐츠가 없어요.',
- wait:'방송이 시작되면 눌러서 바로 시작해요.',running:'진행 중',busy:'지금은 시작할 수 없어요.',saving:'저장하고 있어요.'
+ wait:'방송 중에 시작을 누르고 한 번 더 눌러요.',running:'진행 중',busy:'지금은 시작할 수 없어요.',saving:'저장하고 있어요.'
 });
 const ALL_KEYS=[...CONTENT_CARDS.map(c=>c.key),...CONTENT_MANAGE.map(([k])=>k)];
 export const isContentKey=k=>ALL_KEYS.includes(k);
@@ -95,6 +96,11 @@ export function cardModel({names={},doc=null,roulette=null,board=null,starts=[],
   if(!has(def.key))continue;
   const label=String(names[def.key]),state=isOn(def,{doc,roulette}),sum=summaryOf(def.key,{doc,roulette,board});
   if(!hit(label,sum))continue;
+  if(board?.scope?.lockedPages?.includes(def.key)){
+   const item={key:def.key,label:label+' · 잠김',locked:true};
+   if(state)on.push({...item,sum:'저장해 둔 설정은 그대로 남아 있어요.',starts:[]});else off.push(item);
+   continue;
+  }
   if(state===true){
    const mine=starts.filter(s=>s.page===def.key),many=mine.length>1;
    // 시작할 수 있는 게임인데 지금은 시작 단추가 없으면(봇이 쉬는 중 · 다른 게임 중 · 진행 중) 흐린 [시작] 하나
@@ -112,6 +118,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const chip=(c,attr='data-cb-page')=>`<button type="button" class="cb-chip" ${attr}="${esc(c.key)}">${esc(c.label)}${c.fresh?`<span class="cb-new">${PLAY_TEXT.fresh}</span>`:''}</button>`;
 function cardHtml(c,live){
  const t=PLAY_TEXT;
+ if(c.locked)return '<article class="cb-card" data-cb-card="'+esc(c.key)+'"><div class="cb-top"><h3>'+esc(c.label)+'</h3></div><p class="cb-sum">'+esc(c.sum)+'</p><div class="cb-acts"><button class="cb-btn" data-cb-page="'+esc(c.key)+'">'+(live?'잠김':'미리 보기')+'</button></div></article>';
  const startBtns=c.starts.map(s=>`<button type="button" class="cb-btn cb-go" data-cb-start="${esc(s.id)}"${s.ok?'':` disabled title="${live?t.busy:t.wait}"`}>${esc(s.label)}</button>`).join('');
  const btns=c.starts.length?startBtns+`<button type="button" class="cb-btn" data-cb-page="${esc(c.key)}">${t.settings}</button>`
   :`<button type="button" class="cb-btn" data-cb-page="${esc(c.key)}">${esc(c.act||t.settings)}</button>`;
@@ -121,9 +128,14 @@ function cardHtml(c,live){
 export function boardHtml(m,{q=''}={}){
  const t=PLAY_TEXT;
  const head=`<div class="cb-head"><div><h1>${t.title}</h1><p>${t.sub}</p></div><input type="search" class="cb-search" data-cb-q value="${esc(q)}" placeholder="${t.search}" aria-label="${t.search}" autocomplete="off"></div>`;
- const mine=m.mine.length?`<div class="cb-mine" role="group" aria-label="${t.mine}"><span class="cb-k">${t.mine}</span>${m.mine.map(c=>chip(c)).join('')}</div>`:'';
- const on=`<section class="cb-sec" aria-labelledby="cb-h-on"><h2 id="cb-h-on" class="cb-k">${t.on} ${m.on.length}</h2>`
-  +(m.on.length?`<div class="cb-grid">${m.on.map(c=>cardHtml(c,m.live)).join('')}</div>`:`<p class="cb-empty">${m.searching?t.none:t.noOn}</p>`)+'</section>';
+ const mine=!m.searching&&m.mine.length?`<div class="cb-mine" role="group" aria-label="${t.mine}"><span class="cb-k">${t.mine}</span>${m.mine.map(c=>chip(c)).join('')}</div>`:'';
+ const count=m.on.length+m.off.length+m.manage.length;
+ const heading=m.searching
+  ? `검색 결과 ${count}개 <button type="button" class="cb-btn" data-cb-clear>전체 보기</button>`
+  : `${t.on} ${m.on.length}`;
+ const on=`<section class="cb-sec" aria-labelledby="cb-h-on"><h2 id="cb-h-on" class="cb-k">${heading}</h2>`
+  +(m.on.length?`<div class="cb-grid">${m.on.map(c=>cardHtml(c,m.live)).join('')}</div>`
+    :m.searching&&count?'':`<p class="cb-empty">${m.searching?t.none:t.noOn}</p>`)+'</section>';
  const off=m.off.length?`<section class="cb-sec" aria-labelledby="cb-h-off"><h2 id="cb-h-off" class="cb-k">${t.off} ${m.off.length}</h2><div class="cb-chips">${m.off.map(c=>chip(c)).join('')}</div></section>`:'';
  const manage=m.manage.length?`<section class="cb-sec" aria-labelledby="cb-h-manage"><h2 id="cb-h-manage" class="cb-k">${t.manage}</h2><div class="cb-chips">${m.manage.map(c=>chip(c)).join('')}</div></section>`:'';
  return head+mine+on+off+manage;
@@ -172,15 +184,22 @@ export function renderContentBoard(root,{names={},fresh=BOARD_NEW,navigate=()=>{
   }catch(err){toast(err?.message||'저장하지 못했어요.');}
   busy.delete(key);await loadSettings();lastHtml='';paint();
  }
- const disarm=b=>{if(!b?.dataset.armed)return;clearTimeout(b._t);delete b.dataset.armed;b.textContent=b.dataset.label;b.classList.remove('cb-confirm');};
+ const disarm=b=>{if(!b?.dataset.armed)return;clearTimeout(b._t);b._stopCountdown?.();delete b._stopCountdown;delete b.dataset.armed;b.textContent=b.dataset.label;b.classList.remove('cb-confirm');};
+ const clearStart=()=>{for(const b of root.querySelectorAll('[data-armed]'))disarm(b);};
  const onClick=async e=>{
   const b=e.target.closest?.('button');
   if(b&&root.contains(b)){
    if(b.disabled)return;const d=b.dataset;
+   if('cbClear' in d){clearStart();q='';paint();root.querySelector('[data-cb-q]')?.focus();return;}
    if(d.cbSwitch){void toggle(d.cbSwitch,b);return;}
    if(d.cbStart){
     const item=startMap.get(d.cbStart);if(!item)return;
-    if(!d.armed){for(const o of root.querySelectorAll('[data-armed]'))disarm(o);d.armed='1';d.label=b.textContent;b.textContent=item.ask;b.classList.add('cb-confirm');b._t=setTimeout(()=>{disarm(b);paint();},4000);return;}
+    if(!d.armed){clearStart();d.armed='1';d.label=b.textContent;b.textContent=item.ask;b.classList.add('cb-confirm');
+     const expire=()=>{disarm(b);paint();};
+     if(item.id==='games:chosung')b._stopCountdown=startCountdown(b,expire);
+     else b._t=setTimeout(expire,4000);
+     return;
+    }
     disarm(b);b.disabled=true;
     try{const text=await item.run({api,toast,navigate,escape:esc,num:won,refresh:()=>void tick(),page:item.page});if(text)toast(text);}catch(err){toast(err?.message||'시작하지 못했어요.');}
     if(b.isConnected)b.disabled=false;void tick();return;
@@ -192,7 +211,7 @@ export function renderContentBoard(root,{names={},fresh=BOARD_NEW,navigate=()=>{
   const card=e.target.closest?.('[data-cb-card]');
   if(card&&root.contains(card))void navigate(card.dataset.cbCard);
  };
- const onInput=e=>{if(!e.target.matches?.('[data-cb-q]'))return;q=e.target.value;paint();};
+ const onInput=e=>{if(!e.target.matches?.('[data-cb-q]'))return;clearStart();q=e.target.value;paint();};
  root.addEventListener('click',onClick);root.addEventListener('input',onInput);
  const onStore=e=>{if(e.key===PIN_KEY||e.key===null){lastHtml='';paint();}};
  const onSaved=()=>{void loadSettings().then(()=>{lastHtml='';paint();});};

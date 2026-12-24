@@ -23,6 +23,17 @@ export function setupUpdates() {
     readyNow.textContent = '새 버전 지금 설치 (약 1분)'; readyNow.title = '업데이트가 준비됐어요. 누르면 설치하고 다시 켜요.';
     start.before(readyNow);
   }
+  // 방송 유지 업데이트(송출, 2026-12-18 지원 님 "무무스튜디오 방송중에 업데이트 하면서, 방송 종료는 안될 방법 찾아봐"):
+  //  방송 중 업데이트 띠에 [방송 유지하며 업데이트] — 본체가 지금 해도 된다고 알릴 때(state.keepLive)만. 한 번 누르면 무엇이 일어나는지 알리고 10초 안에 한 번 더 눌러야 한다.
+  const KEEP_NOTE = "청취자에게는 1~2분 '연결이 잠시 끊겼어요'로 보이고, 방송은 그대로 이어져요.";
+  const KEEP_ARMED = '한 번 더 누르면 받아서 설치하고 다시 켜요(1~2분). 스푼 방송은 닫지 않고, 다시 켜지면 같은 방송으로 송출이 이어져요.';
+  let keepBtn = null, keepArmedAt = 0;
+  if (start && typeof document.createElement === 'function' && typeof later.before === 'function') {
+    keepBtn = document.createElement('button');
+    keepBtn.id = 'updateKeepLive'; keepBtn.type = 'button'; keepBtn.className = 'secondary'; keepBtn.hidden = true;
+    keepBtn.textContent = '방송 유지하며 업데이트'; keepBtn.title = KEEP_NOTE;
+    later.before(keepBtn);
+  }
   const laterText = later.textContent;
   // 접은 판: 급한 업데이트 띠와 "방송을 끝내면" 띠는 따로 접는다(고침 1회차 M7 — 같은 판이 급한 판이 되면 빨간 띠는 보인다)
   // onAir: 송출 창이 상태를 그릴 때마다 보내는 알림(app.js 'jun-input-status')으로 본 방송 중 — [지금 설치]를 30초 묻기를 기다리지 않고 숨긴다(M1)
@@ -32,7 +43,33 @@ export function setupUpdates() {
   const installText = install.textContent;
   panel.hidden = false;
   const hidden = () => document.visibilityState === 'hidden';
+  let back,baseNotice,returning=false;
   const render = state => {
+    if(state.rollbackBase&&!back){
+      back=document.createElement('button');
+      back.type='button';back.disabled=true;back.textContent='되돌릴 이전 버전이 없어요';
+      baseNotice=document.createElement('small');
+      baseNotice.textContent='처음 설치한 버전이라 되돌릴 버전이 없어요.';
+      install.after(back);back.after(baseNotice);
+    }
+    if(state.rollbackVersion&&!back){
+      back=document.createElement('button');
+      back.type='button';back.textContent='이전 버전으로 되돌리기';
+      back.title=state.rollbackVersion+' 설치 전 지금 기록을 백업해요.';
+      back.addEventListener('click',async()=>{
+        if(returning||back.hidden||back.disabled)return;
+        returning=back.disabled=true;
+        status.textContent='기록을 먼저 백업하고 이전 버전을 준비해요.';
+        try{status.textContent=(await bridge.update('rollback')).message;}
+        catch{status.textContent='이전 버전을 설치하지 못했어요. [이전 버전으로 되돌리기]를 한 번 더 눌러 주세요.';}
+        finally{returning=back.disabled=false;}
+      });
+      install.after(back);
+    }
+    if(back&&(state.rollbackVersion||baseNotice||state.live!==undefined))back.hidden=state.live===true||state.busy===true||onAir;
+    if(baseNotice)baseNotice.hidden=back.hidden;
+    if(back)back.disabled=!!baseNotice||returning||state.busy===true||state.live===true||['checking','downloading','installing'].includes(state.phase);
+    if(returning)return;
     live = state.live === true && ['ready','countdown'].includes(state.phase);
     if (!live) armedAt = 0;
     install.textContent = live ? (armedAt ? '한 번 더 눌러 지금 설치' : '방송 중에 설치') : installText;
@@ -49,15 +86,20 @@ export function setupUpdates() {
     const urgent = state.urgent === true && ['ready','countdown'].includes(state.phase);
     urgentVersion = urgent ? state.version || '' : '';
     const afterLive = state.phase === 'available' && state.afterLive === true;
-    noticeVersion = afterLive ? state.version || '' : '';
-    const show = ['downloading','countdown','installing'].includes(state.phase) || (urgent && folded !== state.version) || (afterLive && foldedNotice !== state.version);
+    // 방송 유지하며 업데이트(송출): 방송 중에 찾은 판·받아 둔 판 둘 다. 본체가 keepLive 를 알릴 때만(안정된 송출 중).
+    const keep = Boolean(keepBtn) && state.keepLive === true && (afterLive || state.phase === 'ready');
+    if (!keep) keepArmedAt = 0;
+    noticeVersion = afterLive || keep ? state.version || '' : '';
+    const show = ['downloading','countdown','installing'].includes(state.phase) || (urgent && folded !== state.version) || ((afterLive || keep) && foldedNotice !== state.version);
     banner.hidden = !show;
     banner.classList?.toggle('urgent', urgent);
-    document.getElementById('updateBannerText').textContent = afterLive ? `새 버전${state.version ? `(${state.version})` : ''}이 나왔어요. ${state.message}`
+    document.getElementById('updateBannerText').textContent = keep && keepArmedAt ? KEEP_ARMED
+      : afterLive || keep ? `새 버전${state.version ? `(${state.version})` : ''}이 나왔어요. ${state.message}${keep && state.keepFailed !== true ? ' ' + KEEP_NOTE : ''}`
       : (urgent && state.phase === 'ready' && state.version ? `새 버전 ${state.version} · ` : '') + state.message + (state.phase === 'downloading' ? ` (${state.progress}%)` : '');
+    if (keepBtn) { keepBtn.hidden = !keep; keepBtn.textContent = keepArmedAt ? '한 번 더 눌러 업데이트' : '방송 유지하며 업데이트'; }
     if (now) now.hidden = !(urgent && live);
     later.hidden = state.phase === 'installing';
-    later.textContent = afterLive ? '닫기' : laterText;
+    later.textContent = afterLive || keep ? '닫기' : laterText;
     lastState = state; paintReady();
   };
   const paintReady = () => { if (readyNow) readyNow.hidden = !(lastState?.phase === 'ready' && lastState.busy === false && !onAir); };
@@ -65,7 +107,7 @@ export function setupUpdates() {
   window.addEventListener?.('jun-input-status', (event) => {
     const s = event?.detail, b = s?.broadcast;
     const now = Boolean(s?.independent?.live?.busy || s?.startInProgress || b?.liveId || ['starting', 'streaming', 'stopping', 'failed'].includes(b?.state));
-    if (now !== onAir) { onAir = now; paintReady(); }
+    if (now !== onAir) { onAir = now; if(back)back.hidden=onAir||lastState?.live===true; paintReady(); }
   });
   const schedule = () => {
     clearTimeout(timer);
@@ -93,6 +135,16 @@ export function setupUpdates() {
     if (urgentVersion) { folded = urgentVersion; banner.hidden = true; } void action('later');
   });
   now?.addEventListener('click', () => { armedAt = 0; void action('install'); });
+  keepBtn?.addEventListener('click', () => {
+    if (keepBtn.hidden) return;
+    if (!(keepArmedAt && Date.now() - keepArmedAt < 10000)) {
+      keepArmedAt = Date.now();
+      keepBtn.textContent = '한 번 더 눌러 업데이트'; document.getElementById('updateBannerText').textContent = KEEP_ARMED;
+      setTimeout(() => { if (keepArmedAt && Date.now() - keepArmedAt >= 10000) { keepArmedAt = 0; void poll(); } }, 10100);
+      return;
+    }
+    keepArmedAt = 0; keepBtn.hidden = true; void action('install-live');
+  });
   readyNow?.addEventListener('click', () => { armedAt = 0; void action('install'); });
   // 본체가 업데이트 단계가 바뀌었다고 알리면(송출 — 15초 세기가 30초 묻기 사이에 묻히지 않게) 바로 다시 묻는다
   bridge.onUpdate?.(() => { void poll(); });

@@ -6,10 +6,10 @@
 //  청취자 정보는 읽지 않는다. 위쪽(LIVE_NOTE_TEXT·liveNoteState)은 문서 없이 돈다(노드 시험이 부른다).
 
 export const LIVE_NOTE_TEXT=Object.freeze({
- title:'먼치킨 LIVE 로 방송하고 있어요',
+ title:'MUMU Studio 로 방송하고 있어요',
  sub:'후원 확인·게임 시작은 LIVE 오른쪽 봇 칸에서 해도 똑같아요. 이 창은 설정을 바꿀 때만 열어도 돼요.',
  go:'LIVE 로 가기',stay:'이 창에서 계속',
- opening:'먼치킨 LIVE 를 앞으로 가져오고 있어요.',failed:'먼치킨 LIVE 를 열지 못했어요.'
+ opening:'MUMU Studio 를 앞으로 가져오고 있어요.',failed:'MUMU Studio 를 열지 못했어요.'
 });
 export const LIVE_NOTE_HIDE_KEY='jun-live-note-hide';
 
@@ -26,7 +26,7 @@ const writeHide=v=>{try{if(v)store?.setItem(LIVE_NOTE_HIDE_KEY,'1');else store?.
 
 // root: 줄을 넣을 자리(#live-note) → 멈추는 함수. read = 상태 읽기(시험·미리 보기가 바꿔 넣는다)
 export function mountLiveNote({root,toast=null,isCurrent=()=>true,intervalMs=10000,read=null,win=globalThis.window}={}){
- if(!root)return()=>{};
+ if(!root||typeof win?.studioWindow?.openStudio!=='function')return()=>{};
  const get=read||(async()=>{const r=await fetch('/api/bot/studio-together',{cache:'no-store'});if(!r.ok)throw Error('studio-together');return r.json();});
  let stopped=false,shown=false;
  const t=LIVE_NOTE_TEXT;

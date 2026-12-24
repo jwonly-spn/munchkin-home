@@ -1,0 +1,36 @@
+:host{display:block;width:274px;max-width:100%;pointer-events:none;user-select:none}
+:host([hidden]){display:none!important}
+*{box-sizing:border-box}
+#scene{--size:96px;display:grid;grid-template-columns:100%;justify-items:end;align-content:center;width:100%;position:relative;row-gap:6px;direction:ltr;text-align:left;word-break:keep-all;overflow-wrap:anywhere;font-family:var(--broadcast-font,Pretendard,"Pretendard Variable","Malgun Gothic",sans-serif);font-style:normal;text-transform:none}
+#pet{width:var(--size);height:var(--size);position:relative;transform-origin:50% 85%;filter:drop-shadow(0 6px 5px #39266324)}
+#pet>*{position:absolute}
+.mumu-scene{top:-2%;left:-7.5%;width:115%;height:115%;overflow:visible}.mu-paws,.mu-happy,.mu-smile,#cat,#spark{display:none}
+#cat{width:100%;height:100%;position:relative;overflow:hidden;mask-image:linear-gradient(black 0 92%,transparent 100%)}
+#cat img{position:absolute;width:122%;height:auto;left:-11%;bottom:0}
+#env{width:45%;left:27.5%;bottom:-12%;filter:drop-shadow(0 2px 1px #43335822)}
+#spark{width:27%;right:0;top:4%;filter:drop-shadow(0 2px 2px #cb8c4433)}
+#bubble{grid-row:1;justify-self:end;width:max-content;margin-right:calc(var(--size) / 2 + 11px);max-width:calc(100% - var(--size) / 2 - 11px);position:relative;background:white;border-radius:18px;padding:13px 17px;min-width:0;box-shadow:0 5px 18px #46427714;font-size:16px;line-height:1.42;letter-spacing:-.035em;color:#222331;font-weight:620}
+#bubble::before{position:absolute;content:"";width:28px;height:17px;right:5px;top:calc(100% - 2px);background:inherit;clip-path:path("M0 0 H21 Q21 8 27 15 Q12 13 0 0Z")}
+.dark #bubble{background:#393a50;color:white;box-shadow:0 5px 18px #110f253d}
+#bubble strong{color:#6042c7;font-weight:810}.dark #bubble strong{color:#c3b5ff}
+#line{display:flex;white-space:pre;align-items:baseline}
+#nick{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#line span{flex:none}
+#detail strong{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:660px){
+  :host{width:250px}
+  #scene{--size:80px}
+  #bubble{padding:12px 13px;font-size:15px}
+}
+@media(max-width:360px){
+  :host{width:228px}
+  #scene{--size:70px}
+  #bubble{padding:10px;font-size:14px}
+}
+
+#message{white-space:normal;overflow-wrap:anywhere}
+#clock,#block,#hammer,#rays{width:52%;left:-8%;bottom:-4%;overflow:visible;filter:drop-shadow(0 2px 1px #38225c30)}
+#hammer{transform-origin:90% 50%}
+#clock{transform-origin:65% 75%}
+#worry{width:43%;left:28.5%;top:43%}
+#clock,#block,#hammer,#rays{width:47%;left:-13%;bottom:-7%}

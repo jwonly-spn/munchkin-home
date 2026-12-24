@@ -13,7 +13,7 @@ const ROOM = {
   relink: ['다시 연결 필요', ''], scope: ['권한 확인 필요', ''], blocked: ['봇 계정이 못 들어감', ''], error: ['확인 필요', ''],
   duplicate: ['다른 PC에서 쓰는 중', DUPLICATE_TEXT],
   // 먼치킨 이용권이 없어 봇이 방송에 들어가지 않음(2026-11-07 — 엔진 open-room.mjs PASS_STATE, 배포용 봇 프로그램만)
-  pass: ['이용권 필요', '봇 기본 기능은 무료예요. 추가 기능은 이용권을 확인해 주세요.'],
+  pass: ['이용권 필요', '추가 기능은 내 계정에서 확인해 주세요.'],
   owner: ['기록 주인 확인 필요', '스푼에 연결한 계정이 이 기록의 DJ와 달라요. 이 방송에서는 봇이 쉬고 있어요.'],
   unavailable: ['사용할 수 없음', '먼치킨 프로그램에서만 쓸 수 있어요.'],
   // PC·휴대폰 기록 자동 잇기 때문에 방송에 들어가지 않고 기다림(2026-12-09 — 엔진 open-room.mjs SYNC_STATE). 제목·글은 error 칸의 기다리는 글로 정한다(sync-ui.js syncRoomTitle).
@@ -189,7 +189,7 @@ export async function renderSpoonLink({root, escape, head, toast, isCurrent, rev
         <p class="muted">부계정으로 시험 방송할 때는 시험용 기록으로 따로 켜 주세요. 시험용 먼치킨이 하나 더 켜지고, 사용 승인·스푼 연결을 거기서 따로 해요. 지금 기록(통장·킵·애청지수)에는 아무것도 쌓이지 않아요.</p>
         <div class="toolbar"><button id="sl-test">시험용 기록으로 따로 켜기</button></div></details>` : ''}
       ${bot && window.studioWindow?.legacyCleanup ? `<details class="panel st-pfold sl-fold" id="sl-more"><summary>예전 로그인 정보 지우기</summary>
-        <p class="muted">예전 통합판(JUN LIVE)에서 쓰던 스푼 웹 로그인 정보가 이 PC에 남아 있을 수 있어요. 먼치킨은 그 정보를 쓰지 않아요. 지우면 되돌릴 수 없어요. 먼치킨 LIVE에는 영향이 없어요.</p>
+        <p class="muted">예전 통합판(JUN LIVE)에서 쓰던 스푼 웹 로그인 정보가 이 PC에 남아 있을 수 있어요. 먼치킨은 그 정보를 쓰지 않아요. 지우면 되돌릴 수 없어요. MUMU Studio에는 영향이 없어요.</p>
         <div class="toolbar"><button id="sl-legacy">예전 스푼 웹 로그인 정보 지우기</button></div></details>` : ''}`;
     // 봇 프로그램: 부계정 시험 방송은 "시험용 기록"(따로 된 기록·스푼 연결)으로. 본체가 켤 수 있을 때만(설치본, 시험용 안이 아닐 때) 단추를 보인다.
     const guide = root.querySelector('#sl-guide'); if (guide) guide.onclick = () => void window.junConnectHelp.open({guide: true});
@@ -219,7 +219,7 @@ export async function renderSpoonLink({root, escape, head, toast, isCurrent, rev
     const own = r.owner || {}, ownState = own.state === 'confirm' || own.state === 'studio' ? own.state : 'mismatch';
     const sub = testProfile?.available ? ' 부계정으로 시험 방송하는 중이면 누르지 말고 아래 "부계정으로 시험 방송하기"를 써 주세요.' : '';
     const ownerPanel = !(s.enabled && ownerMismatch(r)) ? '' : ownState === 'studio' ? `<section class="panel bot-alert" role="alert"><h2>송출 계정이 이 기록의 DJ와 달라요</h2>
-        <p>${escape(own.message || '먼치킨 LIVE에 로그인한 계정이 이 기록의 DJ와 달라요. 먼치킨 LIVE에서 기록 주인 계정으로 로그인해 주세요.')}</p>
+        <p>${escape(own.message || 'MUMU Studio에 로그인한 계정이 이 기록의 DJ와 달라요. MUMU Studio에서 기록 주인 계정으로 로그인해 주세요.')}</p>
         <p class="muted">다른 계정(부계정 등)으로 방송하는 동안은 그 청취자가 이 기록(통장·애청지수)에 섞이지 않게 봇이 쉬어요.</p></section>`
       : ownState === 'confirm' ? `<section class="panel sl-ask" role="alert"><h2>처음 한 번만 확인해 주세요</h2>
         <p>지금 방송하는 계정이 이 기록의 DJ가 맞나요? 맞으면 봇이 바로 다시 일해요.</p>
@@ -325,4 +325,5 @@ export async function renderSpoonLink({root, escape, head, toast, isCurrent, rev
   }
   doc?.addEventListener?.('visibilitychange', wake);
   await poll({force: true});
+  return stop;
 }

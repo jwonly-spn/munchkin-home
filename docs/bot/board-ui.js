@@ -1,3 +1,4 @@
+import {startCountdown} from './game-start.js';
 // 방송 상황판 화면(방송 관리 창 'board', 송출 창의 '📋 상황판' 단추로도 열린다. 봇 프로그램은 기록이 있고 스푼 API 봇이 켜져 있으면 이 화면으로 시작한다).
 // 방송 중: 숫자 세 개 한 줄(지금 청취자·하트·후원) → 진행 중인 이벤트(두 줄 안쪽) → 놓친 질문(있을 때만, 두 개까지) → 바로 시작 단추 한 줄
 //  → (기다리는 일 알림 한 줄) → 방금 들어온 사람 · 후원 감사 두 칸.
@@ -167,6 +168,7 @@ export function connHtml(escape,b,chips={},status={}){
 export function collectStarts(pages,data){
  const out=[],scope=data?.scope||{};
  for(const p of Array.isArray(pages)?pages:[]){
+  if(scope.lockedPages?.includes(p?.key))continue;
   const fn=p?.module?.boardStarts;if(typeof fn!=='function')continue;
   const info=data?.features?.[p.feature];if(!info||info.error)continue;
   let got;try{got=fn(info,scope);}catch{continue;}
@@ -314,7 +316,7 @@ export const soloLayout=key=>({v:1,current:'solo',scenes:[{id:'solo',name:cellNa
 export const popHtml=(escape,key)=>`<button type="button" class="jb-pop" data-pop="${escape(key)}" title="${escape(cellName(key))} 칸을 작은 창으로 따로 띄우기(늘 위)" aria-label="${escape(cellName(key))} 칸을 작은 창으로 따로 띄우기">↗</button>`;
 
 // 장면 줄 끝의 ⓘ(2026-11-07 — 예전에는 상황판 맨 아래 한 줄 글): 이름·숫자는 이 PC 에만, 칸 크기·자리 바꾸는 법
-export const boardTip=(pop=false)=>savedText('이름과 숫자는 이 PC에만 있어요.')+'\n칸 모서리를 끌면 크기를, ⠿ 를 끌면 자리를 바꿔요.'+(pop?'\n↗ 를 누르면 그 칸을 작은 창으로 따로 띄워요.':'');
+export const boardTip=(pop=false)=>savedText('이름과 숫자는 이 PC에 저장돼요.\n먼치킨 모바일을 쓰면 먼치킨 서버에도 저장해 이어 줘요.')+'\n칸 모서리를 끌면 크기를, ⠿ 를 끌면 자리를 바꿔요.'+(pop?'\n↗ 를 누르면 그 칸을 작은 창으로 따로 띄워요.':'');
 // 상태 줄 오른쪽 글: 연결 정상, 또는 봇이 쉬는 까닭. 아직 방송이 없으면 왼쪽("방송을 기다리고 있어요")과 같은 말이라 비운다.
 export function statusRight(escape,b){
  const link=b?.link||{};if(link.state==='ok')return '<span class="jb-ok">연결 정상</span>';
@@ -392,7 +394,7 @@ export async function render(ctx){
     <li><span>후원 감사 목록(닉네임·금액·감사 표시)</span><span>다음 방송까지, 길어도 7일</span></li>
     <li><span>방송마다 청취자별 수(채팅·하트·후원)</span><span>방송이 끝나고 7일</span></li>
     <li><span>청취자마다 온 날짜·들어오고 나간 시각·머문 시간</span><span>남기지 않음(방송 중에만 셈)</span></li></ul>
-    <p class="jb-sub">${savedText('모두 이 PC에만 있고 어디로도 보내지 않아요.')}</p>`,{key:'board-keep',sub:savedText('이 PC에만 있어요')})}
+    <p class="jb-sub">${savedText('모두 이 PC에 저장돼요.<br>먼치킨 모바일을 쓰면 먼치킨 서버에도 저장해 이어 줘요.')}</p>`,{key:'board-keep',sub:savedText('이 PC에 저장돼요')})}
   </section>
  </div>`;
  const el=root.querySelector('.jb'),$=s=>el.querySelector(s);
@@ -794,7 +796,11 @@ export async function render(ctx){
   const m=d.querySelector('.jb-ce-menu');if(!m)return;delete m.dataset.side;
   const r=m.getBoundingClientRect(),box=el.getBoundingClientRect();if(r.left<Math.max(0,box.left)+4)m.dataset.side='right';
  },true);
- const disarm=b=>{clearTimeout(b._jbTimer);if(!b.dataset.armed)return;delete b.dataset.armed;b.textContent=b.dataset.label||b.textContent;b.classList.remove('jb-confirm');};
+ const disarm=b=>{clearTimeout(b._jbTimer);b._stopCountdown?.();delete b._stopCountdown;if(!b.dataset.armed)return;delete b.dataset.armed;b.textContent=b.dataset.label||b.textContent;b.classList.remove('jb-confirm');};
+ const askStart=(button,id)=>{
+  if(id==='games:chosung')button._stopCountdown=startCountdown(button,()=>disarm(button));
+  else button._jbTimer=setTimeout(()=>disarm(button),4000);
+ };
  el.addEventListener('click',async e=>{
   const target=e.target.closest?.('button');if(!target||!el.contains(target))return;
   const d=target.dataset;
@@ -809,7 +815,7 @@ export async function render(ctx){
    if(a.confirm&&!target.dataset.armed){
     for(const other of el.querySelectorAll('[data-card-act][data-armed],[data-start][data-armed]'))disarm(other);
     target.dataset.armed='1';target.dataset.label=target.textContent;target.textContent=a.confirm;target.classList.add('jb-confirm');
-    clearTimeout(target._jbTimer);target._jbTimer=setTimeout(()=>disarm(target),4000);return;
+    askStart(target,d.cardAct);return;
    }
    disarm(target);target.disabled=true;target.dataset.busy='1';
    // 끝내기·취소·박제 칸은 5초 미루고 [되돌리기] 띠(undo-band.js — 되돌리면 r 이 null)
@@ -865,7 +871,7 @@ export async function render(ctx){
    if(!target.dataset.armed){
     for(const other of el.querySelectorAll('[data-start][data-armed]'))disarm(other);
     target.dataset.armed='1';target.dataset.label=target.textContent;target.textContent=item.ask;target.classList.add('jb-confirm');
-    clearTimeout(target._jbTimer);target._jbTimer=setTimeout(()=>disarm(target),4000);return;
+    askStart(target,d.start);return;
    }
    disarm(target);target.disabled=true;
    try{const text=await item.run({...wctx,page:item.page});if(text)toast(text);}catch(err){toast(unreachable(err)?ENGINE_DOWN_TEXT:err.message);}

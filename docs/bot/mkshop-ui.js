@@ -80,8 +80,14 @@ export async function render({root,api,escape=esc0,head,toast=()=>{},isCurrent=(
  root.innerHTML=(head?head('먼치킨 가게'):'<h1>먼치킨 가게</h1>')+'<div class="ms" id="ms-box"><p class="ms-quiet" role="status">'+SHOP_WAIT+'</p></div>';
  const box=root.querySelector('#ms-box');
  const stopLabs=onLabsChange(()=>{if(alive())paint();else stopLabs();});
- // 검토(2026-12-12): 다른 화면으로 가면 실험실 듣기도 푼다(열 때마다 하나씩 쌓이지 않게)
- window.addEventListener('jun-page',function off(){if(!alive()){stopLabs();window.removeEventListener('jun-page',off);}});
+ function stop(){
+  stopLabs();
+  window.removeEventListener('jun-page',off);
+  window.removeEventListener('jun-account',onAccount);
+  window.removeEventListener('focus',onAccount);
+ }
+ function off(){if(!alive())stop();}
+ window.addEventListener('jun-page',off);
 
  async function load(){
   try{data=await api(`f/mkshop/list?kind=${encodeURIComponent(tab)}&sort=${sort}&page=${page}`);}
@@ -253,9 +259,10 @@ export async function render({root,api,escape=esc0,head,toast=()=>{},isCurrent=(
  }
 
  // 로그인·로그아웃하면(내 계정 창 jun-account) 창으로 돌아오면 다시 확인 — 이 화면이 닫힌 뒤에는 듣기를 푼다
- const onAccount=()=>{if(!alive()){removeEventListener('jun-account',onAccount);removeEventListener('focus',onAccount);return;}void checkMember();};
+ const onAccount=()=>{if(!alive()){stop();return;}void checkMember();};
  if(typeof window!=='undefined'){addEventListener('jun-account',onAccount);addEventListener('focus',onAccount);}
  void checkMember();
  paint();
  await load();
+ return stop;
 }

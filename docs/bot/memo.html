@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>먼치킨 LIVE · 메모장</title>
+  <title>MUMU Studio · 메모장</title>
   <link rel="icon" href="/bot/logo-small.png">
   <link rel="stylesheet" href="/bot/tokens.css"><link rel="stylesheet" href="/bot/wg-studio.css"><link rel="stylesheet" href="/bot/studio-daegyeok.css"></head>
 <!-- 방송 중 메모장(2026-12-12 대격변 묶음 6): 토크 거리를 적어 두고 작은 창(다른 창 위)으로 띄워 본다. 글은 이 PC 에만(localStorage jun-studio-memo) — 서버로 보내지 않는다.
@@ -18,6 +18,7 @@
         <button type="button" id="memoEdit" class="memo-btn memo-main">고치기</button>
       </div>
     </header>
+    <div class="memo-progress"><label>방송일 <input id="memoDate" type="date"></label><span id="memoProgress" role="status"></span></div>
     <ul id="memoList" class="memo-list" aria-label="토크 거리 목록"></ul>
     <div id="memoEmpty" class="memo-empty" hidden>
       <p>[고치기]를 눌러 방송에서 할 이야기를 한 줄에 하나씩 적어 두세요.</p>

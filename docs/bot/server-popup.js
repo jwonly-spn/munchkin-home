@@ -34,14 +34,17 @@ export const ART = Object.freeze({
   'mascot-wow': '/bot/mascot/peek-wow.webp',
   'mascot-worried': '/bot/mascot/worried.webp'
 });
-export const POPUP_TEXT = Object.freeze({ ok: '확인', close: '닫기', busy: '잠시만요…', snooze: '오늘은 그만 보기' });
+export const POPUP_TEXT = Object.freeze({ ok: '확인', close: '닫기', busy: '잠시만요…', snooze: '오늘은 그만 보기', never: '다시 보지 않기' });
+// [다시 보지 않기](12/21 지원 님 "그 다시 보지 않기 만들고, 그거 안누른 사람들은 계속 뜨게 해줘"): 켤 때마다 뜨는 안내(every)를 이 기기에서 영영 끈다. 안내 번호 → 누른 한국 날짜
+export const NEVER_KEY = 'jun.serverPopup.never';
 // 이 판이 아는 단추 동작(그 밖은 닫기로 — actionOf)
 const KNOWN_ACTION = /^(close|map-join|kiugi-site|discord|pay|page:[a-z][a-z0-9-]{1,30})$/;
 export const actionOf = (popup) => (typeof popup?.action === 'string' && KNOWN_ACTION.test(popup.action) ? popup.action : 'close');
 // 먼치킨 LIVE 본 창이 띄울 수 있는 안내인가(2026-12-13 — server-popup-studio.js): 대상 all·no-pass · 단추 close·pay·discord·kiugi-site.
 //  키우기 상태가 필요한 대상·봇 화면이 있어야 하는 동작(map-join·page:)은 LIVE 가 못 하니 봇 본 창·LIVE 안 먼치킨 화면이 그대로 띄운다(manager.js startupServerPopup).
 export const LIVE_TARGETS = Object.freeze(['all', 'no-pass']), LIVE_ACTIONS = Object.freeze(['close', 'pay', 'discord', 'kiugi-site']);
-export const liveCan = (p) => Boolean(p) && LIVE_TARGETS.includes(p.target) && LIVE_ACTIONS.includes(actionOf(p));
+// 분리된 봇과 연결한 빵떡에는 전체 공지를 대신 띄우는 창이 없다.
+export const liveCan = (p) => globalThis.window?.junApp?.program!=='bot' && Boolean(p) && LIVE_TARGETS.includes(p.target) && LIVE_ACTIONS.includes(actionOf(p));
 // 서버 줄 하나를 화면에 넘길 모양으로(먼치킨 모바일은 본체 없이 바로 받아서 여기서 다듬는다 — 본체 popup-board.cjs shapePopup 과 같은 규칙) · 틀리면 null
 const TARGETS = ['all', 'kiugi-on', 'map-not-joined', 'no-pass'], REPEATS = ['once', 'daily', 'every'], THEMES = ['plain', 'season'];
 const ART_RE = /^[a-z][a-z0-9-]{1,30}$/, ACTION_RE = /^[a-z][a-z0-9-]{1,30}(?::[a-z][a-z0-9-]{1,30})?$/, DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -95,11 +98,16 @@ export const snoozedToday = (id, { now = Date.now(), storage = globalThis.localS
 export function markPopupSnoozed(id, { now = Date.now(), storage = globalThis.localStorage } = {}) {
   try { const v = readSnooze(storage); delete v[String(id)]; v[String(id)] = kstDay(now); const keep = Object.entries(v).slice(-30); storage?.setItem(SNOOZE_KEY, JSON.stringify(Object.fromEntries(keep))); } catch {}
 }
+const readNever = (storage) => { try { const v = JSON.parse(storage?.getItem(NEVER_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+export const neverAgain = (id, { storage = globalThis.localStorage } = {}) => Object.hasOwn(readNever(storage), String(id));
+export function markPopupNever(id, { now = Date.now(), storage = globalThis.localStorage } = {}) {
+  try { const v = readNever(storage); delete v[String(id)]; v[String(id)] = kstDay(now); const keep = Object.entries(v).slice(-60); storage?.setItem(NEVER_KEY, JSON.stringify(Object.fromEntries(keep))); } catch {}
+}
 export const needsKiugi = (list) => Array.isArray(list) && list.some((p) => p?.target === 'kiugi-on' || p?.target === 'map-not-joined');
 // 띄울 것 하나(없으면 null)
 export function popupChoice(list, { state = null, now = Date.now(), storage = globalThis.localStorage, remote = null, pass = null } = {}) {
   if (!Array.isArray(list)) return null;
-  return list.find((p) => p && typeof p === 'object' && Number.isSafeInteger(p.id) && (p.until == null || p.until > now) && targetOk(p, state, now, pass) && repeatOk(p, { now, storage, remote }) && !snoozedToday(p.id, { now, storage })) || null;
+  return list.find((p) => p && typeof p === 'object' && Number.isSafeInteger(p.id) && (p.until == null || p.until > now) && targetOk(p, state, now, pass) && repeatOk(p, { now, storage, remote }) && !snoozedToday(p.id, { now, storage }) && !neverAgain(p.id, { storage })) || null;
 }
 // 띄웠다고 적는다(오래된 것은 30개만 남긴다 · 못 적어도 던지지 않는다)
 export function markPopupSeen(id, { now = Date.now(), storage = globalThis.localStorage } = {}) {
@@ -135,7 +143,7 @@ function ensureCss(doc) {
 .svp button:focus-visible{outline:3px solid #0071e3;outline-offset:3px}
 .svp-snooze{display:block;margin:10px auto 0;min-height:32px;padding:0 10px;border:0;background:none;color:#6e6e73;font:inherit;font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.svp-snooze:hover{color:#1d1d1f;background:none}
 .s2p .svp-snooze{color:#d8ccb0}
-/* 먼치킨 LIVE 본 창(2026-12-13): LIVE 의 제목·단추 테두리 규칙(어두운 화면 글자색 등)이 흰 카드 안까지 오지 않게 — 봇 본 창과 같은 색으로 묶는다 */
+/* MUMU Studio 본 창(2026-12-13): LIVE 의 제목·단추 테두리 규칙(어두운 화면 글자색 등)이 흰 카드 안까지 오지 않게 — 봇 본 창과 같은 색으로 묶는다 */
 .svp-back .svp h2{color:#1d1d1f;-webkit-text-fill-color:currentColor}.svp-back .svp .svp-close{border:1px solid #d2d2d7}
 .svp-msg{margin:10px 0 0;font-size:14px;font-weight:700;color:#b3261e}.svp-msg:empty{display:none}
 .svp button[disabled]{opacity:.6;cursor:progress}
@@ -151,7 +159,8 @@ const el = (doc, tag, cls, text) => { const e = doc.createElement(tag); if (cls)
 const linesOf = (doc, cls, text) => { const p = el(doc, 'p', cls); for (const t of String(text || '').split('\n').map((x) => x.trim()).filter(Boolean)) p.append(el(doc, 'span', null, t)); return p; };
 
 // 창을 그린다 → {box, close, goButton}. act(action) — 단추를 누른 때(던지면 까닭을 보이고 다시 누를 수 있다) · onClose({acted})
-export function renderServerPopup(popup, { doc = globalThis.document, act = null, onClose = null, snooze = null } = {}) {
+// never: 주면 켤 때마다 뜨는 안내(every)의 아래 단추가 [다시 보지 않기](누르면 이 기기에서 영영 안 뜸)가 된다(없으면 예전처럼 [오늘은 그만 보기])
+export function renderServerPopup(popup, { doc = globalThis.document, act = null, onClose = null, snooze = null, never = null } = {}) {
   if (Object.hasOwn(LETTERS, popup.art)) {
     return renderLetter(LETTERS[popup.art], {doc, onClose, labels: POPUP_TEXT,
       snoozeToday: popup.repeat === 'every' && typeof snooze === 'function' ? () => snooze(popup.id) : null});
@@ -193,7 +202,9 @@ export function renderServerPopup(popup, { doc = globalThis.document, act = null
   const msg = el(doc, 'p', 'svp-msg'); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
   // [오늘은 그만 보기]: 켤 때마다 뜨는 안내(every)만(daily 는 띄울 때 이미 오늘 본 것으로 적힌다) · 누르면 오늘(한국 날짜) 이 기기에서 더 안 뜨고 닫힌다
   let rest = null;
-  if (popup.repeat === 'every' && typeof snooze === 'function') { rest = el(doc, 'button', 'svp-snooze', POPUP_TEXT.snooze); rest.type = 'button'; }
+  const forever = popup.repeat === 'every' && typeof never === 'function';
+  if (forever) { rest = el(doc, 'button', 'svp-snooze', POPUP_TEXT.never); rest.type = 'button'; }
+  else if (popup.repeat === 'every' && typeof snooze === 'function') { rest = el(doc, 'button', 'svp-snooze', POPUP_TEXT.snooze); rest.type = 'button'; }
   body.append(actions, ...(rest ? [rest] : []), msg);
   if (art) box.append(art);
   box.append(x, body); back.append(box);
@@ -215,7 +226,7 @@ export function renderServerPopup(popup, { doc = globalThis.document, act = null
   });
   const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); finish(); } };
   x.addEventListener('click', finish); later?.addEventListener('click', finish);
-  rest?.addEventListener('click', () => { if (busy) return; try { snooze(popup.id); } catch {} snoozed = true; finish(); });
+  rest?.addEventListener('click', () => { if (busy) return; try { (forever ? never : snooze)(popup.id); } catch {} snoozed = true; finish(); });
   doc.addEventListener('keydown', onKey);
   doc.body.append(back);
   // 뜰 때 움직임(2026-12-13 — 0.25.1 대화상자와 같은 쫀득한 스프링 · mk-feel.js springIn): 움직임을 켠 화면(html[data-motion=full])만 — CSS 올라오기 대신.
@@ -228,9 +239,9 @@ export function renderServerPopup(popup, { doc = globalThis.document, act = null
   return { box: back, close: finish, goButton: go };
 }
 // 띄우고 닫힐 때까지 기다린다 → {acted}
-export function showServerPopup(popup, { doc = globalThis.document, act = null, snooze = (id) => markPopupSnoozed(id) } = {}) {
+export function showServerPopup(popup, { doc = globalThis.document, act = null, snooze = (id) => markPopupSnoozed(id), never = null } = {}) {
   return new Promise((resolve) => {
     if (doc.querySelector('.svp-mark')) { resolve({ acted: false }); return; }
-    renderServerPopup(popup, { doc, act, onClose: resolve, snooze });
+    renderServerPopup(popup, { doc, act, onClose: resolve, snooze, never });
   });
 }

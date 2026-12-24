@@ -7,6 +7,7 @@
 import {restNote,RESUME_HTML,bindResume,morph} from './board-kit.js';
 // 2026-11-07 화면 정리: 참가 중이면 얇은 한 줄, 참가 방 목록은 한 줄씩, 규칙·지난 결과는 접는 칸(처음엔 닫힘, 이 PC 에 기억)
 import {wireCalm} from './calm-ui.js';
+import {mapJoinText} from './map-join-text.js';
 
 const STYLE_ID='battle-style';
 const CSS=`
@@ -177,15 +178,21 @@ export function blockedText(st){
  return '';
 }
 
-export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()=>true}){
+export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()=>true,navigate,section}){
  ensureStyle();
  let state=await api('f/battle/state');if(!isCurrent())return;
  let stopped=false,mode='dj',lastNotice=state?.notice?.id||0,roomsAt=0;
  // 시즌 2부터 이름 "영지전"(엔진이 알려 준다 — 키우기 시즌 2 "몬스터 영토전")
- const title=state?.title||'방 대항전',war=state?.war===true;
- const intro=war?'다른 먼치킨 방송과 겨뤄 땅을 넓혀요. 청취자는 우리 방에 냥을 걸고, 이긴 방이 진 방의 판돈을 건 만큼 나눠 갖고 상대 땅 일부를 식민지로 가져와요.'
+ const war=state?.war===true,title=war?'영지전':state?.title||'방 대항전';
+ const intro=war?'다른 먼치킨 방송과 겨뤄 땅을 넓혀요. 키우기 몬스터 대표팀은 자동으로 싸우고, 직접 대결은 상대를 골라 시작해요.'
   :'다른 먼치킨 방송과 가위바위보로 겨뤄요. 청취자는 우리 방에 냥을 걸고, 이긴 방이 진 방의 판돈을 건 만큼 나눠 가져요.';
  root.innerHTML=(head?head(title,intro):`<h1>${escape(title)}</h1>`)+`<div class="bt">
+  <nav class="bt-jumps" aria-label="영지전 바로 가기">
+   ${war?'<button type="button" data-jump="team">자동 영지전</button>':''}
+   <button type="button" data-jump="setup">직접 대결</button>
+   <button type="button" data-jump="commands">규칙과 명령어</button>
+   <button type="button" data-jump="log">지난 결과</button>
+  </nav>
   <div id="bt-alerts" aria-live="polite"></div>
   <section class="bt-card" data-join></section>
   <div id="bt-live"></div>
@@ -231,7 +238,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   if(state.blocked){put(box,`<h2>참가</h2><div class="bt-note bt-warn">운영자가 이 방의 방 대항전을 막아 두었어요.</div>`);return;}
   // 참가 중이면 얇은 한 줄(상태 + 그만하기)
   box.classList.toggle('bt-slim',!!state.joined);
-  if(state.joined){put(box,`<div class="bt-head"><div><h2>참가 중 <span class="calm-tag ok">신청함</span></h2><p class="bt-sub">다른 방에는 <b>${escape(state.name||'이 방')}님 방</b>으로 보여요. 방송 중일 때만 목록에 나와요.</p></div>${armBtn('leave','그만하기','한 번 더 누르면 그만해요',state.pending?' disabled':'')}</div>`);return;}
+  if(state.joined){put(box,`<div class="bt-head"><div><h2>직접 대결 <span class="calm-tag ok">참가 중</span></h2><p class="bt-sub">다른 방에는 <b>${escape(state.name||'이 방')}님 방</b>으로 보여요. 방송 중일 때만 목록에 나와요.</p></div>${armBtn('leave',war?'영지전 참가 취소':'방 대항전 참가 취소','한 번 더 누르면 참가를 취소해요',state.pending?' disabled':'')}</div>`);return;}
   const rest=!state.running?restNote():null;
   put(box,`<div class="bt-head"><div><h2>${escape(title)} 신청하기</h2><p class="calm-note">신청하면 ${escape(title)}에 나온 다른 DJ 들에게 이 방이 <b>"${escape(state.name||'DJ 닉네임')}님 방"</b>으로 보이고, 그 방들과 대결할 수 있어요. 청취자 닉네임·건 냥은 서버로 보내지 않아요. 언제든 그만할 수 있어요.</p></div><button type="button" class="primary bt-big" data-act="join"${!state.running||state.pending?' disabled':''}>신청하기</button></div>
    ${rest?`<div class="bt-note jf-rest" style="margin-top:12px"><span>${escape(rest.text)} 봇이 방송에서 일할 때 신청할 수 있어요.</span>${rest.resume?RESUME_HTML:''}</div>`:''}`);
@@ -283,10 +290,10 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   // 영지전: 오늘 겨룬 수(2026-12-01 부터 횟수 제한 없음 — 알림만) · 예전 판 먼치킨 방(가위바위보만 · 땅 그대로)
   const roomNote=r=>[r.busy?'대결 중':r.waiting?`${MODE_NAME[r.waiting]||''} 상대를 찾는 중`:'방송 중',...(state.war&&!r.war?['예전 판 · 가위바위보만']:[]),...(state.war&&r.today?[`오늘 ${n(r.today)}번 겨룸`]:[])].join(' · ');
   const roomsHtml=!state.running?'':rooms.length?`<ul class="bt-list">${rooms.map(r=>`<li><b>${escape(r.name)}님 방</b><span class="bt-help">${escape(roomNote(r))}</span><button type="button" data-challenge="${escape(r.rid)}"${dis||r.busy||r.full?' disabled':''}>${r.full?'오늘은 다 겨뤘어요':'도전하기'}</button></li>`).join('')}</ul>`:'<p class="bt-sub">지금 방송 중인 다른 참가 방이 없어요.</p>';
-  put(box,`<div class="bt-head"><div><h2>대결 시작</h2><p class="calm-note">방식을 고르고 무작위 상대를 찾거나, 지금 방송 중인 참가 방을 골라 도전해요.</p></div><button type="button" class="primary bt-big" data-act="find"${dis}>무작위 상대 찾기</button></div>
+  put(box,`<div class="bt-head"><div><h2>직접 대결</h2><p class="calm-note">청취자와 DJ가 냥을 걸어요. 지면 상대와 맞춘 만큼 냥을 잃어요. 방식을 고른 뒤 상대를 찾아보세요.</p></div><button type="button" class="primary bt-big" data-act="find"${dis}>무작위 상대 찾기</button></div>
    <div class="bt-modes" role="radiogroup" aria-label="대결 방식">
-    <label><input type="radio" name="bt-mode" value="dj"${mode==='dj'?' checked':''}> DJ 대결 <span class="bt-help">두 DJ 가 가위바위보 · 청취자와 DJ 가 우리 방에 냥을 걸어요</span></label>
-    <label><input type="radio" name="bt-mode" value="fan"${mode==='fan'?' checked':''}> 청취자 대결 <span class="bt-help">방마다 가장 많이 건 사람이 대표로 가위바위보</span></label>
+    <label><input type="radio" name="bt-mode" value="dj"${mode==='dj'?' checked':''}> DJ 대결 <span class="bt-help">두 DJ가 직접 겨뤄요</span></label>
+    <label><input type="radio" name="bt-mode" value="fan"${mode==='fan'?' checked':''}> 청취자 대결 <span class="bt-help">방마다 냥을 가장 많이 건 사람이 대표로 겨뤄요</span></label>
    </div>
    ${why&&state.running?`<div class="bt-note bt-warn" style="margin-top:12px">${escape(why)}</div>`:''}
    ${rest?`<div class="bt-note jf-rest" style="margin-top:12px"><span>${escape(rest.text)} 봇이 방송에서 일할 때 대결할 수 있어요.</span>${rest.resume?RESUME_HTML:''}</div>`:''}
@@ -333,14 +340,14 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   const list=mons.filter(m=>tfilter==='all'||m.type===tfilter),shown=more?list:list.slice(0,30);
   const rows=shown.map(m=>{const k=slotOf.get(m.key),mine=picks.includes(m.key);return `<li>${monArt(m,false)}<span class="nm"><b>${escape(m.name)}</b> <span class="bt-help">${escape(TYPE_LABEL[m.type]||'')} · Lv.${n(m.lv)} · ${n(m.stage)}단계 · 힘 ${n(m.power)}</span></span><span class="ow">👤 ${escape(m.nickname||'청취자')}</span>${k&&!mine?`<span class="bt-help">지금 ${k}번(자동)</span>`:''}<button type="button" data-add="${escape(m.key)}"${mine?' data-on="1"':''}>${mine?`${k}번 ✓ 빼기`:'대표팀에 넣기'}</button></li>`;}).join('');
   const log=autoLogLines();
-  put(box,`<div class="bt-head"><div><h2>🐲 자동 영지전 대표팀</h2><p class="calm-note">방송 중 1시간마다 키우기 하는 다른 방 대표팀과 저절로 싸워요. 이기면 그 방 땅 일부가 우리 식민지가 되고, 져도 잃는 건 없어요.</p></div><span class="bt-pill">${escape(status)}</span></div>
+  put(box,`<div class="bt-head"><div><h2>🐲 자동 영지전 대표팀</h2><p class="calm-note">방송 중 한 시간마다 대표 몬스터가 다른 방과 겨뤄요. 이기면 땅을 얻고, 우리 팀이 도전해서 져도 잃는 건 없어요.</p></div><span class="bt-pill">${escape(status)}</span></div>
    ${needMap?'<div class="bt-note bt-warn bt-mapjoin"><p>🗺 우리 방은 아직 영토 지도에 참가하지 않아서 자동 영지전에서 빠져 있어요. 지도에 참가하면 다음 판부터 다른 방 대표팀과 겨뤄요.</p><button type="button" class="primary" data-act="map-join">지도에 참가하기</button></div>':''}
-   <div class="bt-team">${slotHtml}</div>
+   ${mons.length?`<div class="bt-team">${slotHtml}</div>
    <div class="bt-actions" style="margin-top:10px"><button type="button" class="primary" data-act="auto-save"${dirty?'':' disabled'}>대표팀 저장</button>${dirty?'<button type="button" data-act="auto-undo">되돌리기</button>':''}<button type="button" data-act="auto-reset"${picks.length?'':' disabled'}>레벨 높은 순으로 채우기</button><span class="bt-help">고른 차례대로 1번~5번이에요. 고르지 않은 칸은 레벨 높은 몬스터가 나가요.</span></div>
-   ${mons.length?`<div class="bt-chips" role="group" aria-label="속성별로 보기">${chips}</div>
+   <div class="bt-chips" role="group" aria-label="속성별로 보기">${chips}</div>
    ${list.length?`<ul class="bt-mons">${rows}</ul>`:'<p class="bt-sub">이 속성 몬스터는 아직 없어요.</p>'}
    ${list.length>shown.length?`<div class="bt-actions" style="margin-top:8px"><button type="button" data-act="auto-more">${n(list.length-shown.length)}마리 더 보기</button></div>`:''}`
-   :'<p class="bt-sub" style="margin-top:12px">아직 우리 방 청취자가 키운 몬스터가 없어요. 청취자가 키우기에서 몬스터를 얻으면 여기에 나와요.</p>'}
+   :'<p class="bt-sub" style="margin-top:12px">아직 대표팀에 넣을 몬스터가 없어요. 청취자가 몬스터를 얻으면 팀을 꾸릴 수 있어요.</p><button type="button" data-act="monsters">키우기에서 몬스터 보기</button>'}
    ${log.length?`<ul class="bt-auto-log" aria-label="지난 자동 영지전">${log.map(t=>`<li>${escape(t)}</li>`).join('')}</ul>`:''}`);
  }
  function autoClick(b){
@@ -356,16 +363,16 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   }
   const a=b.dataset.act;
   if(a==='auto-more'){more=true;paintAuto();return true;}
-  if(a==='map-join'){b.disabled=true;void (async()=>{try{await api('f/kiugi/map',{answer:'join'});toast('영토 지도에 참가했어요. 다음 자동 영지전부터 겨뤄요.');}catch(e){toast(e.message);}await loadAuto(true);})();return true;}
+  if(a==='map-join'){b.disabled=true;void (async()=>{try{const map=(await api('f/kiugi/map',{answer:'join'}))?.map;toast(mapJoinText(map)+(map?.joined?' 다음 자동 영지전부터 겨뤄요.':''));}catch(e){toast(e.message);}await loadAuto(true);})();return true;}
   if(a==='auto-undo'){draft=null;paintAuto();return true;}
   if(a==='auto-reset'){draft=[];paintAuto();return true;}
   if(a==='auto-save'){const picks=draft??savedPicks();void (async()=>{try{auto=await api('f/battle/auto-team',{picks});draft=null;toast('대표팀을 저장했어요.');}catch(e){toast(e.message);}paintAuto();})();return true;}
   return false;
  }
  function paintLog(){
-  const list=state.log||[],box=$('[data-log]');box.hidden=!list.length;
+  const list=state.log||[],box=$('[data-log]');box.hidden=false;
   const sub=$('[data-log-sub]');if(sub){const t=list.length?`${n(list.length)}판`:'';if(sub.textContent!==t)sub.textContent=t;}
-  put($('[data-log-list]'),list.map(x=>`<li>${escape(logLine(x))}</li>`).join(''));
+  put($('[data-log-list]'),!list.length?'<li>아직 끝난 직접 대결이 없어요.</li>':list.map(x=>`<li>${escape(logLine(x))}</li>`).join(''));
  }
  function paintAlerts(){
   const notes=[];if(state.recovering)notes.push('<div class="bt-note">지난번에 마치지 못한 대결을 정리하고 있어요.</div>');
@@ -374,9 +381,22 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
  }
  function paint(){if(stopped||!root.isConnected)return;paintAlerts();paintJoin();paintLive();paintIncoming();paintStart();paintRules();paintLog();}
  async function act(path,body={}){try{state=await api('f/battle/'+path,body);}catch(e){toast(e.message);}paint();}
- root.addEventListener('change',e=>{const r=e.target?.closest?.('[name="bt-mode"]');if(r){mode=r.value==='fan'?'fan':'dj';}});
- root.addEventListener('click',e=>{
+ const onMode=e=>{const r=e.target?.closest?.('[name="bt-mode"]');if(r){mode=r.value==='fan'?'fan':'dj';}};
+ function jump(part){
+  const dest=({team:'[data-auto]',setup:state.match?'#bt-live':'[data-start]',commands:'[data-calm-key="battle-rules"]',log:'[data-log]'})[part];
+  if(!dest)return;
+  let el=$(dest);
+  if(!el||el.hidden){
+   if(part==='team'){toast('자동 영지전을 아직 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');return;}
+   el=$('[data-join]');
+  }
+  if(el.tagName==='DETAILS')el.open=true;
+  el.tabIndex=-1;el.focus?.({preventScroll:true});el.scrollIntoView?.({block:'start'});
+ }
+ const onBattleClick=e=>{
   const b=e.target?.closest?.('button');if(!b||b.disabled||!root.contains(b))return;
+  if(b.dataset.jump){jump(b.dataset.jump);return;}
+  if(b.dataset.act==='monsters'){void navigate?.('kiugi',{kind:'pet:1'});return;}
   if(b.closest?.('[data-auto]')&&autoClick(b))return;
   if(b.dataset.hand!==undefined){void act('hand',{hand:Number(b.dataset.hand)});return;}
   // 하나빼기(DJ 대결): 손 두 개 고르기 → [두 손 내기] · 뺄 손
@@ -394,8 +414,13 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   else if(a==='cancel-wait')void act('cancel');
   else if(a==='fold')void act('fold');
   else if(a==='cancel-match'){if(arm('cancel-match'))void act('cancel');}
- });
- paintRules();paint();void loadAuto(true);
+ };
+ root.addEventListener('change',onMode);
+ root.addEventListener('click',onBattleClick);
+ paintRules();paint();
+ const loading=loadAuto(true);
+ if(section==='team')void loading.then(()=>{if(!stopped&&isCurrent())jump(section);});
+ else if(['setup','log','commands'].includes(section))jump(section);
  const poll=async()=>{
   if(stopped)return;if(!isCurrent()||!root.isConnected){cleanup();return;}if(document.hidden)return;
   try{
@@ -408,6 +433,6 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
  void poll();
  const timer=setInterval(()=>void poll(),1000);
  const onVisible=()=>{if(!document.hidden)void poll();};document.addEventListener('visibilitychange',onVisible);
- function cleanup(){if(stopped)return;stopped=true;clearInterval(timer);document.removeEventListener('visibilitychange',onVisible);}
+ function cleanup(){if(stopped)return;stopped=true;clearInterval(timer);document.removeEventListener('visibilitychange',onVisible);root.removeEventListener('change',onMode);root.removeEventListener('click',onBattleClick);}
  return cleanup;
 }

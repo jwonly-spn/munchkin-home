@@ -47,6 +47,8 @@ export function celebrateGifts(rows,nowMs=Date.now(),send=detail=>{try{dispatchE
  for(const r of rows||[]){if(r?.kind!=='gift'||!(r.amount>0)||!Number.isFinite(r.at))continue;const at=r.at<1e12?r.at*1000:r.at;if(nowMs-at>15000||at-nowMs>60000)continue;send({count:r.amount});sent++;}
  return sent;
 }
+// 받은 후원 줄을 창에 알린다(mk:gift-rows {rows, first}) — 방송 알림 캐릭터(broadcast-notice.js)가 채팅 칸이 이미 받은 것을 다시 쓴다.
+export function tellGifts(win,rows,first=false){try{win?.dispatchEvent?.(new CustomEvent('mk:gift-rows',{detail:{rows,first}}));}catch{}}
 export function giftText(row,num=v=>Number(v||0).toLocaleString('ko-KR')){return{amount:row?.amount>0?`${num(row.amount)}스푼`:'후원',note:row?.text?`“${row.text}”`:''};}
 // 다음에 받을 때까지 기다릴 시간: 마지막 새 줄에서 quietMs 넘게 지났으면 느리게
 export function pollDelay({now=Date.now(),lastLineAt=0,fast=POLL_FAST_MS,slow=POLL_SLOW_MS,quietMs=QUIET_AFTER_MS}={}){return now-(Number(lastLineAt)||0)>quietMs?Math.max(fast,slow):fast;}
@@ -113,7 +115,7 @@ function ensureCss(doc){
 export function mountBotChat({host,popout=false,fetchImpl=(...a)=>fetch(...a),store=focusStore(),openCard=null,onClose=null,onPopout=null,doc=document,win=typeof window!=='undefined'?window:null,pollMs=POLL_FAST_MS,roomMs=4000,autostart=true,now=()=>Date.now()}){
  ensureCss(doc);
  const feed=new ChatFeed(),model=new FocusModel();
- let room={state:'unknown'},stopped=false,timer=null,roomTimer=null,busy=false,sending=false,view='all',unread=0,fresh=0,lastLineAt=now(),fails=0,down=false,fedAt=0,note='';
+ let room={state:'unknown'},stopped=false,timer=null,roomTimer=null,busy=false,sending=false,view='all',unread=0,fresh=0,lastLineAt=now(),fails=0,down=false,fedAt=0,note='',giftsTold=false;
  // 봇 글 접기: 따로 끄지 않았으면 켜 둔다(봇 글이 이어져도 청취자 글이 밀려나지 않게)
  const readFold=()=>{try{return win?.localStorage?.getItem(FOLD_KEY)!=='0';}catch{return true;}};
  let fold=readFold();
@@ -182,6 +184,7 @@ export function mountBotChat({host,popout=false,fetchImpl=(...a)=>fetch(...a),st
   if(mark.kind){line.dataset.paint=mark.kind;const tag=node(doc,'span','bc-paint-tag',PAINT_KINDS[mark.kind].tag);tag.dataset.paint=mark.kind;tag.title=PAINT_KINDS[mark.kind].label;who.append(tag);}
   if(mark.hits.length){for(const part of splitHits(r.text,mark.hits))text.append(part.hit?node(doc,'mark','bc-hit',part.text):doc.createTextNode(part.text));}
   else text.textContent=r.kind==='gift'?giftText(r).note:r.text;
+  if(r.kind==='listener'||r.kind==='gift'){const target=r.kind==='gift'?body:text;target.title='누르면 봇 반응을 확인해요';target.addEventListener('click',()=>import('./reaction-log-ui.js').then(m=>m.explainLine(doc,r)));}
   body.append(who,text);line.append(body,time);
   // 봇 글은 한 줄로 줄여 두고, 누르면 그 줄을 펼친다. 접어 둔 묶음의 마지막 줄을 누르면 앞의 봇 글도 함께 펼친다(다시 누르면 접는다).
   if(r.kind==='bot'){line.title='누르면 펼쳐요';line.addEventListener('click',()=>{
@@ -274,6 +277,8 @@ export function mountBotChat({host,popout=false,fetchImpl=(...a)=>fetch(...a),st
     // 지난 줄을 버렸으면(다른 방송·엔진 다시 켬·방송 끝) 지정 채팅 줄도 새로 시작한다.
     if(reset){unread=0;fresh=0;more.hidden=true;if(live)model.reset(feed.liveId);else model.end();renderAll();for(const r of added)keep(r);renderFocus();paintTabs();}
     else{if(live)model.reset(feed.liveId);add(added);celebrateGifts(added,now());}
+    // 방송 알림 캐릭터(2026-12-19 broadcast-notice.js — bot-shell.js 가 받는다): 받은 후원 줄을 알린다. 처음 받은 묶음·다시 받은 묶음은 first(지난 후원이라 띄우지 않는다).
+    if(!popout&&(added.length||!giftsTold)){const first=reset||!giftsTold;giftsTold=true;tellGifts(win,added.filter(r=>r.kind==='gift'),first);}
    }
   }catch{}finally{busy=false;if(!stopped&&autostart){clearTimeout(timer);timer=setTimeout(()=>void tick(),delay());}}
  }

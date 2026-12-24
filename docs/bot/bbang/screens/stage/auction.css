@@ -1,0 +1,31 @@
+.stg-auction .stgHero{container-type:inline-size;min-height:clamp(440px,55vh,620px);padding:0;color:#fff9ef;background:radial-gradient(ellipse at 46% 40%,#654334,#39261f 62%,#201512);box-shadow:inset 0 0 0 1px #ffdda332}
+.stg-auction .stgHero small{color:inherit;font-weight:650}
+.stg-auction .stgHero header{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;padding:22px 5cqw 4px;color:#ffda98}
+.stg-auction .stgHero .tag{font-weight:800;font-size:clamp(21px,3.7cqw,32px);text-align:center;overflow-wrap:anywhere;line-height:1.3}
+.stg-auction .time{display:flex;align-items:center;gap:10px;white-space:nowrap;margin-left:auto;color:#fff6e8;font-size:15px}
+.stg-auction .time b{font-size:clamp(26px,4.5cqw,42px);font-weight:850;letter-spacing:-.035em}
+.stg-auction .lot{position:relative;flex:1;display:grid;grid-template-columns:55% minmax(0,1fr);gap:2%;align-items:center;padding:16px 4% 22px}
+.stg-auction .hammer{display:block;width:100%;height:auto;max-height:42vh}
+.stg-auction .lead{text-align:center;overflow-wrap:anywhere;line-height:1.25}
+.stg-auction .lead small{font-size:clamp(18px,3.2cqw,28px);color:#ffda98}
+.stg-auction .lead h2{font-size:clamp(24px,4.2cqw,40px);font-weight:850;line-height:1.2;letter-spacing:-.045em;text-shadow:0 3px 8px #1e0b0a55}
+.stg-auction .lead .amount{font-size:min(9.6cqw,60cqw / var(--digits));margin:5px 0 14px}
+.stg-auction .lead em{display:block;font-style:normal;font-size:clamp(17px,2.7cqw,25px);font-weight:700;letter-spacing:0}
+.stg-auction .lead p{display:inline-block;background:linear-gradient(#ffe3a8,#f5c27a);box-shadow:0 3px 8px #18090655,inset 0 1px #fff6;border-radius:30px;padding:7px 2.6cqw;color:#372119;font-weight:800;font-size:clamp(18px,3.4cqw,30px);max-width:100%}
+#app .stg-auction .lead input{margin-top:18px;width:100%;height:54px;border-radius:12px;background:#fff9ef;color:#3b2110;font-size:clamp(15px,2.45cqw,20px);font-weight:700;padding:0 12px;border:0;box-shadow:0 0 0 2px #e9b45c}
+.stg-auction .party{position:absolute;inset:0;width:100%;height:50%;opacity:.55;pointer-events:none}
+.stg-auction .stgGo{padding:14px;justify-content:center;background:#170c093d;border-top:1px solid #fff2}
+.stg-auction .stgGo button{height:50px;padding:0 22px;font-size:16px}
+.stg-auction .stgGo .soft{background:#ffffff24;color:#fff9ef}
+/* 어두운 무대 위 첫째 단추는 밝은·어두운 테마에서 같게 흰 바탕에 짙은 글자로 */
+.stg-auction .stgGo .primary{background:#fff;color:#3b2110}
+.stg-auction .stgGo .primary:hover:not(:disabled){background:#eee3d6}
+.stg-auction .stgGo .primary:disabled{opacity:.42}
+.stg-auction .side,.stg-auction .stgGrid>div{display:grid;gap:16px;min-width:0}
+.stg-auction .call{display:grid;gap:8px;justify-items:start}
+.stg .call .stgWord{height:50px;border-radius:25px;padding:0 22px;font-size:21px;font-weight:800}
+.stg-auction .calls{list-style:none;margin:0;padding:0;overflow:auto;max-height:250px;scrollbar-width:thin}
+.stg-auction .calls li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;min-height:48px}
+.stg-auction .calls li+li{border-top:1px solid var(--line)}
+.stg-auction .calls b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-auction .calls .refunded strong{color:var(--quiet);text-decoration:line-through;font-weight:600}

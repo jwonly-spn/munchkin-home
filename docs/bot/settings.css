@@ -358,3 +358,32 @@ body.desk-manager #content .core-table td.ct-main:has(>.st-example:not(:empty),>
 .st-rush-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 14px;margin-top:6px}
 .st-rush-row .field{display:flex;flex-direction:column;gap:4px;min-width:0}
 .st-rush-row select,.st-rush-row input{width:100%;box-sizing:border-box}
+
+.hk-source{width:min(490px,94vw);max-height:89vh;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:24px}
+.hk-source::backdrop{background:#10152366}
+.hk-source h2{margin:0;font-size:20px}
+.hk-source p{color:var(--muted);font-size:14px;line-height:1.5}
+.hk-source button{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 10px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font-size:15px}
+.hk-source button:hover{background:var(--bg)}
+.hk-source button span{color:var(--muted);font-size:13px;white-space:normal}
+.hk-source button:last-child{justify-content:center;background:var(--bg);border:0;border-radius:9px}
+/* 다른 봇에서 가져올 답장을 저장 전에 검토한다. */
+.hk-import{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);padding:0 16px}
+.hk-import summary{color:var(--accent);font-weight:700;padding:13px 0;cursor:pointer}
+.hk-import p,.hk-apply span{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 10px}
+.hk-import textarea{width:100%;box-sizing:border-box;min-height:76px;resize:vertical;padding:10px 12px;margin:0 0 6px;font:inherit;line-height:1.5;background:var(--bg);color:var(--ink);border:1px solid var(--field-line,var(--line));border-radius:9px}
+.hk-checks{max-height:190px;overflow:auto}
+.hk-checks label{display:grid;grid-template-columns:20px minmax(100px,25%) 1fr;gap:8px;cursor:pointer;align-items:center;border-top:1px solid var(--line);padding:9px 2px;overflow-wrap:anywhere;font-weight:500}
+.hk-checks label.skip{color:var(--muted);cursor:default}
+.hk-checks label.overlap b{color:var(--accent)}
+.hk-checks input[type="checkbox"]{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.hk-apply{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 14px;flex-wrap:wrap}
+.hk-apply span{margin:0}
+.hk-import .hk-room{color:var(--accent);font-weight:650}
+body[data-workspace-page=hotkeys] :is(#save-status,#toast){white-space:pre-line}
+.hk-apply button:disabled{opacity:.55}
+
+.gift-conditions{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px;margin-top:8px}
+.gift-conditions .field{min-width:0;display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.gift-conditions input{min-width:0;width:100%;color:var(--ink)}
+.gift-conditions .field:first-child{grid-column:1/-1}

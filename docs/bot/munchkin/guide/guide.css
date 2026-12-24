@@ -1,0 +1,93 @@
+/* 먼치킨 처음 안내(guide.js): 창 전체를 쓰고 한 화면에 질문 하나만 보여요. 색은 화면 색 이름만 써요(없는 자리는 plain.css).
+   여러 화면에서 뜨기 때문에 그 화면의 button · dialog 모양이 섞이지 않게 이름 뒤에 :not(#a#b)를 붙여 우선순위를 높여요. */
+dialog.mgGuide:not(#a#b){position:fixed;box-sizing:border-box;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;inset:0;padding:0 24px max(28px,env(safe-area-inset-bottom));border:0!important;border-radius:0!important;background:var(--bg)!important;color:var(--text)!important;box-shadow:none!important;outline:none!important;--on:var(--on-accent,var(--ink));overflow:hidden auto;scrollbar-width:thin;font-family:inherit;transform:none!important;scale:none!important;animation:none!important;transition:none!important}
+dialog.mgGuide:not(#a#b)[open]{display:flex;flex-direction:column;align-items:center}
+.mgGuide:not(#a#b)::backdrop{background:var(--bg)}
+.mgGuide:not(#a#b) *{box-sizing:border-box}
+.mgGuide:not(#a#b) [hidden]{display:none!important}
+/* 안내는 한 화면에 질문 하나예요. 봇 화면의 떠 있는 챗봇 단추는 안내가 끝나면 돌아와요 */
+.mgGuide:not(#a#b) :is(#bot-help-dock,#muChatDock){display:none!important}
+.mgGuide:not(#a#b) button{position:static;display:flex;gap:0;opacity:1;transform:none;align-items:center;justify-content:center;width:auto;min-width:0;height:auto;min-height:44px!important;margin:0;padding:10px 16px;border:0;border-radius:14px;background:none;box-shadow:none;color:var(--text);font-size:15px;line-height:1.45;font-weight:600;font-family:inherit;letter-spacing:-.01em;text-align:center;text-shadow:none;white-space:normal;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mgGuide:not(#a#b) button:focus-visible,.mgGuide:not(#a#b) .mgSay:focus{outline:2px solid var(--accent);outline-offset:2px}
+.mgGuide:not(#a#b) :is(header,section,footer){height:auto;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.mgGuide:not(#a#b) .mgHead{position:sticky;top:0;z-index:2;flex:none;display:flex;align-items:center;gap:14px;width:100%;max-width:720px;padding:max(14px,env(safe-area-inset-top)) 0 12px;background:var(--bg)}
+.mgGuide:not(#a#b) .mgIcon{flex:none;width:44px;padding:0;color:var(--sub)}
+.mgGuide:not(#a#b) .mgIcon:disabled{visibility:hidden}
+.mgGuide:not(#a#b) .mgPlain{flex:none;padding-inline:10px;color:var(--sub);white-space:nowrap}
+.mgGuide:not(#a#b) .mgBar{flex:1;height:5px;border-radius:3px;background:var(--edge);overflow:hidden}
+.mgGuide:not(#a#b) .mgBar i{display:block;width:100%;height:100%;border-radius:3px;background:var(--accent);transform-origin:left;transition:transform .35s cubic-bezier(.3,1.25,.5,1)}
+.mgGuide:not(#a#b) .mgArt{flex:none;width:480px;height:260px;max-width:100%;margin:auto auto 0;overflow:hidden}
+.mgGuide:not(#a#b) .mgArt[hidden]+.mgBody{margin-top:auto}
+.mgGuide:not(#a#b) .mgBody{flex:none;width:100%;max-width:480px;margin:18px auto auto}
+.mgGuide:not(#a#b) .mgStep{animation:mgIn .34s cubic-bezier(.2,1.15,.4,1) backwards}
+.mgGuide:not(#a#b) .mgStep[data-way="-1"]{animation-name:mgBack}
+.mgGuide:not(#a#b) .mgStep[data-way="0"],.mgGuide:not(#a#b).mgStill .mgStep{animation:none}
+.mgGuide:not(#a#b).mgStill .mgBar i{transition:none}
+@keyframes mgIn{from{opacity:.35;transform:translateX(46px)}}
+@keyframes mgBack{from{opacity:.35;transform:translateX(-46px)}}
+.mgGuide:not(#a#b) h2{margin:0;padding:0;border:0;color:var(--text);font-family:inherit;font-size:28px;line-height:1.32;font-weight:780;letter-spacing:-.03em;text-align:center;outline:none;word-break:keep-all;overflow-wrap:anywhere}
+.mgGuide:not(#a#b) p{margin:0;font-family:inherit}
+.mgGuide:not(#a#b) .mgSub{margin-top:10px;font-size:16px;line-height:1.55;color:var(--sub);text-align:center;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.mgGuide:not(#a#b) .mgError{margin-top:14px;color:var(--negative);font-size:15px;line-height:1.5;font-weight:600;text-align:center;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.mgGuide:not(#a#b) .mgError:empty{display:none}
+.mgGuide:not(#a#b) .mgFoot{margin-top:24px}
+.mgGuide:not(#a#b) .mgFoot .mgMain{width:100%;min-height:58px!important;padding:12px 24px;background:var(--accent);color:var(--on);font-size:18px;font-weight:750;border-radius:15px;transition:transform .16s cubic-bezier(.3,1.6,.5,1),opacity .16s}
+.mgGuide:not(#a#b) .mgMain:active,.mgGuide:not(#a#b) .mgSoft:active{transform:scale(.98)}
+.mgGuide:not(#a#b) .mgMain:disabled{opacity:.5;cursor:default}
+.mgGuide:not(#a#b).mgBusy .mgFoot .mgMain{opacity:.7}
+.mgGuide:not(#a#b) .mgSoft{min-height:52px!important;padding:10px 20px;background:var(--layer);box-shadow:inset 0 0 0 1px var(--edge);font-size:16px;font-weight:650;border-radius:15px}
+.mgGuide:not(#a#b) .mgWide{width:100%;margin-top:10px}
+.mgGuide:not(#a#b) .mgSmall{margin-top:12px;font-size:14px;line-height:1.5;color:var(--sub);text-align:center}
+.mgGuide:not(#a#b) .mgEnd{display:flex;flex-wrap:wrap;gap:10px}
+.mgGuide:not(#a#b) .mgEnd .mgMain,.mgGuide:not(#a#b) .mgEnd .mgSoft{flex:1 1 180px;width:auto;min-height:58px!important;font-size:18px;font-weight:700}
+.mgGuide:not(#a#b) .mgEnd .mgMain{flex-grow:1.3}
+.mgGuide:not(#a#b)[data-scene=start] .mgHead [data-mg=later]{visibility:hidden}
+
+.mgGuide:not(#a#b) .mgSayRow{margin-top:20px;min-height:112px!important}
+.mgGuide:not(#a#b) .mgSay{position:relative;min-height:58px!important;padding:14px 18px;border:0;text-align:left;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--edge2);color:var(--text);font-size:17px;line-height:28px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;user-select:text;-webkit-user-select:text}
+.mgGuide:not(#a#b) .mgSay.mgEmpty:before{content:attr(data-hint);color:var(--quiet);pointer-events:none}
+.mgGuide:not(#a#b) .mgSay.mgEmpty:focus:before{position:absolute;inset:14px 18px auto}
+.mgGuide:not(#a#b) .mgSay.mgEmpty:focus{min-height:84px!important}
+.mgGuide:not(#a#b) .mgTag{display:inline-block;margin:0 2px;padding:0 9px;border-radius:8px;background:var(--selected);box-shadow:inset 0 0 0 1px var(--edge2);color:var(--accent);font-size:15px;line-height:24px;font-weight:700;vertical-align:1px;user-select:none;-webkit-user-select:none}
+.mgGuide:not(#a#b) .mgTags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mgGuide:not(#a#b) .mgTags button{min-height:44px!important;padding:6px 14px;border-radius:12px;background:var(--layer);color:var(--accent);font-size:14px;font-weight:650}
+/* 저장이 안 될 때는 까닭과 두 단추가 한눈에 보이게 해요 */
+.mgGuide:not(#a#b).mgTrouble :is(.mgIdeas,.mgTags){display:none}
+.mgGuide:not(#a#b) .mgIdeas{display:grid;gap:8px;margin-top:12px}
+.mgGuide:not(#a#b) .mgIdeas button{width:100%;min-height:46px!important;padding:9px 16px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge);font-size:15px;font-weight:550;text-align:left;justify-content:flex-start;overflow-wrap:anywhere}
+.mgGuide:not(#a#b) .mgIdeas button[aria-pressed=true]{background:var(--selected);box-shadow:inset 0 0 0 2px var(--accent)}
+.mgGuide:not(#a#b) .mgHow{margin:18px 0 0;padding:0;list-style:none;counter-reset:how;display:grid;gap:8px}
+.mgGuide:not(#a#b) .mgHow li{counter-increment:how;display:block;position:relative;padding:12px 16px 12px 50px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge);font-size:16px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.mgGuide:not(#a#b) .mgHow li:before{content:counter(how);position:absolute;left:14px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on);font-size:14px;line-height:24px;font-weight:700;text-align:center}
+@media(hover:hover){.mgGuide:not(#a#b) .mgIdeas button:hover,.mgGuide:not(#a#b) .mgSoft:hover,.mgGuide:not(#a#b) .mgTags button:hover{background:var(--selected)}}
+
+/* 하다 만 안내를 알리는 한 줄(launch.js). 새 봇 화면에서는 아래 챗봇 칸(54px) 위에 떠요 */
+.mgLine:not(#a#b){position:fixed;z-index:60;left:50%;bottom:max(20px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:4px;max-width:calc(100vw - 32px);padding:4px 4px 4px 6px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge2),0 8px 28px #0000002e;transform:translateX(-50%)}
+body.bot-new .mgLine:not(#a#b){bottom:72px}
+.mgLine:not(#a#b) button{width:auto;height:auto;min-height:44px!important;margin:0;padding:8px 14px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--text);font-size:15px;line-height:1.4;font-weight:650;font-family:inherit;white-space:nowrap;cursor:pointer}
+.mgLine:not(#a#b) [data-mg=hide]{width:44px;padding:0;color:var(--sub);font-size:20px}
+.mgLine:not(#a#b) button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+@media(max-width:640px),(max-height:880px){
+ .mgGuide:not(#a#b) .mgArt{width:360px;height:200px}
+ .mgGuide:not(#a#b) .mgBody{margin-top:10px}
+ .mgGuide:not(#a#b) h2{font-size:24px}
+ .mgGuide:not(#a#b) .mgFoot{margin-top:16px}
+ .mgGuide:not(#a#b) .mgSayRow{margin-top:14px}
+}
+@media(max-width:640px){dialog.mgGuide:not(#a#b){padding-inline:16px}}
+@media(max-height:700px){
+ .mgGuide:not(#a#b) .mgStep:has(.mgHow:not([hidden])) .mgSub{display:none}
+ .mgGuide:not(#a#b) .mgHead{padding-block:8px 4px}
+ .mgGuide:not(#a#b) .mgArt{width:270px;height:150px}
+ .mgGuide:not(#a#b) .mgBody{margin-top:6px}
+ .mgGuide:not(#a#b) .mgSayRow{min-height:0!important;margin-top:10px}
+ .mgGuide:not(#a#b) .mgSay{min-height:50px!important;padding-block:10px;line-height:26px}
+ .mgGuide:not(#a#b) .mgIdeas{gap:6px;margin-top:8px}
+ .mgGuide:not(#a#b) .mgFoot{margin-top:10px}
+ .mgGuide:not(#a#b) .mgFoot .mgMain{min-height:52px!important}
+ .mgGuide:not(#a#b) .mgSmall{margin-top:8px}
+ dialog.mgGuide:not(#a#b):is([data-scene=join],[data-scene=like],[data-scene=gift]) :is(h2,.mgSmall) br{display:none}
+ .mgGuide:not(#a#b) .mgTags{margin-top:6px}
+ dialog.mgGuide:not(#a#b){padding-bottom:12px}
+}

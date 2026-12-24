@@ -1,0 +1,100 @@
+/* 처음 방송 켜기 안내(first-live.js): 창 전체를 쓰고 한 화면에 질문 하나만 보여요. 부품색(tokens.css)만 써요. */
+#app~dialog.firstLive{max-height:none}
+dialog.firstLive{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;inset:0;padding:0 24px 28px;border:0;border-radius:0;background:var(--bg);box-shadow:none;overflow:hidden auto;scrollbar-width:thin}
+dialog.firstLive[open]{display:flex;flex-direction:column;align-items:center}
+.firstLive>.between{display:none}
+.flHead{position:sticky;top:0;z-index:2;flex:none;display:flex;align-items:center;gap:16px;width:100%;max-width:720px;padding:18px 0 14px;background:var(--bg)}
+.flHead>button{flex:none;width:auto;height:auto;min-height:40px;padding:8px 10px;color:var(--sub);font-size:15px;white-space:nowrap}
+.flHead>[data-fl=back]:disabled{visibility:hidden}
+.flHead .flBar{flex:1;height:5px;margin:0;border-radius:3px;background:var(--edge);overflow:hidden}
+.flHead .flBar i{display:block;width:100%;height:100%;border-radius:3px;background:var(--accent);transform-origin:left;transition:transform .35s cubic-bezier(.3,1.25,.5,1)}
+
+/* 안내를 보는 동안은 챗봇 단추가 [다음]과 겹치지 않게 비켜 있어요 */
+body:has(>dialog.firstLive[open]) #muChatDock{display:none!important}
+.flArt{flex:none;width:480px;height:260px;max-width:100%;margin:auto auto 0;overflow:hidden;border-radius:20px}
+.flArt[hidden]+.flBody{margin-top:auto}
+.flBody{flex:none;width:100%;max-width:480px;margin:18px auto auto}
+.flStep{animation:flIn .34s cubic-bezier(.2,1.15,.4,1) backwards}
+.flStep[data-way="-1"]{animation-name:flBack}
+.flStep[data-way="0"]{animation:none}
+@keyframes flIn{from{opacity:.35;transform:translateX(46px)}}
+@keyframes flBack{from{opacity:.35;transform:translateX(-46px)}}
+.bbang-no-motion .flStep,.sStill .flStep,html[data-pc-mode]:not([data-pc-mode=best]) .flStep{animation:none}
+@media(prefers-reduced-motion:reduce){.flStep{animation:none}.flHead .flBar i{transition:none}}
+
+.flBody h2{margin:0;font-size:28px;line-height:1.32;font-weight:780;letter-spacing:-.03em;text-align:center;outline:none;overflow-wrap:anywhere;text-wrap:balance}
+.flBody h3{margin:0;font-size:15px;line-height:22px;font-weight:700}
+.flSub{margin:10px 0 0;font-size:16px;line-height:1.55;color:var(--sub);text-align:center}
+.flError{white-space:pre-line;margin:16px 0 0;color:var(--negative);font-size:15px;line-height:1.5;font-weight:600;text-align:center;overflow-wrap:anywhere}
+.flError:empty{display:none}
+.flFoot{margin-top:24px}
+#app~dialog .flFoot .primary,.flFoot .primary{width:100%;height:auto;min-height:58px;padding:12px 24px;justify-content:center;font-size:18px;font-weight:750;border-radius:15px;white-space:normal}
+.flFoot p{margin:12px 0 0;font-size:14px;line-height:1.5;color:var(--sub);text-align:center}
+/* 마지막 화면: 두 단추를 나란히 */
+.flEnd{display:flex;flex-wrap:wrap;gap:10px}
+#app~dialog .flEnd button{flex:1 1 200px;width:auto;height:auto;min-height:58px;padding:12px 20px;justify-content:center;font-size:18px;font-weight:700;border-radius:15px;white-space:normal}
+#app~dialog .flEnd .primary{flex-grow:1.3}
+.firstLive[data-page=start] .flHead [data-fl=later]{visibility:hidden}
+.flHelp{display:block;width:auto;height:auto;min-height:40px;margin:10px auto 0;padding:8px 16px;font-size:15px;font-weight:650;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.flHelp[hidden]{display:none}
+
+.flMeter{margin:16px 0 18px;text-align:center}
+.flMeter b{display:block;font-size:17px;line-height:1.45;font-weight:700;overflow-wrap:anywhere}
+.flMeter .flBar{display:block;height:12px;margin-top:10px;border-radius:6px;background:var(--edge);overflow:hidden}
+.flMeter .flBar i{display:block;height:100%;width:0;border-radius:6px;background:var(--accent);transition:width .14s ease-out}
+.flMeter[data-kind=ok] b{color:var(--ok)}
+.flMeter[data-kind=ok] .flBar i{background:var(--ok)}
+.flMeter button{width:auto;height:auto;min-height:44px;margin:12px auto 0}
+.flLine{margin-bottom:8px}
+.flLine button{width:auto;height:auto;min-height:36px}
+.flMics{display:grid;gap:8px}
+.flMics button,.flPicks button{display:flex;align-items:center;gap:10px;width:100%;height:auto;min-height:54px;padding:12px 16px;border-radius:14px;background:var(--panel);box-shadow:var(--stroke);color:var(--text);font-size:16px;font-weight:600;text-align:left;white-space:normal}
+.flMics button span{flex:1;min-width:0;line-height:1.4;overflow-wrap:anywhere}
+.flMics button svg{flex:none;margin:0;width:18px;height:18px;color:var(--sub)}
+.flMics button[aria-pressed=true],.flPicks button[aria-pressed=true]{background:var(--selected);box-shadow:inset 0 0 0 2px var(--accent)}
+.flMics button[aria-pressed=true] svg{color:var(--accent)}
+.flWait{margin:0;padding:14px 0;color:var(--sub);font-size:15px;line-height:1.5;text-align:center}
+
+.flPicks{display:grid;gap:10px;margin-top:22px}
+.flPicks button{flex-direction:column;align-items:flex-start;gap:4px;padding:16px 20px}
+.flPicks b{font-size:18px;font-weight:750}
+.flPicks span{font-size:15px;line-height:1.5;font-weight:500;color:var(--sub);overflow-wrap:anywhere}
+
+.flSay{margin-top:20px;min-height:104px}
+.sayBox{position:relative;min-height:58px;padding:15px 18px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--edge2);color:var(--text);font-size:17px;line-height:28px;overflow-wrap:anywhere;outline:none;cursor:text}
+.sayBox:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+.sayBox.empty:before{content:attr(data-hint);color:var(--quiet);pointer-events:none}
+.sayBox.empty:focus:before{position:absolute;inset:15px 18px auto}
+.sayTag{display:inline-block;margin:0 2px;padding:0 9px;border-radius:8px;background:var(--selected);color:var(--accent);font-size:15px;line-height:24px;font-weight:700;vertical-align:1px;user-select:none}
+.sayTags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--sub)}
+.sayTags button{width:auto;height:auto;min-height:36px;padding:6px 13px;border-radius:10px;font-size:14px;font-weight:650;color:var(--accent)}
+.flIdeas{display:grid;gap:8px;margin-top:14px}
+.flIdeas button{width:100%;height:auto;min-height:42px;padding:8px 16px;border-radius:12px;font-size:15px;line-height:1.45;font-weight:550;text-align:left;justify-content:flex-start;white-space:normal}
+.flIdeas button[aria-pressed=true]{background:var(--selected);box-shadow:inset 0 0 0 2px var(--accent)}
+
+.flField{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 0 8px;font-size:15px}
+.flField small{color:var(--sub);font-size:13px}
+#app~dialog #flTitle{width:100%;height:auto;min-height:54px;padding:12px 18px;border:0;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--edge2);color:var(--text);font-size:17px}
+#app~dialog #flTitle:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
+.flPhotos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.flPhotos button{position:relative;width:auto;height:auto;aspect-ratio:1;padding:0;border-radius:12px;overflow:hidden;background:var(--layer);box-shadow:var(--stroke)}
+.flPhotos img{width:100%;height:100%;object-fit:cover;display:block}
+.flPhotos button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.flPhotos .flAdd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:600;color:var(--sub);white-space:nowrap}
+.flPhotos .flAdd svg{margin:0;width:20px;height:20px}
+
+/* 안내를 마친 뒤 [방송 시작] 자리 */
+#app #start.showMe{animation:flShow 1.6s ease-in-out}
+@keyframes flShow{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 38%,transparent)}}
+@media(prefers-reduced-motion:reduce){#app #start.showMe{animation:none;outline:3px solid var(--accent);outline-offset:3px}}
+
+@media(max-width:640px),(max-height:880px){
+ .flArt{width:360px;height:200px}
+ .flBody{margin-top:12px}
+ .flBody h2{font-size:24px}
+ .flFoot{margin-top:18px}
+}
+@media(max-width:640px){
+ dialog.firstLive{padding-inline:16px}
+ .flPhotos{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

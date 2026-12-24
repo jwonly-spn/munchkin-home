@@ -1,3 +1,5 @@
+import {markMenu,preview} from './plan-ui.js';
+import {passView,PASS_VIEW_MS} from './pass-ui.js';
 // 추억앨범 편지함 칸(송출 창 › 편지함 탭, 2026-12-09 — 기획\추억앨범편지함-20261209\설계.md·계획.md 과제 8).
 //  청취자가 DJ 의 추억앨범에 보낸 편지(사진 1장 + 글 300자)를 송출에서 본다 → [배경으로] 한 번에 스푼 방송 배경으로(두 장이면 [다음 장]) ·
 //  [원래 배경으로](편지로 바꾼 뒤 늘 보임 — 12/9 사용자 "배경 바꾼 뒤에는 원래 배경으로 돌아가기 버튼이 있어야") · [사진 저장](배경 폴더 "편지") · 지우기 · 막기 · 톱니(설정).
@@ -455,7 +457,17 @@ if (typeof document !== 'undefined' && document.getElementById('albumLetters')) 
     if (album) m.shown();
   };
   if (tabSpoon) tabSpoon.onclick = () => pick(false);
-  if (tabAlbum) tabAlbum.onclick = () => pick(true);
+  const checkAlbum = async () => {
+    const plan=(await passView())?.plan;
+    markMenu(tabAlbum,'album',plan);
+    if(plan?.album===false && !root.hidden)pick(false);
+    return plan?.album!==false;
+  };
+  if(tabAlbum){
+    tabAlbum.onclick=async()=>{if(await checkAlbum())pick(true);else preview('album');};
+    void checkAlbum();
+    setInterval(()=>void checkAlbum(),PASS_VIEW_MS);
+  }
   addEventListener('jun-album-letters', (e) => { const n = Number(e?.detail?.count) || 0; if (count) { count.textContent = n ? String(n) : ''; count.hidden = !n; } });
   void m.read().then(() => { if (m.phase() === 'unavailable' && tabAlbum) { tabAlbum.hidden = true; pick(false); } }).catch(() => {});
 }

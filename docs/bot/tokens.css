@@ -273,3 +273,5 @@ body:is(.manager-app,.studio-app) :where(.mk-sound-hint span){opacity:.82}
 body[data-theme=on] .brand-lockup{--bl-full:var(--bl-full-d);--bl-mark:url(/bot/brand/mark-dark.png)}
 /* 송출 창 머리(index.html): 로고 옆 이름 글(h1)은 로고에 들어 있으니 화면에서는 빼고 읽어 주는 프로그램에만 남긴다 */
 main>header>.brand-lockup+div>h1,.dock-top header>.brand-lockup+div>h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+body.live-first .btn.stop{background:var(--ink);color:var(--w);border:0}

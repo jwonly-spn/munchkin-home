@@ -177,6 +177,7 @@ export function commandsHtml(c,{escape:e=esc0}={}){
   <li>${code(c.cmd+' 가수-제목')} 곡을 신청해요(제목만 써도 돼요) · ${Number(c.perPerson)>0?`한 사람이 한 번에 ${e(String(c.perPerson))}곡까지 기다려요`:'한 사람이 기다리는 곡 수는 제한이 없어요'}</li>
   ${c.ytAuto&&!onWeb()?`<li>${code(c.cmd+' 유튜브 링크')} 그 영상을 그대로 틀어요(유튜브 자동 재생을 켰을 때)</li>`:''}
   <li>${code(c.cmd)} 내 순서를 봐요 · ${code(c.listCmd)} 기다리는 곡을 봐요</li>
+  <li>${code(c.listCmd+' 지금')} 지금 곡 · ${code(c.listCmd+' 지난')} 지난 곡 · ${code(c.listCmd+' 찾기 노래 제목')} 이번 방송에서 찾기</li>
   <li>${code(c.cancelCmd)} 내 신청곡을 취소해요</li>
   ${c.boostPrice>0?`<li>${code(c.boostCmd)} ${e(n0(c.boostPrice))}포인트로 내 곡을 앞당겨요(먼저 앞당긴 곡이 먼저)</li>`:''}
   <li>DJ·매니저: ${code(c.nextCmd)} · ${code(c.removeCmd+' 번호')} · ${code(c.closeCmd)} · ${code(c.openCmd)}</li></ul></div>`;
@@ -206,7 +207,7 @@ export function moreHtml(c,{escape:e=esc0}={}){
   </div></details>
   <div class="sg-save"><button type="button" class="sg-btn primary" data-sg-save>저장</button></div>`,{key:'songs-settings',sub:onWeb()?'한 사람 곡 수 · 대기열 · 앞당기기 · 명령어':'한 사람 곡 수 · 대기열 · 유튜브 자동 재생 · 앞당기기 · 명령어'})
   +foldHtml('청취자가 쓰는 명령어',commandsHtml(c,{escape:e}),{key:'songs-cmds',plain:true})
-  +'<p class="calm-note">'+savedText('신청곡 기록은 이 PC에만 둬요.')+' 기다리던 곡은 방송이 끝나면 비우고(이어 가기를 켜면 다음 방송까지, 길어도 30일), 끝난 곡은 7일 뒤 지워요.</p>';
+  +'<p class="calm-note">'+savedText('신청곡 기록은 이 PC에 저장돼요.<br>이어 가기를 켜고 먼치킨 모바일을 쓰면 기다리던 곡을 먼치킨 서버에도 저장해 이어 줘요.')+' 기다리던 곡은 방송이 끝나면 비우고(이어 가기를 켜면 다음 방송까지, 길어도 30일), 끝난 곡은 7일 뒤 지워요.</p>';
 }
 // 설정 저장 값: 그릴 때 읽어 둔 저장값(stored)에 화면에서 고친 칸을 덮는다(화면에 없는 칸 — 켜짐 등 — 을 잃지 않게)
 export function settingsValue(stored,inputs){
@@ -348,6 +349,7 @@ export async function render(ctx){
   const sel=live.contains?.(document.activeElement)?ytFocusSelector(document.activeElement):'';
   state=next;later=null;live.innerHTML=liveHtml(state,{escape:e,armed,historyOpen,fresh,canShow:typeof window!=='undefined'&&typeof window.studioWindow?.ytPlayer==='function'});
   paintSwitch(onoff,state.enabled!==false);
+  ctx.arrangeSongs?.({live,more,state,setYtAuto});
   if(sel)try{live.querySelector(sel)?.focus?.({preventScroll:true});}catch{}
  };
  const load=async({force=false}={})=>{
@@ -375,7 +377,7 @@ export async function render(ctx){
   form=s?{revision:s.revision,groupRevisions:s.groupRevisions,stored}:null;
   if(keep&&edits.has()&&more.querySelector('[data-sg-set]'))return;
   const open=!!more.querySelector('details.sg-more')?.open;
-  more.innerHTML=moreHtml({...(state?.settings||{}),...stored},{escape:e});wireCalm(more);
+  more.innerHTML=moreHtml({...(state?.settings||{}),...stored},{escape:e});wireCalm(more);ctx.arrangeSongNotes?.(more);
   if(open)more.querySelector('details.sg-more')?.setAttribute('open','');
   edits.clear();
  };

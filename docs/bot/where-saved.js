@@ -8,7 +8,10 @@ export function onPhone(doc = globalThis.document) {
   try { return doc?.documentElement?.hasAttribute?.('data-web') === true; } catch { return false; }
 }
 
+// PC 글은 이어 쓰기가 꺼졌을 때도 켜졌을 때도 사실이어야 한다(2026-12-23): "이 PC에 저장돼요. 먼치킨 모바일을 쓰면 … 이어 줘요." 휴대폰에서는 뒤 문장을 뺀다
 const RECORD = [
+  [/(?:\n|<br>| )?(?:이어 가기를 켜고 )?먼치킨 모바일을 쓰면 [^\n<]*?줘요\./g, ''],
+  [/이 PC ?에 저장/g, '내 먼치킨 계정에 저장'],
   [/DJ의 PC에만/g, '내 먼치킨 계정에만'],
   [/이 PC ?에만/g, '내 먼치킨 계정에만'],
   [/이 PC ?의 /g, '내 먼치킨 계정의 '],

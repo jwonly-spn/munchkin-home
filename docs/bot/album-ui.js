@@ -23,7 +23,7 @@ const DAY=86400000;
 export const BRIDGE_MISSING='추억앨범 칸은 먼치킨(봇 프로그램)에서만 쓸 수 있어요.';
 export const WAIT_NOTE='운영자가 입금을 확인하면 앨범과 주소가 바로 만들어져요(최대 24시간).';
 // 2026-12-08 요금제 이름(사용자 "그대로"): 요금 코드는 그대로, 보이는 이름만 — PLUS = 봇만·추억앨범만 · PRO = 봇 + 추억앨범 + 휴대폰 먼치킨(서버 bakje-billing PLANS·먼치킨.com album.js 와 같은 글)
-export const PLAN_NAME=Object.freeze({munchkin:'먼치킨 PLUS',album:'먼치킨 PLUS 추억앨범',bundle:'먼치킨 PRO','add-album':'PRO로 올리기 (추억앨범 더하기)','add-munchkin':'PRO로 올리기 (PLUS 더하기)'});
+export const PLAN_NAME=Object.freeze({munchkin:'먼치킨 PLUS',album:'추억앨범',bundle:'먼치킨 PRO','add-album':'PRO로 올리기 (추억앨범 더하기)','add-munchkin':'PRO로 올리기 (먼치킨 BOT 더하기)'});
 const ALBUM_PLANS=new Set(['album','bundle','add-album']);
 // 앨범이 생겼는데 이 먼치킨이 아직 이어지지 않았을 때 저절로 잇기(본체 device-link → 엔진 album-recheck)는 이만큼에 한 번만(창을 오가도 서버를 아끼게)
 export const LINK_AUTO_MS=10*60000;
@@ -245,9 +245,9 @@ export function betaHtml(beta,kind,now=Date.now()){
  const st=betaState(beta,kind,now);if(!st)return'';
  const seats=Number.isSafeInteger(beta.seats)&&beta.seats>0?beta.seats:10,left=Number.isSafeInteger(beta.left)&&beta.left>=0?beta.left:null;
  const btn=(label)=>`<button type="button" class="primary alb-cta" data-alb="beta">${esc(label)} ↗</button>`;
- if(st==='address')return `<section class="alb-beta" data-beta="address"><div><p class="alb-beta-tag"><span>베타테스터 선정</span></p><h2>🎉 추억앨범 베타테스터로 뽑혔어요</h2><p class="alb-beta-sub">12월 31일까지 무료예요. <b>주소를 정하면 내 앨범이 바로 만들어져요.</b></p><div class="alb-cta-row">${btn('주소 정하기')}<p class="alb-cta-note">브라우저에서 먼치킨.com 이 열려요.<br>먼치킨 계정으로 로그인된 채로 열려요.</p></div></div></section>`;
+ if(st==='address')return `<section class="alb-beta" data-beta="address"><div><p class="alb-beta-tag"><span>베타테스터 선정</span></p><h2>🎉 추억앨범 베타테스터로 뽑혔어요</h2><p class="alb-beta-sub"><b>주소를 정하면 내 앨범이 바로 만들어져요.</b></p><div class="alb-cta-row">${btn('주소 정하기')}<p class="alb-cta-note">브라우저에서 먼치킨.com 이 열려요.<br>먼치킨 계정으로 로그인된 채로 열려요.</p></div></div></section>`;
  if(st==='wait')return `<section class="alb-beta" data-beta="wait"><div><p class="alb-beta-tag"><span>베타 신청함</span></p><h2>베타 신청을 보냈어요</h2><p class="alb-beta-sub">운영자가 보고 뽑아요. 뽑히면 먼치킨을 켤 때 알려 드려요.</p><div class="alb-cta-row">${btn('내 신청 보기')}</div></div></section>`;
- return `<section class="alb-beta" data-beta="recruit"><div><p class="alb-beta-tag"><span>모집 중</span>${left!==null?`<b>남은 자리 ${left}</b>`:''}</p><h2>추억앨범 베타테스터 ${seats}명 추가 모집</h2><p class="alb-beta-sub">뽑히면 <b>12월 31일까지 무료</b>로 써요.<br>신청은 3단계: <b>카카오로 시작 → 박제 사진 3장 → 스푼 닉네임</b>. 운영자가 보고 뽑아요.</p><div class="alb-cta-row">${btn('베타 신청하기')}<p class="alb-cta-note">브라우저에서 신청 화면이 열려요.<br>박제 사진이 휴대폰에 있으면 오른쪽 QR 로 해요.</p></div></div>
+ return `<section class="alb-beta" data-beta="recruit"><div><p class="alb-beta-tag"><span>모집 중</span>${left!==null?`<b>남은 자리 ${left}</b>`:''}</p><h2>추억앨범 베타테스터 ${seats}명 추가 모집</h2><p class="alb-beta-sub">신청은 3단계: <b>카카오로 시작 → 박제 사진 3장 → 스푼 닉네임</b>. 운영자가 보고 뽑아요.</p><div class="alb-cta-row">${btn('베타 신청하기')}<p class="alb-cta-note">브라우저에서 신청 화면이 열려요.<br>박제 사진이 휴대폰에 있으면 오른쪽 QR 로 해요.</p></div></div>
 <figure class="alb-beta-qr">${betaQrSvg()}<figcaption>휴대폰으로 신청<b>먼치킨.com/beta</b></figcaption></figure></section>`;
 }
 const HERO_ALT='지어낸 예시 앨범 "별빛 추억앨범"(별빛.먼치킨.com)을 휴대폰으로 본 모습 — 프로필과 최초 박제판 칸들';
@@ -258,12 +258,11 @@ export function heroHtml(kind,betaOpen=null){
  const preview='<button type="button" class="primary alb-cta" data-alb="preview">미리 보기 · 한이준 추억앨범 ↗</button>';
  const left=Number(betaOpen?.left);
  const betaBtn=betaOpen?`<button type="button" class="primary alb-cta alb-cta-beta" data-alb="beta">🎁 베타테스터 신청하기${Number.isSafeInteger(left)&&left>0?`<small>남은 자리 ${left}</small>`:''}</button>`:'';
- const betaNote=betaOpen?'<br><b>베타테스터</b>로 뽑히면 12월 31일까지 무료로 써요.':'';
  const cta={
   // 로그인 전: [로그인]하면 바로 신청 + 미리 보기. 앨범이 있는 DJ 는 로그인하면 내 앨범이 보인다
-  guest:`${preview}${betaBtn}<p class="alb-cta-note"><button type="button" class="alb-link-btn" data-alb="login">로그인</button>하면 바로 신청할 수 있어요.<br>앨범이 있다면 내 앨범도 보여요.${betaNote}</p>`,
-  beta:`${preview}${betaBtn}<p class="alb-cta-note">${esc(CLOSED_TEXT)}${betaNote}<br>어떤 모습인지 한이준 추억앨범에서 미리 볼 수 있어요.</p>`,
-  apply:`<button type="button" class="primary alb-cta" data-alb="apply">신청하기</button>${betaBtn}<p class="alb-cta-note">브라우저에서 신청 화면이 열려요.<br>먼치킨 계정으로 로그인된 채로 열려요.${betaNote}</p>`
+  guest:`${preview}${betaBtn}<p class="alb-cta-note"><button type="button" class="alb-link-btn" data-alb="login">로그인</button>하면 바로 신청할 수 있어요.<br>앨범이 있다면 내 앨범도 보여요.</p>`,
+  beta:`${preview}${betaBtn}<p class="alb-cta-note">${esc(CLOSED_TEXT)}<br>어떤 모습인지 한이준 추억앨범에서 미리 볼 수 있어요.</p>`,
+  apply:`<button type="button" class="primary alb-cta" data-alb="apply">신청하기</button>${betaBtn}<p class="alb-cta-note">브라우저에서 신청 화면이 열려요.<br>먼치킨 계정으로 로그인된 채로 열려요.</p>`
  }[kind]||'';
  return `<section class="alb-hero"><div class="alb-hero-text"><p class="alb-eyebrow">먼치킨 추억앨범</p><h2>방송의 추억을<br>나만의 사이트에</h2>
 <ul class="alb-lines"><li>박제판·최초 박제판·추억 사진을 모아 둬요</li><li>주소는 내 이름으로 — 예: <b>별빛.먼치킨.com</b></li><li>청취자는 댓글·하트로 함께해요</li></ul>${cta?`<div class="alb-cta-row${betaBtn?' has-beta':''}">${cta}</div>`:''}</div>
@@ -315,7 +314,7 @@ export function linkHtml(fb){
 export function albumPageHtml({kind,status=null,statusError='',billing=null,billingError='',fb=null,beta=null,now=Date.now()}){
  const parts=[];
  const b=betaHtml(beta,kind,now);
- if(kind==='nobridge')parts.push(`<p class="alb-notice">${esc(BRIDGE_MISSING)}</p>`);
+ if(kind==='nobridge')parts.push(`<p class="alb-notice">${esc(globalThis.window?.junApp?.program==='studio'?'먼치킨 계정 연결을 확인해 주세요.':BRIDGE_MISSING)}</p>`);
  if(kind==='error')parts.push(`<p class="alb-notice bad">계정 정보를 확인하지 못했어요: ${esc(statusError)} <button type="button" data-alb="reload">다시 확인</button></p>`);
  if(status?.offline)parts.push('<p class="alb-notice">인터넷에 닿지 않아 마지막으로 확인한 계정 정보로 보여 줘요.</p>');
  if(billingError)parts.push(`<p class="alb-notice bad">이용 정보를 불러오지 못했어요: ${esc(billingError)} <button type="button" data-alb="reload">다시 확인</button></p>`);
@@ -411,11 +410,11 @@ const loginWay=m=>{const ways=[];if(m?.loginId)ways.push(`아이디 <span class=
 const untilText=(ms,now)=>Number(ms)>now?`<b>${esc(dayText(ms))}까지</b>`:'<span class="alb-sub">없음</span>';
 // 지금 가진 이용권 이름(2026-12-08 요금제 이름 — 요금 코드는 그대로): 먼치킨·추억앨범이 둘 다 살아 있으면 PRO(따로 산 PLUS 둘도 PRO — 휴대폰 먼치킨 서버 판단과 같음), 하나면 PLUS, 없으면 ''
 export const passPlanName=(ents,now=Date.now())=>{const m=Number(ents?.munchkin)>now,a=Number(ents?.album)>now;return m&&a?'먼치킨 PRO':m?PLAN_NAME.munchkin:a?PLAN_NAME.album:'';};
-const planRow=(ents,now)=>{const n=passPlanName(ents,now);return n?`<b>${esc(n)}</b>${n==='먼치킨 PRO'?' <span class="alb-sub">PLUS + 추억앨범 + 먼치킨 모바일</span>':''}`:'<span class="alb-sub">없음</span>';};
+const planRow=(ents,now)=>{const n=passPlanName(ents,now);return n?`<b>${esc(n)} 이용 중</b>${n==='먼치킨 PRO'?' <span class="alb-sub">봇 + 추억앨범 + 먼치킨 모바일</span>':''}`:'<span class="alb-sub">무료</span>';};
 // 내 계정 창의 엠베서더 줄(2026-11-28 — 이용권 칸 자리에)
-export const AMB_ROW='🎖️ 먼치킨 엠베서더 · 모두 무료';
+export const AMB_ROW='🎖️ 먼치킨 엠베서더';
 // 맨 위 유료화 안내(pass = 본체 munchkin-pass view — 1월 1일 전 배포용 봇만). 로그인 전에는 [로그인]이 먼저라 이 단추는 덜 눈에 띄게
-const passTopHtml=(pass,primary)=>{const t=passTopNotice(pass);return t?`<div class="alb-pass-top" role="note"><p>${esc(t.text)}</p><button type="button"${primary?' class="primary"':''} data-acct="apply">${esc(t.action.label)} ↗</button></div>`:'';};
+const passTopHtml=(pass,primary)=>{if(globalThis.junLiveBusy?.())return '';const t=passTopNotice(pass);return t?`<div class="alb-pass-top" role="note"><p>${esc(t.text)}</p><button type="button"${primary?' class="primary"':''} data-acct="apply">${esc(t.action.label)} ↗</button></div>`:'';};
 export function accountHtml({status,statusError='',billing=null,billingError='',pass=null,now=Date.now()}={}){
  if(!status&&statusError)return `<p class="alb-notice bad">계정 정보를 확인하지 못했어요: ${esc(statusError)}</p><div class="ask-actions"><button type="button" data-acct="reload">다시 확인</button><button type="button" data-acct="close">닫기</button></div>`;
  if(!status?.loggedIn){
@@ -426,13 +425,14 @@ export function accountHtml({status,statusError='',billing=null,billingError='',
  // 먼치킨 엠베서더(2026-11-28): 본체 이용권 상태(pass.ambassador — 지금 로그인한 회원의 마지막 이용권 답)가 엠베서더면 이용권 두 줄 자리에 한 줄
  const amb=pass?.ambassador===true;
  const rows=[['닉네임',esc(m.nickname||'(아직 없음)')],['로그인 방식',loginWay(m)],['본인인증',m.verified?'했어요':'<span class="alb-sub">아직 안 했어요 · 신청할 때 해요</span>'],
-  ...(amb?[['이용권',`<b class="alb-amb">${esc(AMB_ROW)}</b>`]]:billing?[['이용권',planRow(ents,now)],...(passPlanName(ents,now)?[['먼치킨 PLUS',untilText(ents.munchkin,now)],['추억앨범',untilText(ents.album,now)]]:[])]:[])];
+  ...(amb?[['이용권',`<b class="alb-amb">${esc(AMB_ROW)}</b>`]]:billing?[['이용권',planRow(ents,now)],...(passPlanName(ents,now)?[['먼치킨 BOT',untilText(ents.munchkin,now)],['추억앨범',untilText(ents.album,now)]]:[])]:[])];
  // 입금 확인 전 먼저 쓰는 중(2026-12-06 — 본체 pass.temp): 이용권 줄 아래 한 줄(pass-ui.js passTempLine 과 같은 글)
  const temp=amb?'':passTempLine(pass);
- return `${passTopHtml(pass,true)}<dl class="alb-kv">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>
+ return `${amb?'':passTopHtml(pass,true)}<dl class="alb-kv">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>
 ${temp?`<p class="alb-note">${esc(temp)}</p>`:''}${billingError?`<p class="alb-note warn">이용 기간을 불러오지 못했어요: ${esc(billingError)}</p>`:''}${status.offline?'<p class="alb-note warn">인터넷에 닿지 않아 마지막으로 확인한 정보예요.</p>':''}
 <p class="alb-sub">먼치킨 계정 하나로 먼치킨 프로그램과 추억앨범을 함께 써요.</p>
-<div class="alb-acts">${m.loginId?'<button type="button" data-acct="password">비밀번호 바꾸기</button>':''}<button type="button" data-acct="web">내 정보 관리(웹) ↗</button><button type="button" class="danger" data-acct="logout">로그아웃</button></div>
+${amb?'':`<p class="alb-sub">${esc(PASS_TEXT.free)}<br>${esc(PASS_TEXT.plans)}<br>${esc(PASS_TEXT.storage)}</p>`}
+<div class="alb-acts"><button type="button" data-acct="plans">이용권 보기 ↗</button><button type="button" data-acct="check-plan">다시 확인</button>${m.loginId?'<button type="button" data-acct="password">비밀번호 바꾸기</button>':''}<button type="button" data-acct="web">내 정보 관리(웹) ↗</button><button type="button" class="danger" data-acct="logout">로그아웃</button></div>
 <div data-acct-extra></div><div class="ask-actions"><button type="button" data-acct="close">닫기</button></div>`;
 }
 const PW_FORM='<form data-acct-pw><label><span>지금 비밀번호</span><input type="password" name="old" autocomplete="current-password" maxlength="64"></label><label><span>새 비밀번호<small>8~64자</small></span><input type="password" name="pw" autocomplete="new-password" maxlength="64"></label><label><span>새 비밀번호 확인</span><input type="password" name="pw2" autocomplete="new-password" maxlength="64"></label><p class="alb-status" role="status"></p><div class="alb-acts"><button type="submit" class="primary">바꾸기</button><button type="button" data-acct="cancel">그만두기</button></div></form>';
@@ -483,6 +483,8 @@ export async function openAccountDialog({toast=()=>{},bridge}={}){
    if(act==='reload')await load();
    else if(act==='login'){await call('login');d.close();toast('로그인 창을 열었어요.');}
    else if(act==='web'){await call('web',{go:'me'});toast('브라우저에서 내 정보 화면을 열었어요.');}
+   else if(act==='plans')await call('open',{url:'https://먼치킨.com/#pay'});
+   else if(act==='check-plan'){await raw('pass',{refresh:true});await load();}
    else if(act==='apply'){await call('web',{...PASS_APPLY});toast(PASS_TEXT.applyOpened);}
    else if(act==='logout-go'){await call('logout');d.close();changedAccount();toast('로그아웃했어요. 다음에 켤 때 로그인 화면이 떠요.');}
   }catch(err){toast(cleanError(err));}

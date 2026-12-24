@@ -1,0 +1,154 @@
+/* 인생게임: 다섯 층 회사 건물. 그림 안의 색은 밤의 도시 색이고, 바깥은 tokens.css 색만 써요. */
+.stg-life{--navy:#26304d;--gold:#f0b93a}
+.stg-life [hidden]{display:none!important}
+.stg-life .slow{padding:12px 18px;border-radius:12px;background:var(--layer);font-weight:650}
+.stg-life .stgTop{grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr)}
+.stg-life .stgHero{min-height:566px;height:100%;padding:16px 18px;gap:11px;isolation:isolate;background:radial-gradient(circle at 94% 10%,#fff7d9 0 20px,#ffe3a322 21px,transparent 69px),radial-gradient(ellipse at 50% 35%,#4c465c,#272841 55%,#121425);box-shadow:inset 0 0 0 1px #d2d6ff33;color:#fff}
+.stg-life .stgArt{position:static;grid-template-columns:minmax(0,1fr);order:1;flex:1;display:grid;align-items:center}
+.stg-life .sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.stg-life .stgSay{max-width:90%;align-self:center;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;align-items:center;overflow-wrap:anywhere}
+.stg-life .stgSay h2{font-size:23px;margin:0;min-width:0;max-width:100%}
+.stg-life .stgSay p{font-size:16px;font-weight:700;color:#ffd792}
+.stg-life .stgSay.wait p{font-size:14px}
+.stg-life .top{display:inline-flex;align-items:center;gap:5px;font-size:14px}
+.stg-life .top .badge{width:34px}
+.stg-life .badge{display:block;width:40px;height:auto;flex:none}
+.stg-life .stgGo{order:2;justify-content:center;gap:8px}
+.stg-life .today{width:100%;text-align:center;font-weight:650;font-size:14px;color:#e7e5fd}
+.stg-life .stgGo .say{height:44px;padding:0 13px}
+.stg-life .stgGo .say.big{background:#ffe0a5;color:#241c2f}
+.stg-life .stgGo .say.big span{color:#534132}
+.stg-life .stgGo .say.big b{font-size:18px}
+
+/* 명령어: 크게, 누르면 복사 */
+.stg-life .say{height:44px;padding:0 16px;gap:10px;border-radius:22px;background:#fff;color:#1b2440;box-shadow:0 1px 3px #1b244030}
+.stg-life .say:hover:not(:disabled){background:#eef4ff;color:#1b2440}
+.stg-life .say b{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.stg-life .say span{font-size:13px;font-weight:600;color:#4a5573}
+.stg-life .say.big{height:54px;border-radius:27px;background:var(--navy);color:#fff}
+.stg-life .stgGo .say.big:hover:not(:disabled){background:#ffcf7a;color:#241c2f}
+.stg-life .say.big b{font-size:23px}
+.stg-life .say.big span{color:#dbe4ff}
+.stg-life .stgPane .say{background:var(--layer);color:var(--text);box-shadow:none}
+.stg-life .stgPane .say:hover:not(:disabled){background:var(--edge)}
+.stg-life .stgPane .say span{color:var(--sub)}
+.stg-life .stgPane .say b{font-size:16px}
+.stg-life .says{display:flex;flex-wrap:wrap;gap:8px}
+
+/* 건물 */
+.stg-life .tower{position:relative;display:grid;gap:6px;width:min(88%,620px);padding:7px;background:linear-gradient(105deg,#1e2034,#080c1b 57%,#191b30);border-radius:9px;box-shadow:0 12px 28px #070a1cb3,inset 0 1px #777990}
+.stg-life .roof{position:absolute;inset:0 4% auto;height:2px;background:linear-gradient(90deg,transparent,#d2d3ed77,transparent)}
+.stg-life .floor{display:grid;grid-template-columns:20% 1fr;gap:6px;height:82px;position:relative}
+.stg-life .floor :is(.room,.lift){border-radius:3px;background:linear-gradient(165deg,#444966,#292d46);box-shadow:inset 0 2px 6px #0a112566,inset 0 -1px #727995;color:#7d87a5}
+.stg-life .floor.lit :is(.room,.lift){background:linear-gradient(140deg,#ffe5ad,#f6bd71 60%,#d68b48);color:#eafffa;box-shadow:0 0 14px #ffba553d,inset 0 1px #fff1d0}
+.stg-life .lift{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px}
+.stg-life .lift b{color:#fff;font-size:15px;letter-spacing:-.03em}
+.stg-life .lift small{color:#d4d6ed;font-size:13px}
+.stg-life .lit .lift :is(b,small){color:#21182a}
+.stg-life .room{position:relative;min-width:0}
+.stg-life .roomArt{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
+.stg-life .crowd{position:absolute;inset:0;display:flex;justify-content:space-evenly;align-items:flex-end;padding:0 4px}
+.stg-life .man{position:relative;height:100%;width:70px;padding:0;gap:0;flex-direction:column;justify-content:flex-end;border-radius:8px;color:#fff;min-width:0;flex:0 1 78px}
+.stg-life .man:hover:not(:disabled){background:none}
+.stg-life .man:has(em) svg{height:48px}
+.stg-life .man svg{height:62px;width:auto;margin-bottom:-5px;overflow:visible;filter:drop-shadow(0 2px 2px #1b244033);transition:transform .16s}
+.stg-life .man:hover svg{transform:translateY(-3px)}
+.stg-life .man>span{position:relative;margin-bottom:1px;max-width:100%;padding:1px 7px 2px;border-radius:7px;background:var(--navy);font-size:12.5px;font-weight:700;line-height:18px;overflow:hidden;text-overflow:ellipsis}
+.stg-life .man[aria-pressed=true]>span{background:var(--gold);color:#1b2440}
+.stg-life .man em{position:absolute;top:1px;left:50%;translate:-50%;z-index:1;font-style:normal;font-size:12.5px;font-weight:800;line-height:17px;padding:0 6px;border-radius:8px;background:#cf2744;color:#fff}
+.stg-life .coin{position:absolute;top:2px;left:50%;translate:-50%;z-index:2;font-style:normal;font-size:13px;font-weight:800;line-height:19px;padding:0 7px;border-radius:9px;background:var(--gold);color:#1b2440;pointer-events:none}
+.stg-life .rest{align-self:center;padding:4px 10px;border-radius:12px;background:var(--navy);font-weight:750;color:#fff}
+.stg-life .off{background:linear-gradient(#141a38,#31406f)}
+.stg-life .off .sky{opacity:.28}
+.stg-life .off .room{filter:brightness(.34) saturate(.5)}
+.stg-life .off .crowd{visibility:hidden}
+.stg-life .off .lift small{visibility:hidden}
+.stg-life .off .say.big{box-shadow:inset 0 0 0 2px #93a4d8}
+
+/* 부자 순위 · 한 사람 */
+.stg-life .folks{padding:18px 14px 12px 18px;max-height:566px}
+.stg-life .all{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
+.stg-life .all>header{padding-right:6px}
+.stg-life .who-n{color:var(--sub);font-weight:650}
+.stg-life .pick:empty{display:none}
+.stg-life .find{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:11px;box-shadow:var(--rim);margin-right:4px}
+.stg-life .find input:not(#app){flex:1;height:100%;border:0;box-shadow:none;background:none;padding:0}
+.stg-life .find svg{width:18px;height:18px;color:var(--sub)}
+.stg-life .rows{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column}
+.stg-life .rows .stgPeople{max-height:none;overflow:visible}
+.stg-life .rows li{padding:0}
+.stg-life .line{width:100%;height:auto;min-height:58px;padding:7px 6px 7px 0;gap:11px;justify-content:flex-start;text-align:left;color:var(--text);border-radius:10px}
+.stg-life .line .stgRank{display:grid;place-items:center}
+.stg-life .line .stgRank svg{width:20px;height:20px;color:#b57a0c}
+.stg-life .line .can{color:var(--text);font-weight:700}
+.stg-life .note{padding:12px 4px 4px;color:var(--sub);font-size:14px;line-height:1.5}
+.stg-life .pager{padding-right:4px}
+.stg-life .rows>h3{padding:14px 4px 4px}
+.stg-life .first span{color:var(--sub)}
+.stg-life .first strong{min-width:6.2em;text-align:right}
+.stg-life .one{display:flex;flex-direction:column;gap:12px;overflow:auto;scrollbar-width:thin;padding-right:6px;flex:1}
+.stg-life .backTo{align-self:flex-start;height:28px;padding:0 8px 0 0;font-weight:650}
+.stg-life .backTo svg{width:18px;height:18px;rotate:180deg}
+.stg-life .face{display:flex;align-items:center;gap:14px}
+.stg-life .face>div{min-width:0}
+.stg-life .face .badge{width:64px}
+.stg-life .face h2{font-size:22px;overflow-wrap:anywhere}
+.stg-life .face p{margin-top:4px;color:var(--sub);line-height:1.4}
+.stg-life .cash{font-size:28px;font-weight:800;letter-spacing:-.04em;line-height:1.2}
+.stg-life .did{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:12px;background:var(--layer)}
+.stg-life .did span{font-size:20px}
+.stg-life .did b{flex:1;min-width:0}
+.stg-life .did em{font-style:normal;font-weight:750;white-space:nowrap}
+.stg-life .did small{white-space:nowrap}
+.stg-life h3{margin:0;font-size:15px;font-weight:700}
+.stg-life .climb{display:grid;gap:10px;padding:10px 14px 14px;border-radius:12px;box-shadow:var(--rim)}
+.stg-life .climb .badge{width:32px}
+.stg-life .bar p{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.stg-life .bar p span{color:var(--sub)}
+.stg-life .bar i{display:block;height:9px;margin-top:7px;border-radius:5px;background:var(--edge);overflow:hidden}
+.stg-life .bar u{display:block;height:100%;border-radius:5px;background:#2f9e68}
+.stg-life .canUp{font-weight:700}
+.stg-life .own{display:grid;gap:9px}
+.stg-life .own>div{display:flex;flex-wrap:wrap;gap:6px}
+.stg-life .own span{padding:5px 11px;border-radius:14px;background:var(--layer);font-size:14px;font-weight:600}
+.stg-life .tally{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px;margin:2px 0 0}
+.stg-life .tally dt{font-size:13px;color:var(--sub)}
+.stg-life .tally dd{margin:3px 0 0;font-weight:750}
+
+/* 아래 줄 */
+.stg-life .stgGrid{align-items:stretch}
+.stg-life .stgGrid>div>.stgPane,.stg-life .town{height:100%}
+.stg-life .ups{list-style:none;margin:0;padding:0;overflow:auto;max-height:470px;scrollbar-width:thin}
+.stg-life .ups li+li{border-top:1px solid var(--line)}
+.stg-life .ups button{width:100%;height:auto;min-height:66px;padding:8px 4px 8px 0;gap:8px;justify-content:flex-start;text-align:left;color:var(--text)}
+.stg-life .ups .badge{width:34px;opacity:.72}
+.stg-life .ups i+.badge{width:46px;opacity:1}
+.stg-life .ups i svg{width:16px;height:16px;color:var(--quiet);display:block}
+.stg-life .ups .grow{min-width:0;margin-left:4px}
+.stg-life .ups :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis}
+.stg-life .first-up{flex:1;display:grid;grid-template-columns:auto auto auto;place-content:center;align-items:center;gap:16px 14px;min-height:200px}
+.stg-life .first-up .badge{width:64px}
+.stg-life .first-up svg:not(.badge){width:20px;height:20px;color:var(--sub);display:block}
+.stg-life .first-up p{grid-column:1/-1;text-align:center;color:var(--sub)}
+.stg-life .pace .stgFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px}
+.stg-life .ranks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:20px 6px}
+.stg-life .ranks li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:14px;line-height:1.35}
+.stg-life .ranks small{display:block;margin-top:-4px;font-size:13px}
+.stg-life .ranks .badge{width:64px}
+.stg-life .ranks em{position:absolute;top:-6px;left:calc(50% + 18px);font-style:normal;font-size:12.5px;font-weight:750;line-height:18px;padding:0 6px;border-radius:9px;background:var(--accent);color:var(--ink)}
+.stg-life .felt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px;border-radius:16px;background:#115c40;box-shadow:inset 0 0 0 4px #0a4631}
+.stg-life .felt button{height:150px;flex-direction:column;gap:8px;padding:12px 4px;border-radius:10px;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff66;background:none}
+.stg-life .felt button:hover:not(:disabled){background:#ffffff1c;color:#fff}
+.stg-life .felt span{font-weight:700}
+.stg-life .felt strong{font-size:22px;font-weight:800;letter-spacing:-.03em}
+.stg-life .felt b{font-size:15px;padding:5px 9px;border-radius:14px;background:#fff;color:#1b2440;margin-top:auto}
+.stg-life .felt .p strong{color:#c4e1ff}.stg-life .felt .b strong{color:#ffced2}.stg-life .felt .t strong{color:#ffe08a}
+.stg-life .also{margin-top:6px}
+.stg-life .goods{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stg-life .goods li{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 2px;border-radius:12px;background:var(--layer);text-align:center;font-size:14px;letter-spacing:-.02em}
+.stg-life .goods small{font-size:13px}
+.stg-life .goods i{font-style:normal;font-size:32px;line-height:1.2}
+.stg-life .names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:1180px){.stg-life .stgTop{grid-template-columns:1fr}.stg-life .folks{max-height:480px}.stg-life .names{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.stg-life .tower{width:100%}.stg-life .stgHero{padding:12px 8px}.stg-life .lift b{font-size:13px}.stg-life .names{grid-template-columns:1fr}.stg-life .ranks{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:480px){.stg-life .ranks{grid-template-columns:repeat(4,minmax(0,1fr))}}

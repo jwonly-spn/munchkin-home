@@ -1,0 +1,32 @@
+/* 초성 퀴즈: 보라 바탕 위 흰 글자 블록, 힌트가 열리면 노란 블록 */
+.stg-chosung{--gb:radial-gradient(ellipse at 50% 36%,#584778,#33274e 55%,#1b162d 98%);--gi:#fff}
+.stg-chosung :is(.view,.side){display:flex;flex-direction:column;min-width:0}
+.stg-chosung :is(.view,.side)>*{flex:1}
+.stg-chosung .below:empty{display:none}
+.stg-chosung .below{display:flex;flex-direction:column;gap:16px}
+.stg-chosung .qHero{box-shadow:inset 0 0 0 1px #ffffff26,inset 0 2px 3px #ffffff09}
+.stg-chosung .blocks{--w:min(26cqw,24vh,214px);position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--w)*.13);max-width:100%;padding-bottom:calc(var(--w)*.055)}
+.stg-chosung .blocks[data-n="4"]{--w:min(22cqw,23vh)}
+.stg-chosung .blocks:is([data-n="5"],[data-n="6"]){--w:14.5cqw}
+.stg-chosung .blocks:is([data-n="7"],[data-n="8"],[data-n="9"]){--w:9.6cqw}
+.stg-chosung .blocks:is([data-n="10"],[data-n="11"],[data-n="12"]){--w:7.28cqw}
+.stg-chosung .blocks b{width:var(--w);height:calc(var(--w)*1.23);border-radius:calc(var(--w)*.125);display:grid;place-items:center;font-size:calc(var(--w)*.6);font-weight:850;line-height:1;background:linear-gradient(145deg,#fff,#f4f0ff 62%,#e1d8fa);color:#2c2142;text-shadow:0 2px #fff6;box-shadow:inset 0 2px 2px #fffc,inset 0 -2px 3px #38194316,0 calc(var(--w)*.056) #160f30,0 12px 20px #0d052c4d}
+.stg-chosung .blocks b.open{background:linear-gradient(145deg,#ffe6a7,#ffd688 55%,#f7ba5b)}
+.stg-chosung .qBubble,.stg-chosung .peek{max-width:100%;overflow-wrap:anywhere}
+.stg-chosung .qBubble p{min-width:0}
+.stg-chosung .qBubble .qTick{flex:none}
+.stg-chosung .blocks .gap{width:calc(var(--w)*.35)}
+.stg-chosung .kind{font-size:17px;font-weight:750;background:#1c1438;color:#d4bcff;border-radius:20px;padding:7px 18px}
+.stg-chosung .soon{font-size:20px;font-weight:800;color:#d4bcff}
+.stg-chosung .nobody{font-size:20px;font-weight:750;color:#fff}
+.stg-chosung .peek{font-size:22px;font-weight:800;border:2px dashed #ffffff55;border-radius:14px;padding:8px 22px;color:#fff}
+.stg.stg-chosung .qHero .qMid{flex:auto;gap:clamp(16px,3.4vh,32px);padding:18px 0 22px}
+.stg.stg-chosung .over .qMid{justify-content:flex-end;padding-bottom:0}
+.stg.stg-chosung .qPodium li>span:last-child{background:linear-gradient(120deg,#fff,#ded5f6);box-shadow:inset 0 2px #fff9,0 7px 16px #10092566}
+.stg.stg-chosung .qPodium .p1>span:last-child{background:linear-gradient(130deg,#ffe8ae,#ffc665)}
+.stg.stg-chosung .qHero .qGo{padding:14px 14px 16px;margin:0 -28px -26px;background:#100a2060;border-top:1px solid #fff2}
+@media(max-width:1180px){.stg.stg-chosung .qHero .qGo{margin:0 -20px -20px}}
+/* 어두운 무대 위 첫째 단추는 밝은·어두운 테마에서 같게 흰 바탕에 짙은 글자로 */
+.stg.stg-chosung .qHero .qGo button:is(.qStart,.main){background:#fff;color:#17171b}
+.stg.stg-chosung .qHero .qGo button:is(.qStart,.main):hover:not(:disabled){background:#e9e9ec}
+.stg.stg-chosung .qHero .qGo button:is(.qStart,.main):disabled{opacity:.42}

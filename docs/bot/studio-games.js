@@ -1,3 +1,4 @@
+import {pollJson} from './poll-json.js';
 // 송출 창 "봇" 칸(2026-10-10 전에는 "방송 이벤트" 칸) 진행 탭의 미니게임 단추(2026-10-09 사용자 "송출 프로그램도 같이 쓰는 사람은 미니게임 업다운이나 초성퀴즈도 송출 프로그램에서 클릭으로 바로").
 // 같은 PC 의 먼치킨(봇)이 방송에 붙어 일할 때: [초성퀴즈] [업다운]. 한 번 누르면 바로 시작한다(사용자 "바로바로 클릭으로").
 //  문제 수·단어 묶음·숫자 범위·보상은 먼치킨 미니게임 화면에 저장한 그대로다.
@@ -42,7 +43,7 @@ export const rpsText=rps=>rps?`가위바위보 ${rps.on?'켜짐':'꺼짐'}`:'';
 export const rpsTitle=rps=>`가위바위보는 따로 시작하지 않아요. 켜 두면 청취자가 채팅으로 ${rps?.cmd||'!가위바위보'} 하고 언제든 해요. 켜고 끄기·보상은 먼치킨 미니게임 화면에서 정해요.`;
 
 async function call(body){
- const r=await fetch('/api/bot/studio/games',body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const r=await pollJson('/api/bot/studio/games',body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const d=await r.json().catch(()=>({}));
  if(!r.ok)throw Object.assign(Error(d.error||'요청이 실패했어요.'),{status:r.status,code:d.code});
  return d;

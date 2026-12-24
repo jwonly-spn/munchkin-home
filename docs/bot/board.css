@@ -540,8 +540,10 @@ body[data-program=bot] .jb[data-view=list] [data-sec=joins] .jb-sec-head h2{flex
 body[data-program=bot] .jb[data-view=list] [data-c=joins]{display:inline-flex;gap:12px;margin-left:auto;font-weight:450;white-space:nowrap}
 body[data-program=bot] .jb[data-view=list] [data-c=joins] b{font-weight:600;color:var(--wg-ink)}
 body[data-program=bot] .jb[data-view=list] .jb-row .jb-n button.fc-star.fc-star{width:32px;min-width:32px;height:32px;min-height:32px}
-body[data-program=bot] .jb[data-view=list] [data-list=joins] .jb-c{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;font-size:var(--wg-t-sm)}
-body[data-program=bot] .jb[data-view=list] [data-list=joins] .jb-c-t{flex:none;order:-1}
+/* 칸을 다시 배치해도 번호를 눌러 복사할 수 있게, 자리가 모자라면 다음 줄로 넘긴다. */
+body[data-program=bot] .jb[data-view=list] [data-list=joins] .jb-main{flex-wrap:wrap;row-gap:2px}
+body[data-program=bot] .jb[data-view=list] [data-list=joins] .jb-c{display:flex;flex:1 1 9em;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:var(--wg-t-sm)}
+body[data-program=bot] .jb[data-view=list] [data-list=joins] .jb-c-t{order:-1;white-space:normal}
 /* jl 번호(눌러 복사): 상자 없이 작은 덧글로 */
 body[data-program=bot] .jb[data-view=list] .jb-row .lid:focus-visible{outline-offset:-2px}
 body[data-program=bot] .jb[data-view=list] .jb-row .lid{flex:0 1 auto;min-width:0;overflow:hidden;padding:0 4px;border-color:transparent;background:transparent;color:var(--wg-ink-2);font-size:var(--wg-t-xs);font-weight:500}
@@ -641,8 +643,6 @@ body[data-program=bot] .jb[data-view=list] .jb-grid.desk-default-board>.jb-cell[
  body[data-program=bot] .jb[data-view=list] .jb-nums .jb-num-main b{font-size:var(--wg-t-lg)}
  body[data-program=bot] .jb[data-view=list] .wg-room{display:none}
 }
-/* 줄이 좁으면(방금 들어온 사람 칸 430px 아래) jl 번호는 접는다 — 더 보기 탭의 방에 있는 사람·청취자 카드에 그대로 있다. 잘린 글자("jl-")를 보이지 않게 */
-@container jbrows (max-width:430px){body[data-program=bot] .jb[data-view=list] [data-list=joins] .lid{display:none}}
 @media (max-width:1100px){body[data-program=bot] #content:has(>.jb[data-view=list]){padding:0 32px 16px}}
 @media (max-width:900px){
  body[data-program=bot] #content:has(>.jb[data-view=list]){padding:0 16px 12px}

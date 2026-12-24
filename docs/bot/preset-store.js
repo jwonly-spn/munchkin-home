@@ -24,10 +24,11 @@ export function normalizePreset(input) {
   if (!name) throw new Error("프리셋 이름을 입력해 주세요.");
   if (!title) throw new Error("방송 제목을 입력해 주세요.");
   if (![0, 1, 3].includes(type)) throw new Error("공개 범위를 확인해 주세요.");
-  if (!text(input?.topic, 40)) throw new Error("라이브 토픽을 선택해 주세요.");
+  if (!text(input?.topic, 40)) throw new Error("방송 주제(토픽)를 선택해 주세요.");
   if (goalEnabled && (!goalTitle || !Number.isInteger(goalCount) || goalCount < 10 || goalCount > 100000)) throw new Error("Spoon 목표를 확인해 주세요.");
   return {
     id: text(input?.id, 80) || globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`,
+    ...(Number.isInteger(input.slot)&&input.slot>=0&&input.slot<MAX_PRESETS?{slot:input.slot}:{}),
     name, title, notice: typeof input?.notice === "string" ? input.notice.slice(0, 100) : "", tags: safeTags(input?.tags),
     device: text(input?.device, 300), type, topic: text(input.topic, 40),
     goal: { enabled: goalEnabled, title: goalTitle, count: goalEnabled ? goalCount : 0 },
@@ -98,14 +99,14 @@ export function rememberTags(storage, tags) {
 export const LIVECALL_CONFIRM_LINE = "라콜 방송(베타) · 게스트 최대 8명 · 녹화 안 됨";
 export function startConfirmText({ title, topic, visibility, tags = [], mode }) {
   const tagLine = formatLiveTags(tags);
-  return `방송 제목: ${String(title ?? "").trim()}\n${tagLine ? `해시태그: ${tagLine}\n` : ""}라이브 토픽: ${topic}\n공개 범위: ${visibility}\n${mode === "livecall" ? `${LIVECALL_CONFIRM_LINE}\n` : ""}방송을 지금 시작할까요?`;
+  return `방송 제목: ${String(title ?? "").trim()}\n${tagLine ? `해시태그: ${tagLine}\n` : ""}방송 주제(토픽): ${topic}\n공개 범위: ${visibility}\n${mode === "livecall" ? `${LIVECALL_CONFIRM_LINE}\n` : ""}방송을 지금 시작할까요?`;
 }
 
 // 방송 종료 확인 창 글(2026-11-06): 예전에는 "방송 종료"를 누르면 묻지 않고 바로 끝났다(맨 위 줄 단추라 방송 중에 잘못 누르기 쉽다).
-// 방송 중·시작하는 중일 때만 묻는다 — 송출이 실패한 방송을 닫는 것(state failed)·이미 끝내는 중이면 묻지 않는다.
+// 연결이 끊겨 방송 번호를 모를 때도 종료 요청 전에는 확인한다.
 export function stopNeedsConfirm(state) {
   const s = state?.broadcast?.state;
-  return Boolean(state?.startInProgress) || s === "streaming" || s === "starting";
+  return Boolean(state?.startInProgress) || s === "streaming" || s === "starting" || s === "failed";
 }
 export function stopConfirmText({ title } = {}) {
   const name = String(title ?? "").trim();

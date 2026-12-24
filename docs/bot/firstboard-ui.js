@@ -220,7 +220,7 @@ export const endsDate=v=>{const m=/^\d{4}-(\d{2})-(\d{2})$/.exec(String(v||''));
 // 세 번째 칸이 'gear' 면 탭 이름 앞에 톱니 선 아이콘(tokens.css .ui-gear) — 그림 문자 ⚙ 대신(2026-11-16 UI 검토)
 const NAME_TABS=[['names','칸과 이름'],['recent','최근 후원'],['chat','채팅'],['set','설정','gear']];
 const EDIT_TABS=[['slots','칸 만들기'],['look','글자 모양'],['board','판']];
-const INFO_TEXT='• 스푼 수가 하나뿐인 칸은 바로 저절로 채워요. 하찌(하트지원) 칸은 하트지원 개수로 같아요.\n• 같은 스푼 수 칸이 여럿이면 후원 내역에서 스티커 이름을 찾아보고, 처음 보는 스티커면 "어느 칸?"으로 물어봐요. 한 번 골라 주면 그 칸이 스티커를 기억해서 다음부터는 저절로 넣어요.\n• '+savedText('박제판과 이름은 이 PC에만 있어요.')+' [그림 저장]으로 받은 그림은 스푼 게시글에 올릴 수 있어요.\n• [배사로 올리기]는 먼치킨 LIVE로 PC 방송할 때 돼요(임시 배경 — [원래 배경으로]로 되돌려요).';
+const INFO_TEXT='• 스푼 수가 하나뿐인 칸은 바로 저절로 채워요. 하찌(하트지원) 칸은 하트지원 개수로 같아요.\n• 같은 스푼 수 칸이 여럿이면 후원 내역에서 스티커 이름을 찾아보고, 처음 보는 스티커면 "어느 칸?"으로 물어봐요. 한 번 골라 주면 그 칸이 스티커를 기억해서 다음부터는 저절로 넣어요.\n• '+savedText('박제판과 이름은 이 PC에 저장돼요.\n먼치킨 모바일을 쓰면 먼치킨 서버에도 저장해 이어 줘요.')+' [그림 저장]으로 받은 그림은 스푼 게시글에 올릴 수 있어요.\n• [배사로 올리기]는 MUMU Studio로 PC 방송할 때 돼요(임시 배경 — [원래 배경으로]로 되돌려요).';
 
 export async function render(ctx){
  const {root,api,escape,num,head,toast,isCurrent,changed,saved}=ctx;
@@ -320,7 +320,7 @@ export async function render(ctx){
   const b=viewBoard(),ok=Boolean(state?.studio),show=$('[data-bg="show"]'),back=$('[data-bg="restore"]'),st=$('[data-bgstate]');if(!show)return;
   const notActive=!draft&&b&&b.id!==state?.active;
   show.disabled=!ok||Boolean(draft)||notActive;back.disabled=!ok;
-  show.title=!ok?'먼치킨 LIVE와 이어져 있을 때 올릴 수 있어요':notActive?'방송용 판만 배사로 올릴 수 있어요':'';
+  show.title=!ok?'MUMU Studio와 이어져 있을 때 올릴 수 있어요':notActive?'방송용 판만 배사로 올릴 수 있어요':'';
   const text=!ok?'송출과 이어지면 배사로 올릴 수 있어요':state?.bg?.text||'';if(st.textContent!==text)st.textContent=text;
  }
  // 종료 날짜(그 시즌 스푼이 끝나는 날): 그림 위 줄의 작은 단추 "D-23 · 11월 30일 종료 ✎" → 눌러 고르면 바로 저장. 추억앨범 글에도 "D-5"처럼 보인다
@@ -601,7 +601,30 @@ export async function render(ctx){
   box.querySelector('[data-chat-max]')?.addEventListener('change',async e=>{const v=e.target.value.trim(),m=v===''?0:Math.round(Number(v));if(!Number.isFinite(m)||m<0||m>80){toast('보낼 칸 수는 0~80(비우면 모두)으로 적어 주세요.');return;}try{state=await api('f/firstboard/options',{chatMax:m});e.target.blur();paintAll();toast(m?`${m}칸까지 보내요.`:'모든 칸을 보내요.');}catch(err){toast(err.message);}});
  }
  function bindSetPane(box){
-  for(const b of box.querySelectorAll('[data-opt]'))b.addEventListener('click',async()=>{const k=b.dataset.opt,on=b.getAttribute('aria-checked')!=='true';paintSwitch(b,on);try{state=await api('f/firstboard/options',{[k]:on});toast(on?'켰어요.':'껐어요.');}catch(e){paintSwitch(b,!on);toast(e.message);}});
+  for(const b of box.querySelectorAll('[data-opt]')){
+   const k=b.dataset.opt;
+   if(!Object.hasOwn(state,'autoFillLocked')){
+    b.addEventListener('click',async()=>{
+     const on=b.getAttribute('aria-checked')!=='true';paintSwitch(b,on);
+     try{state=await api('f/firstboard/options',{[k]:on});toast(on?'켰어요.':'껐어요.');}
+     catch(e){paintSwitch(b,!on);toast(e.message);}
+    });continue;
+   }
+   if(k==='autoFill'&&state.autoFillLocked){
+    b.disabled=true;b.title='PLUS에서 사용할 수 있어요.';
+    b.closest('.jf-switch').querySelector('.jf-switch-k').append(' · PLUS');continue;
+   }
+   b.addEventListener('click',async()=>{
+    const on=b.getAttribute('aria-checked')!=='true';
+    b.disabled=true;
+    try{
+     state=await api('f/firstboard/options',{[k]:on});
+     const actual=k==='album'?state.album?.on===true:k==='autoBg'?state.options.autoBg===true:state.options[k]!==false;
+     paintSwitch(b,actual);
+     toast(actual===on?(actual?'켰어요.':'껐어요.'):'설정을 바꾸지 못했어요.');
+    }catch(e){toast(e.message);}finally{b.disabled=false;}
+   });
+  }
   twoStep(box.querySelector('[data-clear-all]'),'한 번 더 누르면 모두 지워요',async()=>{try{state=await api('f/firstboard/clear',{board:sel});toast('이 판의 이름을 모두 지웠어요.');paintAll();}catch(e){toast(e.message);}});
  }
 

@@ -1,0 +1,64 @@
+/* 이 놀이의 색은 모두 여기 있어요. 색만 바꾸려면 이 줄만 고치면 돼요. */
+.stg-lotto{--lv-bg:#5a4bd1;--lv-text:#fff;--up-bg:#1f7a5c;--paper-text:#3d2a00;--nums-line:#d9b95c;--hit-bg:#c9431c;--t2-bg:#f6c343}
+.stg-lotto .road{display:flex;align-items:center;gap:18px;background:var(--panel);border-radius:14px;box-shadow:var(--rim);padding:14px 22px}
+.stg-lotto .from{display:grid;grid-template-columns:auto auto;column-gap:12px;align-items:center;white-space:nowrap}
+.stg-lotto .from>span{grid-row:1/3}
+.stg-lotto .from b{font-size:15px;align-self:end}
+.stg-lotto .from small{font-size:13px;align-self:start}
+.stg-lotto .lv{background:var(--lv-bg);color:var(--lv-text);font-weight:800;border-radius:12px;padding:11px 11px}
+.stg-lotto .up{background:var(--up-bg)}
+.stg-lotto .cmd{background:var(--layer);font-weight:800;border-radius:20px 20px 20px 4px;padding:10px 14px}
+.stg-lotto .tk svg{width:60px;height:40px;display:block}
+.stg-lotto .wake{font-size:20px;letter-spacing:-.03em}
+.stg-lotto.sleep .road{padding:20px 24px;box-shadow:inset 0 0 0 2px var(--accent)}
+.stg-lotto .road>i{color:var(--quiet);display:grid}
+.stg-lotto .road>i svg{width:20px;height:20px}
+.stg-lotto .road .main{margin-left:auto;gap:12px;min-width:0;white-space:nowrap}
+.stg-lotto.sleep .stgTop,.stg-lotto.sleep .stgGrid{opacity:.45}
+.stg-lotto .stgHero{padding:0;min-height:0;overflow:visible;background:none;box-shadow:none}
+.stg-lotto .paper{flex:1;display:grid;grid-template-rows:auto 1fr auto;gap:14px;position:relative;color:#fff4dc;border-radius:14px;background:radial-gradient(ellipse at 50% 29%,#62503a,#312319 62%,#1d140e);box-shadow:inset 0 0 0 1px #ffc97945;container-type:inline-size}
+.stg-lotto .paper header{display:flex;gap:12px;justify-content:center;align-items:baseline;padding:20px 16px 0;overflow-wrap:anywhere}
+.stg-lotto .paper .party:before,.stg-lotto .paper .party:after{content:"";width:18px;height:18px;flex:none;background:linear-gradient(135deg,#fff3cb,#ffc664);clip-path:polygon(50% 0,65% 36%,100% 50%,65% 64%,50% 100%,35% 64%,0 50%,35% 36%)}
+.stg-lotto .paper header b{font-size:19px;font-weight:750}
+.stg-lotto .paper header small{color:#efd7b8;flex:none}
+.stg-lotto .nums{align-self:center;justify-self:center;width:min(88%,630px);padding:2% 4%;border-radius:18px;background:linear-gradient(135deg,#fffaf0,#fff0d2 72%,#f6dfb2);box-shadow:inset 0 1px #fff,inset 0 -3px #b8884b;mask:radial-gradient(circle 14px at 0 50%,transparent 95%,black) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% 50%,transparent 95%,black) right/51% 100% no-repeat}
+.stg-lotto .nums p{display:grid;grid-template-columns:34% 1fr;align-items:center;padding:clamp(14px,3.1cqw,26px) 4%}
+.stg-lotto .nums p+p{border-top:2px dashed #cba774}
+.stg-lotto .nums small{font-size:clamp(14px,3.35cqw,24px);font-weight:800;color:#352415}
+.stg-lotto .balls{display:flex;justify-content:space-between;gap:5px}
+.stg-lotto .balls i{font-style:normal;width:min(13cqw,96px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(19px,6cqw,46px);font-weight:850;color:#332418;background:radial-gradient(circle at 32% 23%,white 2%,#fff0 19%),radial-gradient(circle at 37% 30%,#fff9e8,#e2d2b3 43%,#aa936f 69%,#5b4c3b 82%,#c6b699);box-shadow:inset 0 1px 2px #fff9,0 5px 6px -3px #5b37156b}
+.stg-lotto .balls .hit{background:radial-gradient(circle at 32% 24%,#fff 3%,#fffad770 13%,#fff0 22%),radial-gradient(circle at 37% 31%,#fff39e,#ffd184 42%,#c49045 65%,#543519 82%,#ecbe81)}
+.stg-lotto .prize{list-style:none;margin:4px 0 0;padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:var(--panel);color:var(--text);border-radius:0 0 14px 14px;box-shadow:var(--rim)}
+.stg-lotto .prize li{display:grid;justify-content:center;grid-template-columns:auto 1fr;align-items:center;gap:6px 10px;justify-items:start}
+.stg-lotto .prize .stgStep{grid-column:1/-1;min-width:0;max-width:100%}
+.stg-lotto .prize .stgStep>span{max-width:100%}
+@container (max-width:490px){.stg-lotto .prize{grid-template-columns:1fr}}
+.stg-lotto .prize .balls{gap:5px}
+.stg-lotto .prize .balls i{width:20px;height:20px;font-size:0}
+.stg-lotto .prize .r3 i,.stg-lotto .prize .r2 i:nth-child(-n+2),.stg-lotto .prize .r1 i:first-child{background:var(--hit-bg);box-shadow:none}
+.stg-lotto .prize b{font-size:16px}
+.stg-lotto .prize .stgStep{min-height:0}
+.stg-lotto .prize .stgStep>b{display:none}
+.stg-lotto .prize .stgStep>span{height:42px;background:var(--lv-text);box-shadow:inset 0 0 0 1px var(--nums-line)}
+.stg-lotto .prize .stgStep :is(input,em,button){color:var(--paper-text)}
+.stg-lotto .hold .stgPeople{max-height:460px;overflow:auto}
+.stg-lotto .prize .stgStep input{min-width:0}
+
+.stg-lotto .road{flex-wrap:wrap}
+.stg-lotto .road .cmd{white-space:normal;overflow-wrap:anywhere}
+.stg-lotto .hold,.stg-lotto .stgGrid>div{display:grid;gap:16px;min-width:0}
+.stg-lotto .cuts{list-style:none;margin:0;padding:0;overflow:auto;max-height:330px;scrollbar-width:thin}
+.stg-lotto .cuts li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:10px 0}
+.stg-lotto .cuts li+li{border-top:1px solid var(--line)}
+.stg-lotto .cuts span{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.stg-lotto .cuts i{font-style:normal;font-size:13px;font-weight:700;padding:3px 9px;border-radius:10px;background:var(--layer)}
+.stg-lotto .cuts .t3{background:var(--hit-bg);color:var(--lv-text)}
+.stg-lotto .cuts .t2{background:var(--t2-bg);color:var(--paper-text)}
+.stg-lotto .says{display:grid;gap:18px}
+.stg-lotto .says>div{display:grid;gap:6px;justify-items:start}
+.stg-lotto .pts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;color:var(--sub)}
+.stg-lotto .pts b{flex-basis:100%;color:var(--text)}
+.stg-lotto .pts strong{color:var(--text)}
+.stg-lotto .cuts strong{justify-self:end}
+.stg-lotto .paper :is(header,.nums){position:relative;z-index:1}
+@media(max-width:1180px){.stg-lotto .road{flex-wrap:wrap;gap:10px 9px;padding:14px 16px}.stg-lotto .from{column-gap:9px}}

@@ -85,6 +85,8 @@ export function sceneCards(v){
  return{name:sc?.name||'',list:Object.entries(b.cards).filter(([k,c])=>c&&c.state!=='off'&&k!=='sound').map(([key,card])=>({key,size:'m',card})),fallback:true};
 }
 // 빠른 단추 8칸 → [{n, key, act, label, enabled}](비어 있는 칸은 key null). enabled = 그 단추가 지금 칸에 있다(없으면 봇이 거절한다)
+// 시즌 1 의 사탕·젤리 대결은 이미 골라 둔 칸에만 남긴다(quick-deck.js 와 같음)
+export const quickChoices=(list,sel='')=>list.filter(a=>a.key+':'+a.act!=='kiugi:bet'||sel==='kiugi:bet');
 export function quickRows(v){
  const b=v?.board;if(!b)return[];
  const name=(k,a)=>b.quickActions.find(x=>x.key===k&&x.act===a)?.label||'';
@@ -395,7 +397,7 @@ export function setupBotPanel({games=null,alert=null,openBot=async()=>true,toast
  }
  // 빠른 단추 고르는 칸(열 때 한 번 만든다 — 2초마다 다시 그리면 고르던 것이 사라진다)
  function quickFormHtml(){
-  const b=view.board,rows=quickRows(view),opts=sel=>`<option value="">비워 두기</option>${b.quickActions.map(a=>`<option value="${esc(a.key+':'+a.act)}"${sel===a.key+':'+a.act?' selected':''}>${esc(a.label)}</option>`).join('')}`;
+  const b=view.board,rows=quickRows(view),opts=sel=>`<option value="">비워 두기</option>${quickChoices(b.quickActions,sel).map(a=>`<option value="${esc(a.key+':'+a.act)}"${sel===a.key+':'+a.act?' selected':''}>${esc(a.label)}</option>`).join('')}`;
   return `<p class="hint">자주 쓰는 일을 골라 두면 한 번 눌러 바로 해요(두 번 누르지 않아요). 키보드 F1~F8 로도 눌러요.</p><div class="bp-quick-slots">${rows.map(r=>`<label><kbd>F${r.n}</kbd><select data-bp-slot="${r.n}">${opts(r.key?r.key+':'+r.act:'')}</select></label>`).join('')}</div>`
    +`<fieldset class="bp-hotkeys"><legend>F1~F8 단축키</legend>${HOTKEY_MODES.map(([k,label])=>`<label><input type="radio" name="bp-hotkeys" value="${k}"${b.hotkeys===k?' checked':''}> ${esc(label)}</label>`).join('')}</fieldset>`
    +'<span class="bp-quick-acts"><button type="button" class="primary small" data-bp-quick-save="1">저장</button><button type="button" class="secondary small" data-bp-quick-cancel="1">닫기</button></span>';

@@ -1,3 +1,4 @@
+import {pollJson} from './poll-json.js';
 import {managerAvailability} from './manager-availability.js';
 import { setupChatTools } from "./chat-tools.js";
 import { setupUpdates } from "./update-ui.js";
@@ -28,7 +29,7 @@ const $ = (selector) => document.querySelector(selector);
 // 같은 글이면 다시 쓰지 않는다(묶음 9 가볍게 — 상태를 1초마다 그릴 때 글이 그대로여도 다시 써서 화면을 다시 그리던 것)
 const txt = (el, value) => { const v = value == null ? "" : String(value); if (el && el.textContent !== v) el.textContent = v; };
 const EXPECTED_APP_ID = "spoon-personal-studio";
-const EXPECTED_APP_VERSION = "0.25.2";   // 판을 올릴 때 app/package.json 과 같게(시험 tests/split/app-version.test.mjs)
+const EXPECTED_APP_VERSION = "0.28.51";   // 판을 올릴 때 app/package.json 과 같게(시험 tests/split/app-version.test.mjs)
 // 화면 파일과 프로그램 판이 다를 때(2026-11-06 — 예전 글은 이제 없는 "START.cmd"를 다시 실행하라고 했다)
 const OLD_PROGRAM_TEXT = "이 화면이 프로그램과 판이 달라요. 먼치킨 LIVE를 완전히 끈 뒤 다시 켜 주세요.";
 const ui = {
@@ -153,6 +154,7 @@ function paintLiveClock(active) {
   const label = time ? `방송 중, ${time} 지났어요` : text;
   if (clock.getAttribute("aria-label") !== label) clock.setAttribute("aria-label", label);
 }
+let liveChecks = [];
 function paintCommandBar() {
   paintLiveClock(broadcastActive());
   if (broadcastActive()) {
@@ -170,12 +172,13 @@ function paintCommandBar() {
   const checks = [
     { ok: Boolean(latest.bridge?.paired && latest.bridge?.transportReady), label: "계정 연결", next: "스푼 계정을 연결해 주세요", section: "accountSection", focus: "#connectButton" },
     { ok: Boolean(ui.devices.value), label: "오디오 장치", next: "오디오 장치를 골라 주세요", section: "audioSection", focus: "#deviceSelect" },
-    { ok: Boolean(selectedTopic()), label: "라이브 토픽", next: "라이브 토픽을 골라 주세요", section: "broadcastSetupSection", focus: 'input[name="liveTopic"]' },
+    { ok: Boolean(selectedTopic()), label: "방송 주제(토픽)", next: "방송 주제(토픽)를 골라 주세요", section: "broadcastSetupSection", focus: 'input[name="liveTopic"]' },
     { ok: Boolean(ui.title.value.trim()), label: "방송 제목", next: "방송 제목을 적어 주세요", section: "broadcastSetupSection", focus: "#titleInput" },
     { ok: accessIsReady() && !goalValidationMessage(), label: "공개 범위·목표", next: "공개 범위·목표를 확인해 주세요", section: "broadcastSetupSection", focus: accessFocus }
   ];
   // 라콜 모드: "오디오 장치" 줄은 고른 라콜 마이크(마이크가 열렸으면 끝남 — 누르면 소리 탭 맨 위 라콜 마이크 칸으로). 일반 방송은 위 줄 그대로.
   if (lcChosen()) { const mic = lcMod.micRow(lcPrep.view(), lcPrep.arming()); checks[1] = { ok: mic.ok, label: "오디오 장치", next: mic.next, section: "audioSection", box: "lcMicSection", focus: "#lcMicSelect" }; }
+  liveChecks = checks;
   const completed = checks.filter((item) => item.ok).length;
   const missing = checks.filter((item) => !item.ok);
   txt(ui.commandState, completed === checks.length ? "준비 완료" : `준비 ${completed} / ${checks.length}`);
@@ -348,17 +351,18 @@ const topicFold = installTopicFold(ui.topicChoices, LIVE_TOPICS);
 ui.topicChoices.addEventListener("change", renderAccessControls);
 
 async function api(path, options = {}) {
-  if (versionMismatch && String(options.method ?? "GET").toUpperCase() === "POST" && path !== "/api/stop") {
+  if (versionMismatch && String(options.method ?? "GET").toUpperCase() === "POST" && path.split("?")[0] !== "/api/stop") {
     throw new Error(OLD_PROGRAM_TEXT);
   }
-  const response = await fetch(path, { ...options, headers: { "Content-Type": "application/json", ...(options.headers ?? {}) } });
+  const response = await pollJson(path, { ...options, headers: { "Content-Type": "application/json", ...(options.headers ?? {}) } });
   const body = await response.json();
   if (!response.ok) throw Object.assign(new Error(body.error || "요청이 실패했어요."), { code: body.code });
   return body;
 }
 
 function visibilityType() {
-  return Number(document.querySelector('input[name="visibility"]:checked')?.value);
+  const value = document.querySelector('input[name="visibility"]:checked')?.value;
+  return value ? Number(value) : NaN;
 }
 
 function resetAccessChoices() {
@@ -396,7 +400,7 @@ function accessIsReady() {
   const type = visibilityType();
   if (type === 0) return true;
   if (type === 1) return selectedFans.size > 0 && !fanLookupFailed;
-  return plansAttempted && !plansLoading && !plansError && plans.some((plan) => plan.planKey === selectedPlanKey);
+  return type === 3 && plansAttempted && !plansLoading && !plansError && plans.some((plan) => plan.planKey === selectedPlanKey);
 }
 
 // 목록(팬·구독 플랜·매니저)은 내용이 바뀐 때만 새로 만든다(2026-11-06): 1초마다 오는 상태로 늘 새로 만들면
@@ -772,8 +776,8 @@ function renderAccessControls() {
   ui.planPanel.hidden = type !== 3;
   const topic = LIVE_TOPICS.find((item) => item.id === (busy ? latest?.broadcast.topic ?? selectedTopic() : selectedTopic()));
   ui.topicOptions.disabled = busy || versionMismatch;
-  txt(ui.topicMessage, topic ? `선택한 라이브 토픽: ${topic.label}` : "라이브 토픽을 선택해야 방송을 시작할 수 있어요.");
-  txt(ui.notice, `공개 범위: ${visibilityNames[type] ?? "선택한 범위"} · 라이브 토픽: ${topic?.label ?? "미선택"}`);
+  txt(ui.topicMessage, topic ? `선택한 방송 주제(토픽): ${topic.label}` : "방송 주제(토픽)를 선택해야 방송을 시작할 수 있어요.");
+  txt(ui.notice, `공개 범위: ${visibilityNames[type] ?? "선택한 범위"} · 방송 주제(토픽): ${topic?.label ?? "미선택"}`);
   txt(ui.start, `${visibilityNames[type] ?? "선택한"} 방송 시작`);
   if (lcActive()) txt(ui.start, lcMod.startLabel(visibilityNames[type] ?? "선택한", "livecall"));
   for (const radio of ui.visibility.querySelectorAll("input")) radio.disabled = busy;
@@ -1356,14 +1360,13 @@ ui.start.addEventListener("click", async () => {
   catch (error) { ui.result.textContent = error.message; return; }
   const type = visibilityType();
   if (!accessIsReady()) {
-    ui.result.textContent = type === 1 ? "팬 공개로 초대할 팔로워를 먼저 선택해 주세요." : "구독 플랜을 확인하고 선택해 주세요.";
+    ui.result.textContent = type === 1 ? "팬 공개로 초대할 팔로워를 먼저 선택해 주세요." :
+      type === 3 ? "구독 플랜을 확인하고 선택해 주세요." : "공개 범위를 선택해 주세요.";
     return;
   }
   let tags;
   try { tags = normalizeLiveTags(ui.tags?.value ?? ""); }
   catch (error) { ui.result.textContent = error.message; ui.tags?.focus(); return; }
-  // 이용권이 없어 막혔으면(1월 1일부터) 시작을 묻지 않고 이유와 [이용권 신청]·[로그인]
-  if (await studioPass?.blocked()) return;
   // 라콜 방송: 확인 창에 한 줄 더(베타 · 게스트 수 · 녹화 안 됨). 묻는 동안 준비가 풀렸으면 시작하지 않고 한 줄로 알린다(켤 수 없어 일반으로 돌아갔으면 상자 아래 띠가 말한다).
   //  (모양이 "} else" 다음 줄 if 인 까닭: 일반 방송의 아래 확인 줄과 그 다음 줄은 기존 시험 pins-ui-studio 가 글자로 지킨다 — 그 줄을 그대로 두려고 라콜 갈래를 앞 줄에 붙였다)
   if (mode === "livecall") {
@@ -1371,16 +1374,21 @@ ui.start.addEventListener("click", async () => {
     if (!lcChosen() || !lcPrep.ready()) { if (lcChosen()) ui.result.textContent = lcMod.PREP_TEXT.notReady; return; }
   } else
   if (!await confirmAction(startConfirmText({ title: ui.title.value, topic: topic.label, visibility: visibilityNames[type], tags }))) return;
+  // 시작 의식(소리가 방송에 안 들어가게 시작 요청 전에 끝남 · 움직임·소리 화면에서 끌 수 있음)
+  if (!await runRitual()) return;
   rememberTitle(titleStore(), ui.title.value);
   rememberTags(titleStore(), tags);
-  // 시작 의식(소리가 방송에 안 들어가게 시작 요청 전에 끝남 · 움직임·소리 화면에서 끌 수 있음)
-  await runRitual();
   startSubmitting = true;
-  renderAccessControls();
-  ui.start.disabled = true;
-  ui.result.textContent = mode === "livecall" ? lcMod.PREP_TEXT.starting : "방송과 음성 송출을 시작하는 중이에요…";
-  ui.result.dataset.keep = "true";
   try {
+    // 확인 창과 시작 효과가 뜬 동안 공개 범위가 달라졌다면 다시 확인해야 한다.
+    if (type !== visibilityType() || !accessIsReady()) {
+      ui.result.textContent = "공개 범위를 다시 확인해 주세요.";
+      return;
+    }
+    renderAccessControls();
+    ui.start.disabled = true;
+    ui.result.textContent = mode === "livecall" ? lcMod.PREP_TEXT.starting : "방송과 음성 송출을 시작하는 중이에요…";
+    ui.result.dataset.keep = "true";
     const body = {
       topic: topic.id,
       notice: normalizeLiveNotice(ui.liveNotice.value),
@@ -1396,7 +1404,6 @@ ui.start.addEventListener("click", async () => {
     render(await api("/api/start", { method: "POST", body: JSON.stringify(lcBody(body, mode)) })); // 라콜이면 mode 칸을 더한다(일반은 예전 본문 그대로)
   } catch (error) {
     ui.result.textContent = `시작 실패: ${error.message}`;
-    if (error.code === "JUN_PASS_REQUIRED") void studioPass?.open();
     // 일반 방송인데 본체가 라콜 준비를 든 채라 거절됐으면(화면만 다시 불러온 뒤 등): 장전을 풀고 다시 누르라고 알린다(못 풀면 상자 아래 띠)
     if (error.code === "LC_ARMED" && mode === "normal" && lcPrep && await lcPrep.release()) ui.result.textContent = lcMod.PREP_TEXT.dropped;
     await refreshStatus();
@@ -1409,18 +1416,21 @@ ui.start.addEventListener("click", async () => {
 let stopAsking = false;
 ui.stop.addEventListener("click", async () => {
   if (stopAsking) return;
+  const liveId = latest?.program === "studio" && !latest.features?.embedded ? latest.broadcast?.liveId : null;
   if (stopNeedsConfirm(latest)) {
     stopAsking = true;
     // 송출 프로그램: 기본 단추 "계속 방송하기" + 지금 듣는 청취자 · 방송 시간 · 받은 스푼(상태 표시창이 쓰는 값 — 모르는 것은 뺀다). 방송 제목 줄은 숫자 줄이 대신한다.
     try { if (!await confirmAction(stopConfirmText(wgTop() ? {} : { title: latest?.broadcast?.title }), "방송 끝내기", wgTop() ? { cancelLabel: "계속 방송하기", lead: true, stats: stopSummary(lcdModel({ ...latest, liveStats })) } : {})) return; }
     finally { stopAsking = false; }
   }
+  stopAsking = true;
   ui.stop.disabled = true;
   ui.result.textContent = "방송을 종료하는 중이에요…";
   try {
     delete ui.result.dataset.keep;
-    render(await api("/api/stop", { method: "POST", body: "{}" }));
-  } catch (error) { ui.result.textContent = `종료 실패: ${error.message}`; }
+    render(await api(liveId ? "/api/stop?liveId=" + liveId : "/api/stop", { method: "POST", body: "{}" }));
+  } catch (error) { if (liveId && latest?.broadcast?.liveId === liveId) ui.stop.disabled = false; ui.result.textContent = `종료 실패: ${error.message}`; }
+  finally { stopAsking = false; }
 });
 
 await refreshStatus();
@@ -1460,3 +1470,10 @@ setupCompactChat();
 setupUpdates();
 // 송출 프로그램(따로 설치한 판)만: 예전 방송 관리 바로가기 숨기기, "예전 통합판(JUN LIVE)에서 송출 설정 가져오기".
 setupStudioSide({getState:()=>versionMismatch?null:latest});
+
+// LIVE 첫 방송과 세부 설정은 같은 입력 장치와 송출 절차를 사용한다.
+if (latest?.program === 'studio' && !new URLSearchParams(location.search).has('chatOnly')) {
+  const {mountLive} = await import('./live-first.js');
+  mountLive({ui, api, openProfile:livePanel.openProfile, refreshStatus, get:()=>({state:latest, liveStats, checks:liveChecks, topic:selectedTopic(),
+    visibility:visibilityNames[visibilityType()] ?? "공개 범위 선택", type:visibilityType(), lc:lcChosen()}), renderAccessControls});
+}

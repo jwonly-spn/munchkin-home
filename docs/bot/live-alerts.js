@@ -125,9 +125,15 @@ export function setupLiveAlerts({api, confirmAction = async () => true, render =
   });
   login.addEventListener('click', async () => { try { await window.studioWindow?.openLogin?.(); } catch (error) { note.textContent = error.message; } });
   stop.addEventListener('click', async () => {
-    if (busy || !await confirmAction('스푼 방송을 닫을까요?\n프로그램이 계속 다시 연결하고 있어요. 닫으면 청취자 방송이 끝나요.', ALERT_ACTIONS.stop)) return;
-    busy = true; stop.disabled = true; note.textContent = '방송을 닫는 중이에요…';
-    try { render(await api('/api/stop', {method: 'POST', body: '{}'})); note.textContent = ''; } catch (error) { note.textContent = `닫지 못했어요: ${error.message}`; }
+    if (busy) return;
+    const liveId = last?.program === 'studio' && !last.features?.embedded ? last.broadcast?.liveId : null;
+    busy = true; stop.disabled = true;
+    try {
+      if (!await confirmAction('스푼 방송을 닫을까요?\n프로그램이 계속 다시 연결하고 있어요. 닫으면 청취자 방송이 끝나요.', ALERT_ACTIONS.stop)) return;
+      note.textContent = '방송을 닫는 중이에요…';
+      render(await api(liveId ? '/api/stop?liveId='+liveId : '/api/stop', {method:'POST',body:'{}'}));
+      note.textContent = '';
+    } catch (error) { note.textContent = `닫지 못했어요: ${error.message}`; }
     finally { busy = false; stop.disabled = false; }
   });
   resume.addEventListener('click', async () => {

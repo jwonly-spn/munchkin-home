@@ -3,6 +3,7 @@
 //  같은 칸을 두 곳이 쓴다: 처음 흐름(gate.js — 스푼 연결 뒤 "PC 기록" 단계) · 관리 화면 ⋯ 메뉴 [PC 기록 옮겨 오기](web-mode.js 창).
 //  글·오류 고르기는 gate-flow.js(시험). 여기는 올리기(XHR — 올린 만큼 % 를 보이려고)와 칸 그리기만.
 import * as F from './gate-flow.js';
+import {syncOn} from './sync-on.js';
 
 // 파일 하나 올리기 → {status, body}(status 0 = 인터넷 · -1 = 너무 오래). onPhase('send', %) · onPhase('work')(다 올리고 VM 이 옮기는 중)
 export function uploadBackup(file, {web, replace = false, onPhase = () => {}, XHR = globalThis.XMLHttpRequest} = {}) {
@@ -29,6 +30,7 @@ export function uploadBackup(file, {web, replace = false, onPhase = () => {}, XH
 // 칸 하나. opts:
 //  web(MUNCHKIN_WEB) · me(/web/me — records·live 를 본다) · doc · win
 //  cls = {btn, line, danger, note, bad, small, how, box} — 처음 흐름(g-*)·관리 화면(web-import-*) 모양
+//   text · foot 도 주면 글(넘어가는 곳)과 단추(늘 보이는 아래 칸)를 나눠 담아요
 //  onDone({people}) · onSpoon() · onLogin() · upload(테스트용 — 기본 uploadBackup)
 //  skip = {label, hint, onClick} — 처음 흐름의 [건너뛰기](옮기는 동안·바꿀지 묻는 동안엔 숨김)
 //  next = {label, onClick} — 다 옮긴 뒤 단추(처음 흐름 [다음] · 관리 화면 [관리 화면 새로 보기])
@@ -37,6 +39,7 @@ export function makeImport(opts) {
   const {web, doc = document, win = globalThis, cls = {}, onDone = () => {}, onSpoon = () => {}, onLogin = () => {}, upload = uploadBackup, skip = null, next = null} = opts;
   let me = opts.me || {};
   const S = {phase: 'idle', pct: 0, note: '', bad: false, file: null};
+  let body = null;
   const el = doc.createElement('div');
   el.className = cls.box || 'web-import';
   const input = doc.createElement('input');
@@ -93,33 +96,37 @@ export function makeImport(opts) {
   }
 
   function draw() {
-    const kids = [];
+    const kids = [], foot = cls.foot ? [] : kids;   // foot = 늘 보이는 아래 칸(상태 글 · 단추)
     if (S.phase === 'done') {
       kids.push(para((cls.note || '') + ' ok', S.note, 'status'));
-      if (next) kids.push(btn(next.label, next.onClick, cls.btn));
+      if (next) foot.push(btn(next.label, next.onClick, cls.btn));
     } else if (S.phase === 'confirm') {
-      kids.push(h('p', {class: cls.title || 'web-import-title'}, F.REPLACE_TITLE), para(cls.lead || '', F.REPLACE_TEXT),
-        btn(F.REPLACE_YES, () => void send(true), cls.danger || cls.btn),
+      kids.push(h('p', {class: cls.title || 'web-import-title'}, F.REPLACE_TITLE), para(cls.lead || '', F.REPLACE_TEXT));
+      foot.push(btn(F.REPLACE_YES, () => void send(true), cls.danger || cls.btn),
         btn(F.REPLACE_NO, () => { S.phase = 'idle'; S.file = null; draw(); }, cls.line));
     } else {
-      kids.push(para(cls.lead || '', F.RECORDS_TEXT), para(cls.small || '', F.RECORDS_ONE_WAY),
+      kids.push(para(cls.lead || '', F.RECORDS_TEXT), para(cls.small || '', syncOn(me) ? F.RECORDS_SYNCED : F.RECORDS_PLAIN),
         h('ol', {class: cls.how || 'web-import-how', 'aria-label': '이사 파일 만드는 법'}, F.RECORDS_HOW.map((t) => h('li', null, lines(t)))));
-      if (working()) kids.push(para((cls.note || '') + ' busy', S.phase === 'send' ? F.IMPORT_SENDING(S.pct) : F.IMPORT_WORKING, 'status'), para(cls.small || '', F.IMPORT_KEEP));
-      else if (live()) kids.push(para((cls.note || '') + ' bad', F.RECORDS_LIVE, 'status'));
-      if (S.note) kids.push(para((cls.note || '') + (S.bad ? ' bad' : ''), S.note, S.bad ? 'alert' : 'status'));
+      if (working()) foot.push(para((cls.note || '') + ' busy', S.phase === 'send' ? F.IMPORT_SENDING(S.pct) : F.IMPORT_WORKING, 'status'), para(cls.small || '', F.IMPORT_KEEP));
+      else if (live()) foot.push(para((cls.note || '') + ' bad', F.RECORDS_LIVE, 'status'));
+      if (S.note) foot.push(para((cls.note || '') + (S.bad ? ' bad' : ''), S.note, S.bad ? 'alert' : 'status'));
       const b = btn(F.RECORDS_PICK, () => input.click(), cls.btn);
       if (live()) b.disabled = true;
-      kids.push(b);
-      if (skip && !working()) kids.push(btn(skip.label, skip.onClick, cls.line), skip.hint ? para(cls.small || '', skip.hint) : null);
+      foot.push(b);
+      if (skip && !working()) foot.push(btn(skip.label, skip.onClick, cls.line), skip.hint ? para(cls.small || '', skip.hint) : null);
     }
     el.setAttribute('aria-busy', working() ? 'true' : 'false');
-    el.replaceChildren(input, ...kids);
+    if (!cls.foot) return void el.replaceChildren(input, ...kids);
+    const y = body?.scrollTop || 0;
+    body = h('div', {class: cls.text}, kids);
+    el.replaceChildren(input, body, h('div', {class: cls.foot}, foot));
+    if (y) body.scrollTop = y;   // 올리는 동안 몇 % 를 다시 그려도 읽던 자리 그대로
   }
   draw();
   return {el, busy: working, setMe(next) { if (next && typeof next === 'object') { me = next; if (!working() && S.phase !== 'confirm') draw(); } }};
 }
 
-// 관리 화면 ⋯ 메뉴 [PC 기록 옮겨 오기] 창(PC 백업 창과 같은 <dialog>) — 옮기는 동안엔 닫히지 않는다. 다 되면 [관리 화면 새로 보기].
+// [다른 기기 기록 가져오기] 창(PC 백업 창과 같은 <dialog>) — 옮기는 동안엔 닫히지 않는다. 다 되면 [화면 새로 보기].
 export function openImportDialog({web = globalThis.MUNCHKIN_WEB, doc = document, win = globalThis} = {}) {
   if (!web) return null;
   doc.querySelector('dialog.web-import-dialog')?.remove();
@@ -148,10 +155,10 @@ export function openImportDialog({web = globalThis.MUNCHKIN_WEB, doc = document,
   dialog.addEventListener('cancel', (e) => { if (busy()) e.preventDefault(); });
   dialog.addEventListener('close', () => dialog.remove());
   if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
-  const cls = {btn: 'primary web-import-btn', line: 'web-import-btn', danger: 'danger web-import-btn', note: 'web-import-note', small: 'web-import-small', lead: 'web-import-lead', title: 'web-import-title', how: 'web-import-how', box: 'web-import'};
+  const cls = {btn: 'primary web-import-btn', line: 'web-import-btn', danger: 'danger web-import-btn', note: 'web-import-note', small: 'web-import-small', lead: 'web-import-lead', title: 'web-import-title', how: 'web-import-how', box: 'web-import', text: 'web-import-text', foot: 'web-import-foot'};
   const mount = (me) => {
     box = makeImport({web, me, doc, win, cls,
-      next: {label: '관리 화면 새로 보기', onClick: () => win.location.reload()},
+      next: {label: '화면 새로 보기', onClick: () => win.location.reload()},
       onLogin: () => web.gate?.('login'), onSpoon: () => web.gate?.('spoon')});
     body.replaceChildren(box.el);
   };

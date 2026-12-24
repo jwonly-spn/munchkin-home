@@ -178,13 +178,13 @@ export function showBetaPoster({kind = 'recruit', status = null, doc = globalThi
   if (address) {
     // 뽑혔는데 아직 주소를 안 정함(서버 v2) — 주소를 정하면 앨범이 그때 만들어진다
     title.textContent = '🎉 추억앨범 베타테스터로 뽑혔어요';
-    sub.textContent = `${until}까지 무료로 써요`;
+    sub.textContent = `${until}까지 이용할 수 있어요`;
     go = button(doc, 'beta-go', '주소 정하기'); first = go;
     actions.append(go, close);
     body.append(el(doc, 'p', 'beta-eyebrow', '먼치킨 추억앨범'), title, sub, el(doc, 'p', 'beta-how', '주소를 정하면 내 앨범이 바로 만들어져요'), actions);
   } else if (picked) {
     title.textContent = '🎉 추억앨범 베타테스터로 뽑혔어요';
-    sub.textContent = `${until}까지 무료로 써요`;
+    sub.textContent = `${until}까지 이용할 수 있어요`;
     // 내 앨범 주소(이름 칸이 평범한 한글·영문 이름일 때만 — 퓨니코드는 보이지 않는다)
     const label = typeof album?.label === 'string' && /^[0-9a-z가-힣-]{1,40}$/i.test(album.label) && !/^xn--/i.test(album.label) ? album.label : '';
     if (label) chips.append(el(doc, 'span', null, `${label}.먼치킨.com`));
@@ -194,9 +194,9 @@ export function showBetaPoster({kind = 'recruit', status = null, doc = globalThi
     if (label) body.append(chips);
     body.append(actions);
   } else {
-    title.append('추억앨범, 남들보다 먼저', doc.createElement('br'), el(doc, 'em', null, '무료로'), ' 써 보세요');
-    sub.textContent = `베타테스터 ${seats}명을 추가로 모집해요. 뽑히면 ${until}까지 무료예요.`;
-    chips.append(el(doc, 'span', null, `${seats}명 추가 모집`), el(doc, 'span', null, `${until}까지 무료`));
+    title.append('추억앨범을 ', doc.createElement('br'), el(doc, 'em', null, '먼저'), ' 써 보세요');
+    sub.textContent = `베타테스터 ${seats}명을 추가로 모집해요. 뽑히면 ${until}까지 이용할 수 있어요.`;
+    chips.append(el(doc, 'span', null, `${seats}명 추가 모집`), el(doc, 'span', null, `${until}까지 이용`));
     if (left !== null) chips.append(el(doc, 'span', 'beta-hot', `남은 자리 ${left}`));
     const how = el(doc, 'p', 'beta-how');
     how.append('신청은 3단계: ', el(doc, 'b', null, '카카오로 시작 → 박제 사진 3장 → 스푼 닉네임'), '. 운영자가 보고 뽑아요.');

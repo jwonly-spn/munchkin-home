@@ -64,7 +64,19 @@ export function setupPopups({api, getState = () => null, insertDraft = () => fal
   // 정할 것 8: 채팅 입력 칸에 초점이 있고 글이 있는 동안 후원 카드 시간 선이 멈춘다(벗어나면 이어서 — 8초는 그대로). 1초 상태 · 250ms 시계마다 본다
   //  창이 초점을 잃으면(다른 프로그램 · 시청 화면으로 감 — activeElement 는 입력 칸에 남는다) 멈추지 않는다(검토 고침 중요 3 — 카드가 멈춘 채 남아 뒤 알림이 줄줄이 기다리지 않게)
   const syncTyping = () => { let on = false; try { const a = doc.activeElement; on = studioDoc() && doc.hasFocus?.() !== false && a?.matches?.('.chat-composer textarea') === true && String(a.value || '').trim() !== ''; } catch {} queue.typing(on); };
-  const payloadNow = () => popupPayload(queue.current(), {pending: queue.pending(), paused: studioDoc() && queue.paused()});
+  // 투명 알림 창 한 자리만 쓴다. 후원·소리 안내가 오면 즉시 양보한다.
+  let spin = null;
+  const payloadNow = () => {
+    const notice = popupPayload(queue.current(), {pending: queue.pending(), paused: studioDoc() && queue.paused()});
+    if (notice || !spin || !liveId || spin.until <= now()) { spin = null; return notice; }
+    const {id, name, result, until} = spin;
+    return {item: {kind:'russian', id, size:'big', names:[name]}, text:{title:name+'님  '+result, name, tail:'님', line2:'러시안 룰렛  '+result}, left:until-now(), total:2600, pending:0};
+  };
+  if (!chatOnly) win.addEventListener?.('jun-russian', ({detail}) => {
+    if (!liveId || !detail || !showable() || queue.current()) return;
+    spin = {...detail, until:now()+2600};
+    send();
+  });
 
   function send() {
     if (cardOn) {
@@ -110,7 +122,7 @@ export function setupPopups({api, getState = () => null, insertDraft = () => fal
   function status(state) {
     if (chatOnly) return;
     const b = state?.broadcast || {}, live = b.state === 'streaming';
-    if (live && b.liveId !== liveId) { queue.setLive(false); liveId = b.liveId ?? null; }
+    if (live && b.liveId !== liveId) { spin = null; queue.setLive(false); liveId = b.liveId ?? null; }
     if (!live) liveId = null;
     queue.setLive(live);
     // 초경량 카드 동안은 소리 끊김을 알림 줄에 넣지 않는다(윗줄 띠가 알린다 — 후원 카드가 그 뒤에 밀리지 않게)

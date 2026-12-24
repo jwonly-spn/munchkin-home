@@ -10,6 +10,7 @@ import {lidHtml,recordTagOf} from './listener-id.js';
 import {switchHtml as headSwitchHtml,dockSwitch,twoStep,safeStorage} from './board-kit.js';
 import {tipHtml,foldHtml,wireCalm} from './calm-ui.js';
 import {kiugiNameText} from './manager-note.js';
+import {mapJoinText} from './map-join-text.js';
 // 시즌 사이 시즌 2 안내 칸(2026-11-15 사용자 "키우기를 눌렀을 때 시즌2의 정보를 어느정도 볼 수 있게") — s2-info.js
 import {s2InfoHtml,injectS2InfoCss} from './s2-info.js';
 // PC 모드(2026-11-20): 가벼움·초경량이면 보스전 장면을 저절로 틀지 않는다(pc-mode.js)
@@ -109,7 +110,9 @@ const chatParts=t=>String(t??'').split('\f').filter(x=>x.trim());
 // 인원 버프 이름(봇 boss.mjs BUFF_NAMES 와 같게 — 기록에는 버프 인원 b 만 남는다)
 const BUFF_NAME={1:'영웅 출현',2:'삼위일체',3:'삼위일체',4:'오성진',5:'오성진',6:'북두칠성',7:'북두칠성',8:'십시일반',9:'십시일반'};
 // 키우기 사이트 올리기 다리(봇 프로그램 본체). 통합판·브라우저에는 없다.
-const fanpageBridge=()=>typeof window!=='undefined'&&typeof window.studioWindow?.kiugiFanpage==='function'?window.studioWindow.kiugiFanpage:null;
+// 무무 놀이 안(manager.html 끼워 넣기 — 2026-12-18)은 바깥 무무 창의 다리를 쓴다(같은 주소라 parent 를 읽을 수 있다)
+const outerWindow=()=>{try{return window.parent!==window?window.parent:null;}catch{return null;}};
+const fanpageBridge=()=>{if(typeof window==='undefined')return null;for(const w of [window,outerWindow()]){try{const f=w?.studioWindow?.kiugiFanpage;if(typeof f==='function')return f;}catch{}}return null;};
 // 키우기 사이트 주소: https, 또는 인증서가 나오기 전 임시로 http 키우기.com(desktop/kiugi-fanpage.cjs siteBase 와 같은 규칙)
 const SLUG_URL=/^(?:https:\/\/[^\s"'<>]+|http:\/\/(?:www\.)?xn--ok0bp87bn6g\.com)\/k\/[a-hjkmnp-z2-9]{8}$/;
 // 퓨니코드 한 칸(xn--…)을 글자로(RFC 3492 풀기 — 화면이 브라우저라 node:url 을 쓸 수 없다). 모양이 틀리면 받은 그대로. (추억앨범 화면도 쓴다)
@@ -265,7 +268,7 @@ export async function render({root,api,head,toast,isCurrent=()=>true,changed,sav
  const clean=()=>{if(dirty){dirty=false;saved?.();}};
  const reload=async()=>{state=await api('f/kiugi/state');};
  const save=async patch=>{const value={...state.settings,...patch};await api('settings',{group:'kiugiSettings',value,groupRevisions:{kiugiSettings:state.version}});await reload();clean();paintHead();};
- const run=async(fn,done)=>{if(busy)return;busy=true;try{await fn();if(done)toast(done);}catch(e){toast(e.message);}finally{busy=false;}};
+ const run=async(fn,done)=>{if(busy)return;busy=true;try{await fn();if(done)toast(typeof done==='function'?done():done);}catch(e){toast(e.message);}finally{busy=false;}};
  const syncSite=async()=>{const bridge=fanpageBridge();if(!bridge)return null;try{return await bridge('sync');}catch(e){return{state:'error',message:e.message};}};
  function paintHead(){
   const on=state.enabled,key=String(on);
@@ -283,7 +286,7 @@ export async function render({root,api,head,toast,isCurrent=()=>true,changed,sav
   // [나중에]를 고른 방(2026-12-02 사용자 — 다시 참가하고 싶어도 단추가 보스·지도 탭 맨 아래에만 있었다): 어느 탭에서나 맨 위 한 줄 + [지도에 참가하기](아래 data-map 처리 그대로)
   const later=state.enabled&&!state.paused&&map.on&&map.answer==='later'&&!map.closed?`<p class="kg-banner" data-kg="map-later" style="margin-top:8px">🗺 아직 영토 지도에 참가하지 않았어요. 참가해야 보스를 이겼을 때 땅이 넓어지고 자동 영지전도 열려요. <button type="button" class="kg-btn small primary" data-map="join">지도에 참가하기</button></p>`:'';
   banner.innerHTML=pills+ask+later+(state.enabled&&!state.paused?`<p class="kg-banner" style="margin-top:8px">📢 방송 공지에 <b>${KIUGI_SITE_TEXT}</b> 을 입력하면 청취자가 지도와 내 몬스터를 볼 수 있어요! <button type="button" class="kg-btn small" data-act="copy-site">${KIUGI_SITE_TEXT} 복사</button></p>`:'');
-  banner.querySelectorAll('[data-map]').forEach(b=>{b.onclick=()=>run(async()=>{state=await api('f/kiugi/map',{answer:b.dataset.map});paintHead();if(tab==='boss')paintBody();},b.dataset.map==='join'?'지도에 참가했어요.':'나중에 보스·지도 탭에서 참가할 수 있어요.');});
+  banner.querySelectorAll('[data-map]').forEach(b=>{b.onclick=()=>run(async()=>{state=await api('f/kiugi/map',{answer:b.dataset.map});paintHead();if(tab==='boss')paintBody();},b.dataset.map==='join'?()=>mapJoinText(state?.map):'나중에 보스·지도 탭에서 참가할 수 있어요.');});
   const s2Site=banner.querySelector('[data-act=s2-site]');
   if(s2Site)s2Site.onclick=()=>run(async()=>{await window.studioWindow.openKiugi();});
   const copySite=banner.querySelector('[data-act=copy-site]');
@@ -352,7 +355,7 @@ export async function render({root,api,head,toast,isCurrent=()=>true,changed,sav
   wireCalm(body);
   body.querySelectorAll('input[name=kg-relay]').forEach(r=>{r.onchange=()=>run(async()=>{await save({boss:{relay:Number(r.value)}});if(preview)await showPreview();},`보스 중계를 ${r.value}단계로 바꿨어요.`);});
   body.querySelector('[data-act=preview]').onclick=()=>run(showPreview);
-  body.querySelector('[data-map2]')?.addEventListener('click',()=>run(async()=>{state=await api('f/kiugi/map',{answer:'join'});paintHead();paintBoss();},'지도에 참가했어요.'));
+  body.querySelector('[data-map2]')?.addEventListener('click',()=>run(async()=>{state=await api('f/kiugi/map',{answer:'join'});paintHead();paintBoss();},()=>mapJoinText(state?.map)));
  }
  async function showPreview(){
   const level=Number(body.querySelector('input[name=kg-relay]:checked')?.value)||state.boss?.relay||3;

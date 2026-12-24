@@ -3,7 +3,7 @@
 // 2초마다 작은 답(일이 없으면 {job:null})만 묻는다. 그림은 판의 그림 번호(art)가 같으면 다시 받지 않는다. 같은 일은 엔진이 한 번만 내준다(claim).
 // 추억앨범 일(2026-11-03, 개인용 먼치킨만 — 엔진이 album 을 붙여 줄 때만): 이름이 적힌 박제판을 큰 그림(긴 쪽 2560)·작은 그림(긴 쪽 720) JPEG 로 그려
 //  album-push 로 넘긴다(올리기는 엔진이 한다). 배사 일과 따로 돈다.
-import {loadImage,renderBoard,backgroundBytes,toBlob,blobBase64,BG_MAX_SIDE} from './firstboard-draw.js';
+import {loadImage,renderBoard,backgroundBytes,tallBoard,toBlob,blobBase64,BG_MAX_SIDE} from './firstboard-draw.js';
 
 export const ALBUM_FULL_SIDE=2560,ALBUM_THUMB_SIDE=720;
 const images=new Map();// 판 번호 → {art, img}
@@ -14,13 +14,15 @@ async function boardImage(api,board){
 }
 let busy=false,albumBusy=false;
 // 지금 나와 있는 일을 한 번 한다(박제판 화면이 [배사로 올리기]를 누른 뒤 바로 부른다 — 2초를 기다리지 않게). → 한 일이 있으면 true
-export async function runBackgroundJob(api,{answer=null}={}){
+export async function runBackgroundJob(api,{answer=null,tall=false}={}){
  if(busy)return false;busy=true;
  try{
   const {job}=answer||await api('f/firstboard/job');if(!job)return false;
   const c=await api('f/firstboard/claim',{id:job.id});if(!c?.ok)return false;
-  const canvas=await renderBoard({image:await boardImage(api,c.board),board:c.board,fills:c.fills,maxSide:BG_MAX_SIDE});
-  await api('f/firstboard/push',{id:job.id,...await backgroundBytes(canvas)});
+  // tall 이 함수면 배경까지 세로로 새로 그린 판을 먼저 써요(못 그리면 정사각형 판의 위아래를 채워요)
+  const phone=typeof tall==='function'?await tall(c.board,c.fills).catch(()=>null):null;
+  const canvas=phone||await renderBoard({image:await boardImage(api,c.board),board:c.board,fills:c.fills,maxSide:BG_MAX_SIDE});
+  await api('f/firstboard/push',{id:job.id,...await backgroundBytes(tall&&!phone?tallBoard(canvas):canvas)});
   return true;
  }finally{busy=false;}
 }

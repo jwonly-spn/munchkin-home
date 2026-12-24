@@ -46,7 +46,7 @@ export function checkRows(d={}){
  else rows.push({key:'sound',title:'소리 (효과음·TTS)',state:'ok',text:'소리를 틀 준비가 됐어요. Windows 기본 스피커와 먼치킨 음량으로 나와요.'});
  // 5. 송출 · 마이크(송출 일 — 켜져 있을 때 상태만)
  const l=d.link;
- if(!l||!l.online)rows.push({key:'studio',title:'송출 · 마이크',state:'info',text:'먼치킨 LIVE가 꺼져 있어요. 스푼 앱으로 방송하면 괜찮아요.'});
+ if(!l||!l.online)rows.push({key:'studio',title:'송출 · 마이크',state:'info',text:'MUMU Studio가 꺼져 있어요. 스푼 앱으로 방송하면 괜찮아요.'});
  else rows.push({key:'studio',title:'송출 · 마이크',state:'ok',text:l.live?.liveId?'송출이 PC 방송 중이에요. 마이크는 송출 창 소리 칸에서 봐요.':'송출이 켜져 있어요. 마이크는 송출 창 소리 칸에서 봐요.',...(d.canOpenStudio?{fix:{label:'송출 창 열기',go:'studio'}}:{})});
  return rows;
 }
@@ -103,7 +103,7 @@ export async function openStartCheck({api,toast=()=>{},navigate=()=>{}}={}){
   if(b.dataset.sc==='again'){void paint();return;}
   const go=b.dataset.fix;if(!go)return;
   if(go==='manager-done'){try{localStorage.setItem(MANAGER_KEY,'1');}catch{}toast('매니저로 지정했다고 적어 두었어요.');void paint();return;}
-  if(go==='studio'){d.close();void Promise.resolve(window.studioWindow?.openStudio?.()).catch(()=>toast('송출 창을 열지 못했어요.'));return;}
+  if(go==='studio'){d.close();if(typeof window.studioWindow?.openStudio!=='function'){toast('송출 프로그램을 직접 열어 주세요.');return;}/* 봇에는 송출 창이 없다(12/18 검토 8번) */void Promise.resolve(window.studioWindow.openStudio()).catch(()=>toast('송출 창을 열지 못했어요.'));return;}
   if(go.startsWith('page:')){d.close();void navigate(go.slice(5));}
  });
  try{d.showModal();}catch{d.setAttribute('open','');}

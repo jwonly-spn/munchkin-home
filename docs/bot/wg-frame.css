@@ -179,7 +179,7 @@ body[data-program=bot].desk-manager>.bot-chat{flex:0 0 304px;width:304px;border-
 @media (max-width:1000px){
   body[data-program=bot].desk-manager>.bot-chat{box-shadow:var(--wg-pop)}
   /* 사용성 점검 49(2026-12-12): 반 창(960)·작은 창(520)에서 떠 있는 채팅 칸이 위쪽 줄([소리 정지]·[봇 멈추기]·[채팅 보기])을 덮었다 → 위쪽 줄 아래에서 시작 */
-  body[data-program=bot].desk-manager:not([data-embed="1"])>.bot-chat{top:var(--wg-top-h,60px)}
+  body[data-program=bot].desk-manager:not([data-embed="1"])>.bot-chat{top:var(--wg-top-h,60px);top:anchor(--bot-header bottom,var(--wg-top-h,60px))}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -219,7 +219,46 @@ body[data-program=bot].desk-manager .workspace>header>.mk-find:hover{background:
 /* 머리줄에 찾기 칸이 있으니 왼쪽 줄 [찾기]는 뺀다(휴대폰은 머리줄 돋보기 그대로 — web.css) */
 body[data-program=bot].desk-manager:not([data-web]) .desk-nav .desk-nav-find{display:none!important}
 body[data-program=bot][data-web] .mk-find{display:none!important}
+@media (max-width:1040px){
+ body[data-program=bot].desk-manager .workspace>header>.mk-find{flex:0 1 156px;min-width:132px;margin-right:3px;gap:5px;padding-left:10px}
+ body[data-program=bot].desk-manager #bar-slot .bot-bar .bot-sound{flex:none;padding:0 9px;gap:5px}
+ body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-chat-toggle{padding:0 10px}
+}
+@media (min-width:761px) and (max-width:1040px){
+ body[data-program=bot].desk-manager .workspace>header>.mk-find{flex:0 0 104px;min-width:104px;white-space:nowrap}
+ body[data-program=bot].desk-manager .workspace>header>.mk-find kbd{display:none}
+}
 @media (max-width:760px){body[data-program=bot].desk-manager .workspace>header>.mk-find{min-width:44px;flex:none;padding:0 12px}body[data-program=bot].desk-manager .workspace>header>.mk-find :is(span,kbd){display:none}}
+
+/* 방송 중에는 찾기 칸부터 줄인다. 멈춤 확인 문구가 길어져도 오른쪽 단추 밑으로 밀리지 않게 한다. */
+body[data-program=bot].desk-manager:not([data-web]) .workspace>header:has(#bot-pause:not([hidden])){
+ height:auto;flex-shrink:0;anchor-name:--bot-header;
+}
+body[data-program=bot].desk-manager:not([data-web]) #bar-slot:has(#bot-pause:not([hidden])){
+ container:running-bar/inline-size;
+}
+body[data-program=bot].desk-manager:not([data-web]) #bar-slot .bot-bar:has(#bot-pause:not([hidden])){
+ flex-wrap:wrap-reverse!important;
+}
+body[data-program=bot].desk-manager:not([data-web]) .workspace>header:has(#bot-pause:not([hidden]))>.mk-find{
+ flex:0 0 clamp(166px,100cqw - 824px,320px);
+}
+@container desk-workspace (max-width:990px){
+ body[data-program=bot].desk-manager:not([data-web]) .workspace>header:has(#bot-pause:not([hidden]))>.mk-find{flex:0 0 44px;min-width:44px;justify-content:center;padding:0;margin-right:0}
+ body[data-program=bot].desk-manager:not([data-web]) .workspace>header:has(#bot-pause:not([hidden]))>.mk-find :is(span,kbd){display:none}
+}
+@container running-bar (max-width:700px){
+ body[data-program=bot].desk-manager #bar-slot .bot-bar #plan-name{max-width:70px;overflow:hidden;text-overflow:ellipsis}
+ body[data-program=bot].desk-manager #bar-slot .bot-bar :is(#bot-pause,#bot-sounds,#bot-chat-toggle){padding-inline:10px}
+}
+@container running-bar (max-width:570px){
+ body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-chat-toggle{width:40px;font-size:0;gap:0;padding:0}
+ body[data-program=bot].desk-manager #bar-slot .bot-bar .wg-seat-time{display:none}
+}
+@container desk-workspace (max-width:700px){
+ body[data-program=bot].desk-manager:not([data-web]) .workspace>header:has(#bot-pause:not([hidden])){flex-wrap:wrap!important;justify-content:space-between;padding-inline:8px;gap:4px}
+ body[data-program=bot].desk-manager:not([data-web]) .workspace>header:has(#bot-pause:not([hidden]))>#bar-slot{order:-1;flex-basis:100%!important}
+}
 
 /* 홈 제목 줄은 화면 읽기에만(시안6 홈은 제목 없이 방 이름부터) */
 body[data-program=bot][data-workspace-page=home] #content>.page-head:has(~.home-mk){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0}
@@ -307,33 +346,34 @@ body[data-program=bot] .live-note-words b{display:block;font-size:16px;line-heig
 body[data-program=bot] .live-note-words p{margin:2px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
 body[data-program=bot] .live-note button{flex:none;min-height:40px;padding:8px 16px;font-size:14px;border-radius:999px}
 @media (max-width:760px){body[data-program=bot] .live-note{flex-wrap:wrap}body[data-program=bot] .live-note-words{flex-basis:calc(100% - 30px)}}
-body[data-program=bot] #content #bot-setup .bot-setup-card{margin:0;padding:20px 24px 14px;border:2px solid var(--accent-fill);border-radius:18px;background:var(--surface);box-shadow:none}
-body[data-program=bot] .bot-setup-head{display:flex;align-items:flex-start;gap:12px}
-body[data-program=bot] .bot-setup-words{flex:1;min-width:0}
-body[data-program=bot] #content>#bot-setup .bot-setup.bot-setup-card .bot-setup-head h2{margin:0;font-size:20px;font-weight:800;line-height:1.35;color:var(--ink)}
-body[data-program=bot] .bot-setup-sub{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
-body[data-program=bot] .bot-setup-count{flex:none;display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:var(--acc-soft,var(--blue-soft));color:var(--acc-ink,var(--accent));font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
-body[data-program=bot] .bot-setup-close{flex:none;min-height:34px;padding:6px 14px;font-size:14px}
-body[data-program=bot] .bot-setup-bar{height:6px;margin:14px 0 2px;border-radius:999px;background:var(--wg-wall-2,var(--soft));overflow:hidden}
-body[data-program=bot] .bot-setup-bar>i{display:block;height:100%;border-radius:inherit;background:var(--wg-ok,#1F9D55);transition:width .3s ease}
+/* 첫 방송 준비 — 지금 할 일 하나와 진행 막대, 세 단계 */
+body[data-program=bot] #content #bot-setup .bot-setup-card{margin:0;padding:16px 18px;border:1px solid #cbc3ed;border-radius:16px;background:var(--surface);box-shadow:none}
+body[data-program=bot] .bot-setup-head{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+body[data-program=bot] .bot-setup-words{min-width:0;overflow-wrap:anywhere}
+body[data-program=bot] .bot-setup-count{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:15px;font-weight:800;color:var(--accent)}
+body[data-program=bot] .bot-setup-count span{font-size:14px;font-weight:600;color:var(--muted)}
+body[data-program=bot] #content #bot-setup .bot-setup-head h2{font-size:26px!important;letter-spacing:-.04em;line-height:1.35!important;margin:9px 0 4px!important;color:var(--ink);font-weight:800!important}
+body[data-program=bot] #content .bot-setup-head p{font-size:15px;margin:0;line-height:1.55;color:var(--muted)}
+body[data-program=bot] .bot-setup-head .bot-step-acts{gap:9px;justify-content:flex-start}
+body[data-program=bot] #content .bot-setup-head button{font-size:15px;padding:0 20px;height:44px;border-radius:24px;font-weight:700}
+body[data-program=bot] #content .bot-setup-head button.primary{background:var(--accent-fill);color:var(--on-accent-fill)}
+body[data-program=bot] .bot-setup-bar{height:7px;margin:20px 0 2px;border-radius:999px;background:#e9e6f3;overflow:hidden}
+body[data-program=bot] .bot-setup-bar>i{display:block;height:100%;border-radius:inherit;background:var(--accent-fill);transition:width .3s ease}
 @media (prefers-reduced-motion:reduce){body[data-program=bot] .bot-setup-bar>i{transition:none}}
-body[data-program=bot] #content .bot-setup-card ol{margin-top:8px}
-body[data-program=bot] #content .bot-setup-card[data-again] .bot-step[data-done=true] p{display:block}
-/* 첫 방송 카드 세 단계(시안 s1 A): 끝난 단계 = 초록 체크 + 결과 한 줄 · 지금 단계 = 보라 번호 + 보라 단추 · 아직 = 흐린 번호 */
-body[data-program=bot] #content .bot-setup-card .bot-step{grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;margin:0;border:0;border-top:1px solid var(--wg-hair,var(--line));border-radius:0;background:transparent}
-body[data-program=bot] #content .bot-setup-card .bot-step:first-child{border-top:0}
-body[data-program=bot] #content .bot-setup-card .bot-step b{font-size:15px;font-weight:750;opacity:1;color:var(--ink)}
-body[data-program=bot] #content .bot-setup-card .bot-step p{display:block;margin:2px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
-body[data-program=bot] #content .bot-setup-card .bot-step-n{display:inline-grid;place-items:center;width:24px;height:24px;margin:0 2px;border-radius:50%;font-size:12.5px;font-weight:800;background:var(--wg-wall-2,var(--soft));color:var(--muted)}
-body[data-program=bot] #content .bot-setup-card .bot-step[data-state=done] .bot-step-n{background:var(--wg-ok,#1F9D55);color:#fff}
+body[data-program=bot] #content #bot-setup .bot-setup-card ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:6px 0 0;padding:0}
+body[data-program=bot] #content #bot-setup .bot-step{display:flex;gap:7px;align-items:center;padding:0;margin:0;border:0;background:transparent;font-size:15px;color:var(--muted);font-weight:600}
+body[data-program=bot] #content #bot-setup .bot-step[data-state=now]{color:var(--accent);font-weight:750}
+body[data-program=bot] #content .bot-setup-card .bot-step-n{flex:none;width:21px;height:21px;margin:0;font-size:12.5px;background:var(--wg-wall-2,var(--soft));color:var(--muted)}
+body[data-program=bot] #content .bot-setup-card .bot-step[data-state=done] .bot-step-n{background:var(--wg-ok,#13734A);color:var(--design-on-accent)}
 body[data-program=bot] #content .bot-setup-card .bot-step-n svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-body[data-program=bot] #content .bot-setup-card .bot-step[data-state=now] .bot-step-n{background:var(--accent-fill);color:var(--on-accent,#fff)}
-body[data-program=bot] #content .bot-setup-card .bot-step[data-state=later] b{color:var(--muted)}
-body[data-program=bot] #content>#bot-setup .bot-setup-card .bot-step.bot-step .bot-step-acts{grid-column:3;grid-row:1;justify-content:flex-end;gap:6px}
-body[data-program=bot] #content>#bot-setup .bot-setup-card .bot-step.bot-step>div{grid-column:2;grid-row:1}
-body[data-program=bot] #content>#bot-setup .bot-setup-card .bot-step.bot-step>.bot-step-n{grid-column:1;grid-row:1}
-body[data-program=bot] #content .bot-setup-card .bot-step button{min-height:38px;padding:7px 16px;border-radius:999px;font-size:14px;font-weight:700}
-@media (max-width:640px){body[data-program=bot] #content .bot-setup-card .bot-step{grid-template-columns:28px minmax(0,1fr)}body[data-program=bot] #content>#bot-setup .bot-setup-card .bot-step.bot-step .bot-step-acts{grid-row:2;grid-column:2;justify-content:flex-start}}
+body[data-program=bot] #content .bot-setup-card .bot-step[data-state=now] .bot-step-n{background:var(--accent-fill);color:var(--on-accent-fill)}
+body[data-program=bot][data-theme=on] #content #bot-setup .bot-setup-card{border-color:var(--line2)}
+body[data-program=bot][data-theme=on] .bot-setup-bar{background:var(--wg-wall-2)}
+@media (max-width:640px){
+ body[data-program=bot] #content #bot-setup .bot-setup-card ol{grid-template-columns:1fr;gap:6px}
+ body[data-program=bot] #content #bot-setup .bot-setup-head h2{font-size:21px!important}
+ body[data-program=bot] #content .bot-setup-head button{padding:0 12px}
+}
 /* 채팅 칸 [채팅]·[지정 채팅] = 알약 탭(시안6 — 고른 것 = 밝게 흰 + 보라 테 / 어둡게 흰 알약) */
 body[data-program=bot] .bot-chat .bot-chat-box .bc-seg{gap:6px;padding:0;background:none;border-radius:0}
 body[data-program=bot] .bot-chat .bot-chat-box .bc-tab.bc-tab{height:36px;min-height:36px;padding:0 14px;border-radius:var(--wg-r-pill)!important;background:none;color:var(--wg-ink-2);font-weight:600;box-shadow:none}
@@ -457,6 +497,12 @@ body[data-program=bot] .cb-chip{display:inline-flex;align-items:center;gap:6px;m
 body[data-program=bot] .cb-chip:hover{background:var(--acc-soft,#F1EDFF)}
 body[data-program=bot] .cb-new{color:var(--acc-ink,var(--accent));font-size:11.5px;font-weight:800}
 body[data-program=bot] .cb-empty{margin:0;font-size:13.5px;color:var(--muted)}
+@media (min-width:660px) and (max-width:1000px){
+ body[data-program=bot].bot-chat-on #content.cb-page,
+ body[data-program=bot].bot-chat-on[data-workspace-page=play] :is(#bot-alerts,#bot-notices){max-width:calc(100% - 304px)}
+ body[data-program=bot].bot-chat-on .cb-grid{grid-template-columns:minmax(0,1fr)}
+ body[data-program=bot].bot-chat-on .cb-search{flex:1;min-width:150px}
+}
 @media (max-width:760px){body[data-program=bot] .cb-search{width:100%}body[data-program=bot] .cb-grid{grid-template-columns:minmax(0,1fr)}}
 body[data-program=bot] .cb-switch{flex:none;width:40px;height:24px}
 body[data-program=bot] .cb-switch i{width:18px;height:18px}

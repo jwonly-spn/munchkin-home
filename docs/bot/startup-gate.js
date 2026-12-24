@@ -80,7 +80,9 @@ export const startupGate = createStartupGate();
 
 // 큰 창(업데이트 소식·첫 설정·포스터·안내 창)이 지금 떠 있나(2026-12-12 사용성 점검 10 — "소식 창 + 하루 첫 인사 + 한 번만 말풍선이 한꺼번에 떠요").
 //  큰 창은 <dialog open> · role=dialog + aria-modal · 업데이트 소식 바탕(.wn-back) 셋 중 하나로 뜬다.
-export const BIG_WINDOW_SEL = 'dialog[open],[role="dialog"][aria-modal="true"],.wn-back';
+//  2026-12-21(지원 님 "팝업 띄웠다메 … 왜 내 무무스튜디오 켰는데 안뜨냐"): 숨겨 둔 창은 세지 않는다 — 무무 핫픽스 창(.hfxSheet)이
+//  hidden 으로 늘 깔려 있어서 서버 안내창·운영자 메시지가 0.1.8부터 한 번도 뜨지 못했다. 'later' 때 접힌 모양(.gone)도 떠 있는 창이 아니다.
+export const BIG_WINDOW_SEL = 'dialog[open],[role="dialog"][aria-modal="true"]:not([hidden]):not(.gone),.wn-back';
 export function bigWindowOpen(doc = globalThis.document) { try { return Boolean(doc?.querySelector?.(BIG_WINDOW_SEL)); } catch { return false; } }
 // 작은 것(하루 첫 인사·한 번만 말풍선)을 띄우기 전에 부른다: 켤 때 큰 창들의 차례가 다 지나고(settled + 그려질 틈 CALM_GAP_MS), 떠 있는 큰 창이 모두 닫힐 때까지 기다린다.
 //  → true = 지금 조용해요(띄워도 돼요) · false = maxMs 동안 큰 창이 안 닫혔어요(이번엔 띄우지 않기).

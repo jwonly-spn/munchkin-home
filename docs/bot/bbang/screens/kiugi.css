@@ -1,0 +1,13 @@
+/* 키우기 화면 바깥 틀. 안쪽 모양은 공용 부품(/kiugi-home/)이 그리고, 여기서는 무무 색만 --kh-* 로 넘긴다. */
+:root{--kh-bg:var(--bg);--kh-paper:var(--panel);--kh-soft:var(--layer);--kh-line:var(--edge2);--kh-thin:var(--edge);--kh-ink:var(--text);--kh-text:var(--sub);--kh-mut:var(--quiet);
+ --kh-key:var(--accent);--kh-on:var(--ink);--kh-tint:color-mix(in srgb,var(--accent) 9%,var(--panel));--kh-ok:#7cdac1;--kh-bad:#ff9d98}
+:root[data-appearance=light]{--kh-ok:#1f6f52;--kh-bad:#c02c40}
+.kiugiPage{padding:20px var(--page-x,34px) 22px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.kiugiPage>header{min-height:42px;flex:none}
+.kiugiPage>header>div{display:flex;align-items:center;gap:14px;min-width:0}
+.kiugiPage h1{font-size:25px;font-weight:740;letter-spacing:-.04em;line-height:1.3;margin:0;white-space:nowrap}
+.kiugiPage header small{color:var(--quiet);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kiugiBody{flex:1;min-height:0}
+@media(max-width:1320px){.kiugiPage{--page-x:22px}}
+
+.kiugiPage .kiugiBack{flex:none;margin-left:-8px}

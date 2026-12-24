@@ -4,12 +4,14 @@
 //    방송 중에도 바꿀 수 있고 방송 소리는 건드리지 않는다. 창이 좁으면 "모드:" 글만 접힌다(wg-studio-top.js 접기 낱말 mode) — 단추는 어느 너비에서도 남는다.
 //  · 예전 이름(light · lightViewer)은 효과에서 나온다: 자동 박제를 끄는 모드(가벼움·초경량) = light, 시청 화면을 닫는 모드(초경량) = lightViewer 'off'.
 //    그 모드일 때 작은 표시(lightNote — 소리 막대 칸 맨 아래, 시청 화면 칸이 없으면 맨 위 이름 옆: studio-layout.js placeModeNote).
-//  · 처음 켤 때 진단 안내(pc-mode-ui.js installPcModeUi): 방송 상태를 처음 받은 뒤, 방송 중이 아니고 다른 큰 창이 없을 때 한 번. 방송 중이면 끝난 뒤에 다시 본다(추천만 — 누르지 않으면 모드는 그대로).
+//  · 처음 켤 때 진단 안내(pc-mode-ui.js installPcModeUi): 방송 상태를 처음 받은 뒤, 방송 중이 아니고 다른 큰 창이 없을 때 한 번. 방송 중이면 끝난 뒤에 다시 본다.
+//    2026-12-19(사용자 "둘 다 예"): DJ 가 모드를 고른 적이 없으면 본체가 처음 진단 때 추천 단계를 저절로 걸고(방송 중이 아닐 때만 — pc-mode-side.cjs autoCheck),
+//    안내는 "이 PC 사양에 맞춰 ○○으로 맞췄어요" + [되돌리기]·[다른 단계 고르기]로 뜬다. 고른 적이 있으면 지금처럼 추천만.
 //  · 방송 지키기(2026-11-17 P2 — 본체 cpu-watch.cjs): PC 가 꽉 차면(90% 5초) 본체가 '보호'(protect)를 켜 우리 일을 줄인다 —
 //    맨 위 상태 표시창 끝에 한 칸 "소리 먼저 지켜요 / PC가 바빠요"(studio-lcd.js paintProtect). 모드는 그대로다(보호는 잠깐 동안의 상태).
 //    보호 중에 온 후원의 자동 박제는 건너뛴다 — 처음 건너뛸 때 보호 한 번에 한 번만 짧은 알림(SKIP_NOTICE, 송출 창 아래 알림 — studio-layout.js showToast).
 //  · PC 가 오래 바쁠 때(보호가 1분 넘게 이어짐 — busy): 맨 위 노란 띠 + [한 단계 가볍게] [괜찮아요]. 저절로 바꾸지 않는다.
-//    [한 단계 가볍게] = 최고→균형→가벼움→초경량 한 칸(초경량으로 갈 때는 확인 창 — pc-mode-ui.js chooseMode). 이미 초경량이면 알림만 — 단추·물음 없이 [괜찮아요]만.
+//    [한 단계 가볍게] = 최고사양→고사양→중사양→저사양 한 칸(저사양으로 갈 때는 확인 창 — pc-mode-ui.js chooseMode). 이미 저사양이면 알림만 — 단추·물음 없이 [괜찮아요]만.
 //  · 박제 도구(studio-tools.js)는 이 파일보다 늦게 켜진다 — 지금 모드와 글은 window.junStudioMode.state() · copy() 로 먼저 읽는다(studio-layout.js).
 //    "괜찮아요"는 그 바쁨 동안 다시 띄우지 않되, 보호가 풀렸다가 다시 1분 넘게 이어지면 한 번 더 띄운다.
 // 화면 글은 모두 본체가 준 status.copy 에서(pc-modes.cjs PC_MODE_COPY — 여기에 글을 박지 않는다. 방송 지키기 알림 SKIP_NOTICE 한 줄만 예전 그대로). 색·크기는 tokens.css 값만(studio-layout.css 의 .mode-switch·.mode-open·.mode-note·.cpu-band·.lcd-protect).

@@ -186,7 +186,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   <div id="lf-notes" aria-live="polite"></div>
   <div class="lf-top">
    <section class="lf-card lf-pace" aria-label="지금 속도" data-pace></section>
-   <section class="lf-card lf-today" aria-label="오늘"><div data-today></div><p class="lf-help">임시 캐릭터는 계정을 잇지 않은 청취자의 캐릭터예요. ${savedText('이 PC 에만 있고, 계정을 이으면 그 계정으로 옮겨져요.')}</p></section>
+   <section class="lf-card lf-today" aria-label="오늘"><div data-today></div><p class="lf-help">임시 캐릭터는 계정을 잇지 않은 청취자의 캐릭터예요. ${savedText('이 PC에 저장되고, 계정을 이으면 그 계정으로 옮겨져요.<br>먼치킨 모바일을 쓰면 먼치킨 서버에도 저장해 이어 줘요.')}</p></section>
   </div>
   ${foldHtml('⚙ 설정',settingsHtml(draft,escape),{key:'life-settings',sub:'쿨타임 · 명령어 이름'})}
   <div class="lf-save cg-savebar" data-savebar hidden><button type="button" class="primary" data-save>저장</button><span class="lf-help" data-status aria-live="polite"></span></div>

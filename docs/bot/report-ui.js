@@ -1,8 +1,10 @@
+import {badge} from './plan-ui.js';
 // 방송 요약 리포트 화면(방송 관리 창). 짧은 편지 → 큰 숫자 4개 → 막대 목록 → 자세히(흐름·사람별 표·정확도).
 // 이름이 든 칸은 DJ만 보는 화면이다. 그림·파일 내보내기는 없다. 방송 중인 리포트만 30초마다(화면이 보일 때) 다시 불러온다.
 // 2026-10-08 스푼 다섯 번째 답변: 손님 구분(처음·오랜만·단골)과 머문 시간(사람마다·몇 분 있다 나갔나·보통 머문 시간)은 보여 주지 않는다.
 // ctx = {root,api,escape,num,head,toast,isCurrent,navigate,openListenerCard}
-import {savedText} from './where-saved.js';
+import {recordBar} from './plus-records.js';
+import {savedText,onPhone} from './where-saved.js';
 const STYLE_ID='report-ui-style';
 const REFRESH_MS=30000,FLOW_STEP=5*60000,SERIES_STEP=10*60000;
 const MODE_TEXT={open:'스푼 API 봇으로 셌어요.',web:'스푼 웹 화면으로 셌어요.',phone:'휴대폰 방송 봇으로 셌어요.'};
@@ -126,11 +128,12 @@ export function coverageText(a){const p=Math.round(n0(a?.coverage)*100);return p
 export function squeeze(values,step,max=72){const list=Array.isArray(values)?values:[];if(list.length<=max)return{values:list,step};const k=Math.ceil(list.length/max),out=[];for(let i=0;i<list.length;i+=k){const part=list.slice(i,i+k).filter(v=>v!==null&&v!==undefined);out.push(part.length?part.reduce((a,b)=>a+n0(b),0):null);}return{values:out,step:step*k};}
 
 // ── 화면 ──
-export async function render({root,api,escape,num=comma,head,toast,isCurrent=()=>true,openListenerCard}){
+export async function render({plan,preview,broadcastBusy,root,api,escape,num=comma,head,toast,isCurrent=()=>true,openListenerCard}){
  style();
  const e=v=>escape(v),open=new Set(),state={list:null,live:null,view:null,timer:null,alive:true,load:0};
- root.innerHTML=(head?head('방송 요약 리포트',savedText('방송이 끝나면 저절로 만들어져요. 모든 기록은 이 PC에만 있어요.')):'<h1>방송 요약 리포트</h1>')+'<div class="rp" id="rp-root"><section class="panel"><p class="muted">불러오는 중이에요.</p></section></div>';
+ root.innerHTML=(head?head('방송 요약 리포트',onPhone()?savedText('방송이 끝나면 저절로 만들어져요. 모든 기록은 이 PC에만 있어요.'):'방송이 끝나면 이 PC에 요약이 남아요. 채팅 원문은 서버로 보내지 않아요.'):'<h1>방송 요약 리포트</h1>')+'<div class="rp" id="rp-root"><section class="panel"><p class="muted">불러오는 중이에요.</p></section></div>';
  const box=root.querySelector('#rp-root');
+ if(box.before&&typeof window!=='undefined'&&!onPhone())box.before(recordBar({api,plan,toast,selection:()=>({liveKey:state.live||root.dataset?.reportLive}),live:new URLSearchParams(location.search).has('live'),busy:()=>broadcastBusy?.()||state.list?.current!=null}));
  const current=()=>state.alive&&isCurrent()&&box.isConnected;
  const pill=(key,text)=>`<span class="rp-pill rp-p-${e(key)}">${e(text??key)}</span>`;
  const nameBtn=p=>openListenerCard?`<button type="button" class="rp-name" data-tag="${e(p.tag)}" title="청취자 카드 열기">${e(p.nickname)}</button>`:`<span class="rp-name">${e(p.nickname)}</span>`;
@@ -162,7 +165,10 @@ export async function render({root,api,escape,num=comma,head,toast,isCurrent=()=
   const extras=[x.managers?`매니저 ${num(x.managers)}명`:'',known(r.untilEnd)?`${v.live?'지금 있는 사람':'끝까지 함께한 사람'} ${num(r.untilEnd)}명`:'',!v.live&&known(r.left)?`중간에 나간 사람 ${num(r.left)}명`:''].filter(Boolean).join(' · ');
   return`<section class="panel"><h2 class="rp-h">함께한 사람</h2>${rows.some(x=>x.value)?bars(rows):'<p class="rp-empty">아직 없어요.</p>'}${extras?`<p class="rp-sub">${extras}</p>`:''}</section>`;
  }
+ const comparePreview='<section class="panel plan-compare"><button type="button" data-compare>지난 방송과 비교하기'+(globalThis.document?.body?.classList?.contains('bot-new')?badge():' · PLUS')+'</button></section>';
+ box.addEventListener?.('click',ev=>{if(ev.target.closest?.('[data-compare]'))preview('report');});
  function compareCard(v){
+  if(plan?.plus===false)return comparePreview;
   const c=v.compare||{n:0},a=c.avg||{},r=v.report;
   if(v.live)return`<section class="panel"><h2 class="rp-h">지난 방송과 비교</h2><p class="rp-empty">방송이 끝나면 지난 방송과 비교해요.</p></section>`;
   if(!c.n)return`<section class="panel"><h2 class="rp-h">지난 방송과 비교</h2><p class="rp-empty">비교할 지난 방송이 아직 없어요.</p></section>`;
@@ -216,13 +222,13 @@ export async function render({root,api,escape,num=comma,head,toast,isCurrent=()=
   if(n0(r.visitors)&&!known(r.untilEnd))items.push('프로그램을 다시 켠 뒤라 이 방송의 끝까지 함께한 사람·나간 사람 수는 셀 수 없었어요.');
   const until=v.names?.until;
   // 사람마다 들어오고 나간 시각은 방송 중에만 메모리에서 세고 저장하지 않는다(2026-10-08 — live-ledger)
-  const keep=[savedText('모든 기록은 DJ의 PC에만 있어요. 서버로 보내지 않아요.'),'청취자마다 온 날짜·머문 시간은 남기지 않아요. 들어오고 나간 시각은 방송 중에만 세고 저장하지 않아요.',v.retention||'',until?`이 방송의 이름은 늦어도 ${dateText(until)}까지 지워져요.`:'','후원 한마디는 저장하지 않아요.','청취자가 지워 달라고 하면 청취자 카드에서 그 사람 기록을 한 번에 지울 수 있어요.','리포트는 그림·파일로 내보내지 않아요.'].filter(Boolean);
+  const keep=[savedText('기록은 이 PC에 저장돼요.'),...(onPhone()?[]:['먼치킨 모바일을 쓰면 먼치킨 서버에도 저장해 이어 줘요.','채팅 글은 보내지 않아요.']),'청취자마다 온 날짜·머문 시간은 남기지 않아요. 들어오고 나간 시각은 방송 중에만 세고 저장하지 않아요.',v.retention||'',until?`이 방송의 이름은 늦어도 ${dateText(until)}까지 지워져요.`:'','후원 한마디는 저장하지 않아요.','청취자가 지워 달라고 하면 청취자 카드에서 그 사람 기록을 한 번에 지울 수 있어요.','리포트는 그림·파일로 내보내지 않아요.'].filter(Boolean);
   return`<details class="panel rp-more" data-key="accuracy"${open.has('accuracy')?' open':''}><summary>자세히 · 정확도와 보관</summary><div class="rp-grid"><div><h3>이 리포트를 이렇게 셌어요</h3><ul class="rp-acc">${items.map(t=>`<li>${e(t)}</li>`).join('')}</ul></div><div><h3>보관과 지우기</h3><ul class="rp-acc">${keep.map(t=>`<li>${e(t)}</li>`).join('')}</ul></div></div></details>`;
  }
  function picker(){
-  const rows=state.list?.rows||[];if(rows.length<2&&!state.view?.live)return'';
+  const rows=state.list?.rows||[];if(rows.length<2&&!state.view?.live&&!root.dataset?.reportLive)return'';
   const label=x=>`${dateText(x.startedAt)} ${hhmm(x.startedAt)}${x.title?` · ${x.title}`:''}${x.live?' · 방송 중':''}`;
-  return`<div class="rp-top"><label>다른 방송 보기 <select id="rp-pick">${rows.map(x=>`<option value="${e(x.liveKey)}"${x.liveKey===state.live?' selected':''}>${e(label(x))}</option>`).join('')}</select></label>${state.view?.live?'<button type="button" class="rp-btn" data-refresh>지금까지 다시 보기</button>':''}</div>`;
+  return`<div class="rp-top"><label>다른 방송 보기 <select id="rp-pick">${state.live?'':'<option disabled selected>방송을 골라 주세요</option>'}${rows.map(x=>`<option value="${e(x.liveKey)}"${x.liveKey===state.live?' selected':''}>${e(label(x))}</option>`).join('')}</select></label>${state.view?.live?'<button type="button" class="rp-btn" data-refresh>지금까지 다시 보기</button>':''}</div>`;
  }
  function paint(){
   const v=state.view;if(!v||!current())return;
@@ -250,6 +256,7 @@ export async function render({root,api,escape,num=comma,head,toast,isCurrent=()=
   slot.querySelectorAll('img').forEach(i=>i.addEventListener('error',()=>i.remove(),{once:true}));
  }
  function bind(){
+  box.querySelector('[data-retry-report]')?.addEventListener('click',()=>void (state.live?load(state.live):first()));
   box.querySelector('#rp-pick')?.addEventListener('change',ev=>void load(ev.target.value));
   box.querySelector('[data-refresh]')?.addEventListener('click',()=>void load(state.live,{quiet:true}));
   box.querySelectorAll('details[data-key]').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)open.add(d.dataset.key);else open.delete(d.dataset.key);}));
@@ -264,10 +271,11 @@ export async function render({root,api,escape,num=comma,head,toast,isCurrent=()=
  }
  async function load(lk,{quiet=false}={}){
   const id=++state.load;state.live=lk;
+  if(root.dataset?.screen==='report')root.dataset.reportLive=lk;
   if(!quiet)box.innerHTML=picker()+'<section class="panel"><p class="muted">리포트를 만드는 중이에요.</p></section>';
   if(!quiet)bind();
   try{const v=await api('f/report/view?live='+encodeURIComponent(lk));if(!current()||id!==state.load)return;state.view=v;paint();}
-  catch(err){if(!current()||id!==state.load)return;if(quiet){toast?.(err.message);return;}box.innerHTML=picker()+`<section class="panel error">${e(err.message)}</section>`;bind();}
+  catch(err){if(!current()||id!==state.load)return;if(quiet){toast?.(err.message);return;}box.innerHTML=picker()+`<section class="panel error">${e(err.message)} <button type="button" class="rp-btn" data-retry-report>다시 시도</button></section>`;bind();}
  }
  // 리포트 목록을 받아 방송 중인 것(없으면 가장 최근 것)을 연다. 아직 하나도 없으면 안내만 두고 false.
  // quiet: 다시 확인할 때(실패해도 화면을 바꾸지 않는다)
@@ -275,10 +283,17 @@ export async function render({root,api,escape,num=comma,head,toast,isCurrent=()=
   try{
    const list=await api('f/report/list');if(!current())return false;
    state.list=list;const rows=list.rows||[];
-   if(!rows.length){if(!quiet||!box.querySelector('[data-rp-none]'))box.innerHTML='<section class="panel" data-rp-none><h2 class="rp-h">아직 리포트가 없어요</h2><p class="rp-sub">봇이 함께한 방송이 끝나면 여기에 저절로 생겨요. 방송 중에도 지금까지의 리포트를 볼 수 있어요. 이 화면을 열어 두면 방송이 시작될 때 저절로 보여요.</p></section>';return false;}
+   if(!rows.length){if(!quiet||!box.querySelector('[data-rp-none]'))box.innerHTML='<section class="panel" data-rp-none><h2 class="rp-h">'+(plan?.plus===false?'오늘은 아직 리포트가 없어요':'아직 리포트가 없어요')+'</h2><p class="rp-sub">봇이 함께한 방송이 끝나면 여기에 저절로 생겨요. 방송 중에도 지금까지의 리포트를 볼 수 있어요. 이 화면을 열어 두면 방송이 시작될 때 저절로 보여요.</p></section>'+(plan?.plus===false?comparePreview:'');return false;}
    const live=rows.find(x=>x.live);
-   await load((live||rows[0]).liveKey);return true;
-  }catch(err){if(current()&&!quiet)box.innerHTML=`<section class="panel error">${e(err.message)}</section>`;return false;}
+   const wanted=root.dataset?.reportLive;
+   const selected=wanted?rows.find(x=>String(x.liveKey)===wanted):live||rows[0];
+   if(!selected){
+    box.innerHTML='<section class="panel" data-rp-none>이 방송의 요약은 아직 없어요.</section>'+picker();
+    bind();
+    return false;
+   }
+   await load(selected.liveKey);return true;
+  }catch(err){if(current()&&!quiet){box.innerHTML=`<section class="panel error">${e(err.message)} <button type="button" class="rp-btn" data-retry-report>다시 시도</button></section>`;bind();}return false;}
  }
  await first();
  // 30초마다(창이 보일 때): 리포트가 아직 없으면(방송 전에 연 경우) 목록을 다시 확인하고, 방송 중인 리포트면 다시 불러온다.

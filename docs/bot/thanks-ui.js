@@ -79,7 +79,7 @@ export async function render(ctx){
  let filter='waiting',last=null;const lines=new Map();
  // 봇 프로그램: 상황판 [목록 ›] 보기와 같은 겉모양(board.css 봇 범위 .jb[data-view=list] — 상자 없이 여백과 제목으로, 2026-11-19 화이트 갤러리)
  root.innerHTML=`<div class="jb"${canSendByBot()?' data-view="list"':''} aria-live="off">
-  <div class="jb-top"><h1>후원 감사 목록</h1><span class="jb-note">이번 방송 · ${savedText('이 PC에만 있어요')}</span></div>
+  <div class="jb-top"><h1>후원 감사 목록</h1><span class="jb-note">이번 방송 · ${savedText('이 PC에 저장돼요')}</span></div>
   <div class="jb-nums">
    <div class="jb-card jb-num"><div class="jb-num-main"><h3>아직 감사 전</h3><b data-n="waiting">0<small>명</small></b></div><div class="jb-hint" data-h="waiting"></div></div>
    <div class="jb-card jb-num"><div class="jb-num-main"><h3>이번 방송 후원</h3><b data-n="spoon">0<small>스푼</small></b></div><div class="jb-hint" data-h="spoon"></div></div>

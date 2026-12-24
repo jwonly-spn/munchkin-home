@@ -1,0 +1,3 @@
+// 순위 알림의 그림: 순위 세 가지 표시(24×24)와 1등 별. 그림만 바꾸려면 여기만 고치면 돼요.
+export const kinds=[['choice','초이스','<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8Z"/>'],['like','좋아요','<path d="M12 20s-8-4.8-8-10.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.4C20 15.2 12 20 12 20Z"/>'],['time','방송 시간','<path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm-1 4v6l4.5 2.6 1-1.7-3.5-2V7Z" fill-rule="evenodd"/>']];
+export const crown='<svg class="crown" viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffda91" d="M32 1 41 23 63 32 41 41 32 63 23 41 1 32 23 23Z"/><path d="M32 1 32 32 1 32 23 23Z" fill="#fff2cd"/><path d="M32 32 63 32 41 41 32 63Z" fill="#e8a94b"/></svg>';

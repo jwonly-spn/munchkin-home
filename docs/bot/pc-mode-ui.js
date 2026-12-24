@@ -1,7 +1,9 @@
 // 2026-11-20 PC 모드 8 — 봇 화면에서 PC 모드를 보고 고르는 곳.
 //  · ⋯ 메뉴의 "PC 모드 · {지금 모드}" 줄(paintModeItem) → 누르면 모드 목록(openModeList): 네 줄(이름 · 꺼지는 것 · 까닭 · 이 PC 추천 표시 · 지금 모드 표시)
 //    + 사양 줄 + (추천이 최고가 아닌 PC 만) 크롬·엣지 경고 + [다시 진단하기].
-//  · 처음 켤 때 진단 안내(maybeNotice): 추천이 최고가 아닌 PC 에 한 번. [○○으로 쓰기] / [지금 그대로](Esc 도 같다) — 추천만 한다, 누르지 않으면 모드는 그대로.
+//  · 처음 켤 때 진단 안내(maybeNotice): 추천이 최고사양이 아닌 PC 에 한 번. [○○으로 쓰기] / [지금 그대로](Esc 도 같다) — 추천만 한다, 누르지 않으면 모드는 그대로.
+//    송출이 저절로 맞춘 뒤(2026-12-19 — status.notice.applied, 본체 pc-mode-side.cjs autoCheck)에는 같은 창이 "이 PC 사양에 맞춰 ○○으로 맞췄어요"로 뜬다:
+//    [○○으로 되돌리기](앞 단계로 — DJ 가 고른 것이 된다) · [다른 단계 고르기](모드 목록) · [좋아요](Esc 도 같다 — 닫기만).
 //  · 송출(2026-11-21 PC 모드 10a): 윗줄 "모드: {이름}" 단추(studio-mode.js)가 같은 목록·같은 진단 안내를 쓴다(program 'studio' — 송출 글).
 //    송출에서 초경량을 고르면 한 번 더 묻는다(confirmUltra — 목록 · 진단 안내 · 바쁨 띠 어디서든 chooseMode/needsConfirm). 취소면 아무것도 안 바뀐다. 봇 프로그램은 묻지 않는다.
 //  · installPcModeUi: 위 둘을 봇 틀에 붙인다 — 진단 안내는 start() 뒤(업데이트 소식 차례가 끝난 뒤), 방송 중이 아니고 다른 큰 창이 없을 때만.
@@ -33,11 +35,17 @@ export function listView(status,{program,noVoice=false}={}){
   warning:rec&&rec!=='best'?c.warning:'',noVoice:noVoice===true&&prog==='bot'&&liteVoice(status)?c.noVoice:'',again:c.again,close:c.close};
 }
 // 진단 안내 창. 띄울 것이 없으면 null(강한 PC · 이미 알림 · 방송 중이라 본체가 미룸 · 진단 전).
+//  저절로 맞춘 뒤면 applied 모양(kind 'applied' — title·undo 에 단계 이름을 넣고, from = 되돌릴 단계).
+const named=(text,name)=>String(text||'').replace('{name}',name||'');
 export function noticeView(status,{program}={}){
  const c=status?.copy,mode=status?.recommend;
  if(!c||status.notice?.show!==true||!MODES.includes(mode))return null;
- const prog=programOf(status,program);
- return{mode,title:c.title,specLine:status.specLine||'',recommendLine:status.recommendLine||'',lead:c.label[mode]+c.at,off:c.off[prog][mode],whyLabel:c.whyLabel,why:c.why[mode],
+ const prog=programOf(status,program),a=status.notice.applied;
+ if(a&&MODES.includes(a.from)&&MODES.includes(a.to)&&c.applied){
+  return{kind:'applied',mode:a.to,from:a.from,title:named(c.applied.title,c.label[a.to]),specLine:status.specLine||'',lead:c.label[a.to]+c.at,off:c.off[prog][a.to],whyLabel:c.whyLabel,why:c.why[a.to],
+   warning:a.to!=='best'?c.warning:'',undo:named(c.applied.undo,c.label[a.from]),other:c.applied.other,ok:c.applied.ok,where:c.where[prog]};
+ }
+ return{kind:'recommend',mode,title:c.title,specLine:status.specLine||'',recommendLine:status.recommendLine||'',lead:c.label[mode]+c.at,off:c.off[prog][mode],whyLabel:c.whyLabel,why:c.why[mode],
   warning:mode!=='best'?c.warning:'',use:c.use[mode],keep:c.keep,where:c.where[prog]};
 }
 
@@ -174,10 +182,11 @@ export async function maybeNotice({api,doc=globalThis.document,program,live=()=>
  const spec=make(doc,'p','pcm-spec',v.specLine);
  const card=make(doc,'div','pcm-card');card.id='pcm-notice-body';
  const dl=make(doc,'dl','pcm-dl');dl.append(make(doc,'dt','',v.lead),prose(doc,'dd','',v.off),make(doc,'dt','',v.whyLabel),prose(doc,'dd','',v.why));
- card.append(make(doc,'p','pcm-rec',v.recommendLine),dl);
+ card.append(...(v.kind==='applied'?[]:[make(doc,'p','pcm-rec',v.recommendLine)]),dl);
  const warn=warnBox(doc);warn.text.textContent=v.warning;warn.box.hidden=!v.warning;
  // 읽어 주는 도구가 창을 열 때 추천 칸에 이어 경고도 읽게
  if(v.warning){warn.box.id='pcm-notice-warn';d.setAttribute('aria-describedby','pcm-notice-body pcm-notice-warn');}
+ if(v.kind==='applied')return appliedNotice({api,doc,program,status,toast,v,d,title,spec,card,warn});
  const acts=make(doc,'div','ask-actions pcm-acts'),keep=button(doc,'',v.keep),use=button(doc,'primary',v.use);
  acts.append(keep,use);
  d.append(title,spec,card,warn.box,acts,make(doc,'p','pcm-where',v.where));
@@ -203,6 +212,39 @@ export async function maybeNotice({api,doc=globalThis.document,program,live=()=>
   // 첫 초점은 제목: 이 창은 DJ 가 부르지 않은 때에 뜬다 — 채팅을 치던 Enter·Space 가 [쓰기]를 눌러 모드가 바뀌면 안 된다(추천만). Tab 한 번이면 단추로 간다.
   doc.body.append(d);d.showModal();title.focus();
   // 보이는 순간 알렸다고 적는다(사용자 11/21 — 자동 진단은 한 번만): 단추를 안 누르고 프로그램을 꺼도 다음에 다시 뜨지 않는다. 못 적으면 다음에 켤 때 한 번 더 뜬다.
+  Promise.resolve().then(()=>api.pcMode('noticed')).catch(()=>{});
+ });
+}
+
+// 저절로 맞춘 뒤 안내(송출 — 2026-12-19 사용자 "클릭하면 자동으로 자동박제 꺼진다거나 그런거"). 창 틀(제목·사양·꺼지는 것·경고)은 maybeNotice 가 만든 그대로.
+//  [되돌리기] = 앞 단계로 바꾸고 닫는다(못 바꾸면 창을 그대로 두고 알림) · [다른 단계 고르기] = 닫고 모드 목록 · [좋아요]·Esc = 닫기만.
+//  보이는 순간 알렸다고 적는다(다음에 켤 때 다시 뜨지 않게 — 추천 안내와 같다).
+function appliedNotice({api,doc,program,status,toast,v,d,title,warn,spec,card}){
+ d.className+=' pcm-applied';
+ const acts=make(doc,'div','ask-actions pcm-acts'),undo=button(doc,'pcm-undo',v.undo),other=button(doc,'',v.other),ok=button(doc,'primary',v.ok);
+ acts.append(undo,other,ok);
+ d.append(title,spec,card,warn.box,acts,make(doc,'p','pcm-where',v.where));
+ const all=[undo,other,ok];
+ return new Promise(resolve=>{
+  let closing=false,next=null;
+  const lock=on=>{for(const b of all)b.disabled=on;};
+  undo.addEventListener('click',async()=>{
+   if(closing)return;
+   closing=true;lock(true);
+   let set=null;
+   try{set=await chooseMode({api,doc,program,status,mode:v.from});}catch(error){say(toast,error);}
+   if(!set){closing=false;lock(false);try{if(d.open)undo.focus();}catch{}return;}
+   d.close();
+  });
+  other.addEventListener('click',()=>{if(closing)return;closing=true;next='list';d.close();});
+  ok.addEventListener('click',()=>{if(closing)return;closing=true;d.close();});
+  d.addEventListener('close',()=>{
+   d.remove();
+   if(next==='list'){openModeList({api,doc,program,toast}).catch(()=>{}).then(()=>resolve(true));return;}
+   resolve(true);
+  });
+  // 첫 초점은 제목(DJ 가 부르지 않은 때 뜬다 — 치던 Enter 가 [되돌리기]를 누르지 않게)
+  doc.body.append(d);d.showModal();title.focus();
   Promise.resolve().then(()=>api.pcMode('noticed')).catch(()=>{});
  });
 }

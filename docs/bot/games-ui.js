@@ -5,6 +5,7 @@
 // boardStarts(data,scope)는 상황판의 바로 시작 단추(초성퀴즈·업다운). ctx = {root,api,escape,num,head,toast,isCurrent,navigate,openListenerCard}
 // 켜기·끄기는 화면 머리줄의 스위치 하나("미니게임 쓰기"). 가위바위보는 그 칸 안의 스위치.
 // 2026-11-07 화면 정리(사용자 "UI가 너무 지저분해"): 위 = 진행 중 카드·[시작]·자동 미니게임·가위바위보 한 줄씩, 게임마다 설정은 "⚙ 게임 설정" 접는 칸(작은 탭), 명령어는 맨 아래 접는 칸.
+import {confirmGameStart} from './game-start.js';
 import {rewardPicker} from './reward-picker.js';
 import {morph,switchHtml as headSwitchHtml,paintSwitch as paintHeadSwitch,dockSwitch,restNote,RESUME_HTML,bindResume} from './board-kit.js';
 import {foldHtml,tipHtml,wireCalm} from './calm-ui.js';
@@ -97,7 +98,7 @@ export function mergeSettings(base,saved){
 }
 const GAME_TABS=[['chosung','초성퀴즈'],['updown','업다운'],['rps','가위바위보']];
 // [초성퀴즈 시작]·[업다운 시작] 옆 한 줄: 왜 회색인지(방송 전·다른 게임 중) · 누를 수 있으면 원래 안내
-export const START_WHY=Object.freeze({offAir:'방송 중에만 시작해요. 봇이 방송에 들어가면 눌러져요.',busy:'지금 다른 게임이 끝나면 시작할 수 있어요.',ready:'아래 "게임 설정"에 저장한 문제 수·보상으로 시작해요.'});
+export const START_WHY=Object.freeze({offAir:'방송 중에만 시작해요. 봇이 방송에 들어가면 눌러져요.',busy:'지금 다른 게임이 끝나면 시작할 수 있어요.',ready:'한 번 더 누르면 "게임 설정"에 저장한 문제 수·보상으로 시작해요.'});
 // 방송 상황판 "진행 중" 줄 문구(정답·숫자는 넣지 않는다). → {k,v,t} | null
 export function runningLine(active){
  if(!active)return null;
@@ -239,12 +240,12 @@ export function boardWidget(el,data,ctx={}){
 export function boardStarts(data,scope={}){
  if(!data||data.active||data.start?.enabled!==true||data.start.busy||scope.running!==true||scope.ready!==true)return[];
  const start=(game,done)=>async ctx=>{await ctx.api('f/games/start',{game});return done;};
- return[{key:'chosung',label:'초성퀴즈',run:start('chosung','초성퀴즈를 시작했어요.')},{key:'updown',label:'업다운',run:start('updown','업다운을 시작했어요.')}];
+ return[{key:'chosung',label:'초성퀴즈',run:start('chosung','초성퀴즈를 시작했어요.')},{key:'updown',label:'업다운',run:start('updown','업다운을 시작했어요.')}].filter(g=>!scope.lockedPages||g.key==='chosung');
 }
 
 // 켜고 끄는 단추는 누르면 바로 저장한다(그 값만 저장하고, 고치던 다른 칸은 그대로 둔다). 나머지 칸은 [저장]·[시작]을 눌러야 저장한다.
 // changed·saved: 방송 관리 창이 넘겨 주면 저장하지 않은 변경을 알린다(다른 화면으로 갈 때 묻게).
-export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()=>true,changed,saved}){
+export async function render({plan,preview,root,api,escape=esc,head,toast=()=>{},isCurrent=()=>true,changed,saved}){
  ensureStyle();
  let [loaded,state]=await Promise.all([api('settings'),api('f/games/state')]);
  if(!isCurrent())return;
@@ -258,13 +259,14 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
  let packs=state.packs||[];
  // 설정 칸의 작은 탭: 게임 셋 + 자동 미니게임
  const SET_TABS=[...GAME_TABS,['auto','자동 미니게임']];
+ if(plan?.plus===false&&['updown','auto'].includes(tab))tab='chosung';
  if(!SET_TABS.some(([k])=>k===tab))tab='chosung';
  root.innerHTML=(head?head('미니게임'):'<h1>미니게임</h1>')+`<div class="gm">
   ${headSwitchHtml('미니게임 쓰기',true,{attrs:'data-switch="enabled"',hint:'끄면 명령어와 정답 확인을 모두 쉬고, 진행 중인 게임도 마쳐요. 누르면 바로 저장돼요.'})}
   <div id="gm-alerts" aria-live="polite"></div>
   <div id="gm-live"></div>
   <section class="gm-card gm-now" aria-label="지금 하기">
-   <div class="cg-line gm-starts"><button type="button" class="gm-big" data-start="chosung">초성퀴즈 시작</button><button type="button" class="gm-big" data-start="updown">업다운 시작</button><span class="cg-meta" data-start-meta>아래 "게임 설정"에 저장한 문제 수·보상으로 시작해요.</span></div>
+   <div class="cg-line gm-starts"><button type="button" class="gm-big" data-start="chosung">초성퀴즈 시작</button><button type="button" class="gm-big" data-start="updown">업다운 시작</button><span class="cg-meta" data-start-meta>한 번 더 누르면 "게임 설정"에 저장한 문제 수·보상으로 시작해요.</span></div>
    <div class="cg-line gm-auto">${headSwitchHtml('자동으로 돌리기',false,{attrs:'data-switch="auto.enabled"',hint:'누르면 바로 저장돼요.'})}${tipHtml('플리처럼 자리를 비울 때 켜 두세요. 게임이 끝나면 정한 시간 뒤에 고른 게임 가운데 하나를 봇이 알아서 시작해요. 아무도 안 맞혀도 계속 돌아요. 쉬는 시간·돌릴 게임은 "게임 설정 › 자동 미니게임"에서, 문제 수·보상은 그 게임 설정과 같아요.','자동 미니게임 설명')}<span class="cg-meta gm-auto-now" data-auto-now aria-live="polite"></span></div>
    <div class="cg-line gm-rpsline">${headSwitchHtml('가위바위보 쓰기',false,{attrs:'data-switch="rps.enabled"',hint:'누르면 바로 저장돼요.'})}${tipHtml('청취자가 봇과 한 판 해요. 포인트를 걸지 않고 재미로만 해요. 켜 두면 청취자가 언제든 할 수 있어요.','가위바위보 설명')}<span class="cg-meta gm-stats" data-rps-stats></span></div>
    ${quizSetLineHtml(escape)}
@@ -309,7 +311,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
      <div class="gm-field"><label for="gm-r-cool">한 사람이 다시 할 수 있는 간격 (초)</label><input id="gm-r-cool" type="number" min="3" max="600" step="1" data-k="rps.cooldownSec"></div>
      <div class="gm-field"><label for="gm-r-cmd">명령어</label><input id="gm-r-cmd" type="text" maxlength="20" data-k="rps.cmd" data-cmd></div>
     </div>
-    <label class="gm-check"><input type="checkbox" data-k="rps.shortCmds"> !가위 · !바위 · !보로도 할 수 있게 해요</label>
+    <label class="gm-check"><input type="checkbox" data-k="rps.hands"> !가위 · !바위 · !보로도 할 수 있게 해요</label>
    </div>
    <div class="gm-pane" role="tabpanel" data-panel="auto">
     <p class="calm-note">자동 미니게임을 켜 두면, 게임이 끝나고 이 시간 뒤에 고른 게임 가운데 하나가 나와요.</p>
@@ -319,7 +321,7 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
     </div>
    </div>`,{key:'games-settings',sub:'문제 수 · 단어 · 보상 · 시간'})}
   <div class="gm-save cg-savebar" data-savebar hidden><button type="button" class="primary" data-save>저장</button><span class="gm-help" data-status aria-live="polite"></span></div>
-  ${foldHtml('청취자가 쓰는 명령어',`<div class="cg-cmds"><div class="gm-cmds" data-cmds="chosung"></div><div class="gm-cmds" data-cmds="updown"></div><div class="gm-cmds" data-cmds="rps"></div></div>`,{key:'games-cmds',plain:true})}
+  ${foldHtml('청취자가 쓰는 명령어',`<div class="cg-cmds"><p>게임 시작 단추는 두 번 눌러요. 채팅 명령어는 한 번에 실행돼요.</p><div class="gm-cmds" data-cmds="chosung"></div><div class="gm-cmds" data-cmds="updown"></div><div class="gm-cmds" data-cmds="rps"></div></div>`,{key:'games-cmds',plain:true})}
  </div>`;
  wireCalm(root);headTip(root,'채팅으로 함께 하는 짧은 게임이에요. 한 번에 하나만 진행돼요.');
  const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
@@ -376,10 +378,16 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
   const c=escape(get('chosung.cmd')||'!초성퀴즈'),u=escape(get('updown.cmd')||'!업다운'),r=escape(get('rps.cmd')||'!가위바위보'),box=k=>$(`[data-cmds="${k}"]`);
   box('chosung').innerHTML=`<b>초성퀴즈</b><ul><li>정답은 그냥 채팅으로 적어요 (예: <code>고양이</code>)</li><li><code>${c}</code> 지금 문제를 다시 봐요</li><li>DJ·매니저: <code>${c} 시작 5 동물</code> · <code>${c} 힌트</code> · <code>${c} 넘기기</code> · <code>${c} 종료</code></li></ul>`;
   box('updown').innerHTML=`<b>업다운</b><ul><li>숫자만 채팅해요 (예: <code>50</code>)</li><li><code>${u}</code> 지금 범위를 봐요</li><li>DJ·매니저: <code>${u} 시작 500</code> · <code>${u} 시작 100 3판</code> · <code>${u} 종료</code></li></ul>`;
-  box('rps').innerHTML=`<b>가위바위보</b><ul><li><code>${r} 가위</code> · <code>${r} 바위</code> · <code>${r} 보</code></li>${get('rps.shortCmds')?'<li><code>!가위</code> · <code>!바위</code> · <code>!보</code></li>':''}<li>져도 잃는 것이 없어요. 이기면 고른 보상만 받아요.</li></ul>`;
+  box('rps').innerHTML=`<b>가위바위보</b><ul><li><code>${r} 가위</code> · <code>${r} 바위</code> · <code>${r} 보</code></li>${get('rps.hands')?'<li><code>!가위</code> · <code>!바위</code> · <code>!보</code></li>':''}<li>져도 잃는 것이 없어요. 이기면 고른 보상만 받아요.</li></ul>`;
  }
  // 켜기·끄기 단추: 저장된 값(stored)을 보여 준다(누르면 바로 저장되니 저장된 값이 곧 지금 값)
  function paintSwitch(){for(const b of $$('[data-switch]')){const path=b.dataset.switch,on=path.split('.').reduce((o,k)=>o?.[k],stored)!==false;paintHeadSwitch(b,on);}}
+ if(plan?.plus===false){
+  for(const b of $$('[data-tab="updown"],[data-tab="auto"],[data-start="updown"],[data-switch="auto.enabled"]')){
+   if(b.dataset.start)b.textContent='🔒 업다운';
+   b.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();preview('games');},true);
+  }
+ }
  function paintTabs(){for(const b of $$('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===tab));for(const p of $$('[data-panel]'))p.hidden=p.dataset.panel!==tab;}
  paintCmds();paintSwitch();paintTabs();paintCapNote();dirty=false;
  for(const b of $$('[data-tab]'))b.addEventListener('click',()=>{tab=b.dataset.tab;try{localStorage.setItem('jun-games-tab',tab);}catch{}paintTabs();});
@@ -410,7 +418,9 @@ export async function render({root,api,escape=esc,head,toast=()=>{},isCurrent=()
  }
  $('[data-save]').addEventListener('click',()=>void save());
  for(const b of $$('[data-switch]'))b.addEventListener('click',()=>void saveSwitch(b.dataset.switch,b));
+ const confirmStart=confirmGameStart();
  for(const b of $$('[data-start]'))b.addEventListener('click',async()=>{
+  if(!confirmStart(b))return;
   b.disabled=true;
   try{if(dirty&&!await save())return;state=await api('f/games/start',{game:b.dataset.start});showAnswer=false;toast(b.dataset.start==='chosung'?'초성퀴즈를 시작했어요.':'업다운을 시작했어요.');}
   catch(e){toast(e.message);}finally{paintLive();}

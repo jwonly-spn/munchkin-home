@@ -12,6 +12,6 @@ export const LIVE_TOPICS = Object.freeze([
 
 export function requireLiveTopic(id) {
   const topic = LIVE_TOPICS.find((item) => item.id === id);
-  if (!topic) throw new Error("라이브 토픽을 하나 선택해 주세요.");
+  if (!topic) throw new Error("방송 주제(토픽)를 하나 선택해 주세요.");
   return topic;
 }

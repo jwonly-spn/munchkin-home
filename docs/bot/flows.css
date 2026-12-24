@@ -87,3 +87,42 @@
 html[data-motion=reduce] .fl *{transition:none!important;animation:none!important}
 /* 실험실 꺼짐: 흐린 블록 아래 [실험실에서 켜기](2026-12-12 사용성 점검 8번 — flows-ui.js locked) */
 .fl .fl-labs{width:100%;margin-top:8px}
+/* 조합 편집 */
+.fl-builder{border-radius:16px;background:var(--surface);border:1px solid var(--line);padding:18px 20px;display:grid;gap:10px;min-width:0}
+.fl-builder .fl-sec{align-items:center;margin:0}
+.fl-builder .fl-sec button{margin-left:auto}
+.fl-prompt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.fl-library,.fl-sim-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fl-sim-fields{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.fl .fl-library button{font:inherit;font-weight:700;font-size:14px;text-align:left;padding:12px;display:grid;gap:6px;background:var(--soft);border:1px solid transparent;color:var(--ink);border-radius:12px;cursor:pointer}
+.fl-library button small{color:var(--muted);font-size:12px;font-weight:500}
+.fl .fl-library button:hover{border-color:var(--accent);color:var(--accent)}
+.fl summary{font-size:13px;cursor:pointer;color:var(--muted);font-weight:600}
+.fl details[open]>summary,.fl details .fl-field{margin-bottom:8px}
+.fl details code{font-size:12px;overflow-wrap:anywhere}
+.fl .fl-grab{color:var(--muted);cursor:grab;padding:6px 3px;user-select:none}
+.fl-piece.fl-before{box-shadow:0 -3px var(--accent)}
+.fl-piece.fl-after{box-shadow:0 3px var(--accent)}
+.fl-level-1,.fl-level-2,.fl-level-3{margin-left:12px;border-left:3px solid var(--accent)}
+.fl-level-2{margin-left:24px}.fl-level-3{margin-left:36px}
+.fl [data-sample]{display:grid;gap:6px}
+.fl .fl-piece-h{flex-wrap:wrap;gap:4px}
+.fl .fl-piece-h b{min-width:70px}
+.fl .fl-piece-h .fl-btn{font-size:12px;padding:4px 6px}
+.fl .fl-piece input,.fl .fl-piece select,.fl .fl-piece textarea{max-width:100%}
+.fl .fl-box{max-height:calc(100vh / var(--page-zoom,1) - 160px);overflow:auto;scrollbar-width:thin}
+.fl .fl-card{container-type:inline-size}
+@container (max-width:590px){.fl-card .fl-flow{grid-template-columns:minmax(0,1fr)}.fl-card .fl-arrow{display:none}}
+@media(max-width:960px){
+ .fl .fl-box{max-height:165px;padding:10px}
+ .fl .fl-blocks{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+ .fl .fl-block{min-height:32px;font-size:13px;padding:5px 8px}
+ .fl-library{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:580px){.fl-builder{padding:12px}.fl-prompt{grid-template-columns:1fr}.fl .fl-main{grid-template-columns:minmax(0,1fr)}}
+
+/* 저장 줄과 블록 목록은 서로 다른 열에 머물게 한다. */
+.fl .fl-main{isolation:isolate}
+.fl .fl-box,.fl .fl-list,.fl .fl-block{box-sizing:border-box;min-width:0;max-width:100%}
+.fl .fl-list{position:relative}
+@media(min-width:961px){.fl .fl-save{margin-left:236px}.fl .fl-box{max-height:calc(100vh / var(--page-zoom,1) - 225px)}}

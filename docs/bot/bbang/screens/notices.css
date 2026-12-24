@@ -1,0 +1,67 @@
+/* 주요공지 게시판 화면(2026-12-19 — screens/notices.js · 단추는 왼쪽 아래, shell.css #railFoot).
+   모양은 고른 시안(기획/주요공지-20261219/시안-목록.png · 시안-글보기.png) 그대로, 색·글꼴은 무무 기준값(tokens.css)만 — 밝게·어둡게 모두. */
+/* ── 게시판 화면 ── */
+#mumuNotices{display:flex;flex-direction:column;height:100%;overflow:hidden}
+#mumuNotices>header{flex:none;padding:20px 36px 14px;box-shadow:inset 0 -1px var(--edge)}
+#mumuNotices .mk-board-leave{gap:6px;padding:0 14px 0 10px;border-radius:var(--r-m);background:var(--panel);box-shadow:var(--stroke);color:var(--text);font-weight:600}
+#mumuNotices .mk-board-leave:hover{background:var(--layer)}
+#mumuNotices .mk-board-leave svg{width:16px;height:16px}
+#mumuNotices .mk-board-main{flex:1 1 auto;overflow:auto;padding:28px 36px 48px}
+#mumuNotices .mk-board-main>*{max-width:920px;margin-left:auto;margin-right:auto}
+#mumuNotices .mk-board-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
+#mumuNotices .mk-board-head .mk-board-title{margin:0 0 6px}
+#mumuNotices .mk-board-lead{margin:0;color:var(--quiet);font-size:14px;line-height:1.6}
+#mumuNotices .mk-board-side{display:flex;align-items:center;gap:12px;flex:none}
+#mumuNotices .mk-board-count{color:var(--quiet);font-size:13px}
+#mumuNotices .mk-board-reload{height:34px;padding:0 14px;font-size:13px;background:var(--panel);box-shadow:var(--stroke);color:var(--text)}
+#mumuNotices .mk-board-reload:hover:not(:disabled){background:var(--layer)}
+#mumuNotices .mk-board-table{display:flex;flex-direction:column;background:var(--panel);box-shadow:var(--stroke);border-top:2px solid var(--text);border-radius:0 0 var(--r-l) var(--r-l);overflow:hidden}
+#mumuNotices .mk-board-tr{display:grid;grid-template-columns:72px minmax(0,1fr) 120px;align-items:center;gap:12px;width:100%;height:auto;min-height:56px;padding:10px 16px;border-bottom:1px solid var(--edge);border-radius:0;background:transparent;color:var(--text);font:inherit;text-align:left;white-space:normal;justify-content:stretch}
+#mumuNotices .mk-board-tr:last-child{border-bottom:0}
+#mumuNotices button.mk-board-tr:hover{background:var(--layer)}
+#mumuNotices button.mk-board-tr:focus-visible,#mumuNotices .mk-board-near-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#mumuNotices .mk-board-th{min-height:44px;background:var(--layer);color:var(--quiet);font-size:13px;font-weight:600}
+#mumuNotices .mk-board-th .mk-board-title{margin:0;font-size:13px}
+#mumuNotices .mk-board-tr.is-important{background:var(--selected)}
+#mumuNotices .mk-board-no{text-align:center;color:var(--quiet);font-size:13px}
+#mumuNotices .mk-board-title-cell{display:flex;align-items:center;gap:8px;min-width:0}
+#mumuNotices .mk-board-subject{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:500}
+#mumuNotices .mk-board-tr:is(.is-unread,.is-important) .mk-board-subject{font-weight:700}
+#mumuNotices .mk-board-date{color:var(--quiet);font-size:13px;text-align:center;white-space:nowrap}
+#mumuNotices .mk-board-chips{display:inline-flex;gap:4px;flex:none}
+#mumuNotices .mk-board-chip{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:var(--r-full);font-size:12px;font-weight:700;line-height:1;white-space:nowrap}
+#mumuNotices .mk-board-chip.is-new{background:var(--accent);color:var(--ink)}
+#mumuNotices .mk-board-chip.is-important{box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);background:var(--panel)}
+#mumuNotices .mk-board-state{display:flex;flex-direction:column;gap:4px;margin-top:0;margin-bottom:0;padding:56px 16px;background:var(--panel);box-shadow:var(--stroke);border-radius:var(--r-l);text-align:center;color:var(--quiet);font-size:14px;line-height:1.6}
+#mumuNotices .mk-board-state b{color:var(--text);font-size:15px}
+#mumuNotices .mk-board-offline{margin-top:0;margin-bottom:12px;padding:10px 14px;border-radius:var(--r-m);background:var(--layer);color:var(--sub);font-size:13px}
+/* 글 보기 */
+#mumuNotices .mk-board-crumb{margin-top:0;margin-bottom:10px;color:var(--quiet);font-size:13px;font-weight:600}
+#mumuNotices .mk-board-post{padding:28px 32px 32px;background:var(--panel);box-shadow:var(--stroke);border-top:2px solid var(--text);border-radius:0 0 var(--r-l) var(--r-l)}
+#mumuNotices .mk-board-post-title{margin:0 0 10px;font-size:22px;line-height:1.35;letter-spacing:-.02em;outline:0}
+#mumuNotices .mk-board-meta{display:flex;align-items:center;gap:8px;padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid var(--edge)}
+#mumuNotices .mk-board-meta .mk-board-date{text-align:left}
+#mumuNotices .mk-board-text p{margin:0 0 14px;font-size:15px;line-height:1.75;color:var(--text);word-break:keep-all;overflow-wrap:anywhere}
+#mumuNotices .mk-board-text p:last-child{margin-bottom:0}
+#mumuNotices .mk-board-photo{display:block;max-width:100%;height:auto;margin:4px 0 18px;object-fit:contain}
+#mumuNotices .mk-board-text .mk-board-photo:last-child{margin-bottom:0}
+#mumuNotices .mk-board-photo-ic{display:inline-flex;flex:none;color:var(--quiet)}
+#mumuNotices .mk-board-photo-ic svg{width:15px;height:15px}
+#mumuNotices .mk-board-near{display:flex;flex-direction:column;margin-top:16px;background:var(--panel);box-shadow:var(--stroke);border-radius:var(--r-l);overflow:hidden}
+#mumuNotices .mk-board-near-row{display:grid;grid-template-columns:64px minmax(0,1fr) 120px;align-items:center;gap:12px;width:100%;height:auto;min-height:48px;padding:8px 16px;border-bottom:1px solid var(--edge);border-radius:0;background:transparent;color:var(--text);font:inherit;text-align:left;white-space:normal;justify-content:stretch}
+#mumuNotices .mk-board-near-row:last-child{border-bottom:0}
+#mumuNotices .mk-board-near-row:hover{background:var(--layer)}
+#mumuNotices .mk-board-near-label{color:var(--quiet);font-size:13px;font-weight:600}
+#mumuNotices .mk-board-near-row .mk-board-subject{font-size:14px;font-weight:500}
+#mumuNotices .mk-board-foot{display:flex;justify-content:flex-end;margin-top:16px}
+#mumuNotices .mk-board-list{height:40px;padding:0 22px;font-size:14px}
+@media (max-width:760px){
+ #mumuNotices>header{padding:14px 16px 10px}
+ #mumuNotices .mk-board-main{padding:18px 14px 32px}
+ #mumuNotices .mk-board-head{flex-direction:column;align-items:stretch}
+ #mumuNotices .mk-board-side{justify-content:space-between}
+ #mumuNotices .mk-board-tr{grid-template-columns:44px minmax(0,1fr) 64px;gap:8px;padding:10px 10px}
+ #mumuNotices .mk-board-near-row{grid-template-columns:48px minmax(0,1fr) 64px;gap:8px}
+ #mumuNotices .mk-board-post{padding:22px 18px}
+}
+@media (prefers-reduced-motion:no-preference){#mumuNotices .mk-board-main{animation:lift .16s}#mumuNotices :is(.mk-board-tr,.mk-board-near-row){transition:background-color var(--t-state) var(--e-state)}}

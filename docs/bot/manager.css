@@ -72,3 +72,13 @@ body[data-zoom]{zoom:var(--page-zoom)}
 body.manager-app[data-zoom]>aside,body[data-zoom] .bot-chat,body[data-zoom] .bot-chat-full{height:calc(100dvh / var(--page-zoom))}
 /* 창(대화 상자)도 배율만큼 커져 아래가 창 밖으로 나가지 않게(2026-10-26). 새 화면 틀 높이는 control-desk.css 가 나눈다. */
 body[data-zoom] dialog{max-height:calc(90dvh / var(--page-zoom))}
+
+#gift-review .gift-decision{justify-content:space-between;flex-wrap:wrap;padding:12px 0}
+#gift-review .gift-title,#gift-review .gift-similar,#gift-review .gift-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#gift-review .gift-similar{margin-top:6px;font-size:14px}
+#gift-review .gift-flag{font-weight:bold;color:var(--accent)}
+
+.seat-notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between;color:var(--ink);font-size:16px;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 22px #20123c24;padding:18px 22px;z-index:90;width:max-content;max-width:96%}
+.seat-notice p{color:var(--muted);margin:5px 0 0;font-size:14px}
+.seat-notice button{background:var(--accent);color:var(--on-accent);border-radius:10px;padding:12px 16px;font-weight:650;font-size:15px}
+#gift-review .gift-group>summary{cursor:pointer;padding:12px 0;color:var(--accent);font-weight:bold}
