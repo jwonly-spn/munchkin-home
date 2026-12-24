@@ -8,8 +8,9 @@ const OWNER = 'jwonly-spn', NAME = 'munchkin-home', ROOT = path.join(__dirname, 
 const DOMAIN = 'xn--s22bu18a0ub.com';
 const GIT = 'C:/Users/User/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/git';
 const env = {...process.env, GIT_EXEC_PATH: GIT + '/mingw64/bin', GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never'};
+// 이름은 늘 붙여요: 커밋뿐 아니라 받아서 얹을 때(pull --rebase)도 필요해요(12/24 0.28.49 공개가 여기서 멈췄어요)
 const git = (...args) => {
-  const r = spawnSync(GIT + '/cmd/git.exe', ['-c', 'safe.directory=' + ROOT.replace(/\\/g, '/'), '-C', ROOT, ...args], {encoding: 'utf8', env, windowsHide: true, timeout: 120000});
+  const r = spawnSync(GIT + '/cmd/git.exe', ['-c', 'safe.directory=' + ROOT.replace(/\\/g, '/'), '-C', ROOT, '-c', 'user.name=JUN LIVE', '-c', 'user.email=jwonly-spn@users.noreply.github.com', ...args], {encoding: 'utf8', env, windowsHide: true, timeout: 120000});
   if (r.status !== 0) throw Error(`git ${args[0]} 실패: ${(r.stderr || r.stdout).trim().slice(0, 400)}`);
   return r.stdout.trim();
 };
@@ -36,7 +37,7 @@ const withDomain = process.argv.includes('--domain');
   if (!fs.existsSync(path.join(ROOT, '.git'))) git('init', '-b', 'main');
   fs.writeFileSync(path.join(ROOT, '.gitignore'), 'node_modules/\n*.log\n.DS_Store\n.claude/\n');
   git('add', '-A');
-  if (git('status', '--porcelain')) git('-c', 'user.name=JUN LIVE', '-c', 'user.email=jwonly-spn@users.noreply.github.com', 'commit', '-q', '-m', process.argv.slice(2).find(a => !a.startsWith('--')) || 'Update Munchkin home');
+  if (git('status', '--porcelain')) git('commit', '-q', '-m', process.argv.slice(2).find(a => !a.startsWith('--')) || 'Update Munchkin home');
   let repo = await gh(`/repos/${OWNER}/${NAME}`, {allowMissing: true});
   if (!repo) {
     repo = await gh('/user/repos', {method: 'POST', body: JSON.stringify({name: NAME, description: '먼치킨 — 스푼 DJ를 위한 채팅 봇 소개·다운로드 페이지', homepage: 'https://' + DOMAIN + '/', private: false, has_issues: false, has_wiki: false, has_projects: false, auto_init: false})});
