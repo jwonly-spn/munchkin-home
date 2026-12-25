@@ -575,7 +575,8 @@ body.rn .free-cta:hover .bc-go{background:#fff}
 @media (max-width:860px){.rn-top .rn-webbot{padding:0 12px}.rn-top .rn-webbot span{display:none}}
 @media (min-width:721px) and (max-width:800px){.rn-home .rn-menu a{padding-inline:3px;font-size:15px}}
 @media (min-width:721px) and (max-width:775px){.rn-home .rn-menu a{padding-inline:2px;font-size:14px}.rn-home .rn-top-in{gap:6px}.rn-home .rn-top .rn-webbot,.rn-home .rn-top .mk-auth .btn.line{padding-inline:9px;font-size:14px}}
-@media (max-width:720px){.rn-top .rn-webbot{margin-right:6px}}
+/* 휴대폰: 옆 [로그인]과 너비·높이·글자·모서리를 똑같이(그림은 빼요) */
+@media (max-width:720px){.rn-top .rn-webbot{margin-right:6px;padding:0 16px;font-weight:600;letter-spacing:-.011em}.rn-top .rn-webbot .ico{display:none}.sub-page .rn-top .rn-webbot{letter-spacing:normal}.rn-home .rn-top .rn-webbot{border-bottom:1px solid transparent}}
 /* 12. 제목 글꼴 = 페이퍼로지 9 Black(지원 님 "추천안으로" — 4안) · 설명 글은 그대로 */
 @font-face{font-family:"MK Head";src:url("fonts/mk-head.woff2") format("woff2");font-weight:900;font-display:swap}
 body.rn h1,body.rn h2,body.rn h3{font-family:"MK Head",var(--body);font-weight:900}
@@ -940,9 +941,9 @@ body.rn .sheet-head{--focus:#16171a}body.rn .sheet-head h2,body.rn .sheet-head b
 @media (max-width:720px){
   .rn-drag-copy{margin-top:28px}
 }
-/* 12/25 지원 님 "더 눈에 띄게": 색을 채워요(첫 화면 보라와 같은 색) */
-.rn-top .rn-webbot{background:var(--purple,#5046db);color:#fff;box-shadow:none}
-.rn-top .rn-webbot:hover{background:#4338c4}
+/* 12/25 지원 님 "더 눈에 띄게": 색을 채워요 · "더 이쁜 보라색" */
+.rn-top .rn-webbot{background:#7c4dff;color:#fff;box-shadow:none}
+.rn-top .rn-webbot:hover{background:#6b3df0}
 .rn-top .rn-webbot .ico{color:#fff}
 .site-footer .brand{display:inline-flex;align-items:center;gap:8px}
 .site-footer .brand img{border-radius:0}
