@@ -331,7 +331,8 @@ const hostText = (host) => String(host || '').split('.').map((p) => { if (!p.sta
 async function call(path, { method = 'GET', body, query = {}, timeout = 25000, session = false, base = API } = {}) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeout);
-  const sess = session && S.session ? { 'x-bj-session': S.session } : {};
+  const sent = session ? S.session : '';   // 이 요청에 실은 로그인 표 — 401 이 늦게 와도 어느 로그인의 답인지 안다
+  const sess = sent ? { 'x-bj-session': sent } : {};
   let res;
   try {
     const qs = method === 'GET' ? '?' + new URLSearchParams({ apikey: KEY, ...query }) : '';
@@ -345,17 +346,17 @@ async function call(path, { method = 'GET', body, query = {}, timeout = 25000, s
   } finally { clearTimeout(timer); }
   let data = null;
   try { data = await res.json(); } catch { /* 아래 */ }
-  if (!res.ok || !data?.ok) throw Object.assign(Error(data?.error || '잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.'), { status: res.status, data });
+  if (!res.ok || !data?.ok) throw Object.assign(Error(data?.error || '잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.'), { status: res.status, data, sent });
   return data;
 }
 async function memberCall(action, body = {}) {
   const auth = !NO_SESSION.has(action);
   try { return await call('member', { method: 'POST', body: { action, ...body }, session: auth, base: API }); }
-  catch (e) { if (auth && e.status === 401) dropSession(); throw e; }
+  catch (e) { if (auth && e.status === 401 && /다시 로그인/.test(e.message)) expireSession(e.sent); throw e; }   // 비밀번호를 틀린 401 은 로그인을 풀지 않는다
 }
 async function billCall(action, body = {}) {
   try { return await call('', { method: 'POST', body: { action, ...body }, session: true, base: BILL }); }
-  catch (e) { if (e.status === 401) dropSession(); throw e; }
+  catch (e) { if (e.status === 401) expireSession(e.sent); throw e; }
 }
 async function loadMembersConfig() {
   try {
@@ -368,7 +369,9 @@ async function loadMembersConfig() {
   } catch { S.members = { password: true, kakao: false, verify: null, failed: true }; }
 }
 async function loadInfo() {
-  S.info = await billCall('info');
+  const who = S.session, info = await billCall('info');
+  if (S.session !== who) return S.info;   // 그 사이 다른 로그인으로 바뀌었으면 옛 계정의 이용권을 보이지 않는다
+  S.info = info;
   S.infoAt = Date.now(); S.infoError = '';
   return S.info;
 }
@@ -387,12 +390,16 @@ function ensureInfo(force = false) {
   if (!S.session || infoJob) return;
   if (!force && S.info && Date.now() - S.infoAt < 20000) return;
   if (!force && !S.info && S.infoError && Date.now() - infoErrAt < 30000) return;   // 계속 실패하면 저절로 다시 묻지 않는다(다시 불러오기 단추로)
-  infoJob = loadInfo().catch((e) => { S.infoError = e.message; infoErrAt = Date.now(); }).finally(() => { infoJob = null; paint(); });
+  const who = S.session;
+  infoJob = loadInfo().catch((e) => { if (S.session !== who) return; S.infoError = e.message; infoErrAt = Date.now(); }).finally(() => { infoJob = null; paint(); });
 }
 
 // ---------- 로그인 표 ----------
+// 이 브라우저에 적힌 로그인이 이 탭의 로그인과 같은가 — 다른 탭에서 새로 로그인했으면 거기 적힌 것을 이 탭이 고치거나 지우지 않는다
+const ownsStore = () => (ls.get('mk_session') || '') === S.session;
 function saveMe(member) {
   S.me = member && typeof member.id === 'string' ? member : null;
+  if (!ownsStore()) return;
   if (S.me) ls.set('mk_me', JSON.stringify(S.me)); else ls.del('mk_me');
 }
 function setSession(token, member) {
@@ -402,14 +409,29 @@ function setSession(token, member) {
   saveMe(member);
   S.info = null;
 }
+// 로그아웃·다른 계정으로 로그인: 이 브라우저의 로그인을 지운다
 function dropSession() {
-  S.session = ''; S.info = null; S.labelOk = null;
   ls.del('mk_session');
+  forgetSession();
+}
+function forgetSession() {
+  S.session = ''; S.info = null; S.labelOk = null;
   saveMe(null);
+}
+// 서버가 "로그인이 끝났다"(401)고 한 표(sent)만 푼다(2026-12-25 — 박제관 app.js 와 같게): 늦게 온 옛 답이 그 사이 새로 한 로그인을 지우지 않게.
+//  다른 탭에서 새로 로그인했으면 그 로그인은 그대로 두고, 같은 계정이면 이 탭도 이어서 쓴다(다른 계정이면 이 탭만 로그인 전으로)
+let leaving = false;   // 로그아웃하는 중 — 다른 탭의 로그인을 이어받지 않는다(로그아웃을 눌렀는데 로그인이 남지 않게)
+function expireSession(sent) {
+  if (!sent || sent !== S.session) return;
+  const saved = ls.get('mk_session') || '';
+  if (saved === sent || !TICKET_RE.test(saved)) { dropSession(); return; }
+  if (leaving || !S.me || parse(ls.get('mk_me'))?.id !== S.me.id) { forgetSession(); return; }
+  S.session = saved; S.info = null;
 }
 async function loadMe() {
   if (!S.session) return;
-  try { const r = await memberCall('me'); saveMe(r.member); S.banned = r.banned === true; }
+  const who = S.session;
+  try { const r = await memberCall('me'); if (S.session !== who) return; saveMe(r.member); S.banned = r.banned === true; }
   catch { /* 401 이면 이미 로그아웃, 인터넷 문제면 기억해 둔 계정으로 */ }
   // 닉네임이 없는 회원(카카오로 가입하며 안 정함 — 11/28 밤 사용자 "닉네임 없는 사람들 닉네임 만들라고 (DJ 이름으로)"): 들어올 때 이 탭에서 한 번, DJ 이름으로 정하게 묻는다
   //  먼치킨 프로그램 안의 로그인 창(inApp)·다른 창이 떠 있으면 묻지 않는다 · [나중에 정할게요]로 닫을 수 있다
@@ -417,7 +439,10 @@ async function loadMe() {
 }
 // 로그아웃 = 모든 곳에서(서버가 이 계정의 세션을 모두 지운다 — 다른 추억앨범·먼치킨 프로그램도)
 async function logoutAll() {
-  await memberCall('logout').catch(() => {});
+  const who = S.session;
+  leaving = true;
+  await call('member', { method: 'POST', body: { action: 'logout' }, session: true, base: API }).catch(() => {}).finally(() => { leaving = false; });
+  if (S.session && S.session !== who) return;   // 기다리는 사이 새로 로그인했으면 그 로그인은 그대로
   dropSession();
   ls.del('mk_sso_at'); ss.set('mk_sso_tried', '1');
 }
@@ -429,6 +454,7 @@ async function trySso() {
     const r = await fetch(API + 'sso-check?' + new URLSearchParams({ h: location.host }), { credentials: 'include', cache: 'no-store' }).then((x) => x.json());
     if (!r?.ticket || S.session) return false;
     const t = await memberCall('ticket', { ticket: r.ticket });
+    if (S.session) return false;   // 그 사이 직접 로그인했으면 그 로그인을 쓴다
     setSession(t.session, t.member);
     ls.set('mk_sso_at', String(Date.now()));
     toast('다른 추억앨범에서 로그인한 계정으로 이어서 로그인했어요');
@@ -1057,9 +1083,9 @@ function viewBody() {
 // 인생게임 연결 번호 화면(#go=life)은 life.js — 열 때만 불러온다(lifeView 가 album.js 의 도구를 받아 그림)
 let lifeMod = null, lifeJob = null, lifeFail = false;
 function lifeBody() {
-  if (lifeMod) return lifeMod.lifeView({ h, icon, call, S, go, toast, paint, openSheet, dropSession, busy, say, statusEl,
+  if (lifeMod) return lifeMod.lifeView({ h, icon, call, S, go, toast, paint, openSheet, expireSession, busy, say, statusEl,
     login: () => { S.next = 'life'; openSheet('login'); }, kakao: (age14) => { S.next = 'life'; kakaoLogin(age14 === true); }, kakaoButton, ageBox, age14Need: AGE14_NEED });
-  if (!lifeJob && !lifeFail) lifeJob = import('./life.js?v=3').then((m) => { lifeMod = m; }, () => { lifeFail = true; }).finally(() => { lifeJob = null; paint(); });
+  if (!lifeJob && !lifeFail) lifeJob = import('./life.js?v=4').then((m) => { lifeMod = m; }, () => { lifeFail = true; }).finally(() => { lifeJob = null; paint(); });
   return h('section', { class: 'sect narrow' }, h('p', { class: lifeFail ? 'status bad' : 'muted', text: lifeFail ? '화면을 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고침해 주세요.' : '불러오는 중이에요…' }));
 }
 // 12월 무료 추억앨범(2026-12-09 사용자 "12월 31일까지 모두가 무료로 사용할 수 있게 · 베타테스터 신청도 전부 없애고"):
@@ -2615,7 +2641,9 @@ function appView() {
   const m = S.me || {};
   const st = statusEl();
   const yes = h('button', { class: 'btn main block big', type: 'button', text: '로그인', onclick: () => busy(yes, st, async () => {
-    try { await memberCall('app-approve', { id: S.app }); S.appDone = 'ok'; }
+    const who = m.id, id = S.app, approve = () => memberCall('app-approve', { id });
+    // 다른 탭에서 같은 계정으로 새로 로그인해 둔 것을 이어받았으면(expireSession) 그 로그인으로 한 번 더(누를 때 보인 계정일 때만)
+    try { await approve().catch((e) => { if (e.status === 401 && S.session && who && S.me?.id === who && S.app === id) return approve(); throw e; }); S.appDone = 'ok'; }
     catch (e) { if (e.status === 401) { openSheet('login'); return; } S.appDone = e.message; }
     S.app = '';
     try { history.replaceState(null, '', location.pathname); } catch { /* 그대로 */ }

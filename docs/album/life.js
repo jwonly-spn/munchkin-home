@@ -7,7 +7,7 @@
 //  · cancel → {ok}(살아 있는 번호 지움) · rekey → {ok}(캐릭터 번호를 새로 — 모든 방의 연결이 풀리고 캐릭터·돈은 그대로)
 //   (2026-11-28 보안 검토: 게임이 꺼진 방에 번호를 치면 3분 동안 살아 있어 본 사람이 먼저 쓸 수 있음 → [번호 지우기]·[다른 방 연결 모두 끊기]·주의 글)
 //  View = {name, rank, rankName, money, works, rankWorks, titles:[칭호 글], top, promo} — 이 화면은 이름·직급·돈·칭호만 보인다.
-// album.js 가 화면을 그릴 때마다 lifeView(ctx) 를 부른다. ctx = album.js 의 h·icon·call·S·go·toast·paint·openSheet·dropSession·busy·say·statusEl
+// album.js 가 화면을 그릴 때마다 lifeView(ctx) 를 부른다. ctx = album.js 의 h·icon·call·S·go·toast·paint·openSheet·expireSession·busy·say·statusEl
 //  · login(아이디 로그인 창 — 로그인하면 이 화면으로) · kakao(카카오 로그인 — 돌아올 주소 ?go=life) · kakaoButton · ageBox · age14Need.
 // 화면: (로그인 전) 설명·3단계 + [카카오로 시작하기]·[아이디로 로그인] / (로그인) 캐릭터 없음 = 동의 칸 + [연결 번호 받기](동의 전엔 눌리지 않음)
 //  · 캐릭터 있음 = 한 장(직급·돈·칭호) + [연결 번호 받기] + 맨 아래 [다른 방 연결 모두 끊기]·[게임 기록 지우기](둘 다 묻는 창 뒤)
@@ -136,14 +136,16 @@ function repaint() {
 
 // ---------- 서버 ----------
 // 로그인 시간이 지남(401) → 로그인 전 화면(설명·로그인 단추)으로
-function relogin() {
-  C.dropSession();
+function relogin(sent) {
+  if (sent !== C.S.session) return;   // 옛 로그인의 늦은 답 — 지금 로그인은 그대로
+  C.expireSession(sent);
   reset('');
-  setTimeout(() => { C.paint(); C.toast('다시 로그인해 주세요.', true); }, 0);
+  // 다른 탭에서 같은 계정으로 새로 로그인했으면 이어서 쓴다(다시 로그인하라고 하지 않음)
+  setTimeout(() => { C.paint(); if (!C.S.session) C.toast('다시 로그인해 주세요.', true); }, 0);
 }
 async function lifeCall(action, body = {}) {
   try { return await C.call('', { method: 'POST', body: { action, ...body }, session: true, base: LIFE }); }
-  catch (e) { if (e.status === 401) relogin(); throw e; }
+  catch (e) { if (e.status === 401) relogin(e.sent); throw e; }
 }
 // quiet: 이미 화면이 있을 때 다시 묻기 — 실패해도 지금 화면 그대로
 function load(quiet = false) {
