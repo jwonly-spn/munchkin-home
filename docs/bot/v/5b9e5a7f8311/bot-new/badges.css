@@ -1,0 +1,12 @@
+em.tier {
+ display:inline-block;flex:none;font-style:normal;font-family:Pretendard,"Malgun Gothic",sans-serif;
+ font-size:12px;font-weight:500;line-height:1.45;letter-spacing:-.21px;padding:3px 6px;border:0;
+ border-radius:6px;white-space:nowrap;vertical-align:middle;color:#6041DC;background:rgba(96,65,220,.10);
+}
+:host(.dark) em.tier,:is([data-theme=on],[data-theme=dark],.dark) em.tier {
+ color:#B29EFF;background:rgba(178,158,255,.10);
+}
+.nav em.tier{margin-left:auto}
+button>em.tier:not(:first-child){margin-inline-start:5px}
+
+.cue-modes:has(em.tier) .cue-mode{padding-inline:4px}

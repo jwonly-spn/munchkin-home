@@ -1,0 +1,35 @@
+/* 방송 제어와 채팅은 남기고 선택한 방송 창에만 적용한다. */
+html[data-guard-lite=true] #onAir *{animation:none!important;transition:none!important;backdrop-filter:none!important}
+html[data-guard-lite=true] #onAir #v13{display:none}
+html[data-guard-lite=true] #onAir .liveGrid:not(.withCall,.withContent){grid-template-columns:minmax(0,1fr) clamp(320px,35vw,480px)}
+#guardClock,#guardReport,#guardSpace,#guardHint,.pcPanel .pcGuard{font-size:13px;color:var(--accent);flex:none}
+#guardClock,#guardReport{min-height:36px;padding-inline:12px}
+#guardSpace{width:fit-content;min-height:32px;max-width:100%;white-space:normal;margin-top:-12px}
+#guardSpace.guardWarn,.guardPanel .guardWarn{color:var(--negative);font-weight:650}
+.pcVitals .between h3{margin:0}
+.pcVitals .between{margin-bottom:6px;gap:8px;flex-wrap:wrap}
+.pcPanel .pcGuard{min-height:30px;height:auto;padding:4px 0}
+dialog.guardPanel{width:min(510px,94vw);max-height:90dvh;line-height:1.5;scroll-padding:22px}
+.guardPanel section{border-bottom:1px solid var(--line);padding-block:12px}
+.guardPanel section:last-child{border:0;padding-bottom:0}
+.guardPanel h3{font-size:16px;margin-bottom:5px;font-weight:670}
+.guardPanel .switch,.guardPanel label.between{gap:10px;font-size:15px;font-weight:610;min-height:42px;height:auto}
+.guardPanel .switch input{flex:none}
+.guardPanel p,.guardPanel [data-time]{color:var(--sub);font-size:14px;margin:0}
+.guardPanel small{display:block;font-size:13px;color:var(--sub);margin-top:3px}
+.guardPanel .guardSet{gap:6px;flex-wrap:wrap;margin-block:12px 6px}
+.guardPanel .guardSet button,.guardPanel [data-cancel]{padding-inline:11px;font-size:14px;min-height:40px}
+.guardPanel .guardSet input,.guardPanel select{padding:6px 10px;min-height:40px;border-radius:var(--r-m);background:var(--layer);color:var(--text);font-size:14px;box-shadow:var(--stroke)}
+.guardPanel select{appearance:auto}
+.guardPanel .guardSet input{width:120px;min-width:108px;flex:1}
+.guardPanel [data-usage]>div{padding-top:13px;font-size:14px}
+.guardPanel [data-usage] span{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+@media(max-width:1150px){
+ #guardClock{padding-inline:7px;font-size:12px}
+ #onAir .liveInfo .stats{gap:8px}
+}
+@media(max-width:500px){
+ dialog.guardPanel{padding:16px}
+ .guardPanel .guardSet button{flex:1}
+ .guardPanel .guardSet input{flex-basis:55%}
+}

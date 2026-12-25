@@ -1,0 +1,50 @@
+/* 이 놀이의 색. 색만 바꾸려면 여기만 고치면 돼요 */
+.stg-fortune{--art-night:#15142f;--art-paper:#1b1940;--art-glow:#3d3a78;--art-ink:#241f52;--art-gold-paper:#f3e3b4;--art-gold-line:#e9d39a;--art-gold-light:#fff6d9;--art-score:#6a5fd0}
+.stg-fortune .table{flex:none;display:grid;grid-template-columns:repeat(3,172px) 138px;justify-content:center;align-items:end;gap:clamp(16px,3.4vw,48px);padding:26px 24px 22px;border-radius:14px;color:var(--art-gold-paper);overflow:hidden;
+ background:radial-gradient(90% 130% at 50% 0,var(--art-glow) 0,#211f4a 55%,var(--art-night) 100%)}
+.stg-fortune .paper{height:auto;display:flex;flex-direction:column;align-items:center;gap:0;padding:0;background:none!important;box-shadow:none;color:inherit;white-space:normal;transition:translate .18s}
+.stg-fortune .paper:hover{translate:0 -6px}
+.stg-fortune .paper:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:14px}
+.stg-fortune .face{position:relative;width:100%;aspect-ratio:3/4;border-radius:13px;background:var(--art-paper);box-shadow:inset 0 0 0 2px var(--art-gold-line),inset 0 0 0 7px var(--art-paper),inset 0 0 0 8px #e9d39a66,0 14px 30px #0007;display:grid;place-content:center;justify-items:center;gap:6px;padding:14px}
+.stg-fortune .face svg{width:104px;height:auto}
+.stg-fortune .face b{font-size:19px;letter-spacing:-.03em;white-space:nowrap}
+.stg-fortune .face em{font-style:normal;font-weight:800;font-size:22px;letter-spacing:-.03em;line-height:1}
+.stg-fortune [aria-pressed=true] .face{background:var(--art-gold-paper);color:var(--art-ink);box-shadow:inset 0 0 0 2px var(--art-gold-light),inset 0 0 0 7px var(--art-gold-paper),inset 0 0 0 8px #241f5255,0 16px 34px #0009}
+.stg-fortune .deck .face{border-radius:11px;box-shadow:inset 0 0 0 2px var(--art-gold-line),inset 0 0 0 6px var(--art-paper),inset 0 0 0 7px #e9d39a66,5px -4px 0 var(--art-night),5px -4px 0 1.5px #e9d39a99,10px -8px 0 var(--art-night),10px -8px 0 1.5px #e9d39a66,0 14px 30px #0007}
+.stg-fortune .deck[aria-pressed=true] .face{box-shadow:inset 0 0 0 2px var(--art-gold-light),inset 0 0 0 6px var(--art-gold-paper),inset 0 0 0 7px #241f5255,5px -4px 0 var(--art-night),5px -4px 0 1.5px #e9d39a99,10px -8px 0 var(--art-night),10px -8px 0 1.5px #e9d39a66,0 14px 30px #0007}
+.stg-fortune .deck svg{width:78px}
+.stg-fortune .cmd{position:relative;margin-top:14px;padding:6px 15px;border-radius:18px;background:#fff;color:#1d1a42;font-weight:800;font-size:17px;white-space:nowrap}
+.stg-fortune .deck .cmd{font-size:14px;padding:7px 12px}
+.stg-fortune .paper small{margin-top:7px;color:#e6e1f7;font-size:14px;white-space:nowrap}
+.stg-fortune [data-locked] .face>*{opacity:.42}
+.stg-fortune .under{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;flex:1 0 340px;min-height:0}
+.stg-fortune .under>div{display:grid;min-height:0}
+.stg-fortune .say .stgPane{max-height:365px}
+.stg-fortune .chat{display:grid;gap:9px;align-content:start;overflow:auto;scrollbar-width:thin;min-height:0;flex:1}
+.stg-fortune .chat p{display:grid;gap:5px;justify-items:start}
+.stg-fortune .chat b{font-size:13px;color:var(--sub)}
+.stg-fortune .chat span{background:var(--layer);border-radius:4px 14px 14px;padding:10px 15px;white-space:pre-line;line-height:1.55;max-width:92%}
+.stg-fortune .ask{justify-items:end!important}
+.stg-fortune .ask button{height:auto;padding:10px 15px;background:var(--accent);color:var(--ink);border-radius:14px 4px 14px 14px;font-weight:650}
+.stg-fortune .say header{flex-wrap:wrap;gap:8px}
+.stg-fortune .say .stgChoose button{height:32px;padding:0 12px}
+.stg-fortune .days{display:flex;align-items:center;gap:2px;font-size:14px;white-space:nowrap}
+.stg-fortune .days .icon{font-size:20px}
+.stg-fortune .days .soft{margin-left:8px}
+.stg-fortune .today{display:flex;align-items:center;gap:28px;flex:1}
+.stg-fortune .total{position:relative;width:148px;height:148px;flex:none;display:grid;place-items:center}
+.stg-fortune .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.stg-fortune .ring circle{fill:none;stroke:var(--layer);stroke-width:9}
+.stg-fortune .ring circle+circle{stroke:var(--art-score);stroke-linecap:round}
+.stg-fortune .total strong{font-size:42px;letter-spacing:-.05em}
+.stg-fortune .total i{font-style:normal;font-size:16px;margin-left:2px}
+.stg-fortune .today ul{list-style:none;margin:0;padding:0;display:grid;gap:15px;flex:1}
+.stg-fortune .today li{display:grid;grid-template-columns:2.4em 1fr 1.8em;align-items:center;gap:10px}
+.stg-fortune .today li svg{width:100%;height:8px}
+.stg-fortune .today rect{fill:var(--layer)}
+.stg-fortune .today rect+rect{fill:var(--art-score)}
+.stg-fortune .today li b{text-align:right}
+.stg-fortune .tip{color:var(--sub);line-height:1.5}
+.stg-fortune .extra{display:grid;gap:12px;margin-top:12px}
+@media(max-width:1240px){.stg-fortune .table{grid-template-columns:repeat(3,148px) 122px;gap:20px}.stg-fortune .cmd{font-size:15px}.stg-fortune .today{gap:18px}.stg-fortune .total{width:116px;height:116px}.stg-fortune .total strong{font-size:32px}}
+@media(max-width:900px){.stg-fortune .table{grid-template-columns:repeat(2,minmax(0,160px))}.stg-fortune .under{grid-template-columns:1fr}}

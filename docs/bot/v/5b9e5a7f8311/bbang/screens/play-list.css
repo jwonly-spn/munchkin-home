@@ -1,0 +1,101 @@
+/* 놀이 목록 */
+.plist{height:100%;overflow:auto;padding:26px 36px 40px;scrollbar-width:thin}
+.plist header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.plist h1{font-size:28px;font-weight:800;letter-spacing:-.04em;margin:0 auto 0 0}
+.plFind{position:relative;width:min(320px,40vw)}
+.plFind svg{position:absolute;left:15px;top:14px;width:20px;height:20px;color:var(--sub)}
+.plFind input{width:100%;height:48px;border-radius:14px;padding:0 14px 0 45px;font-size:16px;background:var(--panel);box-shadow:var(--rim);border:0}
+.plNow:empty,.plTabs:empty{display:none}
+.plNow{display:grid;gap:10px;margin-bottom:22px}
+.plNow article{display:flex;align-items:center;gap:18px;padding:12px 18px 12px 12px;border-radius:18px;background:var(--accent);color:var(--ink)}
+.plNow .gamePic{width:128px;height:80px;border-radius:11px;flex:none}
+.plNow article>div{margin-right:auto;min-width:0}
+.plNow b{display:block;font-size:22px;font-weight:800;letter-spacing:-.03em}
+.plNow span{font-size:16px;font-weight:600}
+.plNow strong{font-size:34px;font-weight:800;letter-spacing:-.04em;margin-right:8px}
+.plNow button{height:50px;padding:0 20px;border-radius:13px;font-size:16px;font-weight:700;background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.plNow button.primary{background:var(--panel);color:var(--text);box-shadow:none}
+.plTabs{display:inline-flex;gap:4px;padding:5px;border-radius:15px;background:var(--layer)}
+.plTabs button{height:42px;padding:0 20px;border-radius:11px;background:transparent;color:var(--sub);font-size:16px;font-weight:650;box-shadow:none}
+.plTabs button[aria-pressed=true]{background:var(--panel);color:var(--text);font-weight:750;box-shadow:var(--rim)}
+.plist main{padding-top:20px}
+.plist h2{font-size:20px;font-weight:800;letter-spacing:-.03em;margin:30px 0 14px}
+.plist main h2:first-child{margin-top:0}
+.plGrid{display:grid;gap:18px 16px}
+.plGrid:has(.plHost){grid-template-columns:repeat(auto-fill,minmax(min(186px,100%),1fr))}
+.plGrid:has(.plAmbient){grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr))}
+.plGame{position:relative;min-width:0}
+.plLive{font-style:normal;font-size:13px;font-weight:750;border-radius:9px;padding:5px 10px;background:#d9362b;color:#fff;flex:none}
+/* ① 내가 시작하는 놀이: 큰 그림, 방송 중일 때만 이름 옆 [시작] */
+.plHost{display:flex;flex-wrap:wrap;align-items:center}
+.plHost .plOpen{flex:0 0 100%;display:block;width:100%;height:auto;padding:0;background:none;box-shadow:none;text-align:left;color:var(--text);position:relative}
+.plHost .gamePic{display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:16px;transition:transform .16s ease-out}
+.plHost .plOpen:hover .gamePic{transform:translateY(-3px)}
+.plHost.live .gamePic{box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--accent)}
+.plHost.off .gamePic{opacity:.88}
+/* 그림 위 이름표는 테마와 상관없이 밝은 테마 색으로 고정해요(12/22 팀장 반려 보완: 어두운 테마에서 안 읽힘) */
+.plHost .plusLabel{background:#e5e5f4;color:#4b50bc}
+.plHost .plusLabel{position:absolute;left:10px;top:10px;z-index:1}
+.plHostRow{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 2px 0;min-height:34px}
+.plHostRow b{font-size:17px;font-weight:750;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.plHost.off .plHostRow b{color:var(--sub)}
+.plOffTag{font-style:normal;font-size:13px;color:var(--sub);font-weight:650;flex:none}
+.plStart{flex:none;display:flex;align-items:center;gap:5px;height:34px;padding:0 14px 0 10px;border-radius:17px;background:var(--accent);color:var(--ink);font-size:14px;font-weight:750}
+.plStart svg{width:15px;height:15px}
+.plHost .plOver{position:absolute;right:8px;top:8px;display:flex;gap:5px}
+.plHost .plFoot{flex:none;padding-top:8px;display:flex;align-items:center;gap:6px}
+/* ② 켜 두면 청취자가 하는 놀이: 작은 그림 88×55 · 이름 · 명령어 · 스위치 */
+.plAmbient{display:flex;align-items:center;gap:10px;border-radius:14px;padding:8px;background:var(--panel);box-shadow:var(--rim)}
+.plAmbient.off{opacity:.88}
+.plAmbient .plOpen{display:flex;align-items:center;gap:12px;flex:1;min-width:0;height:auto;padding:0;background:none;box-shadow:none;text-align:left;color:var(--text)}
+.plAmbient .gamePic{width:88px;height:55px;flex:none;border-radius:10px}
+.plAmbient .plOpen>span{min-width:0;flex:1;display:grid;gap:2px}
+.plAmbName{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;row-gap:0}
+.plAmbName .plusLabel{flex:none}
+/* 이름표가 이름에서 멀어지지 않게, 이름은 늘어나지 않고 자기 글자만큼만 차지해요(12/22 팀장 반려 보완) */
+.plAmbient b{flex:0 1 auto;min-width:0;font-size:15px;font-weight:750;letter-spacing:-.02em;overflow-wrap:break-word}
+.plAmbient small{display:block;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plAmbient .plFoot{flex:none}
+.plAmbient .plOver{position:static;display:flex;gap:4px;flex:none}
+/* 별 · 더 보기: 올렸을 때 · 키보드로 왔을 때만 보여요. 별을 켠 놀이는 늘 보여요. 차례는 늘 별 다음 더 보기 */
+.plOver button{width:34px;height:34px;min-width:0;padding:0;border-radius:50%;background:#fff;color:#3b3b44;box-shadow:0 0 0 1px #00000014;display:grid;place-items:center;opacity:0}
+.plOver .plStar[aria-pressed=true]{opacity:1}
+.plGame:is(:hover,:focus-within) .plOver button{opacity:1}
+.plOver svg{width:19px;height:19px}
+@media(hover:none){.plOver button{opacity:1}}
+.plStar svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.plStar[aria-pressed=true] svg{fill:#ffb800;stroke:#c98a00}
+.plSwitch{width:48px;height:40px;padding:0;background:none;box-shadow:none;display:grid;place-items:center;min-width:0}
+.plSwitch i{position:relative;width:44px;height:26px;border-radius:13px;background:var(--quiet);opacity:.55;transition:background .16s}
+.plSwitch i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .16s ease-out}
+.plSwitch[aria-checked=true] i{background:var(--accent);opacity:1}
+.plSwitch[aria-checked=true] i::after{transform:translateX(18px);background:var(--ink)}
+.plEmpty{display:grid;justify-items:center;gap:18px;padding:90px 20px;font-size:19px;font-weight:650}
+.plEmpty button{height:50px;padding:0 22px;border-radius:13px;font-size:16px;font-weight:700;background:var(--accent);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.plist *{transition:none!important}}
+/* 놀이 화면 틀 안에 꽉 차게. 스크롤은 목록 하나만 해요 */
+.playPage:has(>.plist){padding:0;overflow:hidden}
+.playPage>.plist{flex:1;min-height:0}
+.playPage:has(>.plist)>.pProblem:not([hidden]){margin:16px 36px 0}
+.plSwitch:disabled{opacity:.45;cursor:default}
+/* 전해 줄 선물: 놀이 목록 위쪽과 방송 화면 바로 하기 위의 단추 · 창(play-gifts.js) */
+.giftCall{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-radius:14px;background:var(--selected);color:var(--text);font-size:16px;font-weight:700;white-space:nowrap}
+.giftCall[hidden]{display:none}
+.giftCall svg{width:20px;height:20px;flex:none}
+.giftCall b{min-width:26px;padding:0 7px;border-radius:13px;background:var(--accent);color:var(--ink);font-size:15px;line-height:26px;text-align:center}
+#onAir .giftCall{width:100%;height:42px;margin-bottom:10px;font-size:15px}
+#onAir .giftCall b{margin-left:auto}
+dialog.giftBox{width:min(560px,92vw)}
+.giftBody{margin-top:12px}
+.giftBody ol{list-style:none;margin:0;padding:0;max-height:58vh;overflow:auto;scrollbar-width:thin}
+.giftBody li{display:flex;align-items:center;gap:16px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.giftBody li>div{flex:1;min-width:0}
+.giftBody li b{display:block;font-size:15px;font-weight:600;color:var(--sub)}
+.giftBody li strong{display:block;font-size:19px;font-weight:750;letter-spacing:-.02em;margin:2px 0}
+.giftBody li small{font-size:14px;color:var(--quiet)}
+.giftBody li button{flex:none;height:44px;padding:0 16px;font-size:15px}
+.giftBody>p{padding:28px 0;text-align:center;font-size:17px;color:var(--sub)}
+.giftUndo{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px;color:var(--sub)}
+.giftUndo span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.giftUndo button{flex:none;height:40px;color:var(--text);font-weight:700}
+@media(max-width:620px){.plFind input{padding:0 6px 0 38px;font-size:15px}.plFind svg{left:12px}}

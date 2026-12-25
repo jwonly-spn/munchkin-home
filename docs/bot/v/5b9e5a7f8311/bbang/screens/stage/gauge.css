@@ -1,0 +1,34 @@
+.stg-gauge{--rim-line:#ffa8ba;--hit-line:#ef4f78}
+.stg-gauge .stgHero{padding:12px 16px 18px;min-height:430px;display:grid;grid-template-rows:1fr auto auto;gap:12px;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;background:radial-gradient(ellipse at 50% 36%,#75334a,#3c1c30 58%,#1f111e);color:#fff;box-shadow:inset 0 0 0 1px #faaac239}
+.stg-gauge .stgArt{position:relative;inset:auto;width:100%;height:100%;min-height:218px}
+.stg-gauge .heart{position:absolute;width:100%;height:100%;max-height:370px;filter:drop-shadow(0 9px 14px #22041680)}
+.stg-gauge .mark{color:#e7bfcb;font-size:21px;font-weight:650}
+.stg-gauge .mark.hit{color:#fff2f3;font-weight:800}
+.stg-gauge .stgSay{max-width:100%;pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px 14px;flex-wrap:wrap;text-align:center;color:white}
+.stg-gauge .stgSay h2{font-size:20px;margin:0}
+.stg-gauge .stgSay .big{font-size:34px;font-weight:850;line-height:1;color:#ffbccb}
+.stg-gauge .stgSay .left{font-weight:700}
+.stg-gauge .stgHero .stgStep{color:var(--text)}
+.stg-gauge .stgHero .stgStep>b{display:none}
+.stg-gauge .stgHero .stgStep>span{background:var(--panel)}
+.stg-gauge .stgHero .stgStep input{font-size:18px;width:5em}
+.stg-gauge .stgGo{justify-content:center}
+.stg-gauge .stgGo>button{height:46px;padding:0 20px;font-size:16px;background:#ffffff20;color:white}
+.stg-gauge .stgGo .primary{background:#fff1f3;color:#4e1c31}
+.stg-gauge .stgGo small{width:100%;text-align:center;color:#ffe2ec}
+.stg-gauge .stgGo>button.soft:hover:not(:disabled){background:#ffffff38;color:white}
+.stg-gauge .look{display:flex;align-items:center;gap:12px}
+.stg-gauge .side,.stg-gauge .stgGrid>div{display:grid;min-width:0}
+.stg-gauge .side .stgPeople{max-height:350px}
+.stg-gauge select{height:46px;width:100%}
+.stg-gauge .stgChoose button{padding:0 9px}
+.stg-gauge .stgPane .stgWord{align-self:flex-start}
+.stg-gauge .deal{display:flex;gap:12px;flex-wrap:wrap}
+.stg-gauge .deal p{flex:1;min-width:160px;padding:16px 18px;border-radius:14px;background:var(--layer)}
+.stg-gauge .deal b{display:block;font-size:19px;letter-spacing:-.02em}
+.stg-gauge .olds{list-style:none;margin:0;padding:0}
+.stg-gauge .olds li{display:flex;gap:14px;align-items:center;min-height:54px}
+.stg-gauge .olds li+li{border-top:1px solid var(--line)}
+.stg-gauge .olds i{width:22px;height:34px;border-radius:5px 5px 8px 8px;border:2px solid var(--rim-line);background:linear-gradient(0deg,var(--hit-line) var(--p),transparent var(--p));flex:none}
+.stg-gauge .olds span{flex:1;min-width:0}
+.stg-gauge .olds small{display:block}

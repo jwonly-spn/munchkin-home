@@ -1,0 +1,3 @@
+/* 화면 색(tokens.css)이 없는 자리에서만 읽어요: 심플 화이트 · 심플 블랙과 같은 값(시안-만들기 d.css · e.css) */
+[data-plain]{--accent:#111;--ink:#fff;--ok:#111;--negative:#b3261e;--bg:#fff;--panel:#fff;--layer:#f5f5f5;--edge:#e6e6e6;--edge2:#c9c9c9;--text:#111;--sub:#4d4d4d;--quiet:#707070;--hover:#0000000a;--selected:#f2f2f2;color-scheme:light}
+[data-plain=dark]{--accent:#fff;--ink:#000;--ok:#fff;--negative:#ff8a80;--bg:#000;--panel:#0f0f0f;--layer:#191919;--edge:#2b2b2b;--edge2:#454545;--text:#f5f5f5;--sub:#bdbdbd;--quiet:#949494;--hover:#ffffff12;--selected:#1f1f1f;color-scheme:dark}

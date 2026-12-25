@@ -1,0 +1,56 @@
+/* 남은 범위와 정답을 같은 눈금 위에 그려요. */
+.stg-updown{--gb:radial-gradient(#aff2ef29 .85px,transparent 1px) 0 0/36px 36px,radial-gradient(ellipse at 50% 38%,#25505b,#14343c 52%,#08191e);--gi:#fff}
+.stg.stg-updown .qHero{min-height:clamp(456px,56vh,610px);box-shadow:inset 0 0 0 1px #ffffff26}
+.stg-updown .below{display:flex;flex-direction:column;gap:16px}
+.stg-updown .below:empty{display:none}
+.stg-updown .range{display:flex;align-items:center;gap:2cqw;font-size:min(11.4cqw,134px);font-weight:850;line-height:1;letter-spacing:-.05em;text-shadow:0 4px 9px #00181c66}
+.stg-updown .range i{font-style:normal;font-size:.5em;color:#99ddd9;letter-spacing:0}
+.stg-updown .ruler{width:90%;margin-top:12px}
+.stg-updown .track{position:relative;height:64px}
+.stg-updown .line,.stg-updown .tick,.stg-updown .seg,.stg-updown .handle,.stg-updown .hit,.stg-updown .pin{position:absolute;top:18px}
+.stg-updown .line{left:0;right:0;height:4px;border-radius:3px;background:linear-gradient(#839da4,#516972)}
+.stg-updown .tick{width:2px;height:17px;margin-left:-1px;border-radius:2px;background:#829ba4}
+.stg-updown .tick.big{height:34px;background:#afc1c6}
+.stg-updown .tick.lit{background:#88f5eb}
+.stg-updown .seg{transform-origin:left;top:0;height:14px;border-radius:7px;background:linear-gradient(#aaffef,#58e8d9 60%,#37b9b5);box-shadow:0 0 18px #6affed55}
+.stg-updown .handle,.stg-updown .pin{top:7px;width:25px;height:25px;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 35% 24%,white 28%,#def7f8 68%,#a1c3cb);box-shadow:0 2px 5px #07121799}
+.stg-updown .pin{top:42px;width:11px;height:11px;background:#8ffff3;box-shadow:0 0 0 3px #102e35}
+.stg-updown .hit{top:7px;width:clamp(46px,6cqw,66px);translate:-50% -50%;filter:drop-shadow(0 2px 2px #563004) drop-shadow(0 0 9px #ffcc5599)}
+.stg-updown .hit svg{display:block;width:100%;height:auto}
+.stg-updown .marks{position:relative;height:26px;font-size:17px;font-weight:750;color:#c3dde0}
+.stg-updown .marks span{position:absolute;transform:translateX(-50%)}
+.stg-updown .marks .first{transform:none}
+.stg-updown .marks .end{transform:translateX(-100%)}
+.stg-updown .call{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700}
+.stg-updown .qMid>.call{max-width:100%}
+.stg-updown .qMid>.call>span:not(.qFace){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-updown .call>b{font-size:30px;font-weight:850;letter-spacing:-.03em}
+.stg-updown .dir{font-style:normal;display:inline-flex;align-items:center;gap:6px;border-radius:12px;padding:7px 14px 7px 10px;font-size:18px;font-weight:800;color:#fff}
+.stg-updown .dir svg{width:22px;height:22px}
+.stg-updown .dir.up{background:#c42d22}
+.stg-updown .dir.down{background:#1d56c9}
+.stg-updown .dir.down svg{transform:rotate(180deg)}
+.stg-updown .pair{display:flex;gap:44px;flex-wrap:wrap;justify-content:center}
+.stg-updown .wait{font-size:20px;font-weight:750}
+.stg-updown .tries{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.stg-updown .won{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800}
+.stg-updown .won small{font-size:17px;font-weight:700;color:inherit}
+.stg-updown .sizes .qTile{min-height:60px;font-size:19px;font-weight:750}
+.stg.stg-updown .qHero .qMid{gap:clamp(18px,3vh,30px);padding:24px 0;flex:auto}
+.stg.stg-updown .qHero .qGo{border-top:1px solid #fff2;margin:0 -28px -26px;padding:12px 0;background:#00101238}
+.stg-updown .won{order:1;background:linear-gradient(#ffe29b,#ffc66c);color:#281c13;padding:8px 24px;border-radius:40px;box-shadow:inset 0 1px #fff8,0 4px 14px #0003;max-width:100%;overflow-wrap:anywhere}
+.stg-updown .won small{white-space:nowrap}
+.stg-updown .calls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 34px;width:min(1000px,100%);background:#ffffff14;border-radius:16px;padding:10px 22px}
+.stg-updown .calls .call{min-height:50px;font-size:16px}
+.stg-updown .calls .call>span:not(.qFace){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-updown .calls .qFace{width:34px;height:34px;font-size:15px}
+.stg-updown .calls .call>b{font-size:23px}
+.stg-updown .calls .dir{font-size:15px;padding:5px 11px 5px 8px}
+.stg-updown .calls .dir svg{width:17px;height:17px}
+.stg-updown .kings{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+.stg-updown .kings span:not(.qFace){display:flex;align-items:center;gap:9px;font-size:17px;font-weight:650}
+@media(max-width:1180px){.stg.stg-updown .qHero .qGo{margin:0 -20px -20px}.stg-updown .calls{gap:4px 16px;padding:8px 14px}.stg-updown .calls .call{gap:6px}}
+/* 어두운 무대 위 첫째 단추는 밝은·어두운 테마에서 같게 흰 바탕에 짙은 글자로 */
+.stg.stg-updown .qHero .qGo button:is(.qStart,.main){background:#fff;color:#17171b}
+.stg.stg-updown .qHero .qGo button:is(.qStart,.main):hover:not(:disabled){background:#e9e9ec}
+.stg.stg-updown .qHero .qGo button:is(.qStart,.main):disabled{opacity:.42}

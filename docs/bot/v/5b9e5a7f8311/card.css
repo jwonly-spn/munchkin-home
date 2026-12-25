@@ -1,0 +1,8 @@
+/* 칸 창(card.html — 방송판 칸 하나를 작은 창으로, 2026-10-25): 위쪽 얇은 줄(칸 이름 · 📌 늘 위) + 상황판 칸 하나(board-ui.js solo) */
+body.card-window{display:block;min-height:100vh;margin:0;padding:0;background:var(--bg,#f4f6f4);color:var(--ink)}
+.cw-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line);font-size:14px}
+.cw-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.cw-bar button{flex:none;min-height:30px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--muted);font-size:13px;font-weight:700;cursor:pointer}
+.cw-bar button[aria-pressed=true]{border-color:var(--accent);background:var(--blue-soft);color:var(--accent)}
+#cw-root{padding:10px}
+#cw-root .jb-card,#cw-root .jb-fc{box-shadow:none}

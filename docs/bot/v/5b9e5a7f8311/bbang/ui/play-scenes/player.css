@@ -1,0 +1,174 @@
+:host{contain:layout paint style;isolation:isolate}
+.stage{
+  --paper:#17212d;--sky:#354758;--ink:#fffdf9;--sub:#c0d2e2;--line:#596e81;--chip:#304151;
+  --blue:#b0d5f1;--gold:#ffd38b;--tone:var(--blue);--off:#94a6b7;--out:#ff9d8e;
+  width:100%;height:100%;position:relative;overflow:hidden;container-type:size;
+  font:700 14px "Paperlogy","Pretendard","Malgun Gothic",sans-serif;
+  color:var(--ink);background:radial-gradient(ellipse 74% 96% at 48% 4%,var(--sky),var(--paper));
+  font-variant-numeric:tabular-nums;line-height:1;
+}
+.stage[data-theme=iris]{--paper:#e9e9f9;--sky:#fff;--ink:#272746;--sub:#494b77;--line:#bdbdda;--chip:#fbfbff;--blue:#6157ba;--gold:#865110;--off:#65658a}
+.stage[data-theme=milk]{--paper:#f3f4f5;--sky:#fff;--ink:#1d2b38;--sub:#45596b;--line:#bdcbd5;--chip:#fff;--blue:#24618b;--gold:#865110;--off:#5e6e79}
+.play,.play>svg{display:block;width:100%;height:100%}
+.play text{dominant-baseline:central;fill:var(--ink);letter-spacing:-.025em}
+.play text:not([text-anchor]){text-anchor:middle}
+.play .who{font-weight:850;letter-spacing:-.045em}
+.orbit{color:var(--blue);opacity:.19}
+.dust{fill:var(--blue);opacity:.65}
+.count,.clock{color:var(--blue)}
+.play .pot,.play[data-step=done] .caption,.play[data-step=done] .who{fill:var(--gold)}
+.play .before,.burst,.award,.impact,.mu-happy,.mu-paws,.prior{opacity:0}
+.seats .prior rect{fill:var(--blue);stroke:var(--blue);stroke-width:.85;stroke-dasharray:none}
+.seats .prior text{fill:var(--paper);font-weight:750}
+.seats .prior .dot{fill:var(--paper);stroke:var(--paper);stroke-width:1.5;stroke-linejoin:round}
+.play[data-step=done] .award,[data-reveal] .impact{opacity:1}
+[data-outcome=safe]{--tone:#8be9c6}
+[data-outcome=out]{--tone:var(--out)}
+[data-outcome=win]{--tone:#ffd38b}
+.badge{fill:var(--tone)}
+.play .result{fill:#132131;letter-spacing:-.035em;font-weight:900}
+.play .caption,.play .fired text{fill:var(--sub)}
+.play[data-clock] .caption{fill:var(--blue)}
+.play[data-step=done] .pointer{opacity:0}
+.fired rect{fill:var(--line)}
+.fired rect.used{fill:var(--blue)}
+.chip rect{fill:var(--chip);stroke:var(--line);stroke-width:.85}
+.chip text{font-weight:750}
+.dot{fill:none;stroke:var(--sub);stroke-width:4;stroke-linecap:round}
+[data-kind=empty] rect{fill:none;stroke-dasharray:3 3}
+[data-kind=empty] .dot{opacity:0}
+[data-kind=focus] rect{fill:var(--blue);stroke:var(--blue)}
+[data-kind=focus] text{fill:var(--paper)}
+[data-kind=focus] .dot{stroke:var(--paper);stroke-width:1.5;fill:var(--paper);stroke-linejoin:round}
+[data-kind=out] rect{fill:var(--paper);stroke:var(--line);stroke-dasharray:1 2}
+[data-kind=out] text{fill:var(--off)}
+[data-kind=out] .dot{stroke:var(--off);stroke-width:1.6}
+.cat{position:absolute;width:min(13cqw,21.62cqh);right:max(2cqw,calc(50cqw - 80cqh));bottom:max(0px,calc(50cqh - 31cqw));pointer-events:none}
+.mumu-scene{width:100%;display:block;animation:ps-breathe 4.6s ease-in-out infinite}
+.mu-eyes{animation:ps-blink 5.1s linear infinite}
+/* 쉬는 모습은 20초쯤 움직이고 멈춰요. 이름이 다른 움직임이라 새 놀이가 오면 처음부터 다시 움직여요. */
+[data-rest] .mumu-scene{animation:ps-breathe-rest 4.6s ease-in-out 4}
+[data-rest] .mu-eyes{animation:ps-blink-rest 5.1s linear 4}
+:is([data-mood=win],[data-mood=safe]) .mu-happy{opacity:1}
+:is([data-mood=win],[data-mood=safe]) .mu-eyes{opacity:0;animation:none}
+[data-mood=out] .mu-smile{opacity:0}
+[data-fx=shot]{--delay:.54s}
+[data-fx=reveal]{--delay:0s}
+:is([data-fx=shot],[data-fx=pull]) .rotor .bore{animation:ps-spin .55s linear both}
+:is([data-fx=shot],[data-fx=pull]) .pointer{animation:ps-flick .49s both}
+:is([data-fx=shot],[data-fx=reveal]) .impact{animation:ps-pop .36s var(--delay) both}
+:is([data-fx=shot],[data-fx=reveal]) .burst{animation:ps-burst .4s var(--delay) both}
+[data-fx=shot] .people,[data-fx=shot]:not([data-clock]) .caption{animation:ps-in .14s .54s both}
+[data-fx=shot] .fired{animation:ps-in .14s both}
+[data-reaction=shot][data-mood=safe] .mu-happy{animation:ps-in .14s .54s both}
+[data-reaction=shot][data-mood=safe] .mu-eyes,[data-reaction=shot][data-mood=out] .mu-smile{animation:ps-old .55s both}
+[data-fx=shot] :is(.before,.prior){animation:ps-old .55s both}
+:is([data-fx=shot],[data-fx=reveal]) [data-hit] .chip{animation:ps-fall .44s var(--delay) both}
+[data-fx=shot] [data-hit] .chip{animation:ps-lost .98s both}
+[data-fx=turn] .who,.arrive .chip,[data-fx=turn] [data-kind=focus] .chip{animation:ps-pop .32s both}
+[data-fx=turn][data-load] .rotor .bore{animation:ps-load .36s linear both}
+@keyframes ps-load{
+  0%{transform:translate(-24.68px,14.25px)}
+  20%{transform:translate(-18.32px,6.67px)}
+  40%{transform:translate(-9.75px,1.72px)}
+  60%{transform:translate(0.00px,0.00px)}
+  74%{transform:translate(1.99px,0.07px)}
+  100%{transform:translate(0.00px,0.00px)}
+}
+[data-fx=done] .award{animation:ps-pop .45s both}
+[data-fx=done] .burst{animation:ps-burst .65s .12s both}
+[data-reaction=done] .cat{animation:ps-cheer .62s both}
+[data-fx=done] .caption{animation:ps-pop .36s .18s both}
+[data-paused] *{animation-play-state:paused!important}
+[data-calm] *{animation:none!important}
+@keyframes ps-breathe{0%,55%,100%{transform:translateY(0)}76%{transform:translateY(-4%)}}
+@keyframes ps-blink{0%,90%,94%,100%{opacity:1}91%,93%{opacity:0}}
+@keyframes ps-breathe-rest{0%,55%,100%{transform:translateY(0)}76%{transform:translateY(-4%)}}
+@keyframes ps-blink-rest{0%,90%,94%,100%{opacity:1}91%,93%{opacity:0}}
+@keyframes ps-spin{
+  0%{transform:translate(0.00px,0.00px)}
+  2.056%{transform:translate(7.30px,0.95px)}
+  4.111%{transform:translate(14.11px,3.74px)}
+  6.167%{transform:translate(19.98px,8.17px)}
+  8.222%{transform:translate(24.51px,13.96px)}
+  10.278%{transform:translate(27.42px,20.72px)}
+  12.333%{transform:translate(28.50px,28.00px)}
+  14.389%{transform:translate(27.67px,35.31px)}
+  16.444%{transform:translate(25.01px,42.17px)}
+  18.5%{transform:translate(20.67px,48.12px)}
+  20.556%{transform:translate(14.96px,52.76px)}
+  22.611%{transform:translate(8.25px,55.78px)}
+  24.667%{transform:translate(0.99px,56.98px)}
+  26.722%{transform:translate(-6.33px,56.29px)}
+  28.778%{transform:translate(-13.23px,53.74px)}
+  30.833%{transform:translate(-19.25px,49.51px)}
+  32.889%{transform:translate(-23.99px,43.88px)}
+  34.944%{transform:translate(-27.13px,37.23px)}
+  37%{transform:translate(-28.46px,29.99px)}
+  39.056%{transform:translate(-27.89px,22.66px)}
+  41.111%{transform:translate(-25.47px,15.71px)}
+  43.167%{transform:translate(-21.35px,9.62px)}
+  45.222%{transform:translate(-15.80px,4.78px)}
+  47.278%{transform:translate(-9.20px,1.53px)}
+  49.333%{transform:translate(-1.99px,0.07px)}
+  51.389%{transform:translate(5.36px,0.51px)}
+  53.444%{transform:translate(12.34px,2.81px)}
+  55.5%{transform:translate(18.51px,6.83px)}
+  57.556%{transform:translate(23.44px,12.29px)}
+  59.611%{transform:translate(26.81px,18.83px)}
+  61.667%{transform:translate(28.39px,26.02px)}
+  63.722%{transform:translate(28.08px,33.37px)}
+  65.778%{transform:translate(25.90px,40.39px)}
+  67.833%{transform:translate(21.99px,46.63px)}
+  69.889%{transform:translate(16.62px,51.65px)}
+  71.944%{transform:translate(10.14px,55.14px)}
+  74%{transform:translate(2.98px,56.84px)}
+  86%{transform:translate(2.98px,56.84px)}
+  94%{transform:translate(-1.49px,56.96px)}
+  100%{transform:translate(0.00px,57.00px)}
+}
+@keyframes ps-flick{0%,35%,62%,92%,100%{transform:translateY(0)}18%,50%,81%{transform:translateY(-3px)}}
+@keyframes ps-pop{0%{opacity:0;transform:translateY(7px)}43%{opacity:1;transform:translateY(-2px)}73%{transform:translateY(1px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes ps-burst{0%{opacity:0;transform:translateY(14px)}30%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+@keyframes ps-in{from{opacity:0}to{opacity:1}}
+@keyframes ps-old{0%,98.18%{opacity:1}100%{opacity:0}}
+@keyframes ps-lost{0%,55%{opacity:0}56%{opacity:1}70%{opacity:.1;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes ps-fall{0%{opacity:1}30%{opacity:.1;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes ps-cheer{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-16%)}77%{transform:translateY(-6%)}}
+
+.play{position:absolute;inset:0}
+.play[aria-hidden]{pointer-events:none}
+.play[aria-hidden] *{animation-play-state:paused!important}
+.play text{font-family:inherit}
+.play .muted{fill:var(--sub)}
+.play .accent{fill:var(--blue)}
+.play .gold{fill:var(--gold)}
+.play .ink{fill:#19283c}
+.play .white{fill:#fffaf0}
+.play .heavy{font-weight:900}
+.play .warm{fill:#724326}
+.play .soft{fill:#ffda91}
+.play .dim{opacity:.23}
+.play .waiting{fill:var(--sub);font-weight:600}
+.play [data-fxpart]{transform-box:fill-box;transform-origin:center}
+.play[data-motion] [data-fxpart]{animation:var(--act,ps-pop) var(--dur,.4s) var(--ease,ease-out) var(--lag,0s) both}
+@keyframes ps-rank{from{transform:translateY(var(--shift));opacity:.55}to{transform:none;opacity:1}}
+@keyframes ps-up{from{transform:translateY(22px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes ps-down{from{transform:translateY(-14px);opacity:1}to{transform:translateY(0);opacity:.25}}
+@keyframes ps-hop{0%,100%{transform:none}30%{transform:translateY(-11px)}65%{transform:translateY(2px)}82%{transform:translateY(-4px)}}
+@keyframes ps-open{0%{transform:scaleY(0)}75%{transform:scaleY(1.06)}100%{transform:scaleY(1)}}
+@keyframes ps-peel{0%,12%{transform:none;opacity:1}40%,56%{transform:scaleY(.74);opacity:1}96%{opacity:1}100%{transform:scaleY(.01);opacity:0}}
+@keyframes ps-reel{from{transform:translateY(-216px)}to{transform:none}}
+@keyframes ps-stop{0%{transform:translateY(-108px)}52%{transform:translateY(-27px)}70%{transform:translateY(-27px)}92%{transform:translateY(2px)}100%{transform:none}}
+@keyframes ps-ball{0%{transform:translate(var(--from-x,-110px),var(--from-y,20px)) scale(var(--from-size,.26))}45%{transform:translate(-58px,-22px) scale(.56)}82%{transform:translate(0,3px)}100%{transform:none}}
+@keyframes ps-roll{0%{transform:translate(-64px,8px) scale(.78)}28%{transform:translate(-40px,-13px)}50%{transform:translate(-21px,7px)}75%{transform:translate(-8px,-6px)}100%{transform:none}}
+@keyframes ps-left{0%{transform:translate(-18px,7px)}70%{transform:translate(4px,-2px)}100%{transform:none}}
+@keyframes ps-right{0%{transform:translate(18px,7px)}70%{transform:translate(-4px,-2px)}100%{transform:none}}
+.play .out-label{fill:var(--out)}
+.stage:is([data-theme=milk],[data-theme=iris]) .out-label{fill:#9a352f}
+
+@keyframes ps-tumble0{0%,33%,66%{opacity:.82}11%,44%,77%{opacity:0}100%{opacity:.65}}
+@keyframes ps-tumble1{0%,22%,55%,88%,100%{opacity:0}11%,44%,77%{opacity:.82}}
+@keyframes ps-tumble2{0%,33%,66%,100%{opacity:0}22%,55%,88%{opacity:.82}}
+
+.stage .mumu-scene,.stage[data-rest] .mumu-scene,.stage .mu-eyes,.stage[data-rest] .mu-eyes{animation:none}

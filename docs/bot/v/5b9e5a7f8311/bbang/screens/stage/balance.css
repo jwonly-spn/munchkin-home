@@ -1,0 +1,46 @@
+/* 밸런스 게임: 주황과 보라로 갈라진 화면. 표가 몰리면 가운데 선이 움직여요. */
+.stg-balance{--gb:#17171b;--gi:#fff}
+.stg-balance .below{display:flex;flex-direction:column;gap:16px}
+.stg-balance .below:empty{display:none}
+.stg-balance .qHero{min-height:520px;padding:18px 20px 20px;gap:14px}
+.stg-balance .qBar h2{margin:0;font-size:28px;font-weight:850;letter-spacing:-.04em;color:inherit;text-align:center}
+.stg.stg-balance .qBar.center{justify-content:center}
+.stg.stg-balance .qBar.mid{display:grid;grid-template-columns:1fr auto 1fr}
+.stg-balance .ask{width:min(520px,100%);height:54px;border-radius:14px;border:0;background:#ffffff1f;color:#fff;font:inherit;font-size:24px;font-weight:800;text-align:center;letter-spacing:-.03em}
+.stg-balance :is(.ask,.arena textarea)::placeholder{color:inherit;opacity:.72}
+.stg-balance .arena{position:relative;flex:1;display:flex;border-radius:16px;overflow:hidden;min-height:350px}
+.stg-balance .side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:26px 44px;min-width:0;transition:width .4s ease-out;color:#fff}
+.stg-balance .s1{width:var(--l);background:#264d43;--pc:#c6f180}
+.stg-balance .s2{flex:1;background:#563331;--pc:#ffba93}
+.stg-balance .side strong{color:var(--pc)}
+.stg-balance .side>b{font-size:clamp(40px,6.4cqw,70px);font-weight:850;letter-spacing:-.05em;line-height:1.12;text-align:center;word-break:keep-all}
+.stg-balance .side>b.long{font-size:clamp(30px,4.3cqw,46px)}
+.stg-balance .side textarea{width:100%;max-width:360px;min-height:104px;border:0;border-radius:16px;background:#00000026;color:#fff;font:inherit;font-size:44px;font-weight:850;letter-spacing:-.05em;line-height:1.15;text-align:center;resize:none;padding:24px 12px 0;overflow:hidden}
+.stg-balance .side strong{font-size:46px;font-weight:850;letter-spacing:-.04em;line-height:1;margin-top:10px}
+.stg-balance .side strong small{font-size:24px;color:inherit}
+.stg-balance .side>span{font-size:18px;font-weight:700}
+.stg-balance .side.lose{background:#50505a}
+.stg-balance .vs{position:absolute;left:var(--l);top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:#17171b;color:#fff;display:grid;place-items:center;font-style:normal;font-size:28px;font-weight:900;letter-spacing:-.04em;transition:left .4s ease-out}
+.stg.stg-balance .qHero .qGo button:is(.qStart,.main){background:#fff;color:#17171b}
+.stg.stg-balance .qHero .qGo button:is(.qStart,.main):hover:not(:disabled){background:#e9e9ec}
+.stg-balance .qGo button:focus-visible{outline-color:#fff}
+.stg-balance .total{font-size:18px;font-weight:700;padding:0 10px}
+.stg-balance .qTime span{background:#ffffff33}
+.stg-balance .qTime.hurry span i{background:#ff7a70}
+.stg-balance .own{align-items:center}
+.stg-balance em{font-style:normal;font-weight:800;color:var(--sub);font-size:14px}
+.stg-balance .qList em{margin:0 10px}
+.stg-balance .qList .grow b{font-weight:750}
+.stg-balance .qList small{display:block;font-weight:500}
+.stg-balance .qList .go{background:var(--layer)}
+.stg-balance .past .w1 b:first-child,.stg-balance .past .w2 b:last-child{font-weight:850;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.stg-balance .past .w1 b:first-child{text-decoration-color:#264d43}
+.stg-balance .past .w2 b:last-child{text-decoration-color:#563331}
+.stg-balance .past i{font-style:normal;color:var(--sub);margin:0 4px}
+.stg-balance .tools{display:flex;align-items:center;gap:6px}
+.stg-balance .mid .qTime{padding-left:48px;justify-self:end;width:100%}
+.stg.stg-balance .qHero .qTime.hurry span i{background:#ff7a70}
+.stg.stg-balance .qHero .qTime span{background:#ffffff33}
+.stg-balance .live .side>b:not(.long){font-size:clamp(44px,8.6cqw,96px)}
+.stg-balance .live .side strong{font-size:58px}
+.stg-balance .live .side>span{font-size:22px}

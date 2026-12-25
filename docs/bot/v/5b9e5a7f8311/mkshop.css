@@ -1,0 +1,67 @@
+/* 먼치킨 가게 화면(2026-12-12 대격변 묶음 5 — mkshop-ui.js 가 처음 그릴 때 <link> 한 번).
+   조용한 바탕 · 강조 하나(var(--accent)) · 빨강은 [신고]·[지우기] 글자에만(var(--bad-ink)). 색은 기준값(tokens.css)만 써서 밝게·어둡게(body[data-theme=on]) 둘 다 맞는다.
+   글자 12px 이상 · 1366×768 에서 가로 스크롤 없음(격자 auto-fill · 긴 글은 줄바꿈) · 움직임 없음(꾹 누르기 막대는 mk-feel.css — 움직임 줄이기면 멈춤). */
+.ms{display:grid;gap:14px;max-width:1120px;min-width:0;font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;color:var(--ink)}
+.ms [hidden]{display:none!important}
+.ms-line{display:block}
+.ms-quiet{margin:0;color:var(--muted);font-size:14px}
+.ms-small{font-size:13px}
+.ms-bad{margin:0;color:var(--bad-ink);font-size:14px;font-weight:600}
+.ms-tabs{display:flex;flex-wrap:wrap;gap:4px}
+.ms-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ms-gap{flex:1 1 auto}
+/* 회원만 올리기(2026-12-12): 로그인 안 했을 때 [올리기] 자리 한 줄 */
+.ms-member{font-size:13px;color:var(--muted,inherit);align-self:center}
+.ms-seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.ms-seg button{min-height:34px;padding:4px 14px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.ms-seg button[aria-pressed="true"]{background:var(--soft);color:var(--ink)}
+.ms-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;border-radius:var(--radius-ctl,12px);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.ms-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+.ms-btn.ghost{background:var(--surface)}
+.ms-btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.ms-btn.danger-text{border-color:transparent;background:transparent;color:var(--bad-ink);padding-inline:10px}
+.ms-btn:disabled{opacity:.5;cursor:not-allowed}
+.ms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ms-card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.ms-card-top{display:flex;gap:6px;flex-wrap:wrap}
+.ms-kind{display:inline-flex;align-items:center;min-height:24px;padding:1px 10px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:12px;font-weight:700}
+.ms-kind.mine{background:var(--blue-soft,var(--soft));color:var(--accent)}
+.ms-card h3{margin:2px 0 0;font-size:17px;font-weight:800;line-height:1.35;color:var(--ink)}
+.ms-note{margin:0;color:var(--muted);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ms-none{opacity:.8}
+.ms-meta{display:flex;flex-wrap:wrap;gap:4px 6px;margin:2px 0 0;color:var(--muted);font-size:13px}
+.ms-meta i{font-style:normal}
+.ms-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:auto;padding-top:8px}
+.ms-acts .danger-text{margin-left:auto}
+.ms-empty{display:grid;justify-items:center;gap:8px;padding:56px 20px;text-align:center;border:1px dashed var(--line);border-radius:16px;background:var(--surface)}
+.ms-big{margin:0;font-size:18px;font-weight:800;color:var(--ink)}
+.ms-pages{display:flex;align-items:center;justify-content:center;gap:12px}
+.ms-done{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--accent);border-radius:14px;background:var(--surface)}
+.ms-done span{flex:1 1 220px}
+.ms-x{min-height:36px;padding:4px 10px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+.ms-bar{display:flex;align-items:center;gap:12px}
+.ms-bar b{font-size:17px}
+.ms-mine{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ms-mine li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.ms-mine li b{font-size:15px}
+.ms-mine li .ms-quiet{flex:1 1 200px}
+/* 묻는 창 안 */
+.ms-dialog{width:min(520px,94vw)}
+.ms-dtitle{margin:0 0 10px;font-size:18px;font-weight:800}
+.ms-dbody{display:grid;gap:10px;max-height:min(60vh,520px);overflow:auto;font-size:15px;line-height:1.55}
+.ms-dsub{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.ms-label{margin:4px 0 0;font-size:14px;font-weight:700;color:var(--ink)}
+.ms-lines{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.ms-dfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.ms-upkinds{flex-wrap:wrap}
+.ms-field{display:grid;gap:4px;font-size:14px;font-weight:600}
+.ms-field input,.ms-field textarea{min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--field-line,var(--line));background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:400;resize:vertical}
+.ms-hint{margin:0;font-size:13px;color:var(--muted)}
+.ms-checks{display:grid;gap:4px;max-height:200px;overflow:auto;padding:4px;border:1px solid var(--line);border-radius:10px}
+.ms-check{display:flex;align-items:flex-start;gap:8px;min-height:36px;padding:6px 8px;border-radius:8px;font-size:14px;cursor:pointer}
+.ms-check:hover{background:var(--soft)}
+.ms-check input{margin-top:3px;flex:none}
+.ms-swatch{display:flex;align-items:center;gap:8px;margin:0;font-size:14px}
+.ms-swatch i{display:inline-block;width:18px;height:18px;border-radius:6px;border:1px solid var(--line)}
+@media (max-width:640px){.ms-grid{grid-template-columns:1fr}.ms-tools .ms-gap{display:none}}
+html[data-motion=reduce] .ms *{transition:none!important;animation:none!important}

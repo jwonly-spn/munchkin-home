@@ -1,0 +1,10 @@
+/* 간단 모드(2026-11-07, simple-mode.js · control-desk.js): 전체 메뉴 아래 한 줄 · 새 기능 작은 표시. 색은 control-desk.css 변수(밝은·어두운 화면 모두). */
+.desk-simple-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--soft);font-size:13px;color:var(--muted)}
+.desk-simple-bar[hidden]{display:none}
+.desk-simple-bar>span{flex:1 1 220px;min-width:0;line-height:1.45}
+.desk-simple-bar>span b{color:var(--ink);font-weight:700}
+body.desk-manager .desk-simple-bar button{min-height:32px!important;height:auto!important;margin:0;padding:4px 12px!important;font-size:13px!important;font-weight:600;border-radius:999px!important;white-space:nowrap}
+/* 전체 메뉴에서 모든 메뉴를 펼쳐 볼 때: 간단 모드에 없는 줄은 흐리게(어느 것이 숨는지 알 수 있게) */
+.desk-allmenu[data-reveal] .desk-all-item:not([data-simple]),.desk-allmenu[data-reveal] .desk-all-chip:not([data-simple]){opacity:.62}
+/* 새 기능 표시(방 대항전 · 추억앨범 — 아직 쓰는 사람이 적은 기능) */
+.desk-new{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--blue-soft);color:var(--accent);font-size:12px;font-weight:700;line-height:17px;vertical-align:1px;white-space:nowrap}

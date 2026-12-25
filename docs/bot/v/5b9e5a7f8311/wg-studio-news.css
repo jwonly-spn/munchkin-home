@@ -1,0 +1,67 @@
+/* 주요공지(2026-12-19 — major-notices-ui.js · 이름은 송출 범위 모양 파일 규칙(wg-studio-*)): 송출 윗줄 [주요공지] 단추와 "주요공지 게시판" 화면.
+   게시판은 윗줄 아래를 덮는 한 화면(지원 님 "아니 주요공지는 게시판 처럼해 공지사항 버튼 누르면 공지 게시판으로 가는거야."). 색·모서리는 기준값(tokens.css)만. */
+body[data-program=studio] .mk-news-quick{position:relative;display:inline-flex;align-items:center;gap:6px;flex:none;box-sizing:border-box;height:40px;min-height:40px;padding:0 12px 0 10px;margin:0;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:13px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
+body[data-program=studio] .mk-news-quick:not(:disabled):hover,body[data-program=studio] .mk-news-quick[aria-pressed="true"]{background:var(--paper-4);color:var(--ink);border:0}
+body[data-program=studio] .mk-news-quick:focus-visible{outline:2px solid var(--design-focus,var(--accent));outline-offset:2px}
+body[data-program=studio] .mk-news-quick svg{width:18px;height:18px;display:block;flex:none}
+body[data-program=studio] .mk-news-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,#fff);font-size:12px;font-weight:700;line-height:1}
+body[data-program=studio] .mk-news-badge[hidden]{display:none}
+/* 좁은 창: 이름을 접고 그림 + 수만 */
+@media (max-width:960px){body[data-program=studio] .mk-news-quick{padding:0 8px}body[data-program=studio] .mk-news-quick .mk-news-cap{display:none}}
+
+/* ── 게시판 화면 ── */
+body[data-program=studio] .mk-board{position:fixed;left:0;right:0;bottom:0;top:var(--mk-board-top,0px);z-index:1000;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}
+body[data-program=studio] .mk-board-bar{flex:none;display:flex;align-items:center;gap:8px;height:52px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--surface,#fff)}
+body[data-program=studio] .mk-board-leave{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer}
+body[data-program=studio] .mk-board-leave:not(:disabled):hover{background:var(--paper-4);border-color:var(--line);color:var(--ink)}
+body[data-program=studio] .mk-board-main{flex:1 1 auto;overflow:auto;padding:28px 24px 48px}
+body[data-program=studio] .mk-board-main>*{max-width:920px;margin-left:auto;margin-right:auto}
+body[data-program=studio] .mk-board-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
+body[data-program=studio] .mk-board-head .mk-board-title{margin:0 0 6px;font-size:24px;line-height:1.25;letter-spacing:-.02em}
+body[data-program=studio] .mk-board-lead{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+body[data-program=studio] .mk-board-side{display:flex;align-items:center;gap:12px;flex:none}
+body[data-program=studio] .mk-board-count{color:var(--ink-3,var(--muted));font-size:13px}
+body[data-program=studio] .mk-board-reload{min-height:34px;padding:6px 14px;font-size:13px}
+body[data-program=studio] .mk-board-table{display:flex;flex-direction:column;background:var(--surface,#fff);border:1px solid var(--line);border-top:2px solid var(--ink);border-radius:0 0 12px 12px;overflow:hidden}
+body[data-program=studio] .mk-board .mk-board-tr{display:grid;grid-template-columns:72px minmax(0,1fr) 120px;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font:inherit;text-align:left;box-sizing:border-box}
+body[data-program=studio] .mk-board-tr:last-child{border-bottom:0}
+body[data-program=studio] button.mk-board-tr{cursor:pointer}
+body[data-program=studio] button.mk-board-tr:not(:disabled):hover{background:var(--paper-4);border-color:var(--line);color:var(--ink)}
+body[data-program=studio] button.mk-board-tr:focus-visible{outline:2px solid var(--design-focus,var(--accent));outline-offset:-2px}
+body[data-program=studio] .mk-board-th{min-height:44px;background:var(--paper-4);color:var(--muted);font-size:13px;font-weight:600}
+body[data-program=studio] .mk-board-tr.is-important{background:var(--acc-soft,var(--paper-4))}
+body[data-program=studio] .mk-board-no{text-align:center;color:var(--ink-3,var(--muted));font-size:13px}
+body[data-program=studio] .mk-board-th .mk-board-title{margin:0;font-size:13px}
+body[data-program=studio] .mk-board-title-cell{display:flex;align-items:center;gap:8px;min-width:0}
+body[data-program=studio] .mk-board-subject{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:500}
+body[data-program=studio] .mk-board-tr.is-unread .mk-board-subject,body[data-program=studio] .mk-board-tr.is-important .mk-board-subject{font-weight:700}
+body[data-program=studio] .mk-board-date{color:var(--ink-3,var(--muted));font-size:13px;text-align:center;white-space:nowrap}
+body[data-program=studio] .mk-board-chips{display:inline-flex;gap:4px;flex:none}
+body[data-program=studio] .mk-board-chip{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;line-height:1;white-space:nowrap}
+body[data-program=studio] .mk-board-chip.is-new{background:var(--accent-fill,var(--accent));color:var(--on-accent-fill,#fff)}
+body[data-program=studio] .mk-board-chip.is-important{border:1px solid var(--acc-ink,var(--accent));color:var(--acc-ink,var(--accent));background:var(--surface,#fff)}
+body[data-program=studio] .mk-board-state{display:flex;flex-direction:column;gap:4px;margin-top:0;margin-bottom:0;padding:56px 16px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:12px;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
+body[data-program=studio] .mk-board-state b{color:var(--ink);font-size:15px}
+body[data-program=studio] .mk-board-offline{margin-top:0;margin-bottom:12px;padding:10px 14px;border-radius:10px;background:var(--paper-4);color:var(--muted);font-size:13px}
+/* 글 보기 */
+body[data-program=studio] .mk-board-crumb{margin-top:0;margin-bottom:10px;color:var(--ink-3,var(--muted));font-size:13px;font-weight:600}
+body[data-program=studio] .mk-board-post{padding:28px 32px 32px;background:var(--surface,#fff);border:1px solid var(--line);border-top:2px solid var(--ink);border-radius:0 0 12px 12px}
+body[data-program=studio] .mk-board-post-title{margin:0 0 10px;font-size:22px;line-height:1.35;letter-spacing:-.02em;outline:0}
+body[data-program=studio] .mk-board-meta{display:flex;align-items:center;gap:8px;padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+body[data-program=studio] .mk-board-meta .mk-board-date{text-align:left}
+body[data-program=studio] .mk-board-text p{margin:0 0 14px;font-size:15px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+body[data-program=studio] .mk-board-text p:last-child{margin-bottom:0}
+body[data-program=studio] .mk-board-photo{display:block;max-width:100%;height:auto;margin:4px 0 18px}
+body[data-program=studio] .mk-board-text .mk-board-photo:last-child{margin-bottom:0}
+body[data-program=studio] .mk-board-photo-ic{display:inline-flex;flex:none;color:var(--ink-3,var(--muted))}
+body[data-program=studio] .mk-board-near{display:flex;flex-direction:column;margin-top:16px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+body[data-program=studio] .mk-board .mk-board-near-row{display:grid;grid-template-columns:64px minmax(0,1fr) 120px;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 16px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+body[data-program=studio] .mk-board-near-row:last-child{border-bottom:0}
+body[data-program=studio] .mk-board-near-row:not(:disabled):hover{background:var(--paper-4);border-color:var(--line);color:var(--ink)}
+body[data-program=studio] .mk-board-near-label{color:var(--ink-3,var(--muted));font-size:13px;font-weight:600}
+body[data-program=studio] .mk-board-near-row .mk-board-subject{font-size:14px}
+body[data-program=studio] .mk-board-foot{display:flex;justify-content:flex-end;margin-top:16px}
+body[data-program=studio] .mk-board-list{min-height:40px;padding:8px 22px;font-size:14px}
+@media (max-width:760px){body[data-program=studio] .mk-board-tr{grid-template-columns:52px minmax(0,1fr) 84px}body[data-program=studio] .mk-board-post{padding:22px 18px}}
+@media (prefers-reduced-motion:no-preference){body[data-program=studio] .mk-board{animation:mk-board-in .16s ease-out}body[data-program=studio] :is(.mk-board-tr,.mk-board-near-row){transition:background-color .12s ease}}
+@keyframes mk-board-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

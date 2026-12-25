@@ -1,0 +1,118 @@
+/* 차분한 화면 정리(2026-11-07) · 방송 중 화면(상황판·칸 창·채팅·청취자·리포트) 전용 스타일. 공통 조각은 calm.css.
+   이 파일은 manager.html·card.html 머리에 붙어 있다(board.css·bot-chat.css·화면 파일의 <style> 은 나중에 붙으므로 선택자를 한 단계 더 좁혀 덮는다).
+   방송하면서 곁눈으로 보는 화면: 큰 숫자는 크게, 줄은 한 사람 한 줄, 보조 글은 조용히, 지우기 단추는 떨어뜨린다. */
+
+/* ── 접는 칸이 예전 details 모양(board.css 의 .jb details·.jb summary)과 섞이지 않게 ── */
+.jb details.calm-fold{margin:12px 0 0;padding:0;border:1px solid var(--line)}
+.jb details.calm-fold.plain{border:0;margin:6px 0 0}
+.jb .calm-fold>summary{font-size:14px;font-weight:700;color:var(--ink)}
+.jb .calm-fold.plain>summary{font-size:13px;color:var(--muted)}
+.jb .calm-fold>.calm-fold-body>.jb-simple{margin-top:4px}
+/* 제어실(control-desk.css)의 "body.desk-manager details>summary{padding:10px 0…}"가 calm.css 의 접는 칸 머리 여백을 지워서(꺾쇠가 테두리에 붙고 오른쪽 글이 잘림) 이 묶음 화면에서는 되돌린다 */
+body.desk-manager :is(.jb,.pp-scope,.rp) details.calm-fold>summary{padding:10px 14px;line-height:1.4;font-size:14px;color:var(--ink)}
+body.desk-manager :is(.jb,.pp-scope,.rp) details.calm-fold.plain>summary{padding:6px 4px;font-size:13px;color:var(--muted)}
+
+/* ── 상황판 맨 위: 장면 줄 + ⓘ(예전 맨 아래 안내 한 줄) ── */
+.jb-scenerow{display:flex;align-items:center;gap:6px 8px;margin:0 0 10px;min-width:0}
+.jb-scenerow>.jb-scenebar{flex:0 1 auto;min-width:0;margin:0}
+.jb-scenerow>.jb-scenebar:has(>.jb-spacer){flex:1 1 auto}
+.jb-scenerow>.calm-tip{flex:none}
+/* ⓘ 글 상자가 창 오른쪽 밖으로 나가지 않게: 평소엔 단추 왼쪽 끝에 맞추고, 칸 고르는 동안(ⓘ 가 오른쪽 끝)은 오른쪽 끝에 맞춘다 */
+.jb-scenerow>.calm-tip>.calm-tip-pop{left:0;transform:none}
+.jb-scenerow:has(.jb-spacer)>.calm-tip>.calm-tip-pop{left:auto;right:0}
+.jb-solo .jb-scenerow{display:none!important}
+/* 칸 고르는 동안: [장면][＋ 칸 더하기][새 장면][이름 바꾸기][다 했어요] · · · [처음 모양으로][장면 지우기] */
+.jb-scenebar>[data-edit-done]{order:1}
+.jb-scenebar>.jb-spacer{order:2;flex:1 1 8px;min-width:8px}
+.jb-scenebar>[data-scene-reset],.jb-scenebar>[data-scene-del]{order:3}
+.jb .jb-scenebar>[data-scene-reset]{background:transparent;border-color:transparent;color:var(--muted)}
+.jb .jb-scenebar>[data-scene-del]:not(.jb-confirm){background:transparent;border-color:transparent;color:var(--jb-alert-ink)}
+.jb .jb-scenebar>[data-scene-del]:not(.jb-confirm):not(:disabled):hover{background:transparent;border-color:var(--jb-alert-ink)}
+.jb .jb-scenebar>[data-scene-del]:disabled{color:var(--muted)}
+/* 칸 위 줄(칸 고르는 동안)의 빼기는 조금 떨어뜨려 붉은 글자로 */
+.jb .jb-ce-acts>[data-cell-del]{margin-left:6px;color:var(--jb-alert-ink)}
+
+/* ── 상황판 사람 줄(방금 들어온 사람 · 후원 감사 · 지금 방에 있는 사람): 낮게, 단추는 작게 ── */
+.jb :is(.jb-grid,[data-list=people]) .jb-row{padding:7px 0;gap:8px}
+.jb .jb-grid .jb-row .jb-acts{gap:4px}
+.jb .jb-grid .jb-row :is(.jb-chk,.jb-ghost.jb-sm){min-height:30px;padding:2px 9px;font-size:13px}
+.jb .jb-grid .jb-row .jb-chk::before{width:14px;height:14px}
+.jb .jb-grid .jb-row .jb-n{font-size:15px}
+/* 방금 들어온 사람: 1줄 = 이름 ☆ · 2줄 = jl 번호 · 시간(넓으면 한 줄로 이어진다) */
+.jb [data-list=joins] .jb-n{flex-wrap:nowrap;gap:2px 4px;max-width:100%}
+.jb [data-list=joins] .jb-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jb [data-list=joins] .jb-c{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:13px;margin-top:0}
+.jb [data-list=joins] .jb-c .lid{margin-left:0}
+/* 칸이 좁아도(채팅 칸을 열었을 때 등) 단추는 이름 옆에 둔다 — 아주 좁을 때만 아래로 */
+@container jbrows (max-width:330px){.jb .jb-grid .jb-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}.jb .jb-grid .jb-row .jb-acts{justify-content:flex-end}}
+@container jbrows (max-width:250px){.jb .jb-grid .jb-row{grid-template-columns:minmax(0,1fr)}.jb .jb-grid .jb-row .jb-acts{justify-content:flex-start}}
+/* 사람 줄의 짧은 안내(매니저 안내 두 문장)는 두 줄까지만 — 누르면 다 보인다 */
+.jb .jb-sub.calm-note{margin:4px 0 6px;font-size:12.5px;cursor:pointer}
+.jb .jb-sub.calm-note.open{display:block}
+
+/* ── 놓친 질문(제어실): 질문마다 "놓친 질문" 띠는 빼고 한 줄 — 이름 “글” 시간 · [답함] [지우기] ── */
+body.desk-manager .jb .jb-miss:not(.jb-notice){padding:14px 18px}
+body.desk-manager .jb .jb-miss:not(.jb-notice)::before{font-size:15px;margin-bottom:6px}
+body.desk-manager .jb .jb-miss ul>li{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 8px;padding:8px 0}
+body.desk-manager .jb .jb-miss ul>li>.jb-pill{display:none}
+body.desk-manager .jb .jb-miss ul>li>span:nth-child(2){font-size:14px;line-height:1.5}
+body.desk-manager .jb .jb-miss ul>li small{display:inline;margin-left:6px;font-size:12px}
+body.desk-manager .jb .jb-miss .jb-chk{min-height:30px;padding:2px 9px;font-size:13px}
+body.desk-manager .jb .jb-miss .jb-link[data-dismiss]{color:var(--muted);font-weight:600}
+/* 질문이 없을 때 "놓친 질문이 없어요": 큰 빈 상자 대신 낮은 한 칸 */
+body.desk-manager .jb .desk-quiet{min-height:0;padding:12px 16px;border-radius:14px}
+body.desk-manager .jb .desk-quiet .desk-check{display:inline-grid;width:22px;height:22px;font-size:12px;vertical-align:-4px;margin-right:8px}
+body.desk-manager .jb .desk-quiet h2{display:inline;font-size:14px;margin:0}
+/* 2026-11-15 UI 검토: 질문이 없을 땐 한 줄만(맨 위 가운데 자리를 덜 차지하게) */
+body.desk-manager .jb .desk-quiet p{display:none}
+
+/* ── 더 보기 · 설정 ── */
+.jb .jb-more-note{margin:10px 0 0}
+.jb [data-panel=settings]>.calm-fold{max-width:760px}
+.jb .jb-fl{display:inline-flex;align-items:center;gap:6px}
+.jb .jb-field .jb-fl>label{font-weight:700;font-size:15px}
+.jb .jb-field>small{font-size:12.5px}
+
+/* ── 칸 창(card.html): 창 위 이름과 칸 안 제목이 겹치지 않게 칸 안 제목 글은 숨기고 수만(최근 10분 n명 · 아직 n명) ── */
+.jb-solo .jb-grid>.jb-cell>[data-sec]>.jb-sec-head>h2{font-size:0;gap:0}
+.jb-solo .jb-grid>.jb-cell>[data-sec]>.jb-sec-head>h2>*{font-size:13px}
+/* 숫자 칸 창: 큰 숫자를 크게(이름 아래 숫자, 짧은 글은 그 아래) */
+body .jb-solo .jb-num{flex-direction:column;align-items:flex-start;justify-content:center;max-height:none;gap:2px;padding:8px 12px}
+@container jb (min-width:421px){body .jb-solo .jb-num b{font-size:clamp(24px,17cqi,46px)}}
+body .jb-solo .jb-hint{align-items:flex-start;text-align:left}
+
+/* ── 봇 채팅 칸(봇 프로그램 오른쪽): 머리는 낮게(봇 글 접기·글자 크기 단추 모양은 bot-chat.css) ── */
+body.manager-app .bot-chat .bot-chat-box .bc-head{padding:12px 10px 8px 14px}
+body.manager-app .bot-chat .bot-chat-box .bc-tabs{padding-top:8px;padding-bottom:8px}
+
+/* ── 청취자 카드 화면: 찾은 사람은 낮은 한 줄 칸(이름 · 상태 · jl 번호) ── */
+/* ⓘ 단추가 청취자 화면의 큰 단추 규칙(.pp-scope button — 40px·15px)에 늘어나지 않게 */
+body .pp-scope .calm-tip>button{width:20px;height:20px;min-width:0;padding:0;font-size:12px}
+body.manager-app .pp-scope [data-pp-list]{gap:6px;margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+body.manager-app .pp-scope [data-pp-list]>li{border-radius:10px}
+body.manager-app .pp-scope [data-pp-list] .pp-open{display:flex!important;align-items:center;gap:10px;padding:9px 12px!important;min-height:0!important}
+body.manager-app .pp-scope [data-pp-list] .pp-n{flex:1 1 auto;min-width:0;font-size:15px;gap:4px 6px}
+body.manager-app .pp-scope [data-pp-list] .pp-c{flex:none;margin:0;font-size:12.5px}
+body.manager-app .pp-scope [data-pp-list] .pp-pill{font-size:12px;padding:0 8px;line-height:1.6}
+body.manager-app .pp-scope [data-pp-list] .pp-empty{padding:14px}
+body.manager-app .pp-scope .calm-fold.pp-more>summary{padding:10px 14px;font-size:14px;font-weight:700}
+body.manager-app .pp-scope .calm-fold.pp-more>.calm-fold-body{font-size:14px;line-height:1.7}
+
+/* ── 방송 요약 리포트 ── */
+/* 다른 방송 보기: 이름 · 고르는 칸 · [지금까지 다시 보기]를 한 줄에 */
+body.manager-app .rp .rp-top{align-items:center;gap:8px 10px}
+body.manager-app .rp .rp-top label{display:inline-flex;flex-wrap:nowrap;font-size:14px;color:var(--muted)}
+body.manager-app .rp .rp-top label select{width:auto;min-width:0;max-width:min(62vw,460px);min-height:38px!important;color:var(--ink)}
+body.manager-app .rp .rp-top .rp-btn{min-height:38px;padding:7px 14px;font-size:14px}
+/* 함께한 사람 · 지난 방송과 비교: 나란히 */
+body.manager-app .rp .rp-pair{margin-bottom:14px;align-items:stretch}
+body.manager-app .rp .rp-pair>.panel{margin-bottom:0}
+/* 자세히 · …: 접는 칸 모양(꺾쇠) */
+body.manager-app .rp details.rp-more>summary{list-style:none;display:flex;align-items:center;gap:8px;font-size:15px;min-height:30px}
+body.manager-app .rp details.rp-more>summary::-webkit-details-marker{display:none}
+body.manager-app .rp details.rp-more>summary::before{content:"";flex:none;width:7px;height:7px;margin:0 4px 0 2px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+body.manager-app .rp details.rp-more[open]>summary::before{transform:rotate(45deg)}
+body.manager-app .rp details.rp-more:not([open]){padding-top:10px;padding-bottom:10px;margin-bottom:8px}
+body.manager-app .rp .rp-keep{font-size:13px}
+
+@media (prefers-reduced-motion:reduce){body.manager-app .rp details.rp-more>summary::before{transition:none}}

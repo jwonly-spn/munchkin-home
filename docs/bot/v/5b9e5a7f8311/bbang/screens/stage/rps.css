@@ -1,0 +1,49 @@
+.stg-rps .ring{position:relative;min-height:460px;border-radius:16px;overflow:hidden;background:linear-gradient(100deg,#594879 0 49.9%,#804c3b 50%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px 28px 22px}
+.stg-rps .ring[data-result=""]{background:radial-gradient(80% 90% at 50% 40%,#7758a0,#4a3569)}
+.stg-rps .h3{display:block;height:auto}
+.stg-rps .three{display:grid;grid-template-columns:repeat(3,minmax(0,250px));justify-content:center;gap:clamp(12px,3vw,44px);width:100%;flex:1;align-items:center}
+.stg-rps .three button{height:auto;background:none!important;box-shadow:none;color:inherit;flex-direction:column;gap:18px;padding:0;white-space:nowrap}
+.stg-rps .three .h3{width:100%;transition:translate .18s}
+.stg-rps .three button:hover .h3{translate:0 -8px}
+.stg-rps .three b{background:#14181e;color:#fff;border-radius:30px;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1;padding:13px 30px 14px}
+.stg-rps .line{margin-top:14px!important;font-size:17px;font-weight:650}
+.stg-rps .three.small{position:relative;flex:none;grid-template-columns:repeat(3,auto);gap:10px}
+.stg-rps .small button{flex-direction:row;background:#14181e!important;border-radius:26px;padding:0 20px 0 14px;height:46px;gap:8px}
+.stg-rps .small .h3{width:36px}
+.stg-rps .small b{background:none;padding:0;margin:0;font-size:19px}
+.stg-rps .duel{flex:1;width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding-bottom:12px}
+.stg-rps .shade{position:absolute;inset:0;background:linear-gradient(100deg,#0000 0 49.9%,#241722 50%);opacity:0}
+.stg-rps [data-win=us] .shade,.stg-rps [data-win=them] .shade{opacity:.68}
+.stg-rps [data-win=them] .shade{background:linear-gradient(100deg,#241722 0 49.9%,#0000 50%)}
+.stg-rps .duel figure{position:relative;margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.stg-rps .duel figcaption{max-width:100%;font-size:27px;font-weight:800;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-rps .duel figure>b{font-size:23px;font-weight:800}
+.stg-rps .h3Big{position:relative;display:block;width:min(270px,100%)}
+.stg-rps .h3Big .h3{width:100%}
+.stg-rps .h3Big .fist{position:absolute;inset:0;opacity:0}
+.stg-rps .vs{position:relative;display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#14181e;font-style:normal;font-size:24px;font-weight:850}
+.stg-rps .won{position:relative;grid-column:1/-1;justify-self:center;max-width:100%;display:flex;align-items:center;gap:12px;border-radius:26px;padding:10px 34px;background:#ffcf86;color:#14181e;font-size:23px;font-weight:850;letter-spacing:-.03em;overflow-wrap:anywhere}
+.stg-rps [data-win=draw] .won{background:#14181e;color:#fff}
+.stg-rps .won span{font-size:16px;font-weight:750;border-left:2px solid currentColor;padding-left:12px}
+.stg-rps .stgGrid>div{display:grid}
+.stg-rps .rows{list-style:none;margin:0;padding:0}
+.stg-rps .rows li{display:flex;align-items:center;gap:12px;min-height:54px;border-bottom:1px solid var(--line)}
+.stg-rps .rows li:last-child{border:0}
+.stg-rps .rows .h3{width:44px}
+.stg-rps .rows b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-rps .rows em{font-style:normal;font-weight:650;color:var(--sub)}
+.stg-rps .rows em[data-r="1"]{color:var(--text);font-weight:800}
+.stg-rps .big{font-size:60px;font-weight:800;letter-spacing:-.05em;line-height:1}
+.stg-rps .big small{font-size:20px;letter-spacing:0;margin-left:6px;color:var(--text)}
+.stg-rps .bar{display:flex;gap:4px;height:70px}
+.stg-rps .bar i{font-style:normal;border-radius:10px;display:grid;place-content:center;justify-items:center;min-width:54px;line-height:1.3;color:#14181e}
+.stg-rps .bar b{font-size:19px}
+.stg-rps .bar span{font-size:13px;font-weight:650}
+.stg-rps .w{background:#ffcf86}.stg-rps .d{background:#e3ddd0}.stg-rps .bar .l{background:#14181e;color:#fff;box-shadow:inset 0 0 0 1px #ffffff30}
+.stg-rps .given{color:var(--sub)}
+.stg-rps .giftKinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stg-rps .giftKinds button{height:66px;flex-direction:column;gap:5px;border-radius:11px;background:var(--layer);color:var(--sub);font-size:14px;font-weight:650;padding:0 4px;box-shadow:none}
+.stg-rps .giftKinds [aria-pressed=true]{background:var(--accent);color:var(--ink)}
+.stg-rps .giftKinds svg{width:22px;height:22px}
+.stg-rps .gift{display:grid;gap:12px}
+@media(max-width:1180px){.stg-rps .ring{min-height:430px}.stg-rps .h3Big{width:min(210px,100%)}.stg-rps .three b{font-size:24px;padding:11px 24px}.stg-rps .small b{padding:0;font-size:17px}}

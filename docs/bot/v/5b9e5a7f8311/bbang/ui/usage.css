@@ -1,0 +1,74 @@
+/* 오른쪽 아래는 챗봇 자리예요. 방송 중에는 소리 조절 막대도 비워 둬요. */
+body{--chat-offset:0px;--chat-edge:calc(var(--chat-offset) + 62px)}
+body:has(#onAir){--chat-offset:var(--bar)}
+#app>main{margin-bottom:54px}
+#muChatDock{position:fixed;inset:auto 0 0 auto;width:0;height:0;z-index:81;overflow:visible;border:0;margin:0;padding:0;background:transparent}
+#muChatDock::backdrop{background:none;pointer-events:none}
+dialog:has(>#muChatDock){max-height:calc(100dvh - 2 * var(--chat-edge))}
+#muChatbot{position:fixed;z-index:81;right:16px;bottom:calc(var(--chat-offset) + 9px);height:44px;padding:0 17px 0 7px;gap:8px;border-radius:var(--r-xl);background:var(--text);color:var(--bg);box-shadow:0 3px 12px #10172c2b;font-size:15px;font-weight:750}
+#muChatbot img{width:32px;height:32px;border-radius:50%;background:white;object-fit:contain}
+#muChatbot:hover,#muChatbot[aria-expanded=true]{background:var(--accent);color:var(--ink)}
+#muChatbot:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.muGuide{position:fixed;z-index:80;right:16px;top:auto;bottom:var(--chat-edge);height:min(660px,calc(100dvh - var(--chat-edge) - 14px));width:min(380px,calc(100vw - 32px));display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--edge);border-radius:var(--r-xl);background:var(--panel);color:var(--text);box-shadow:0 12px 44px #10172c24;font:15px/1.55 Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;text-align:left;letter-spacing:-.01em}
+.muGuide,.muGuide *{box-sizing:border-box}
+.muGuide :is(h2,h3,h4,p,ol,li,form){padding:0;margin:0;line-height:1.55;white-space:normal}
+.muGuide button,.muGuide input{display:block;cursor:pointer;height:auto;min-height:0;width:auto;max-width:100%;border:0;background:transparent;box-shadow:none;color:inherit;font:inherit;padding:0;white-space:normal;text-align:left;letter-spacing:inherit;margin:0}
+.muGuide button:hover,.muGuide summary:hover{background:var(--hover)}
+.muGuide :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.muGuide .ugHead{padding:15px 14px 15px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:3px}
+.muGuide .ugHead img{width:35px;height:35px;object-fit:contain;margin-right:7px;background:#fff;border-radius:50%}
+.muGuide h2{flex:1;font-size:17px;font-weight:730}
+.muGuide .ugHead button{width:35px;height:35px;text-align:center;font-size:24px;border-radius:var(--r-m);line-height:1}
+.muGuide .ugHead button:disabled{visibility:hidden}
+.muGuide .ugBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:18px 20px}
+.muGuide h3{font-size:20px;letter-spacing:-.035em;line-height:1.38;margin:2px 0 12px}
+.muGuide h4,.muGuide .ugPath{font-size:13px;color:var(--quiet);font-weight:600;margin:22px 0 8px}
+.muGuide .ugPath{margin-top:0}
+.muGuide .ugSub,.muGuide .ugNote{color:var(--sub);font-size:14px;margin-bottom:12px}
+.muGuide .ugNote{border-left:2px solid var(--edge2);padding-left:10px}
+.muGuide .ugQuestion{width:fit-content;max-width:91%;margin:0 0 20px auto;padding:10px 14px;background:var(--layer);color:var(--text);border-radius:17px 17px var(--r-s) 17px}
+.muGuide ol{counter-reset:step;list-style:none}
+.muGuide li{position:relative;margin:0 0 13px;padding-left:32px;font-weight:450}
+.muGuide li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:1px;line-height:22px;text-align:center;width:22px;border-radius:50%;font-weight:700;font-size:13px;color:var(--accent);background:var(--selected)}
+.muGuide .ugChoice,.muGuide .ugAction,.muGuide .ugNext{display:flex;align-items:center;justify-content:space-between;min-height:44px;width:100%;padding:10px 13px;border-radius:var(--r-m);border:1px solid var(--edge);margin:7px 0;font-weight:550}
+.muGuide .ugChoice:after{content:'›';color:var(--quiet);font-size:20px;line-height:1}
+.muGuide .ugAction,.muGuide form button{background:var(--text);color:var(--panel);font-weight:650;border:0;justify-content:center;text-align:center}
+.muGuide .ugAction{margin:16px 0 9px}
+.muGuide .ugAction:hover,.muGuide form button:hover{background:var(--accent);color:var(--ink)}
+.muGuide .ugNext{justify-content:center;border-color:var(--edge2)}
+.muGuide .ugLink{padding:8px 5px;color:var(--sub);font-size:14px;text-decoration:underline;text-underline-offset:4px;margin:6px 0}
+.muGuide .ugHome{margin-top:18px}
+.muGuide summary{cursor:pointer;padding:10px 4px;font-weight:600}
+.muGuide .ugCatalog{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+.muGuide .ugCatalog details{margin-left:10px}
+.muGuide .ugFoot{padding:10px 17px 12px}
+.muGuide .ugSuggest:not(:empty){margin-bottom:7px;max-height:19vh;overflow-y:auto}
+.muGuide .ugSuggest .ugChoice{font-size:14px;margin:0;border:none;min-height:36px;padding:6px 10px}
+.muGuide form{display:flex;align-items:center;gap:6px;border:1px solid var(--edge2);padding:6px;border-radius:var(--r-l)}
+.muGuide form:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.muGuide form input{width:0;flex:1;min-width:0;outline:none;cursor:text;padding:7px}
+.muGuide form input:focus{outline:none;border:none;box-shadow:none}
+.muGuide form button{width:42px;height:42px;line-height:1;border-radius:var(--r-m);font-size:23px}
+.muGuide small{display:block;text-align:center;font-size:12px;margin-top:9px;color:var(--quiet)}
+@media(max-height:560px),(max-width:600px){.muGuide{inset:6px 6px var(--chat-edge);height:auto;width:auto}.muGuide .ugHead{padding:8px 12px}.muGuide .ugBody{padding:14px}.muGuide .ugFoot{padding:6px 12px}}
+@media(max-height:560px) and (min-width:601px){.muGuide{left:auto;width:380px}}
+.muGuide .ugHead img{max-width:35px;flex:none}
+.muGuide .ugChat{background:var(--layer);border-radius:var(--r-l);padding:14px;margin:10px 0 14px}
+.muGuide .ugChannels{display:flex;gap:8px;flex-wrap:wrap}
+.muGuide .ugChannel{flex:1 1 108px;min-height:44px;padding:9px 5px;border:1px solid var(--edge2);border-radius:var(--r-m);background:var(--panel);text-align:center;font-weight:650;font-size:14px}
+.muGuide .ugChannel:hover:not(:disabled),.muGuide .ugAsk:hover,.muGuide .ugCopy:hover{background:var(--selected);color:var(--accent)}
+.muGuide .ugChannel:disabled{cursor:default;color:var(--quiet)}
+.muGuide .ugStatus:not(:empty){margin-top:10px;font-size:14px;color:var(--sub)}
+.muGuide .ugAsk,.muGuide .ugCopy{font-size:14px;color:var(--accent);font-weight:600;min-height:38px;padding:6px;border-radius:var(--r-m);margin-top:10px}
+.muGuide .ugCopy{width:100%;text-align:center}
+.muGuide .ugQuestion{user-select:text;cursor:text}
+
+/* 방송 중(2026-12-22 시안 B): 무무 챗봇은 왼쪽 메뉴 아래 ‘챗봇’ 칸(shell.css 의 #railChatSlot 빈칸 바로 위, 설정 위)에서 열고, 창은 왼쪽(시청 화면 위)에 떠서 오른쪽 신청곡·바로 하기를 가리지 않아요. */
+#app:has(#onAir)>main{margin-bottom:0}
+body:has(#onAir) #muChatbot{left:calc((var(--nav) - var(--railW)) / 2);right:auto;bottom:calc(var(--bar) + var(--railFootPad) + var(--railSlot) + 2px);width:var(--railW);height:var(--railSlot);padding:0;flex-direction:column;justify-content:center;gap:3px;border-radius:var(--r-l);background:none;color:var(--sub);box-shadow:none;font-size:0}
+body:has(#onAir) #muChatbot::after{content:"챗봇";font-size:12.5px;font-weight:550}
+body:has(#onAir) #muChatbot img{width:22px;height:22px}
+@media(max-height:859px){body:has(#onAir) #muChatbot::after{display:none}}
+body:has(#onAir) #muChatbot:hover{background:var(--hover);color:var(--text)}
+body:has(#onAir) #muChatbot[aria-expanded=true]{background:var(--layer);color:var(--text)}
+body:has(#onAir) .muGuide{left:calc(var(--nav) + 8px);right:auto;bottom:calc(var(--bar) + 8px);width:340px;height:min(470px,calc(100dvh - var(--bar) - 100px))}

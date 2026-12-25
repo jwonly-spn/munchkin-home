@@ -1,0 +1,588 @@
+#app:has(#onAir){padding-bottom:var(--bar)}
+#onAir{--gutter:20px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:84px auto minmax(0,1fr) auto;padding:0 var(--gutter) 18px}
+.liveInfo{padding:0 6px;gap:18px}
+#liveBg{padding:0;width:54px;height:50px;flex:none;background:var(--layer);overflow:hidden}
+#liveBg:has(img:not([hidden])) svg{display:none}
+#liveBg img{width:100%;height:100%}
+.liveInfo h1{font-size:24px}
+.liveInfo .status{gap:8px;color:var(--accent);white-space:nowrap;flex:none}
+.status i{width:7px;height:7px;border-radius:50%;background:#fc6868}
+#time{color:var(--text);font-size:18px;font-weight:660;letter-spacing:.01em}
+#listeners,#likes,#spoons{min-width:3ch;text-align:left;font-variant-numeric:tabular-nums}
+#listeners{min-width:calc(3ch + 1em)}
+.stats{margin-left:auto;gap:26px;flex:none}
+.stats .stat{gap:8px;font-size:15px;font-weight:500;padding:0}
+.stat:not(.ok) svg{color:var(--sub)}
+.stats .boost{color:var(--accent);font-weight:640}
+.stats .aim{gap:8px;min-width:0}.aim .aimText{display:flex;flex-direction:column;line-height:1.2;min-width:0;max-width:150px}.aim .aimText b{font-size:13px;font-weight:600}.aim .aimText small{color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums}.aim .meter{width:64px;flex:none}
+#warnings>*{padding:8px 12px;margin-bottom:8px;background:var(--weak);color:var(--negative);border-radius:var(--r-m)}
+#trouble{display:flex;align-items:center;gap:10px}
+#trouble.notice{color:var(--text);box-shadow:inset 3px 0 var(--accent)}
+#trouble span{flex:1;overflow-wrap:anywhere}
+.liveGrid{display:grid;grid-template-columns:var(--viewer) minmax(0,1fr) clamp(348px,28vw,495px);--viewer:clamp(202px,min(21vw,35vh),365px);gap:16px;min-height:0}
+.liveGrid>.pane{min-width:0;min-height:0}
+#v13{display:grid;grid-template-rows:40px minmax(0,1fr) 44px;gap:10px;align-items:center;padding:10px 10px 14px}
+#vSpace{height:100%;container-type:size;display:grid;place-items:center}
+#v13 .phoneTop .row{flex-wrap:wrap}#v13 .phone .host{flex:1 1 0;min-width:0}
+#v13 .phone{position:relative;isolation:isolate;container-type:inline-size;overflow:hidden;border:4px solid #090a0c;outline:1px solid #57585c;border-radius:min(14cqw,6.3cqh);background:#202124;width:min(99cqw,46cqh);height:min(215cqw,100cqh);color:#fafafa}
+#viewerSlot{position:absolute;inset:0}
+#viewerNote:not(:empty){position:absolute;inset:0;background:var(--layer);padding:15px;display:grid;place-items:center;text-align:center}
+#viewerNote button{white-space:normal;height:auto;min-height:44px;padding:10px;color:var(--text)}
+#phoneChat{font-size:5cqw;line-height:2;margin-bottom:1.5cqw;text-shadow:0 1px 3px #000}
+#vTools,.vActions{gap:3px;justify-content:center}
+#vTools button,#v13 .vActions button{padding:0;flex:1;width:auto;background:none}
+#vTools button:hover,#vTools button[aria-pressed=true],#v13 button:hover{color:var(--accent);background:var(--layer)}
+#v13 #vAccount{flex:0 0 36px}
+#foldViewer svg{transform:rotate(180deg)}
+#vFold{display:none}
+.liveGrid:has(.folded){--viewer:37px!important}
+#v13.folded{display:flex;padding:0;align-items:stretch}
+#v13.folded>*,#onAir #v13.folded>:not(#vFold){display:none}
+#v13.folded #vFold{display:flex;writing-mode:vertical-rl;width:100%;height:100%;padding:0;color:var(--sub)}
+#chat,#progress{display:flex;flex-direction:column;padding:0;position:relative}
+.chatHead{gap:3px;flex:none;min-height:64px}
+.chatTitle{min-width:0;flex:1}
+.chatHead h2{white-space:nowrap;font-size:17px;line-height:21px;font-weight:680}
+.chatTitle:has(#chatStatus:not(:empty)) h2{font-size:15px}
+#chatStatus{display:block;font-size:12px;line-height:16px;font-weight:550;color:var(--negative);overflow-wrap:anywhere;max-height:4em;overflow:auto}
+.chatHead>.row{gap:0;flex:none}
+.chatHead:has(label:not([hidden])) h2{display:none}
+.chatTitle>label.row{min-width:0;padding:0 8px;border-radius:var(--r-m)}
+.chatHead input{min-width:0;width:100%;height:32px}
+.chatHead button{padding-inline:6px;width:auto}
+#filter{background:var(--panel);font:inherit;border:none;color:var(--sub);height:36px;cursor:pointer}
+#log{overflow:auto;flex:1;min-height:0;scrollbar-gutter:stable;padding:6px 18px;overflow-anchor:auto}
+#log:empty:after{content:"채팅이 없어요.";display:block;color:var(--quiet);padding-block:18px}
+.message{display:flex;align-items:flex-start;gap:12px;padding:11px 0;min-width:0;content-visibility:auto;contain-intrinsic-height:auto 51px}
+.message .row b{font-size:13px;font-weight:640;color:var(--sub)}
+.message .avatar{margin-top:2px;display:grid;place-items:center;background:var(--layer);color:var(--accent);font-weight:600}
+.message .row{gap:9px;min-height:21px}
+.message p{font-size:15px;font-weight:440;color:var(--text);line-height:1.52;margin-top:2px;overflow-wrap:anywhere;word-break:normal;white-space:pre-wrap}
+#log.large p{font-size:19px}
+.message time{font-size:13px}
+.message.auto p,.message.auto b{color:var(--sub)}
+.message.gift{background:var(--weak);margin:4px -12px;padding:13px 12px;border-radius:var(--r-m);box-shadow:inset 2px 0 var(--mark)}
+.message.gift svg{color:var(--accent)}
+.message.up{background:var(--weak);margin:4px -12px;padding:13px 12px;border-radius:var(--r-m);box-shadow:inset 2px 0 var(--accent)}
+.message [data-reply]{opacity:0;margin-left:auto;flex:none;height:21px;font-size:13px;padding:0 5px;color:var(--accent)}
+.message:hover button,.message button:focus-visible{opacity:1}
+#jump{position:absolute;bottom:92px;align-self:center;box-shadow:var(--rim)}
+#sendStatus:not(:empty){padding:4px 18px;color:var(--accent);overflow-wrap:anywhere}
+#chat .compose{margin:12px 18px 18px;height:50px;flex:none;padding:0 8px 0 16px;border-radius:var(--r-l);color:var(--sub);gap:8px}
+#send:disabled,#nextSong:disabled{opacity:.48}
+.compose input{font-size:15px}
+.compose button:not(:disabled){color:var(--accent)}
+#chat .compose:focus-within{outline:2px solid var(--accent)}
+#progress .tabs{margin:0 var(--pad);gap:28px;flex:none;border-bottom:1px solid var(--line)}
+#progress .tabs button{padding:0 4px;height:63px;position:relative;border-radius:0;color:var(--sub);font-size:15px;font-weight:570}
+#progress .tabs button[aria-pressed=true]{color:var(--accent);font-weight:740;box-shadow:0 2px var(--accent)}
+#side{flex:1;min-height:0;overflow:auto;padding:18px}
+#quick14{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:7px;margin-bottom:10px}
+#quick14 strong{grid-column:span 2;font-weight:650}
+#quick14 #editJobs{height:32px;justify-self:end;padding:0 4px;gap:4px;font-size:13px;white-space:nowrap}
+#quick14 [data-job]{padding:0;font-size:14px;gap:7px;height:46px;background:var(--layer);border-radius:var(--r-m);font-weight:550}
+#quick14 button:hover:not(:disabled){background:var(--selected)}
+#quick14 svg{width:17px;height:17px;color:var(--accent)}
+#quick14 button[draggable]{cursor:grab}
+#gamePicker{height:34px}
+#game:not(:empty){margin-top:16px}
+.quizMain{text-align:center;padding:clamp(20px,4.1vh,46px) 0 22px;color:var(--sub)}
+.quizMain strong{display:block;font-size:clamp(32px,3.5vw,54px);letter-spacing:.17em;padding-left:.17em;line-height:1.3;margin:12px 0 15px;overflow-wrap:anywhere;color:var(--text)}
+.gameActions{gap:8px}
+.gameActions button{flex:1;padding:0 6px}
+.gameTools{gap:6px;flex-wrap:wrap}
+#quick14:has([data-job=play])+.gameTools #gamePicker:not(.playing){display:none}
+#favoriteJobs{margin-left:auto;padding:0 3px;gap:5px}
+#running+#songs{margin-top:12px;padding-top:14px;border-top:1px solid var(--line)}
+#running[hidden]+#songs{margin:0;padding:0;border:none}
+#songs h3{font-size:15px}
+#songs h3 small{margin-left:4px;font-weight:500}
+#nextSong{padding:0 3px}
+#songs>div:last-child{margin-top:12px}
+.songEmpty{display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--quiet);padding-top:34px}
+#running[hidden]+#songs .songEmpty{padding-top:clamp(85px,17vh,165px)}
+.track{gap:12px;padding:12px 4px;min-height:68px}
+.track>svg{background:var(--layer);padding:9px;border-radius:var(--r-m);width:36px;height:36px}
+.track[aria-current=true]{background:var(--weak);border-radius:var(--r-l);padding:12px}
+.track[aria-current=true]>svg{background:var(--accent);color:var(--ink)}
+.track .accent{font-size:13px;flex:none;font-weight:630}
+.track .songPause{flex:none;height:36px;padding:0 12px;gap:6px;font-size:13px;font-weight:650;background:var(--panel);box-shadow:var(--rim);color:var(--text)}
+.track .songPause:hover:not(:disabled){background:var(--layer)}
+.track .songPause svg{width:15px;height:15px}
+.track b.cut{font-size:15px;font-weight:630;white-space:normal;line-height:1.42;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.track small{margin-top:3px}
+.track:not([aria-current])+.track{border-top:1px solid var(--line)}
+.track .cut{display:block}
+.airList,.editBroadcast,.editBroadcast label,.airJobs{display:grid;gap:10px;margin-top:16px}
+.airList button,.airJobs button{background:var(--layer)}
+.airJobs{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:20px}
+.airJobs button{padding:0 6px}
+.airJobs button[aria-pressed=true]{background:var(--weak);color:var(--accent)}
+dialog.airCustomize{width:540px}
+.airCustomize .airJobs:last-child{grid-template-columns:1fr 1fr;margin-bottom:0}
+.editBroadcast input,.editBroadcast textarea,.editBroadcast select,#audience input{border:none;border-radius:var(--r-m);width:100%;padding:10px;font:inherit}
+.editBroadcast label{margin-top:0}
+#onAir footer{position:fixed;bottom:0;left:0;right:0;height:var(--bar);background:var(--rail);gap:clamp(8px,1vw,22px);padding-inline:clamp(16px,2vw,40px);border-top:1px solid var(--edge)}
+#onAir footer button{flex:none}
+#onAir .channel.icon{flex-direction:column;gap:5px;width:42px;height:46px;background:var(--layer);border-radius:var(--r-m);box-shadow:var(--rim)}
+.channel i{width:24px;height:3px;background:var(--edge2);border-radius:var(--r-s)}
+.channel i b{display:block;background:currentColor;height:100%;border-radius:var(--r-s)}
+#fxBar{gap:4px}
+#fxBar>button,#fxBar>div{border-radius:var(--r-m);background:var(--panel);height:48px;min-width:68px;gap:0}
+#fxBar button:not(#voicePicker){flex-direction:column;gap:1px;font-size:13px;padding:0 12px}
+#fxBar small{font-size:12px}
+#voicePicker,#cap12{padding:0 4px}
+#archive{background:var(--layer);border-radius:var(--r-m);gap:0}
+#auto12 small{color:var(--accent)}
+#cap12{box-shadow:var(--rim);padding-inline:7px}
+#onAir .mixerPanel{margin-top:14px;padding:10px var(--pad) 16px}
+.mixGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.strip button{padding:0}
+.strip .meter{margin:6px 0}
+.strip i{background:var(--ok)}
+.strip button[aria-pressed=true]{color:var(--negative)}
+#mixButton[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.fxRow{gap:6px;margin-top:8px;flex-wrap:wrap}
+.fxRow>.row{margin-left:32px;gap:6px}
+.fxRow button{background:var(--hover);height:36px;padding-inline:12px}
+.fxRow [aria-pressed=true]{background:var(--weak);color:var(--accent)}
+#onAir.expanded .quizMain{padding:10px 0}
+@media(max-width:1320px){
+ .liveGrid{--viewer:min(19vw,32vh);gap:10px;grid-template-columns:var(--viewer) minmax(0,1fr) 350px}
+ #v13{padding:5px 7px 8px;gap:4px}
+ #vTools svg,.vActions svg{width:17px}
+ #v13 #vAccount{flex-basis:28px}
+ .liveInfo{gap:10px}
+ .liveInfo h1{font-size:21px}
+ #quick14 [data-job]{letter-spacing:-.035em;font-size:13px;gap:4px;height:40px}
+ #quick14 svg{width:15px}
+ #onAir footer{gap:6px;padding-inline:12px}
+ #onAir footer button.soft,#auto12{padding-inline:7px;font-size:13px}
+ #onAir .channel.icon{width:34px}
+ #catch12 svg{display:none}
+}
+@media(max-width:1240px){#onAir{--gutter:14px}.stats{gap:12px}}
+@media(max-height:790px){
+ #onAir{grid-template-rows:70px auto minmax(0,1fr) auto;padding-bottom:14px}
+ #liveBg{width:46px;height:44px}
+ #running+#songs{margin-top:12px;padding-top:12px}
+ #songs>div:last-child{margin-top:6px}
+ .track{gap:9px}
+ .quizMain{padding:8px 0 14px}
+ .quizMain strong{margin:6px 0 8px}
+ .message{padding-block:8px;gap:9px}
+ #chat .compose{margin:8px 14px 14px;height:46px}
+ .songEmpty{padding-top:16px}
+ #onAir .mixerPanel{padding-block:6px 12px}
+}
+@media(max-width:1000px){#auto12 small,#onAir footer .plusLabel,#signal{display:none}.liveGrid{grid-template-columns:var(--viewer) minmax(0,1fr) 320px}}
+
+#gamePicker.playing{padding:0;background:none;color:var(--sub);font-size:13px}
+#gamePicker.playing svg{display:none}
+#phoneChat b{color:#fff}
+#onAir #mixer{background:var(--layer);margin-left:clamp(0px,calc(100vw - 1150px),60px)}
+#onAir #mixer input{accent-color:var(--text)}
+#monitor{color:var(--sub);font-size:14px}
+#monitorInput{min-width:300px}
+#monitorInput .switch{margin-top:12px}
+#onAir #mixer .strip{box-shadow:var(--stroke);padding:0 2px}
+.strip .db{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-top:4px;padding-left:16px}
+.strip>small{display:block;line-height:18px}
+#onAir #mixer[data-single]{position:fixed;bottom:calc(var(--bar) + 8px);z-index:150;width:250px;display:grid;gap:12px;padding:18px;margin:0}
+#onAir #mixer[data-single] :is(#monitor,#closeMix,.db,.meter,small){display:none}
+#onAir #mixer[data-single] .mixGrid{display:block}
+#onAir #mixer .compact{display:flex;flex-direction:column;gap:12px;box-shadow:none}
+.compact .between{display:contents}
+.compact output{position:absolute;right:18px;top:20px}
+.compact button{order:1;background:var(--panel)}
+@media(max-height:790px){
+ #onAir.expanded #side{padding-block:9px}
+ #onAir.expanded #game{margin-top:5px}
+ #onAir.expanded .quizMain{padding-block:3px 7px}
+ #onAir.expanded .quizMain strong{margin-block:2px;font-size:31px}
+ #onAir.expanded #progress .tabs button{height:43px}
+ #onAir.expanded #quick14 button{height:39px}
+ #onAir.expanded #gamePicker{height:26px}
+ #onAir.expanded .gameActions button{height:36px}
+ #onAir.expanded #running+#songs{margin-top:12px;padding-top:12px}
+}
+
+/* 가운데 채팅에 남는 너비를 모두 주고 마이크와 종료를 아래에 고정한다. */
+#onAir{--gutter:var(--space-x);grid-template-rows:76px auto minmax(0,1fr) auto}
+#onAir .liveInfo{padding:0;gap:14px}
+#onAir .liveInfo .status{padding-left:16px;border-left:1px solid var(--line);font-weight:600;gap:9px}
+#onAir .liveInfo #time{font-variant-numeric:tabular-nums}
+#onAir .chatHead{border-bottom:1px solid var(--line);padding-inline:18px}
+#chat #letterNotice{flex:none;margin:10px 14px 5px;min-height:38px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:680;color:var(--accent);background:var(--weak);border:1px solid color-mix(in srgb,var(--accent) 32%,transparent);border-radius:var(--r-m)}
+#chat #letterNotice:hover:not(:disabled){background:var(--selected)}
+#letterNotice svg{width:18px;height:18px}
+.letterEditor form[hidden],.letterEditor p[hidden]{display:none}
+.letterEditor .editBroadcast{gap:14px}
+.letterEditor textarea{line-height:1.55;background:var(--layer);color:var(--text);box-shadow:var(--rim);resize:vertical;min-height:88px}
+.letterEditor textarea:focus{outline:2px solid var(--accent)}
+.letterEditor small{font-size:13px;color:var(--sub);line-height:1.5}
+.letterEditor #letterLink{padding:12px 14px;border-radius:var(--r-m);background:var(--weak)}
+.letterEditor #letterLink b{display:block;margin-top:4px;color:var(--accent);font-size:15px;overflow-wrap:anywhere}
+.letterEditor .primary{height:44px}
+.letterEditor [role=status]{font-size:14px}
+.letterEditor form:has(.primary:disabled) [data-count]{color:var(--negative)}
+#onAir #chat .compose{background:var(--layer);box-shadow:var(--rim)}
+#onAir #v13{background:var(--rail)}
+#onAir #end{font-weight:650;box-shadow:inset 0 0 0 1px var(--mark);margin-left:6px;color:var(--negative)}
+#onAir footer{padding-inline:var(--space-x)}
+@media(max-height:810px){
+ #onAir{grid-template-rows:62px auto minmax(0,1fr) auto;padding-bottom:12px}
+ #onAir #liveBg{width:40px;height:40px}
+ #onAir #v13:not(.folded){gap:4px;grid-template-rows:auto minmax(0,1fr) auto;padding-block:6px}
+ #onAir .chatHead{min-height:54px}
+ #progress .tabs button{height:53px}
+ #log{padding:4px 14px}
+ #side{padding:12px 16px}
+}
+@media(max-width:1240px){#onAir footer{padding-inline:12px}#onAir .liveInfo{gap:9px}}
+
+#songs>div:first-child{flex-wrap:wrap;gap:6px}
+@media(max-width:1240px){
+ #onAir .liveInfo .status{padding-left:10px}
+ #time{font-size:16px}
+}
+/* 라콜은 채널마다 이름과 조절 막대가 따로 있다. */
+#onAir footer:not(.callBar) .channel[data-volume="0"]{display:grid;grid-template-columns:22px 1fr;column-gap:8px;row-gap:2px;padding:7px 12px;width:103px;align-items:center}
+#onAir footer:not(.callBar) .channel[data-volume="0"] svg{grid-row:1/3}
+#onAir footer:not(.callBar) .channel[data-volume="0"] i{width:46px}
+.micLabel{grid-area:1/2;font-size:13px;font-weight:630}
+#onAir footer:not(.callBar) .muMute{grid-area:1/2/3/3;font-size:12px;font-weight:650}
+@media(max-width:1000px){
+ #onAir footer:not(.callBar) .channel[data-volume="0"]{width:82px;padding-inline:5px;column-gap:3px}
+}
+
+:root[data-palette=mono] .status i{background:currentColor;box-shadow:0 0 0 2px var(--panel),0 0 0 3px currentColor}
+/* PC 소리·효과음도 마이크처럼 그림 아래에 이름을 적는다(화면 점검 12번). */
+#onAir footer:not(.callBar) .channel:not([data-volume="0"]){width:auto;min-width:50px;height:48px;padding:3px 7px;gap:2px}
+#onAir footer:not(.callBar) .channel:not([data-volume="0"]) svg{width:18px;height:18px}
+#onAir footer:not(.callBar) .channel:not([data-volume="0"]) .micLabel{font-size:11px;font-weight:600;white-space:nowrap}
+
+/* 채팅창 청취자: 사진 · 이름 누르기 · 배지(2026-12-19, chat-person.js) */
+.message .avatar{position:relative;overflow:hidden;padding:0;border:0;font:inherit;font-weight:600}
+.message .avatar img,.personDialog .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;background:var(--layer)}
+.message button.avatar{cursor:pointer}
+.message button.avatar:hover{box-shadow:0 0 0 2px var(--accent)}
+.message .who{all:unset;cursor:pointer;font-size:13px;font-weight:640;color:var(--sub);min-width:0;border-radius:var(--r-s)}
+.message .who:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.message .who:focus-visible{outline:2px solid var(--accent)}
+.chatBadges{display:inline-flex;gap:4px;flex:none;align-items:center}
+.chatBadges:empty{display:none}
+.chatBadge{display:inline-flex;align-items:center;gap:3px;height:19px;padding:0 6px 0 5px;border-radius:var(--r-full);font-size:11px;font-weight:650;line-height:1;white-space:nowrap}
+.chatBadge svg{width:12px;height:12px;flex:none}
+.chatBadge{--tone:var(--accent);background:color-mix(in srgb,var(--tone) 18%,transparent);color:var(--tone)}
+.chatBadge[data-badge=dj]{background:var(--accent);color:var(--ink)}
+.chatBadge[data-badge=manager]{--tone:#5fd394}
+.chatBadge[data-badge=plan]{--tone:#c89bff}
+.chatBadge[data-badge=vip]{--tone:#ffc94d}
+:root[data-appearance=light] .chatBadge[data-badge=manager]{--tone:#16804a}
+:root[data-appearance=light] .chatBadge[data-badge=plan]{--tone:#7a3fd0}
+:root[data-appearance=light] .chatBadge[data-badge=vip]{--tone:#9a6100}
+.personDialog{width:min(380px,calc(100vw - 32px))}
+.personHead{gap:14px;align-items:center;margin:4px 0 14px}
+.personHead .chatBadges{flex-wrap:wrap;max-width:100%}
+.personHead .personProfile{flex:none;gap:5px;padding:0 10px;height:38px;font-size:13px;white-space:nowrap}
+.personProfile svg{width:15px;height:15px}
+@media(max-width:420px){.personHead{flex-wrap:wrap;gap:10px}.personHead .personProfile{width:100%;justify-content:center;height:44px}}
+.personDialog .avatar.big{position:relative;overflow:hidden;width:60px;height:60px;display:grid;place-items:center;background:var(--layer);color:var(--accent);font-size:22px;font-weight:650}
+.personHead b{display:block;font-size:17px}
+.personTag{display:block;color:var(--quiet);font-size:13px;margin:2px 0 6px}
+.personDialog h3{font-size:13px;font-weight:650;color:var(--sub);margin:14px 0 6px}
+.personGroup{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.personGroup>p{grid-column:1/-1;font-size:13px;margin:2px 0}
+.personGroup button{justify-content:center;gap:6px;height:38px;font-size:14px}
+.personGroup button svg{width:16px;height:16px}
+
+/* 스푼 기능(2026-12-21) — ‘바로 하기’와 같은 작은 제목 아래 투표·사연 · 럭키박스 · 퀴즈 · 아이템 네 칸을 같은 단추로 2×2 */
+.spoonTitle{display:block;margin-top:14px;font-weight:650}
+.spoonOfficial{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.spoonOfficial button{min-width:0;padding:0 8px;font-size:13px;gap:6px;overflow:hidden}
+.spoonOfficial button svg{width:16px;height:16px}
+.spoonOfficial b:not(:empty){min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-m);background:var(--panel);color:var(--accent);font-size:12px;line-height:18px}
+dialog.spoonGames{width:440px}
+.spoonGames .sgState{margin:10px 0 0;color:var(--sub);white-space:pre-line;line-height:1.6}
+.spoonGames .sgState:empty{display:none}
+.sgList{display:grid;gap:10px;margin-top:14px;max-height:56vh;overflow:auto}
+.sgItem{padding:12px 14px;border-radius:var(--r-l);background:var(--layer);display:grid;gap:8px}
+.sgItem p{margin:0;line-height:1.6;overflow-wrap:anywhere}
+.sgUse{gap:8px}
+.sgUse .field{flex:1;gap:8px;padding:0 10px;background:var(--panel)}
+.sgUse input{width:100%;min-width:0}
+.sgEmpty{margin:6px 0;color:var(--sub);line-height:1.6}
+
+/* ───── 방송 중 화면 시안 B(2026-12-22 지원 님 "B로 해") ─────
+   좁은 왼쪽 메뉴(92px) · 큰 숫자 칸 머리줄 · 세 칸이 아래 도구줄 바로 위까지 · 오른쪽은 탭 없이 신청곡 + 바로 하기 3×3.
+   기준: 기획\무무-시안-20261222\방송중-B.html (+그림\방송중.css) */
+body:has(#onAir){--nav:92px;--bar:84px}
+#onAir{padding:0 20px 12px;grid-template-rows:76px auto minmax(0,1fr) auto}
+#onAir .liveInfo{gap:14px;padding:0 4px}
+#onAir .liveInfo h1{font-size:24px;font-weight:750;letter-spacing:-.04em;flex:0 1 auto}
+#onAir .liveEdit,#onAir .liveInfo #letterNotice{flex:none;height:32px;padding:0 10px;gap:6px;font-size:13px;font-weight:560;color:var(--sub);background:none;box-shadow:var(--stroke);border-radius:var(--r-m);margin:0;min-height:0;border:0}
+#onAir .liveEdit svg,#onAir .liveInfo #letterNotice svg{width:15px;height:15px}
+#onAir .liveEdit:hover:not(:disabled),#onAir .liveInfo #letterNotice:hover:not(:disabled){background:var(--hover);color:var(--text)}
+#onAir .liveInfo .status{padding-left:0;border-left:0;gap:8px;font-size:14px;font-weight:600;color:var(--sub)}
+#onAir .status i{width:8px;height:8px;background:var(--live,#fc6868);box-shadow:none}
+#onAir #time{font-size:18px;font-weight:680;color:var(--text)}
+#onAir .stats{gap:8px;margin-left:auto}
+#onAir .bigStat{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;height:56px;padding:0 16px;border-radius:var(--r-l);background:none;box-shadow:var(--stroke);color:var(--text);flex:none}
+#onAir button.bigStat:hover{background:var(--hover)}
+#onAir .bigStat small{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:550;color:var(--sub);white-space:nowrap}
+#onAir .bigStat small svg{width:14px;height:14px}
+#onAir .bigStat b{font-size:20px;font-weight:750;line-height:1.1;min-width:2ch;font-variant-numeric:tabular-nums}
+#onAir .bigStat.spoonStat{background:var(--layer);box-shadow:none}
+#onAir #signal{height:40px;padding:0 8px;font-size:13px}
+#onAir #signal.ok small{color:var(--sub)}
+#onAir #guardClock{flex:none;height:56px;padding:0 16px;gap:8px;font-size:15px;font-weight:600;border-radius:var(--r-l);background:none;box-shadow:var(--stroke);color:var(--text)}
+#onAir #guardClock::before{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(min-width:1321px){#onAir .liveGrid{grid-template-columns:var(--viewer) minmax(0,1fr) clamp(380px,35vw,500px);--viewer:clamp(236px,21vw,300px);gap:16px}}
+/* 시청 화면 칸 */
+#onAir #v13{background:var(--panel);grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:10px 12px 14px;align-items:stretch}
+#onAir #vTools{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#onAir #vTools .vTool{flex-direction:column;height:52px;gap:3px;padding:0;font-size:12px;font-weight:550;color:var(--sub);background:none;white-space:nowrap;letter-spacing:-.03em}
+#onAir #vTools .vTool svg{width:18px;height:18px}
+#onAir #vTools .vTool:hover,#onAir #vTools .vTool[aria-pressed=true]{color:var(--text);background:var(--layer)}
+#onAir #foldViewer svg{transform:none}
+#onAir .vActions{display:flex;gap:8px}
+#onAir #v13 .vActions #vSnap{flex:1;height:44px;font-size:15px;gap:8px;background:var(--accent);color:var(--ink);font-weight:680}
+#onAir #v13 .vActions #vAccount{flex:none;height:44px;padding:0 10px;gap:6px;font-size:13px;color:var(--sub);background:none;box-shadow:var(--stroke)}
+#onAir #v13 .vActions #vAccount svg{width:17px;height:17px}
+/* 채팅 칸 */
+#onAir .chatHead{min-height:56px;padding:0 14px 0 20px;border-bottom:1px solid var(--edge)}
+#onAir .chatHead h2{font-size:17px;font-weight:720}
+#onAir .chatHeadTools{gap:6px}
+#onAir .chatHeadTools button{width:auto;height:34px;padding:0 10px;gap:6px;font-size:13px;font-weight:560;color:var(--sub);background:none;box-shadow:var(--stroke)}
+#onAir .chatHeadTools button svg{width:16px;height:16px}
+#onAir .chatHeadTools button[aria-expanded=true]{background:var(--layer);color:var(--text);box-shadow:none}
+#onAir .chatTitle{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+#onAir .chatTitle label[hidden]~#filter{display:none}
+#onAir #filter{height:32px;padding:0 6px;border-radius:var(--r-m);background:var(--layer);font-size:13px}
+#onAir .chatTitle #chatStatus{position:absolute;left:20px;right:14px;bottom:3px;max-height:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#onAir .chatTitle #chatStatus:empty{display:none}
+#onAir .chatTools{display:flex;gap:6px;padding:8px 14px 0 20px;flex:none}
+#onAir .chatTools button{height:30px;padding:0 12px;gap:5px;font-size:13px;font-weight:560;border-radius:var(--r-full);background:none;color:var(--sub);box-shadow:var(--stroke);flex:none}
+#onAir .chatTools button svg{width:14px;height:14px}
+#onAir .chatTools button[aria-selected=true]{background:var(--layer);color:var(--text);box-shadow:none;font-weight:650}
+#onAir .chatTools button[hidden]{display:none}
+#onAir #log{padding:4px 14px 0 20px}
+#onAir #log[hidden],#onAir .chatPane[hidden]{display:none}
+#onAir .message{gap:11px;padding:9px 0;position:relative}
+#onAir .message .avatar{width:34px;height:34px;font-size:13px;color:var(--sub)}
+#onAir .message .row{gap:7px;min-height:26px}
+#onAir .message .who,#onAir .message .row b{font-size:13px;font-weight:680;color:var(--sub);text-decoration:underline;text-decoration-color:var(--edge2);text-underline-offset:3px}
+#onAir .message.auto .row b{text-decoration:none}
+#onAir .message time{font-size:12px;color:var(--quiet)}
+#onAir .message p{font-size:15px;line-height:1.5;margin-top:0}
+#onAir .message .keep{flex:none;align-self:flex-start;margin-top:2px;width:26px;height:26px;padding:0;border-radius:var(--r-s);background:none;color:var(--quiet);opacity:.75}
+#onAir .message .keep svg{width:15px;height:15px}
+#onAir .message .keep:hover,#onAir .message .keep:focus-visible{opacity:1;background:var(--layer);color:var(--text)}
+#onAir .message .keep[aria-pressed=true]{opacity:1;color:var(--text)}
+#onAir .message .keep[aria-pressed=true] svg{fill:currentColor}
+#onAir .message:is(.gift,.up){margin:4px -12px 4px -12px;padding:9px 12px;box-shadow:inset 3px 0 var(--accent)}
+#onAir #chat .compose{margin:12px 16px 14px;height:46px;padding:0 6px 0 16px;background:none;box-shadow:var(--rim)}
+#onAir #chat #send{width:auto;height:36px;padding:0 14px;gap:7px;font-size:14px;font-weight:680;background:var(--accent);color:var(--ink);border-radius:var(--r-m)}
+#onAir #chat #send svg{width:17px;height:17px}
+#onAir #chat #send:disabled{opacity:.45}
+/* 채팅 칸 [보관한 채팅] · [청취자] */
+.chatPane{flex:1;min-height:0;overflow:auto;padding:10px 16px 0 20px;scrollbar-gutter:stable}
+.chatPaneEmpty{color:var(--quiet);font-size:14px;line-height:1.6;padding:18px 0}
+#chatPeoplePane .ptabs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--layer);border-radius:var(--r-m);padding:3px}
+#chatPeoplePane .ptabs button{height:36px;padding:0 4px;font-size:13.5px;font-weight:560;background:none;color:var(--sub);border-radius:var(--r-m);white-space:nowrap;letter-spacing:-.03em}
+#chatPeoplePane .ptabs button[aria-selected=true]{background:var(--panel);color:var(--text);font-weight:720;box-shadow:0 1px 3px #0000001f}
+#chatPeoplePane .phead{align-items:baseline;gap:8px;margin:16px 0 2px;font-size:13px;color:var(--quiet)}
+#chatPeoplePane .phead b{font-size:15px;color:var(--text)}
+#chatPeoplePane .phead span{margin-left:auto}
+#chatPeoplePane .prow{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border-bottom:1px solid var(--line);cursor:default}
+#chatPeoplePane button.prow{cursor:pointer}
+#chatPeoplePane button.prow:hover .who b{text-decoration:underline;text-underline-offset:3px}
+#chatPeoplePane button.prow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:var(--r-m)}
+#chatPeoplePane .rk{width:24px;text-align:center;font-size:16px;font-weight:800;color:var(--quiet);flex:none}
+#chatPeoplePane .rk.top{color:var(--text)}
+#chatPeoplePane .avatar{position:relative;overflow:hidden;width:34px;height:34px;display:grid;place-items:center;background:var(--layer);font-size:13px;font-weight:650;color:var(--sub);flex:none}
+#chatPeoplePane .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#chatPeoplePane .who{min-width:0;flex:1;display:block}
+#chatPeoplePane .who b{font-size:15px;font-weight:700;display:inline-block;max-width:calc(100% - 70px);vertical-align:middle}
+#chatPeoplePane .who small{display:block;font-size:12.5px;color:var(--quiet);margin-top:1px}
+#chatPeoplePane .bar{display:block;height:4px;border-radius:var(--r-m);background:var(--layer);margin-top:6px;overflow:hidden}
+#chatPeoplePane .bar i{display:block;height:100%;background:var(--text);border-radius:var(--r-m)}
+#chatPeoplePane .val{font-size:15px;font-weight:800;white-space:nowrap;min-width:86px;text-align:right;font-variant-numeric:tabular-nums}
+#chatPeoplePane .val small{font-size:12px;font-weight:600;color:var(--quiet);margin-right:3px}
+#chatPeoplePane .tg{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:var(--r-full);font-size:11.5px;font-weight:700;background:var(--layer);color:var(--sub);margin-left:6px;vertical-align:middle}
+#chatPeoplePane .go{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-m);box-shadow:var(--stroke);color:var(--sub);flex:none}
+#chatPeoplePane .go svg{width:16px;height:16px}
+#chatPeoplePane .pnote{font-size:13px;color:var(--negative);margin:8px 0 0}
+#chatPeoplePane .pmore{width:100%;margin:10px 0}
+#chatSavedPane .message{border-bottom:1px solid var(--line)}
+/* 오른쪽 칸: 탭 없이 신청곡 + 바로 하기 */
+#onAir #progress .tabs{display:none}
+#onAir #progress .tabs:has([data-tab="3"]){display:flex}
+#onAir #side{padding:16px 18px;overflow:auto}
+#onAir #running{display:flex;flex-direction:column;gap:16px}
+#onAir #running[hidden]{display:none}
+#onAir .songHead{gap:10px}
+#onAir #songs h3{font-size:17px;font-weight:750;display:flex;align-items:center;gap:8px;margin:0}
+#onAir #songs h3 small{font-size:14px;color:var(--quiet);font-weight:500;margin:0}
+#songAccept{margin-left:auto;height:36px;padding:0 6px 0 12px;gap:10px;border-radius:var(--r-m);background:var(--layer);color:var(--sub);font-size:14px;font-weight:600}
+#songAccept .sw{position:relative;width:42px;height:24px;border-radius:var(--r-full);background:var(--edge2);flex:none}
+#songAccept .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+#songAccept[aria-checked=true] .sw{background:var(--text)}
+#songAccept[aria-checked=true] .sw::after{left:21px;background:var(--panel)}
+#nowSong{background:var(--layer);border-radius:var(--r-l);padding:16px;margin-top:10px}
+#nowSong:empty,#nowSong:has(>.songEmpty){background:none;padding:0}
+#nowSong .nowTop{gap:12px;align-items:center}
+#nowSong .art{width:56px;height:56px;border-radius:var(--r-m);background:color-mix(in srgb,var(--text) 82%,var(--layer));color:var(--panel);display:grid;place-items:center;flex:none}
+#nowSong .art svg{width:22px;height:22px}
+#nowSong .grow b{display:block;font-size:18px;font-weight:720}
+#nowSong .grow small{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+#nowSong .nowLab{align-self:flex-start;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);white-space:nowrap}
+#nowSong .nowLab i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+#nowSong .nowBar{height:4px;border-radius:2px;background:var(--edge);margin:12px 0 6px;position:relative;overflow:hidden}
+#nowSong .nowBar i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--text)}
+#nowSong .nowTimes{font-size:12px;color:var(--quiet)}
+#nowSong .nowCtrl{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-top:12px}
+#nowSong .nowCtrl.single{grid-template-columns:1fr}
+#nowSong .nowCtrl button{height:54px;font-size:17px;gap:8px}
+#nowSong .nowCtrl button svg{width:20px;height:20px}
+#nowSong .nowCtrl .line{background:var(--panel);box-shadow:var(--rim)}
+#nowSong .nowCtrl .primary{background:var(--accent);color:var(--ink);font-weight:680}
+#nowSong .songEmpty{padding:14px 0 4px;flex-direction:row;justify-content:center}
+#songQueue{margin-top:4px}
+#songQueue .track{min-height:0;height:44px;padding:0;gap:12px;border-bottom:1px solid var(--edge);border-top:0}
+#songQueue .track .no{width:20px;text-align:center;color:var(--quiet);font-size:13px;font-weight:650;flex:none}
+#songQueue .track b{font-size:15px;font-weight:620;display:block;-webkit-line-clamp:unset;white-space:nowrap;min-width:0;flex:0 1 auto}
+#songQueue .track small{font-size:13px;color:var(--quiet);margin:0;flex:0 1 auto;min-width:0}
+#songQueue .track .line{margin-left:auto;flex:none;height:30px;padding:0 10px;font-size:12px;background:none;color:var(--sub);box-shadow:var(--stroke)}
+#manageSongs{width:100%;height:36px;margin-top:6px;gap:8px;font-size:14px;background:none;color:var(--sub);box-shadow:var(--stroke)}
+#manageSongs svg{width:17px;height:17px}
+#onAir #quick14{display:block;margin:0;padding-top:16px;border-top:1px solid var(--edge)}
+#onAir .quickHead{gap:6px;margin-bottom:12px}
+#onAir .quickHead strong{font-size:17px;font-weight:750;margin-right:auto}
+#onAir .quickHead button{height:30px;padding:0 6px;gap:4px;font-size:13px;color:var(--quiet);background:none}
+#onAir .quickHead button svg{width:15px;height:15px}
+#onAir .quickHead button[hidden]{display:none}
+#onAir .jobGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#onAir #jobSlots{display:contents}
+#onAir .jobGrid button{position:relative;flex-direction:column;height:auto;min-height:80px;gap:7px;padding:0 6px;font-size:15px;font-weight:640;background:var(--layer);color:var(--text);border-radius:var(--r-l);min-width:0}
+#onAir .jobGrid button svg{width:24px;height:24px;color:currentColor}
+#onAir .jobGrid button:hover:not(:disabled){background:var(--selected)}
+#onAir .jobGrid button.primary{background:var(--accent);color:var(--ink)}
+#onAir .jobGrid button span{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#onAir .jobGrid .thumb{width:28px;height:28px;border-radius:var(--r-s);object-fit:cover;filter:grayscale(1)}
+#onAir .jobGrid .thumb[hidden]{display:none}
+#onAir .jobGrid .st{position:absolute;right:8px;top:7px;font-size:11px;font-weight:700;color:var(--ok)}
+#onAir .jobGrid .stOff .st,#onAir #myItems .st{color:var(--sub)}
+#onAir .jobGrid b{position:absolute;right:7px;top:6px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-m);background:var(--panel);color:var(--text);font-size:11px;line-height:18px}
+#onAir .jobGrid b:empty{display:none}
+#onAir .jobGrid button:has(b:not(:empty)) .st{display:none}
+#onAir #game:empty{display:none}
+#onAir #game:not(:empty){margin:0;padding:14px;border-radius:var(--r-l);background:var(--layer)}
+/* 아래 도구줄 */
+#onAir footer{height:var(--bar);gap:8px;padding:0 18px}
+#onAir footer:not(.callBar) button{height:56px;font-size:16px;padding:0 16px;gap:9px;border-radius:var(--r-l)}
+#onAir footer:not(.callBar) button svg{width:20px;height:20px}
+#onAir footer:not(.callBar) .channel[data-volume="0"]{display:flex;flex-direction:row;width:auto;min-width:150px;padding:0 18px;gap:9px;background:var(--layer);box-shadow:none;align-items:center}
+#onAir footer:not(.callBar) .channel[data-volume="0"] .micLabel{font-size:16px;font-weight:600}
+#onAir footer:not(.callBar) .channel .micDot{width:8px;height:8px;border-radius:50%;background:var(--edge2);overflow:hidden}
+#onAir footer:not(.callBar) .channel .micDot[data-on=true]{background:var(--ok)}
+#onAir footer:not(.callBar) .channel .micDot b{display:none}
+#onAir footer:not(.callBar) .channel .micState{font-size:16px;font-weight:650}
+#onAir footer:not(.callBar) .channel[data-volume="0"][aria-pressed=true] .micState{color:var(--negative)}
+#onAir footer:not(.callBar) .channel:not([data-volume="0"]){flex-direction:row;width:auto;min-width:0;height:56px;padding:0 16px;gap:6px;background:none;box-shadow:var(--stroke)}
+#onAir footer:not(.callBar) .channel:not([data-volume="0"]) svg{width:17px;height:17px}
+#onAir footer:not(.callBar) .channel:not([data-volume="0"]) .micLabel{font-size:16px;font-weight:520;color:var(--sub)}
+#onAir footer:not(.callBar) .channel .micState{font-weight:720}
+#onAir .voiceFx{flex-direction:column;align-items:flex-start!important;justify-content:center;gap:1px!important;background:none;box-shadow:var(--rim)}
+#onAir .voiceFx .l1{display:flex;align-items:center;gap:7px;font-size:16px;font-weight:700}
+#onAir .voiceFx .l1 svg{width:18px!important;height:18px!important}
+#onAir .voiceFx .l2{font-size:13px;color:var(--sub);font-weight:520;white-space:nowrap}
+#onAir .voiceFx[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--text)}
+#onAir .voiceFx[aria-expanded=true] .l1 svg:last-child{transform:rotate(180deg)}
+#onAir footer .soft{background:var(--layer)}
+#onAir #auto12 .dot{width:8px;height:8px;border-radius:50%;background:var(--edge2)}
+#onAir #auto12[aria-pressed=true] .dot{background:var(--ok)}
+#onAir #auto12 small:empty{display:none}
+#onAir #auto12 small{font-size:11px;font-weight:700;padding:0 6px;border-radius:var(--r-s);background:var(--panel);color:var(--sub)}
+#onAir #end{margin-left:0;color:var(--text);font-weight:600;background:none;box-shadow:inset 0 0 0 1.5px var(--edge2)}
+#onAir #mixButton[aria-expanded=true]{background:var(--selected)}
+/* 목소리 효과 판: 아래 도구줄 위에 떠요 */
+#onAir #fxPanel{position:fixed;z-index:120;left:calc(var(--nav) + 18px);bottom:calc(var(--bar) + 10px);width:min(796px,calc(100vw - var(--nav) - 36px));margin:0;padding:20px 22px;border-radius:var(--r-xl);background:var(--panel);box-shadow:0 0 0 1px var(--edge2),0 20px 60px #0003}
+#onAir #fxPanel>.between{margin-bottom:6px;gap:10px}
+#onAir #fxPanel h2{font-size:19px;margin-right:auto}
+#onAir #fxPanel #closeFX{height:36px;font-size:14px;padding:0 14px;background:none;box-shadow:var(--stroke)}
+#onAir #fxPanel .fxRow{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;padding:14px 0;margin:0;border-top:1px solid var(--edge)}
+#onAir #fxPanel .fxRow[hidden]{display:none}
+#onAir #fxPanel p+.fxRow,#onAir #fxPanel .between+p[hidden]+.fxRow{border-top:0}
+#onAir #fxPanel .fxName{font-size:16px;font-weight:700}
+#onAir #fxPanel .fxName small{display:block;font-size:13px;color:var(--sub);font-weight:500;margin-top:2px;line-height:1.4}
+#onAir #fxPanel .fxPills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#onAir #fxPanel .fxPills button{height:44px;font-size:15px;padding:0 16px;background:var(--layer);color:var(--text)}
+#onAir #fxPanel .fxPills button[aria-pressed=true]{background:var(--accent);color:var(--ink);font-weight:720}
+#onAir #fxPanel .fxMs{gap:6px;margin-left:8px;color:var(--sub);font-size:14px}
+#onAir #fxPanel .fxMs button{width:44px;padding:0;font-size:20px}
+#onAir #fxPanel .fxMs b{font-size:16px;color:var(--text);min-width:58px;text-align:center}
+#onAir #fxPanel .fxMs.dim{opacity:.45}
+/* 청취자 창(이름을 누르면): 큰 칸 넷 · 점선 아래 강제퇴장 */
+.personDialog .personMain{grid-template-columns:1fr 1fr;gap:8px}
+.personDialog .personMain>button,.personDialog .personSlot>button{width:100%;height:44px;justify-content:flex-start;padding:0 14px;gap:8px;font-size:14px}
+.personDialog .personSlot{display:contents}
+.personDialog .personSlot:empty{display:none}
+.personDialog .personFar{margin-top:14px;padding-top:14px;border-top:1px dashed var(--edge2);display:grid;gap:8px;text-align:center}
+.personDialog .personFar .danger{height:44px;width:100%;gap:8px;font-size:14px;background:none;color:var(--danger,#c8323a);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--danger,#c8323a) 70%,transparent)}
+.personDialog .personFar small{font-size:12px;color:var(--quiet)}
+.personDialog [data-group=manage]{margin-top:6px}
+.personDialog [data-group=manage]:empty{display:none}
+@media(max-width:1320px){
+ #onAir .liveInfo .liveEdit,#onAir .liveInfo #letterNotice{font-size:0;gap:0;width:32px;padding:0;justify-content:center}
+ #onAir .bigStat{padding:0 12px}
+ #onAir .bigStat small{font-size:11px}
+ #onAir footer:not(.callBar) button{padding:0 11px;font-size:15px;gap:6px}
+ #onAir .voiceFx .l2{display:none}
+ #onAir .jobGrid button{font-size:14px;height:auto;min-height:72px}
+}
+@media(max-height:820px){
+ #onAir{grid-template-rows:64px auto minmax(0,1fr) auto}
+ #onAir .bigStat,#onAir #guardClock{height:48px}
+ #onAir .jobGrid button{height:auto;min-height:62px;gap:4px}
+ #nowSong{padding:12px}
+ #nowSong .nowCtrl button{height:46px}
+}
+#onAir .quickHead #favoriteJobs{margin-left:0}
+#onAir .jobGrid .thumb:not([hidden])+svg{display:none}
+#onAir footer:not(.callBar) .channel[data-volume="0"] i.micDot{width:8px;height:8px;border-radius:50%;background:var(--edge2)}
+#onAir footer:not(.callBar) .channel[data-volume="0"] i.micDot[data-on=true]{background:var(--ok)}
+#onAir #running{gap:12px}
+#onAir #quick14{padding-top:12px}
+#onAir .quickHead{margin-bottom:10px}
+#songQueue .track{height:40px}
+#onAir .jobGrid button{height:auto;min-height:74px}
+#onAir #side{scrollbar-width:thin}
+#onAir .chatHead{height:56px;position:relative;flex:none}
+#onAir .chatTitle:has(>label:not([hidden])) h2{display:none}
+#onAir .chatTitle>label:not([hidden]){display:flex;height:34px;flex:1 1 120px;background:var(--layer)}
+#onAir .chatTitle:has(#chatStatus:not(:empty)) h2{margin-bottom:12px}
+/* 좁은 창(1180px 아래): 아래 줄 오른쪽 단추는 그림만, 이름은 마우스를 올리면 보여요. */
+@media(max-width:1180px){
+ #onAir footer:not(.callBar) :is(#catch12,#auto12,#cap12,#mixButton){font-size:0;gap:0;padding:0 13px}
+ #onAir footer:not(.callBar) #auto12 .dot{margin-left:4px}
+ #onAir footer:not(.callBar) .channel[data-volume="0"]{min-width:0;padding:0 12px}
+ #onAir footer:not(.callBar) .channel .micLabel{display:none}
+ #onAir footer{gap:6px;padding:0 10px}
+ #onAir footer:not(.callBar) #end{padding:0 12px}
+}
+@media(max-width:1320px){
+ #onAir .chatHeadTools button{font-size:0;gap:0;padding:0 9px}
+ #onAir #vTools .vTool{font-size:0;gap:0;height:40px}
+ #onAir #v13 .vActions #vAccount{font-size:0;gap:0}
+ #onAir .chatTools{padding-inline:12px;gap:4px;flex-wrap:wrap}
+ #onAir .chatTools button{padding:0 9px}
+}
+@media(max-width:1000px){
+ #onAir #v13 .vActions #vSnap{font-size:0;gap:0}
+ #onAir #filter{max-width:84px}
+ #onAir .chatTitle>label:not([hidden]){flex-basis:40px}
+ #onAir .jobGrid button{font-size:13px}
+ #nowSong .nowCtrl button{font-size:15px}
+}

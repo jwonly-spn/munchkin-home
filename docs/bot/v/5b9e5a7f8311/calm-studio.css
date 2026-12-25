@@ -1,0 +1,118 @@
+/* 차분한 화면 정리(2026-11-07) · 먼치킨 송출 화면(방송 설정·박제·캐치마인드·콘텐츠 미리설정·녹화방송·봇 칸) 전용 스타일. 공통 조각은 calm.css. */
+
+/* ── 박제 창(studio-tools.js): 왼쪽 묶음 목록·⚙ 박제 설정 / 오른쪽 9:16 크게 보기 + 장면 작은 그림 ── */
+body.studio-app dialog.cap-dialog{width:min(1180px,96vw);max-width:96vw;height:min(860px,92vh);max-height:92vh;padding:16px 18px 14px;overflow:hidden;border-radius:18px;container:capdlg/inline-size}
+body.studio-app dialog.cap-dialog[open]{display:flex;flex-direction:column;gap:6px}
+.cap-dialog .cap-head{display:flex;align-items:center;gap:10px;margin:0;flex:none}
+.cap-dialog .cap-head h2{margin:0;font-size:19px;flex:1;min-width:0}
+.cap-dialog .cap-status{margin:0;flex:none;font-size:12.5px;line-height:1.45}
+.cap-dialog .cap-status:empty{display:none}
+.cap-dialog .cap-warn{margin:0;flex:none;padding:7px 12px;border-radius:10px;background:#fff3e0;color:#7a4b00;font-size:12.5px;line-height:1.45}
+body[data-theme=on] .cap-dialog .cap-warn{background:#3d2c12;color:#f5c27a}
+.cap-dialog .cap-warn[hidden]{display:none}
+.cap-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(230px,268px) minmax(0,1fr);gap:16px}
+
+/* 왼쪽: 묶음 목록 · 지금 찍기 · ⚙ 박제 설정(맨 아래) */
+.cap-side{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:0 2px 2px 0}
+.cap-side-head{display:flex;align-items:center;gap:8px;flex:none}
+.cap-side-head h3{margin:0;font-size:14px;flex:1;min-width:0}
+/* 초경량이라 [지금 찍기]·[시험 박제]를 막았을 때 까닭 한 줄(studio-tools.js paintShoot — 2026-11-21) */
+.cap-off-note{flex:none;margin:0;padding:8px 10px;border-radius:var(--radius);background:var(--warn-soft);color:var(--warn-ink);font-size:var(--text-xs);line-height:1.5;word-break:keep-all}
+.cap-off-note[hidden]{display:none}
+.cap-side .capture-session-actions{flex:none;gap:6px}
+.cap-side .capture-session-actions[hidden]{display:none}
+.cap-side .capture-session-actions button{min-height:30px!important;padding:3px 10px;font-size:12px}
+.cap-side .capture-list{flex:none}
+.cap-side .capture-item{gap:8px;padding:3px 8px 3px 10px;min-height:42px;cursor:default}
+body.studio-app .cap-side .capture-item input{width:var(--target-min,17px);height:var(--target-min,17px);min-height:var(--target-min,0);margin:0;flex:none;cursor:pointer}
+body.studio-app .cap-side .capture-item .cap-session{border:0!important;background:none;color:var(--ink);text-align:left;justify-content:flex-start;padding:6px 2px;min-height:32px!important;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+body.studio-app .cap-side .capture-item .cap-session:not(:disabled):hover{background:none;color:var(--accent)}
+.cap-side .capture-item.on{background:var(--blue-soft)}
+.cap-side .capture-item.on .cap-session{color:var(--accent)}
+.cap-side .cap-list-empty{padding:12px 14px;margin:0}
+.cap-side .cap-settings{margin:auto 0 0;flex:none}
+.cap-side .cap-settings>.calm-fold-body{padding:2px 10px 10px}
+body.studio-app .cap-dialog .capture-settings{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:2px 0 10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+body.studio-app .cap-dialog .capture-settings label.cap-set{display:flex;align-items:center;gap:10px;margin:0;padding:5px 10px;min-height:42px;border-top:1px solid var(--line);white-space:normal;font-size:13px;font-weight:600;flex:none}
+body.studio-app .cap-dialog .capture-settings label.cap-set:first-child{border-top:0}
+.cap-set .cap-set-name{flex:1;min-width:0}
+body.studio-app .cap-dialog .capture-settings label.cap-set input[type=number]{width:74px;min-height:32px;padding:0 8px;flex:none}
+body.studio-app .cap-dialog .capture-settings label.cap-set.wide{flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px}
+body.studio-app .cap-dialog .capture-settings label.cap-set.wide select{width:100%;min-height:34px}
+.cap-settings .cap-test{margin:0 0 4px}
+.cap-settings .cap-test button{width:100%;justify-content:center}
+.cap-settings .cap-more-line{margin:0 0 6px;line-height:1.5}
+
+/* 오른쪽: 크게 보기(높이를 다 쓰는 9:16) + 장면 작은 그림 */
+.cap-main{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+.cap-view{flex:1;min-height:0;container:capview/size;display:flex;gap:14px}
+.cap-focus{flex:none;display:flex;flex-direction:column;gap:8px;width:min(calc((100cqh - 46px) * 9 / 16),60cqw);min-width:0}
+.cap-stage{position:relative;flex:1;min-height:0;border-radius:12px;overflow:hidden;background:#0b0b0e;border:1px solid var(--line)}
+.cap-stage .cap-big{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;user-select:none}
+.cap-stage .cap-big[hidden]{display:none}
+.cap-stage .cap-empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:18px;text-align:center;color:#c9c9d1;font-size:13px;line-height:1.5}
+.cap-stage .cap-empty[hidden]{display:none}
+.cap-stage .cap-counter{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:2px 10px;border-radius:999px;background:#000000a8;color:#fff;font-size:12px;font-weight:600;white-space:nowrap}
+.cap-stage .cap-counter[hidden]{display:none}
+body.studio-app .cap-stage .cap-nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:54px;min-height:0!important;padding:0;border-radius:10px!important;border:0!important;background:#0000008c!important;color:#fff!important;font-size:26px;line-height:1;opacity:.5;transition:opacity .15s;display:grid;place-items:center}
+body.studio-app .cap-stage:hover .cap-nav:not(:disabled),body.studio-app .cap-stage .cap-nav:focus-visible{opacity:1}
+body.studio-app .cap-stage .cap-nav:not(:disabled):hover{background:#000000c0!important}
+body.studio-app .cap-stage .cap-nav:disabled{opacity:0!important;pointer-events:none}
+.cap-stage .cap-nav[hidden]{display:none!important}
+.cap-stage .cap-nav.prev{left:8px}.cap-stage .cap-nav.next{right:8px}
+body.studio-app .cap-focus .cap-pick{flex:none;height:38px;min-height:38px;justify-content:center;width:100%}
+body.studio-app .cap-focus .cap-pick[aria-pressed=true]{background:#e7f6ec!important;color:#1a7f3c!important;border-color:#9fd5b2!important}
+body[data-theme=on].studio-app .cap-focus .cap-pick[aria-pressed=true]{background:#173a24!important;color:#8fd9a8!important;border-color:#2f6b45!important}
+body.studio-app .cap-dialog .frames-grid{flex:1;min-width:0;min-height:0;max-height:none;margin:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));align-content:start;gap:8px;padding:2px 4px 2px 2px}
+.cap-dialog .frames-grid>.hint{grid-column:1/-1;margin:8px 2px}
+.cap-dialog .frames-grid>.frames-more{grid-column:1/-1;justify-self:start}
+.cap-frame{position:relative;min-width:0}
+body.studio-app .cap-frame .cap-thumb{display:block;width:100%;aspect-ratio:9/16;height:auto;padding:0;min-height:0!important;border:2px solid var(--surface)!important;background-clip:padding-box;border-radius:8px!important;overflow:hidden;background:#0b0b0e;cursor:pointer}
+body.studio-app .cap-frame .cap-thumb:not(:disabled):hover{background:#0b0b0e;border-color:var(--line)!important}
+.cap-frame .cap-thumb img{display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
+.cap-frame .cap-thumb .hint{display:grid;place-items:center;height:100%;color:#c9c9d1}
+body.studio-app .cap-frame.picked .cap-thumb{border-color:#12b76a!important}
+body.studio-app .cap-frame.on .cap-thumb{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--blue-soft)}
+body.studio-app .cap-frame .cap-check{position:absolute;top:5px;left:5px;width:18px;height:18px;min-height:0;margin:0;cursor:pointer;accent-color:#12b76a}
+/* 아래 단추 줄: 고른 수 · 전체 선택 · 저장(주) · 영상 … 묶음 지우기(떨어뜨림) */
+.cap-dialog .cap-bar{flex:none;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+.cap-dialog .cap-count{font-size:12.5px;color:var(--muted);font-weight:600;margin-right:2px;white-space:nowrap}
+.cap-dialog .cap-result-row{flex:none;gap:8px}
+.cap-dialog .cap-result-row .cap-result{margin:0;font-size:12.5px;flex:1;min-width:0}
+.cap-dialog .cap-result:empty{display:none}
+.cap-dialog .cap-result-row:has(.cap-result:empty):not(:has(button:not([hidden]))){display:none}
+
+/* 좁은 창(박제 창 너비 760 아래): 위에서 아래로 — 묶음 목록(짧게) → 설정 → 크게 보기. 창 안에서 내려 본다. */
+@container capdlg (max-width:760px){
+ .cap-body{display:flex;flex-direction:column;overflow:auto;gap:12px}
+ .cap-side{overflow:visible;flex:none}
+ .cap-side .capture-list{max-height:138px;overflow:auto}
+ .cap-side .cap-settings{margin-top:0}
+ .cap-main{flex:none;height:max(380px,calc(92vh - 110px))}
+ .cap-dialog .cap-bar button{padding:4px 10px}
+}
+
+/* ── ⓘ 도움말 단추: 송출 창의 단추 규칙(모서리·제목 줄 단추 너비 auto)이 동그라미를 덮지 않게 ── */
+body.studio-app .calm-tip>button{width:20px!important;height:20px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;flex:none;font-size:12px;line-height:1;display:inline-grid;place-items:center}
+body.studio-app h2 .calm-tip{margin-left:2px;vertical-align:2px}
+body.studio-app .calm-tip-pop{font-size:12.5px;font-weight:500;letter-spacing:0}
+
+
+/* ── 방송 설정 › 배경: 폴더 연결(권장)을 먼저, 사진 직접 등록은 "사진 선택" 한 줄 + "표시 이름 · 등록" 한 줄 ── */
+body.studio-app #backgroundSection>h2{margin-bottom:6px}
+body.studio-app #backgroundSection .background-folder{margin:4px 0 12px}
+body.studio-app #backgroundSection .background-add{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"file file" "name btn";gap:6px 8px;align-items:end;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+body.studio-app #backgroundSection .background-add>div:first-child{grid-area:name;min-width:0}
+body.studio-app #backgroundSection .background-add>div:nth-child(2){grid-area:file;min-width:0}
+body.studio-app #backgroundSection .background-add>button{grid-area:btn;white-space:nowrap}
+body.studio-app #backgroundSection .background-add label{margin:0 0 4px}
+body.studio-app #backgroundSection .background-help{margin:6px 0 2px}
+body.studio-app #backgroundSection .background-help .hint{margin:0 0 6px}
+body.studio-app #backgroundSection #backgroundMessage:empty{display:none}
+body.studio-app #mixerSection .calm-fold.plain{margin:2px 0 6px}
+
+/* ── 콘텐츠 미리설정 › 준비하기: 빈 녹음 칸은 한 줄 ── */
+body.studio-app .cue-audio.empty{padding:5px 10px;gap:8px}
+body.studio-app .cue-audio.empty button{min-height:30px;padding:3px 10px}
+/* ── 송출 창 칸 머리: 좁은 칸에서도 "크게 보기"가 두 줄로 꺾이지 않게 ── */
+body.studio-app .dock-expand-settings{white-space:nowrap;flex:none}

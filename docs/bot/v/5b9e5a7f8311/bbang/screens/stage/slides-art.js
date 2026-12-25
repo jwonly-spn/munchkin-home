@@ -1,0 +1,4 @@
+// 방송 배경 슬라이드의 그림. 그림만 바꾸려면 여기만 고치면 돼요.
+export const hand='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5V5.2a1.7 1.7 0 0 1 3.4 0v5.3m0-1.4a1.6 1.6 0 0 1 3.2 0v1.6m0-.6a1.6 1.6 0 0 1 3.2 0V15a6 6 0 0 1-6 6h-1.4a6 6 0 0 1-5-2.7L4 14.4a1.7 1.7 0 0 1 2.7-2L9 14.6"/></svg>';
+export const noPhoto='<svg class="noPhoto" viewBox="0 0 80 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="72" height="56" rx="9"/><circle cx="25" cy="23" r="6"/><path d="m8 53 20-17 13 11 14-14 18 17"/></svg>';
+export const dial='<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><path d="M60 8a52 52 0 1 1-45 26"/><path d="M1 41 15 34l2 15"/></svg>';

@@ -1,0 +1,34 @@
+/* 먼치킨 봇의 작은 놀이 창. 바탕은 무무의 bbang/ui/game-pip.css 이고, 봇에서만 그 뒤에 이어 읽어요(game-pip.js startGamePip). */
+/* 먼치킨 봇: 아래 칸은 ‘지금 1등’ 한 줄 옆에 작은 단추(고른 시안). 무무에는 gpLead 가 없어요. */
+.gpActs:has(.gpLead){align-items:center;flex-wrap:nowrap;gap:6px}
+.gpActs:has(.gpLead) button{flex:none;height:32px;padding:0 11px;font-size:13px}
+.gpLead{flex:1;min-width:0;display:flex;align-items:baseline;gap:5px;font-size:13px;font-weight:600;white-space:nowrap}
+.gpLead i{min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal}.gpLead b{flex:none;color:var(--sub);font-weight:600}
+.gamePip[data-small=true] .gpActs:has(.gpLead) button{padding:0 7px}.gamePip[data-small=true] .gpLead{gap:4px;font-size:12px}
+/* 봇 창 높이는 시안 그대로: 머리 줄 + 104px 칸 + 단추 줄. 왼쪽은 무무 그림, 오른쪽은 큰 글이에요. */
+.gpBot .gpBody{position:relative;display:grid;grid-template-columns:173px minmax(0,1fr);column-gap:10px}.gpBot .gpBody[hidden]{display:none}
+.gpBot .gpScene,.gpBot[data-small=true] .gpScene{position:static;height:104px;aspect-ratio:auto}
+.gpBot .gpInfo{height:104px;padding:0;align-content:center;gap:3px;overflow:hidden}
+.gpBot .gpMain{font-size:17px;line-height:1.3}.gpBot .gpSub{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.gpBot .gpActs,.gpBot .gpMute{grid-column:1/-1}.gpBot .gpActs{padding-top:9px;flex-wrap:nowrap}.gpBot .gpActs button{height:32px;padding:0 10px;font-size:13px;white-space:nowrap}
+.gpBot .gpLine{left:11px;right:11px;top:80px;bottom:auto;max-width:92%}
+.gpBot[data-words=true] .gpInfo{grid-column:1/-1;position:relative;justify-items:center;padding:0 12px 6px;border-radius:12px;background:var(--layer);text-align:center}
+.gpBot .gpBig{max-width:100%;font-size:24px;font-weight:750;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.gpBot .gpBig[data-long=true]{font-size:18px}
+.gpBot[data-words=true] .gpSub{-webkit-line-clamp:1}
+.gpCho{display:flex;gap:6px;max-width:100%}.gpCho b{flex:0 1 42px;min-width:0;display:grid;place-items:center;height:46px;border-radius:10px;font-size:28px;font-weight:750}.gpCho i{width:8px}
+.gpTime{position:absolute;left:14px;right:14px;bottom:8px;height:3px;border-radius:9px;overflow:hidden;background:var(--edge)}.gpTime i{display:block;height:100%;border-radius:9px;background:var(--accent)}
+.gpBot[data-small=true]{width:300px}.gpBot[data-small=true] .gpBody{grid-template-columns:150px minmax(0,1fr);column-gap:8px}.gpBot[data-small=true] .gpScene,.gpBot[data-small=true] .gpInfo{height:90px}.gpBot[data-small=true] .gpLine{top:66px;left:7px;right:7px}.gpBot[data-small=true] .gpMain{font-size:15px}
+.gpBot[data-words=true] .gpScene{display:contents}.gpBot[data-words=true] .gpStage{display:none}
+/* 자리가 모자랄 때(1280×720): 머리 줄 + 68px 한 칸. 단추는 오른쪽에 세워요. */
+.gpBot[data-short=true]:not([data-folded=true]){width:340px}.gpBot[data-short=true] header{height:34px;padding:0 4px 0 12px}.gpBot[data-short=true] header button{height:30px}
+.gpBot[data-short=true] .gpBody{grid-template-columns:113px minmax(0,1fr) auto;column-gap:8px;padding:0 8px 8px}
+.gpBot[data-short=true] .gpScene,.gpBot[data-short=true] .gpInfo{height:68px}.gpBot[data-short=true][data-words=true] .gpScene{height:auto}
+.gpBot[data-short=true] .gpMain{font-size:15px;line-height:1.25;-webkit-line-clamp:2}.gpBot[data-short=true] .gpSub{font-size:12px;-webkit-line-clamp:1}
+.gpBot[data-short=true][data-words=true] .gpInfo{grid-column:1/3;padding:0 8px 6px;gap:0}.gpBot[data-short=true] .gpBig{font-size:19px;line-height:1.2}.gpBot[data-short=true] .gpBig[data-long=true]{font-size:15px}
+.gpBot[data-short=true] .gpCho b{flex-basis:34px;height:36px;font-size:24px}
+.gpBot[data-short=true] .gpActs{grid-column:3;flex-flow:column wrap;align-content:stretch;justify-content:center;gap:4px;height:68px;padding:0}.gpBot[data-short=true] .gpActs[hidden]{display:none}.gpBot[data-short=true] .gpActs button{flex:0 0 32px;padding:0 9px}
+.gpBot[data-short=true] .gpLine{top:44px;left:8px;right:8px}
+.gpBot[data-short=true] .gpTabs:not([hidden]){position:absolute;top:4px;left:8px;right:76px;flex-wrap:nowrap;padding:0;overflow-x:auto;scrollbar-width:none;background:var(--panel)}.gpBot[data-short=true] .gpTabs button{flex:none;height:26px;padding:0 9px;font-size:12px}
+/* 봇의 방송 중 화면: 진행 중인 놀이 칸은 ‘바로 하기’ 아래에 둬요(시안은 놀이 중에도 여섯 단추가 그 자리예요). */
+body:has(>.gpBot) :has(>#game):has(>#quick14){display:flex;flex-direction:column}body:has(>.gpBot) :has(>#quick14)>#game{order:2}
+body:has(>.gpBot) #onAir #game:not(:empty){margin-top:14px}
