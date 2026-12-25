@@ -169,7 +169,7 @@ for (const [rel, s] of [['index.html', html], ['renew.js', read('renew.js')], ['
   ok(tabs.every((m) => new RegExp(`<div [^>]*role="tabpanel"[^>]*id="${m[1]}"`).test(html)), '탭마다 role="tabpanel" 화면이 있어야 해요');
   ok(count(tabsBox, /aria-selected="true"/g) === 1, '처음에 고른 탭은 하나여야 해요');
   ok(count(markup, /href="bot\/"/g) >= 3, `휴대폰 먼치킨(bot/)으로 가는 길이 머리줄·첫 화면·마지막에 있어야 해요 — 지금 ${count(markup, /href="bot\/"/g)}개`);
-  ok(/<header\b[\s\S]*href="bot\/"[\s\S]*<\/header>/.test(html), '머리줄에 휴대폰 먼치킨(bot/) 메뉴가 있어야 해요');
+  ok(/<header\b[\s\S]*href="https:\/\/xn--v52b2zk4w\.xn--s22bu18a0ub\.com\/"[\s\S]*<\/header>/.test(html), '머리줄에 휴대폰 먼치킨(모바일.먼치킨.com) 메뉴가 있어야 해요');
   ok(/<section [^>]*id="autopay"[^>]*\bhidden\b/.test(html), '카드 자동 결제 칸(#autopay)은 정기결제가 열릴 때까지 hidden 이어야 해요');
   ok(['call-invite','call-mic','guest-name'].every(id=>block(html,'p-call').includes(id)),'라이브콜 게스트 초대와 마이크 예시');
   const order = ['id="choose"', 'id="move"', 'id="features"', 'id="live"', 'id="pick"', 'id="basic"', 'id="autopay"', 'id="pay"', 'id="faq"'].map((x) => html.indexOf(x));
@@ -177,7 +177,7 @@ for (const [rel, s] of [['index.html', html], ['renew.js', read('renew.js')], ['
   ok(block(html, 'faq').includes('id="install-help"') && block(html, 'faq').includes('id="sure"'), '받을 때 경고(#install-help)와 결제 전 확인(#sure)은 자주 묻는 질문(#faq) 안에 있어야 해요');
   for (const bad of ['세금도 내요', '다른 봇들은']) ok(!html.includes(bad), `빼기로 한 글 "${bad}" 이 있으면 안 돼요`);
   // 2차 고침(12/11): 머리줄 웹봇 단추 · 예시 이름은 청취자A~ · 무무스튜디오 예시 두 장 · 추억앨범 PC+휴대폰 사진 · 통장 예시 명령어 다섯
-  ok(/<header[\s\S]*?<a class="rn-webbot" href="bot\/">[\s\S]*?<span>먼치킨 <\/span>모바일<\/a>[\s\S]*?<\/header>/.test(html), '머리줄에 [먼치킨 모바일] 단추(bot/)가 있어야 해요');
+  ok(/<header[\s\S]*?<a class="rn-webbot" href="https:\/\/xn--v52b2zk4w\.xn--s22bu18a0ub\.com\/">[\s\S]*?<span>먼치킨 <\/span>모바일<\/a>[\s\S]*?<\/header>/.test(html), '머리줄에 [먼치킨 모바일] 단추(모바일.먼치킨.com)가 있어야 해요');
   for (const [rel, t] of [['index.html', html], ['renew.js', read('renew.js')]]) for (const old of ['밤톨', '달무리', '별사탕', '구름빵', '모카', '어느 DJ']) ok(!t.includes(old), `${rel}: 예시 이름 "${old}" 대신 청취자A~ · DJ A 를 써요`);
   ok(html.includes('rn-player') && html.includes('곡마다 소리 크기가 달라도 먼치킨이 알아서 맞춰요.'), '자동 신청곡은 재생 바 그림과 볼륨 자동 글이 있어야 해요');
   for (const m of ['media/radio-capture.jpg', 'media/mobile-home.webp', 'media/sounddeck-home.webp', 'media/radio-album-pc.jpg', 'media/radio-album-phone.jpg', 'media/dusk.png', 'media/diary.png']) ok(html.includes(m) && fs.existsSync(path.join(DOCS, m)), `${m} 이 페이지와 폴더에 있어야 해요`);
