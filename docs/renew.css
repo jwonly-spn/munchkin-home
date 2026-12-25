@@ -573,8 +573,8 @@ body.rn .free-cta:hover .bc-go{background:#fff}
 /* 머리줄 [먼치킨 모바일]: 맨 위에서도 늘 보여요(2026-12-25). 좁으면 "모바일"만 — 메뉴 글이 잘리지 않게 */
 .rn-top .rn-webbot span{margin-right:-3px}
 @media (max-width:860px){.rn-top .rn-webbot{padding:0 12px}.rn-top .rn-webbot span{display:none}}
-@media (min-width:721px) and (max-width:800px){.rn-home .rn-menu a{padding-inline:3px;font-size:15px}}
-@media (min-width:721px) and (max-width:775px){.rn-home .rn-menu a{padding-inline:2px;font-size:14px}.rn-home .rn-top-in{gap:6px}.rn-home .rn-top .rn-webbot,.rn-home .rn-top .mk-auth .btn.line{padding-inline:9px;font-size:14px}}
+@media (min-width:721px) and (max-width:800px){.rn-home .rn-top .rn-menu a{padding-inline:3px;font-size:15px}}
+@media (min-width:721px) and (max-width:775px){.rn-home .rn-top .rn-menu a{padding-inline:2px;font-size:14px}.rn-home .rn-top-in{gap:6px}.rn-home .rn-top .rn-webbot,.rn-home .rn-top .mk-auth .btn.line{padding-inline:9px;font-size:14px}}
 /* 휴대폰: 옆 [로그인]과 너비·높이·글자·모서리를 똑같이(그림은 빼요) */
 @media (max-width:720px){.rn-top .rn-webbot{margin-right:6px;padding:0 16px;font-weight:600;letter-spacing:-.011em}.rn-top .rn-webbot .ico{display:none}.sub-page .rn-top .rn-webbot{letter-spacing:normal}.rn-home .rn-top .rn-webbot{border-bottom:1px solid transparent}}
 /* 12. 제목 글꼴 = 페이퍼로지 9 Black(지원 님 "추천안으로" — 4안) · 설명 글은 그대로 */
