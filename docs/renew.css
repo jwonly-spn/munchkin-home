@@ -82,7 +82,7 @@ body.rn .rn-pc-note .pc-note-status:empty{margin:0}
 .rn-free-date{margin:7px 0 0;font-size:19px;color:var(--sig);font-weight:730;letter-spacing:-.025em}
 .rn-hero-copy .rn-cta{margin-top:30px;gap:12px}
 .rn-hero-copy .rn-btn{min-width:183px;font-size:18px}
-.rn-home:not(.rn-past-hero) .rn-top :is(.rn-webbot,.header-get){display:none}
+.rn-home:not(.rn-past-hero) .rn-top .header-get{display:none}
 /* 내려받기 전에 두 프로그램의 승인 범위를 구분해요. */
 .rn-programs{max-width:570px;margin-top:26px;border-top:1px solid var(--line);font-size:15px;line-height:1.6;letter-spacing:-.02em;color:var(--mid)}
 .rn-programs dl,.rn-programs dd{margin:0}
@@ -569,7 +569,12 @@ body.rn .free-cta{background:#24272c;color:#eceded;box-shadow:inset 0 0 0 1px #3
 body.rn .free-cta .bc-tag i{background:var(--sig);color:#0e1a12}
 body.rn .free-cta .bc-go{background:#eceded;color:#16181b}
 body.rn .free-cta:hover .bc-go{background:#fff}
-@media (max-width:720px){.rn-onair,.rn-webbot{display:none}}
+@media (max-width:720px){.rn-onair{display:none}}
+/* 머리줄 [먼치킨 모바일]: 맨 위에서도 늘 보여요(2026-12-25). 좁으면 "모바일"만 — 메뉴 글이 잘리지 않게 */
+.rn-top .rn-webbot span{margin-right:-5px}
+@media (max-width:860px){.rn-top .rn-webbot{padding:0 12px}.rn-top .rn-webbot span{display:none}}
+@media (min-width:721px) and (max-width:800px){.rn-home .rn-menu a{padding-inline:3px;font-size:15px}}
+@media (max-width:720px){.rn-top .rn-webbot{margin-right:6px}}
 /* 12. 제목 글꼴 = 페이퍼로지 9 Black(지원 님 "추천안으로" — 4안) · 설명 글은 그대로 */
 @font-face{font-family:"MK Head";src:url("fonts/mk-head.woff2") format("woff2");font-weight:900;font-display:swap}
 body.rn h1,body.rn h2,body.rn h3{font-family:"MK Head",var(--body);font-weight:900}
