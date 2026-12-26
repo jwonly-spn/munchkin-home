@@ -1,12 +1,13 @@
 {
- "id": "966b41f715cb",
- "built": "2026-12-25T19:06:44.549Z",
+ "id": "ceb52036917d",
+ "built": "2026-12-26T03:47:15.096Z",
  "base": "/bot/",
  "api": "https://api.xn--s22bu18a0ub.com",
  "bakje": "https://aksegkhhugqvvaidgvro.supabase.co/functions/v1/bakje/",
  "screen": "bbang",
  "files": 1253,
  "versions": [
+  "ceb52036917d",
   "966b41f715cb",
   "5b9e5a7f8311"
  ]

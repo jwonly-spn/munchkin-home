@@ -1,0 +1,366 @@
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--edge2) transparent}
+body,button,input{font:400 14px/1.45 Pretendard,'Malgun Gothic',sans-serif;letter-spacing:-.015em;font-variant-numeric:tabular-nums;color:var(--text)}
+body{margin:0;background:var(--bg);overflow:hidden;word-break:keep-all}
+button,input{appearance:none;border:0;background:none;min-width:0;padding:0}
+button{height:38px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r-m);cursor:pointer;white-space:nowrap;font-weight:500;transition:background-color var(--t-state) var(--e-state),color var(--t-state) var(--e-state),box-shadow var(--t-state) var(--e-state),transform var(--t-press) ease-out}
+@media(hover:hover){button:hover:not(:disabled){background-color:var(--hover);color:var(--text)}}
+button:active:not(:disabled){transform:scale(.97)}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1[tabindex="-1"]:focus-visible{outline:none}/* 화면을 열 때 제목으로 옮긴 초점(누를 수 없는 글)에는 테두리를 그리지 않는다 */
+button:disabled{color:var(--quiet);cursor:default}
+button svg{pointer-events:none}
+input::placeholder{color:var(--quiet)}
+input:focus{outline:0}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1{font-size:24px;line-height:32px;letter-spacing:-.04em;font-weight:700}
+h2,h3{font-size:16px;line-height:24px;font-weight:600;letter-spacing:-.025em}
+h3{font-size:15px}
+small,.meta,time,kbd{font:400 13px/1.45 Pretendard,sans-serif;color:var(--quiet);font-variant-numeric:tabular-nums}
+strong,b{font-weight:600}
+svg,img{display:block;flex-shrink:0}
+svg{width:19px;height:19px}
+img{object-fit:cover}
+button.plain{color:var(--sub);padding:0 10px}
+button.soft,.field{background-color:var(--layer)}
+@media(hover:hover){button.soft:hover:not(:disabled){background-color:var(--edge)}}
+button.primary{background-color:var(--accent);color:var(--ink);font-weight:600}
+@media(hover:hover){button.primary:hover:not(:disabled){background-color:color-mix(in srgb,var(--accent) 92%,var(--ink));color:var(--ink)}}
+button.primary:disabled{color:var(--quiet);background-color:var(--layer)}
+button.icon{width:38px;padding:0;flex-shrink:0}
+.row,.between,.person,.stat,.choice{display:flex;align-items:center;gap:10px;min-width:0}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quiet{color:var(--quiet)}
+.sub{color:var(--sub)}
+.accent{color:var(--accent)}
+.ok{color:var(--ok)}
+.pane{background:var(--panel);border-radius:var(--r-xl);padding:var(--pad)}
+.avatar{width:38px;height:38px;border-radius:50%;flex:none}
+#app{display:grid;height:100dvh;grid-template-columns:var(--nav) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#app:has(.rmFirst){grid-template-columns:1fr}
+.mumuRail{background:radial-gradient(ellipse 140% 40% at 20% 0,var(--haze),transparent),linear-gradient(105deg,var(--rail),var(--bg)) var(--rail);isolation:isolate;color:var(--sub);display:flex;flex-direction:column;gap:20px;padding:26px 14px 16px;overflow-y:auto;scrollbar-width:thin}
+.brand,.mumuMark,.mumuEmblem{display:grid;place-items:center}
+.mumuMark{gap:3px}
+.mumuEmblem img{width:84px;height:84px}
+.mumuWord{width:min(152px,calc(var(--nav) - 28px));height:auto}
+.mumuRail :is(button,kbd){color:inherit;flex:none}
+.mumuRail button{height:44px;border-radius:var(--r-l)}
+@media(hover:hover){.mumuRail button:hover:not(:disabled){color:var(--accent);background:var(--hover)}}
+.mumuRail button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#nav14{display:grid;align-content:start;gap:6px}
+#nav14 button,#find{font-weight:550;justify-content:flex-start;gap:12px;padding:0 14px;font-size:15px}
+#nav14 .current .plusLabel{background:var(--panel)}
+#nav14 button.current,#railFoot .railItem[aria-current]{background:var(--selected);color:var(--accent);font-weight:750}
+#nav14 .current:after{content:"";margin-left:auto;width:12px;height:14px;background:currentColor;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%)}
+#find{font-size:14px;gap:9px;background:var(--panel);box-shadow:var(--stroke),var(--lift-low)}
+#find kbd{font-size:11px;margin-left:auto;color:var(--quiet)}
+/* 왼쪽 아래(2026-12-19 시안 기획/무무-계정-주요공지-20261219/시안-왼쪽아래.png): [주요공지] → 이름(사진 없이, 잘리지 않게) → [설정](맨 왼쪽 아래) */
+#railFoot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px;flex:none}
+.mumuRail .railItem{width:100%;height:44px;justify-content:flex-start;gap:12px;padding:0 14px;font-size:15px;font-weight:550;color:var(--sub)}
+.mumuRail .railItem svg{width:19px;height:19px}
+.railBadge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:var(--r-full);background:var(--accent);color:var(--ink);font-size:12px;font-weight:700;display:inline-grid;place-items:center;line-height:1}
+.railBadge[hidden]{display:none}
+.pcFoot{display:flex;align-items:center;gap:2px}
+.pcFoot #botGear{flex:1;padding-right:0}
+#railChatSlot{display:none}
+#pcShortcut{font-size:13px;color:var(--accent);font-weight:650;padding:0 9px;background:var(--weak);height:44px}
+#pcShortcut:hover{background:var(--selected)}
+@media(max-width:1240px){.pcFoot #botGear{padding-left:6px;gap:5px}#pcShortcut{padding-inline:5px}}
+@media(max-width:1020px){.pcFoot:has(#pcShortcut:not([hidden])) #botGear .railLabel{position:absolute;clip-path:inset(50%)}.pcFoot #botGear{justify-content:center;padding:0}#pcShortcut{font-size:12px;padding-inline:3px}}
+.mumuRail .railMe{height:auto;min-height:44px;padding-block:10px;color:var(--text);font-weight:700}
+.railName{flex:1;min-width:0;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.mumuRail .railMe svg{width:16px;height:16px;color:var(--quiet)}
+.railMe .muTick{margin-left:-6px}
+@media(max-width:1240px),(max-height:760px){
+ .mumuRail{gap:14px;padding:18px 10px 10px}
+ .mumuMark{gap:4px}
+ .mumuEmblem img{width:66px;height:66px}
+ #find kbd{display:none}
+ #railFoot{padding-top:10px}
+ #nav14 button{padding-inline:12px;gap:9px}
+}
+@media(max-width:1020px){
+ .mumuRail{padding-inline:8px}
+ #nav14 button,#find{padding:0 6px;gap:6px;font-size:13px}
+ #nav14 .current:after{display:none}
+ .mumuRail .railItem{padding:0 6px;gap:6px;font-size:13px}
+}
+main{min-width:0;min-height:0}
+.meter{height:4px;background:var(--edge2);border-radius:var(--r-s);display:block;overflow:hidden}
+.meter i{height:100%;display:block;background:var(--accent);border-radius:inherit;transition:width var(--t-state) var(--e-state)}
+dialog{border:none;padding:24px;background:var(--panel);color:var(--text);border-radius:var(--r-xl);box-shadow:var(--lift-high);max-width:calc(100vw - 48px);width:400px}
+/* 창은 누른 쪽에서 살짝 떠오르고 그쪽으로 내려가요. 닫힌 뒤에는 누르는 데 걸리지 않아요. */
+dialog::backdrop{background:#050608aa}
+html:not(.bbang-no-motion) body:not(.sStill)>dialog{transition:opacity var(--t-state) var(--e-state),translate var(--t-out) var(--e-move),scale var(--t-out) var(--e-move),overlay var(--t-out) allow-discrete,display var(--t-out) allow-discrete}
+html:not(.bbang-no-motion) body:not(.sStill)>dialog[open]{transition-duration:var(--t-state),var(--t-in),var(--t-in),var(--t-in),var(--t-in)}
+body>dialog:not([open]){opacity:0;scale:.97;translate:var(--from-x,0) var(--from-y,8px);pointer-events:none}
+body>dialog::backdrop{transition:opacity var(--t-out),overlay var(--t-out) allow-discrete,display var(--t-out) allow-discrete}
+body>dialog:not([open])::backdrop{opacity:0;pointer-events:none}
+@starting-style{
+ body>dialog[open]{opacity:.35;scale:.97;translate:var(--from-x,0) var(--from-y,8px)}
+ body>dialog[open]::backdrop{opacity:0}
+}
+html[data-pc-mode]:not([data-pc-mode=best]) dialog,html[data-pc-mode]:not([data-pc-mode=best]) dialog::backdrop,.bbang-no-motion dialog::backdrop{transition:none!important}
+#onAir #v13.muLift{z-index:5;position:relative}#onAir #v13.muLift,#onAir .muLift #vSpace{overflow:visible}
+.muGliding{position:relative;z-index:-1;background:transparent!important;box-shadow:none!important}
+:has(>.muGliding){isolation:isolate}
+/* 금방 끝나는 불러오기는 글을 띄우지 않아요. 0.3초가 넘을 때만 보여요. */
+[data-late]{animation:muLate .3s step-end}
+@keyframes muLate{from{visibility:hidden}}
+.mumuRail:has(.muGliding){isolation:isolate}
+:is(.field,.titleWrap,input,textarea,select){transition:box-shadow var(--t-state) var(--e-state),background-color var(--t-state) var(--e-state)}
+.muGlide{position:absolute;inset:0;z-index:-1;border-radius:inherit}
+dialog h2{font-size:19px}
+dialog.muOperator{width:476px}
+.muOperator time{display:block;font-size:13px;color:var(--sub);margin-top:5px}
+.muOperator p{margin:18px 0 22px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;max-height:48vh;overflow:auto}
+.muOperator .buttons{justify-content:flex-end}
+.muOperator .buttons button:first-child{background:var(--layer)}
+dialog>.between:first-child>h2{font-weight:680;line-height:1.35;overflow-wrap:anywhere}
+dialog>.between:first-child>button[aria-label="닫기"]{border-radius:50%;color:var(--sub);background:var(--layer)}
+@media(hover:hover){dialog>.between:first-child>button[aria-label="닫기"]:hover{color:var(--text);background:var(--selected)}}
+dialog :is(button,summary,select):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+dialog .buttons{flex-wrap:wrap}
+dialog .buttons button{white-space:normal;overflow-wrap:anywhere;min-height:38px;height:auto;padding-block:7px}
+dialog p{margin-top:12px;color:var(--sub);font-size:15px}
+dialog .buttons{justify-content:flex-end;margin-top:24px}
+dialog .soft,dialog .field,dialog .searchBox{background:var(--layer)}
+dialog .field{margin:20px 0 6px}
+dialog .field input{font-size:16px}
+#toast{position:fixed;z-index:6;bottom:96px;left:50%;transform:translateX(-50%);background:var(--layer);border-radius:var(--r-l);box-shadow:var(--lift-high);padding:10px 18px;min-height:48px}
+#toast button{color:var(--accent);height:36px}
+@keyframes lift{from{transform:translateY(5px)}to{transform:translateY(0)}}
+.bbang-no-motion #app *, .bbang-no-motion dialog{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after,dialog::backdrop{animation:none!important;transition:none!important}}
+#toast{top:18px;bottom:auto;line-height:1.55;box-shadow:var(--rim),var(--lift-high)}
+.plusLabel{font-style:normal;font-size:12px;background:var(--weak);color:var(--accent);padding:3px 6px;border-radius:var(--r-s);vertical-align:1px}
+.plusLabel{white-space:nowrap;margin-left:3px;vertical-align:middle;color:var(--accent)}
+/* 고른 단추(진한 바탕) 안에서는 바탕을 뒤집어 글자가 보여요 */
+button.primary .plusLabel{background:var(--ink)}
+.dj{display:grid;place-items:center;background:var(--layer);color:var(--accent)}
+#app .pane,dialog,#modes button{box-shadow:var(--stroke)}
+#app .titleWrap,#app .field,textarea,input:not([type]),input[type=text],input[type=number],input[type=search]{background:var(--layer);box-shadow:var(--rim);color:var(--text)}
+body :is(.titleWrap,.field) input:not([type=range]){box-shadow:none;background:none}
+body :is(.titleWrap,.field,textarea):focus-within{outline:2px solid var(--accent);outline-offset:1px}
+dialog{width:min(450px,92vw);max-height:88vh;overflow:auto;overflow-wrap:anywhere}dialog p{white-space:pre-line}
+dialog.pcPanel{width:min(476px,94vw);max-width:94vw;padding:24px}
+.pcPanel .pcSpec{margin:0 0 12px;color:var(--quiet);font-size:14px}
+.pcVitals{border:1px solid var(--line);padding:12px 14px;border-radius:var(--r-l);margin-bottom:14px}
+.pcVitals h3{font-size:14px;margin-bottom:8px}
+.pcVitals dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:7px 16px}
+.pcVitals dl>div{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.pcVitals dt,.pcVitals dd,.pcAutoLine small{font-size:13px}
+.pcVitals dt{color:var(--quiet)}
+.pcVitals dd{margin:0;font-weight:650}
+.pcVitals .pcWarn{color:var(--negative)}
+.pcAutoLine{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:5px}
+.pcPanel .pcAuto{font-size:13px;padding:0 9px;color:var(--accent)}
+.pcCurrent,.pcDetails dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pcCurrent strong{font-size:16px}
+.pcCurrent span{color:var(--accent);font-weight:650}
+.pcSelect{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;background:var(--layer);border-radius:var(--r-l);margin:12px 0 20px}
+.pcPanel button{min-height:44px}
+.pcSelect button{padding:0 3px;color:var(--sub)}
+.pcSelect button[aria-pressed=true]{background:var(--panel);color:var(--accent);box-shadow:var(--rim);font-weight:700}
+.pcDetails h3{margin:0;font-size:15px}
+.pcDetails dl{margin:6px 0 0}
+.pcDetails dl>div{padding:10px 0;border-bottom:1px solid var(--line)}
+.pcDetails dt{color:var(--sub)}
+.pcDetails dd{margin:0;font-weight:600}
+.pcPanel .pcFeedback{margin:12px 0 14px;color:var(--sub);font-size:13px}
+@media(max-width:480px){dialog.pcPanel{padding:16px}.pcPanel button{font-size:13px}.pcPanel .row button{padding-inline:9px}.pcDetails dd{font-size:13px}}
+@media(max-height:820px){dialog.pcPanel{padding:14px 20px;max-height:95vh}.pcDetails dl>div{padding:5px 0}.pcSelect{margin:6px 0 12px}.pcVitals{padding:8px 12px;margin-bottom:10px}.pcPanel .pcFeedback{margin:8px 0}}
+@media(max-width:460px){.pcVitals dl{gap:8px}.pcVitals dl>div{display:grid;gap:1px}.pcAutoLine small{font-size:12px}.pcVitals{padding:10px 12px}.pcDetails dl>div{padding-block:6px}.pcPanel .pcAuto{width:100%}}
+html[data-pc-mode]:not([data-pc-mode=best]) :is(#app,dialog) *{transition:none!important;animation:none!important;backdrop-filter:none!important}
+dialog .field{padding:10px 14px;border-radius:var(--r-m)}dialog input{width:100%}dialog .switch input{width:35px}
+button.danger{color:var(--negative);background:#fc686816}#toast{max-width:80vw;overflow-wrap:anywhere;height:auto;pointer-events:none;white-space:pre-line}.muNotice{white-space:pre-line}
+
+#nav14 button>svg{flex:none}
+#nav14 button.current:focus-visible{outline-color:var(--accent)}
+@media(max-height:670px){.mumuRail{padding-block:10px;gap:8px}#nav14{gap:2px}.mumuEmblem img{width:48px;height:48px}}
+
+mumu-theme{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:3px;padding:3px;border-radius:var(--r-m);background:var(--layer);box-shadow:var(--stroke)}
+mumu-theme button{font-size:13px;height:34px;padding-inline:10px;gap:6px;color:var(--sub);border-radius:var(--r-m)}
+mumu-theme button[aria-pressed=true],mumu-theme button[aria-pressed=true]:hover:not(:disabled){background:var(--accent);color:var(--ink);font-weight:700}
+.rmPreferences{display:flex;flex-wrap:wrap;gap:8px;align-self:center;margin-top:22px;justify-content:center}
+@media(max-width:950px){#sSettings header .field{width:160px}mumu-theme button{padding-inline:9px}}
+
+
+.mumuMark,.sWord,.rmLockup{mix-blend-mode:screen}
+:root[data-appearance=light] :is(.mumuMark,.sWord,.rmLockup){filter:invert(1);mix-blend-mode:multiply}
+:is(.rmSignature,.recordSleeve){isolation:isolate;background:radial-gradient(ellipse at 34% 18%,var(--haze) 5%,transparent 68%),radial-gradient(ellipse at 18% 90%,var(--sheen),transparent 66%),linear-gradient(90deg,var(--rail),var(--panel))}
+mumu-theme:not([preview]) button[aria-pressed=true]:before{content:"";width:5px;height:9px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translateY(-1px)}
+.rmPreferences button{padding-inline:9px;gap:6px}
+:root[data-palette=mono] button.danger{background:var(--layer);box-shadow:var(--rim);font-weight:700}
+:root[data-palette=mono] :is(.negative,.danger){text-decoration:underline;text-underline-offset:3px}
+
+#nav14 button.returnLive{color:var(--ok);font-weight:700;box-shadow:inset 0 0 0 1px currentColor}
+/* 상태와 글자는 동작 없이도 그대로 남긴다. */
+.muTick,.muStar{display:inline-block;font-style:normal;font-weight:750;color:var(--accent);white-space:pre}
+.muStar{margin-left:5px}
+#preview .ready:has(#muProblem:not([hidden])){flex-wrap:wrap;height:auto;min-height:76px}
+#muProblem{flex:1 0 100%;grid-column:1/-1;white-space:normal;overflow-wrap:anywhere;color:var(--negative)}
+.muFace{flex:none;width:38px!important;height:34px!important;overflow:visible}
+.muFace:not(.happy) .muSmile,.muFace.happy .muRound,.muBye .muRound{display:none}
+.muBye .muFace .muSmile{display:block}
+.muBye{font-size:14px;font-weight:650;white-space:nowrap}
+.muLevel{min-width:56px;white-space:nowrap}
+.muNotice{position:sticky;bottom:0;z-index:4;flex:none;padding:10px 14px;border-radius:var(--r-l);background:var(--layer);color:var(--text);box-shadow:var(--stroke);overflow-wrap:anywhere}
+.muNotice[hidden]{display:none}
+:is(.pGuide,.songEmpty) img{opacity:.59;mix-blend-mode:screen}
+:root[data-appearance=light] :is(.pGuide,.songEmpty) img{filter:invert(1);mix-blend-mode:multiply}
+:is(.botLookup,.pSearch,.recInput,#audience .pRail .field,#sSettings header .field):focus-within{outline:2px solid var(--accent);outline-offset:1px}
+:is(.botLookup,.pSearch,.recInput,#audience .pRail .field,#sSettings header .field) input::placeholder{color:var(--quiet);opacity:1}
+.cueStrip button{position:relative}
+.muRule{pointer-events:none;position:absolute;bottom:2px;left:calc(50% - 15px);width:30px;height:3px;border-radius:2px;background:var(--accent)}
+[aria-pressed=false]>.muRule{visibility:hidden}
+#onAir .channel.icon:has(.muMute){color:var(--negative);gap:1px;padding:0}
+#onAir .channel.icon:has(.muMute) i{display:none}
+.muMute{font-size:11px;line-height:13px;letter-spacing:-.6px;white-space:nowrap}
+#onAir .channel.icon:has(.muMute){min-width:44px}
+.muPeak{position:absolute;top:3.33%;width:9px;height:9px;border-radius:50%;background:var(--accent);translate:-50% -50%;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%, transparent);pointer-events:none}
+.pInfo [data-act^="star:"][aria-pressed=true] svg{fill:currentColor;color:var(--accent)}
+#jump span{font-variant-numeric:tabular-nums}
+#jump span:empty{display:none}
+@keyframes muSettle{from{scale:.9}to{scale:1}}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.bbang-no-motion) body:not(.sStill) #nav14 .current:after,
+  html:not(.bbang-no-motion) body:not(.sStill) mumu-theme[preview] [aria-pressed=true]:before{animation:muSettle .12s ease-out}
+  html:not(.bbang-no-motion) body:not(.sStill) [data-mute]:active{scale:.97}
+}
+
+/* 사용법과 직접 제보를 한 곳에서 연다. */
+button.muAsk{gap:7px;color:var(--accent);background:var(--selected);border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);border-radius:var(--r-l);font-weight:700;padding-inline:8px}
+.muAsk span[aria-hidden]{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--accent);color:var(--ink);font-weight:750}
+#muLoginHelp{display:none;position:fixed;right:20px;top:16px;height:42px;padding-inline:15px}
+#app:has(.rmFirst)+#muLoginHelp{display:inline-flex}
+#app:has(.rmFirst) .rmFirst{padding-top:66px}
+dialog.muHelp{width:470px;padding:26px;max-height:calc(100dvh - 32px);overflow:auto}
+.muChoices,.muEditor{margin-top:22px}
+.muChoices button{display:flex;width:100%;padding:18px 12px;gap:14px;height:auto;text-align:left;white-space:normal;font-size:16px;font-weight:650;border-radius:var(--r-l)}
+.muChoices button:hover:not(:disabled){background:var(--weak)}
+.muChoices button+button{border-top:1px solid var(--line)}
+.muChoices button svg:first-child{box-sizing:content-box;width:23px;height:23px;background:var(--selected);color:var(--accent);padding:11px;border-radius:var(--r-l)}
+.muChoices button svg:last-child{margin-left:auto;color:var(--sub)}
+.muChoices small{display:block;margin-top:4px;color:var(--sub)}
+.muFields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.muEditor label{font-weight:600;min-width:0}
+.muEditor :is(input,select,textarea){display:block;padding:10px 12px;border:none;border-radius:var(--r-m);width:100%;color:var(--text);background:var(--layer);box-shadow:var(--stroke);margin:7px 0 4px;font:400 14px/1.5 Pretendard,'Malgun Gothic',sans-serif}
+.muEditor :is(input,select){height:42px}
+.muEditor :is(input,select,textarea):focus{outline:2px solid var(--accent);outline-offset:1px}
+.muSelect{position:relative;display:block}
+.muSelect select{appearance:none;padding-right:32px;cursor:pointer}
+.muSelect svg{position:absolute;right:12px;top:12px;pointer-events:none;color:var(--sub)}
+.muEditor textarea{resize:vertical;min-height:94px;max-height:26vh}
+.muEditor textarea::placeholder{color:var(--quiet)}
+.muEditor details{margin-top:14px;color:var(--accent);font-weight:600}
+/* 운영자 안내는 무무 배색을 쓰고 이벤트 그림과 편지는 원래 모양을 유지한다. */
+.svp-mark .svp{background:var(--panel);color:var(--text)}
+.svp-mark .svp .svp-body{padding:32px}
+.svp-mark .svp .svp-body h2{color:var(--text);font-size:25px;padding-inline:20px}
+.svp-mark .svp .svp-kicker{color:var(--accent)}
+.svp-mark .svp .svp-lines{color:var(--sub);line-height:1.6}
+.svp-mark .svp .svp-points li{background:var(--layer)}
+.svp-mark .svp .svp-go{background:var(--accent);color:var(--ink)}
+.svp-mark .svp :is(.svp-close,.svp-x){background:var(--layer);color:var(--text);border-color:var(--edge)}
+.svp-mark .svp .svp-snooze{color:var(--sub)}
+.svp-mark .svp .svp-msg{color:var(--negative)}
+.svp-mark .svp button:hover:not(:disabled){filter:brightness(.94)}
+@media(hover:hover){.svp-mark .s2p button:hover:not(:disabled){color:#fff;background:#433320}}
+.svp-mark :is(.s2p-body,.s2p h2,.svp-lines,.s2p-points){min-width:0;overflow-wrap:anywhere}
+.svp-mark :is(.s2p-actions,.svp-actions) button{height:auto;white-space:normal;overflow-wrap:anywhere;padding-block:10px}
+:is(.sStill,.bbang-no-motion) .svp-mark,:is(.sStill,.bbang-no-motion) .svp-mark *{animation:none!important}
+@media(prefers-reduced-motion:reduce){.svp-mark,.svp-mark *{animation:none!important}}
+@media(max-width:540px){.svp-mark .svp .svp-body{padding:36px 16px 20px}}
+
+.muEditor summary{cursor:pointer;padding-block:7px}
+.muEditor pre{margin:4px 0;max-height:145px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--layer);padding:12px;color:var(--sub);font:400 13px/1.6 Pretendard,'Malgun Gothic',sans-serif}
+.muEditor .muConsent{font-size:13px;line-height:1.6;margin:0}
+.muHelp .muResult:not(:empty){margin-top:18px;color:var(--text);line-height:1.6}
+.muHelp .buttons{margin-top:18px}
+@media(max-width:1020px){button.muAsk{font-size:13px;gap:4px;padding-inline:3px}}
+
+/* 같은 알림 다시 보지 않기(2026-12-19) — 알림 글은 눌리지 않지만 이 단추만 눌린다 */
+#toast .muMute,.muNotice .muMute{pointer-events:auto;height:auto;min-height:28px;padding:2px 8px;margin-left:8px;color:var(--accent);font-size:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* 스푼 럭키박스·퀴즈 열기(12/21 — ui/live-games.js): 화면 위쪽 가운데에 크게, 창은 짧게 */
+.muGameAlert{position:fixed;top:18px;left:50%;translate:-50% 0;z-index:40;display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 32px));padding:12px 14px 12px 16px;border-radius:var(--r-xl);background:var(--panel);color:var(--text);box-shadow:var(--stroke),var(--lift-high)}
+.muGameAlert[hidden]{display:none}
+.muGameAlert .mgIcon{font-size:26px;line-height:1}
+.muGameAlert .mgText{display:grid;gap:2px;min-width:0}
+.muGameAlert .mgText strong{font-size:15px}
+.muGameAlert .mgText span{color:var(--sub);font-size:13px;overflow-wrap:anywhere}
+.muGameAlert button{flex:none;min-height:36px}
+.muGameDialog{min-width:min(360px,calc(100vw - 32px));max-width:min(440px,calc(100vw - 32px))}
+.muGameDialog .mgWho{color:var(--sub)}
+.muGameDialog .mgDue,.muGameDialog .mgWarn{font-size:13px;color:var(--sub)}
+.muGameDialog .mgWarn{white-space:pre-line}
+.muGameDialog .mgWarn:empty{display:none}
+.muGameDialog .mgNext{margin-top:10px}
+.muGameDialog .mgHint{margin:14px 0 0;padding:10px 12px;border-radius:var(--r-m);background:var(--weak);color:var(--accent);line-height:1.6}
+.muGameDialog .mgList{max-height:56vh;overflow:auto}
+.muGameDialog .mgItem p{overflow-wrap:anywhere;line-height:1.6}
+.muGameDialog .mgItem + .mgItem{margin-top:14px;padding-top:4px;border-top:1px solid var(--line)}
+.muGameDialog .mgEmpty{color:var(--sub);line-height:1.6}
+.muGameDialog .mgChoices{display:grid;gap:8px;margin-top:8px}
+.muGameDialog .mgChoices button{min-height:40px;text-align:left;padding:0 14px}
+
+/* 왼쪽 아래 키우기: 테두리를 따라 빛 한 줄기가 돌고 시즌 칭호가 붙어요(12/22 지원 님). 큰 그림을 돌리기만 하고, 1초에 30번만 그려요(4.2초에 126번). 모니터가 그리는 만큼 다 그리면 켜 두기만 해도 CPU 코어 하나의 15%쯤을 써요. */
+.mumuRail .railSeason{position:relative;isolation:isolate;overflow:hidden;margin-bottom:6px;background:none!important;color:var(--text);font-weight:700}
+.railSeason:before{content:"";position:absolute;z-index:-2;left:50%;top:50%;width:240px;height:240px;margin:-120px 0 0 -120px;background:conic-gradient(#d9a53a55 0 62%,#e8b84a 78%,#fff3c4 88%,#ffd964 92%,#d9a53a55 100%);animation:railSeason 4.2s steps(126) infinite}
+.railSeason:after{content:"";position:absolute;z-index:-1;inset:2px;border-radius:var(--r-m);background:var(--rail);transition:background var(--t-state) var(--e-state)}
+.railSeason:hover:after,#railFoot .railSeason[aria-current]:after{background:var(--selected)}
+.seasonTag{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:-.02em;line-height:22px;padding:0 11px;color:#3b2700;background:linear-gradient(100deg,#f4c552,#ffe9a6 45%,#eeb63f);clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%)}
+#railFoot #album .plusLabel{margin-left:auto}
+@keyframes railSeason{to{transform:rotate(1turn)}}
+html[data-pc-mode]:not([data-pc-mode=best]) .railSeason:before,.bbang-no-motion .railSeason:before{animation:none!important}
+/* 줄은 1240px 부터 좁아져요. 이름표도 그때부터 같이 줄여서 잘리지 않게 해요 */
+@media(max-width:1240px){.seasonTag{padding:0 7px;font-size:11.5px}#railFoot #album .plusLabel{display:none}}
+/* 메뉴가 두 줄 늘어서, 창이 낮으면 간격부터 줄여 스크롤 없이 다 보이게 해요 */
+@media(max-height:980px){.mumuRail{gap:12px;padding-block:18px 10px}#nav14{gap:2px}.mumuRail .railSeason{margin-bottom:3px}#railFoot{padding-top:8px;gap:0}.mumuRail :is(#nav14 button,#railFoot .railItem){height:42px}}
+@media(max-height:820px){.mumuRail{gap:7px;padding-block:8px 6px}.mumuRail :is(#nav14 button,#railFoot .railItem,#find,.muAsk){height:36px;min-height:36px}.mumuRail .railMe{padding-block:4px}.mumuEmblem img{width:44px;height:44px}}
+/* 방송 중에는 왼쪽 메뉴를 좁은 줄(92px)로(2026-12-22 시안 B). 다른 화면은 그대로예요.
+   ‘전체 메뉴’는 Ctrl K 로 열고, 이름 줄은 설정 안 계정에서 봐요.
+   메뉴가 늘어 넘치던 것(12/22): 창 안쪽 높이 860 이상은 그림 + 글자 48px 칸, 그보다 낮으면 그림만 40px 칸(이름은 title 로 떠요).
+   더 낮으면 가운데만 스크롤되고, 맨 아래 [챗봇 · 설정]은 늘 보여요. 챗봇 단추(usage.css)는 줄 안 빈칸(#railChatSlot) 위에 떠요. */
+body:has(#onAir){--railSlot:48px;--railW:76px;--railFootPad:10px}
+@media(max-height:859px){body:has(#onAir){--railSlot:40px;--railW:44px}}
+#app:has(#onAir) .mumuRail{padding:14px 8px 0;gap:3px;align-items:center;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;scroll-padding-bottom:calc(var(--railSlot) * 2 + 18px)}
+#app:has(#onAir) .mumuWord,#app:has(#onAir) #find,#app:has(#onAir) #rmProfile,#app:has(#onAir) #pcShortcut{display:none}
+#app:has(#onAir) .mumuEmblem img{width:40px;height:40px}
+#app:has(#onAir) .brand{margin-bottom:4px}
+#app:has(#onAir) :is(#muHelp,#nav14 button,#railFoot .railItem){flex-direction:column;justify-content:center;width:var(--railW);height:var(--railSlot);min-height:0;gap:3px;padding:0;font-size:12.5px;font-weight:550;color:var(--sub);background:none;border:0;box-shadow:none}
+#app:has(#onAir) :is(#nav14 button,#railFoot .railItem) svg{width:20px;height:20px}
+#app:has(#onAir) #nav14{gap:2px}
+#app:has(#onAir) #nav14 button.current{background:var(--layer);color:var(--text);font-weight:700}
+#app:has(#onAir) #nav14 .current:after,#app:has(#onAir) #nav14 .plusLabel,#app:has(#onAir) #railFoot #album .plusLabel{display:none}
+#app:has(#onAir) #nav14 button:disabled{opacity:.5}
+#app:has(#onAir) button#muHelp .muAskText{display:none}
+#app:has(#onAir) button#muHelp{box-shadow:var(--stroke);margin-bottom:4px}
+#app:has(#onAir) #muHelp span[aria-hidden]{width:20px;height:20px;font-size:13px;background:none;color:var(--sub);box-shadow:inset 0 0 0 1.7px currentColor}
+#app:has(#onAir) button#muHelp::after{content:"도움";font-size:12.5px}
+/* 아래 묶음을 풀어 줄과 함께 스크롤되게 하고, [챗봇 · 설정]만 아래에 붙여요 */
+#app:has(#onAir) #railFoot{display:contents}
+#app:has(#onAir) #kiugi{margin-top:auto}
+#app:has(#onAir) #majorNotices{position:relative;margin-bottom:0}
+#app:has(#onAir) #majorNotices .railBadge{position:absolute;top:2px;right:6px;margin:0;min-width:17px;height:17px;font-size:10.5px;padding:0 4px}
+#app:has(#onAir) .pcFoot{position:sticky;bottom:0;z-index:2;flex-direction:column;align-items:center;gap:2px;width:var(--nav);margin:0 -8px;padding:3px 8px var(--railFootPad);background:var(--rail)}
+#app:has(#onAir) #railChatSlot{display:block;flex:none;width:var(--railW);height:var(--railSlot)}
+#app:has(#onAir) .pcFoot #botGear{flex:none;padding:0}
+/* 키우기: 도는 빛은 칸 테두리 안에서만, 시즌2 는 이름 아래 작은 띠로(좁은 줄에서도 안 잘려요) */
+#app:has(#onAir) #kiugi.railSeason{height:calc(var(--railSlot) + 8px);margin-bottom:0;gap:1px;color:var(--text)}
+#app:has(#onAir) #kiugi .seasonTag{margin:0;font-size:9px;line-height:12px;padding:0 5px;clip-path:polygon(3px 0,calc(100% - 3px) 0,100% 50%,calc(100% - 3px) 100%,3px 100%,0 50%)}
+#app:has(#onAir) #kiugi svg{width:18px;height:18px}
+#app:has(#onAir) .railLabel{font-size:12.5px}
+/* 낮은 창: 그림만. 이름은 마우스를 올리면 title 로 보이고, 화면 읽기는 aria-label 로 들어요 */
+@media(max-height:859px){
+#app:has(#onAir) .mumuRail{padding-top:10px}
+#app:has(#onAir) .mumuEmblem img{width:32px;height:32px}
+#app:has(#onAir) :is(#nav14 button>span:not(.plusLabel),#railFoot .railLabel),#app:has(#onAir) button#muHelp::after{display:none}
+#app:has(#onAir) #kiugi.railSeason{height:calc(var(--railSlot) + 6px);gap:3px}
+#app:has(#onAir) #majorNotices .railBadge{top:0;right:0}
+}
+/* 긴 닉네임은 잘리지 않게 이름 칸이 늘어나요. 좁은 막대에서는 ‘시즌2’ 표시를 조금 작게 해요. */
+#app .mumuRail #railFoot #rmProfile,#app .mumuRail #rmProfile{height:auto}
+@media(max-width:1020px){#app:not(:has(#onAir)) .mumuRail #kiugi{gap:3px;padding-inline:4px}#app:not(:has(#onAir)) #kiugi .seasonTag{font-size:10.5px;padding:0 5px;line-height:18px}}

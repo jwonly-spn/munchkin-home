@@ -1,0 +1,49 @@
+#chat .chatTools{display:flex;flex:none;gap:4px;margin:-4px 14px 4px;flex-wrap:wrap}
+#chat .chatTools:not(:has(button:not([hidden]))){display:none}
+.chatTools button{flex:auto;padding:0 7px;height:32px;font-size:13px;font-weight:600;background:var(--layer);color:var(--sub)}
+.chatTools button:hover,.chatActions button:hover{color:var(--accent);background:var(--selected)}
+#log .message{position:relative}
+.chatActions{display:flex;flex-direction:column;gap:2px;position:absolute;right:0;top:7px}
+#log .message .grow{padding-right:30px}
+#log .message:not(:has(.chatActions button)) .grow{padding-right:0}
+.chatActions button{width:26px;height:26px;opacity:0;color:var(--sub);padding:0;border-radius:var(--r-s)}
+.chatActions svg{width:16px;height:16px}
+#log .message:hover .chatActions button,#log .message:focus-within .chatActions button,.chatActions button[aria-pressed=true],[data-marked=true] [data-read]{opacity:1}
+.chatActions button[aria-pressed=true] svg,[data-marked=true] [data-read] svg{color:var(--accent)}
+.chatActions button[aria-pressed=true] svg{fill:currentColor}
+#log [data-marked=true]{border-bottom:2px solid var(--accent);padding-bottom:22px}
+#log [data-marked=true]::after{content:"여기까지 읽음";position:absolute;bottom:-8px;right:10px;color:var(--accent);font-size:12px;background:var(--panel);padding-inline:6px;font-weight:650}
+#log mark{color:#322809;background:#ffe59c;border-radius:3px}
+#log[data-color=mint] mark{background:#a8eed6;color:#173d2c}
+#log[data-color=pink] mark{background:#ffc6dd;color:#512239}
+#log[data-color=blue] mark{background:#bfdfff;color:#143358}
+.chatMemo{display:block;padding:6px 8px;margin-top:5px;background:var(--layer);border-radius:var(--r-s);font-size:13px;color:var(--sub);white-space:pre-wrap;overflow-wrap:anywhere}
+.chatMemo b{display:block;color:var(--accent)}
+.chatRepeat:not(:empty){color:var(--accent);font-size:12px;font-weight:600}
+#log.chatBusy *{animation:none;transition:none}
+#quickLines{display:flex;gap:6px;flex:none;overflow-x:auto;margin:6px 14px 0;padding:2px}
+#quickLines button{display:block;max-width:85%;flex:none;font-size:13px;height:32px}
+#quickLines[inert]{opacity:.55}
+#chat:has(#quickLines:not([hidden])) #jump{bottom:139px}
+#chat .compose:has(#chatQuick:not([hidden])){padding-left:6px}
+#chatQuick[aria-expanded=true]{background:var(--selected)}
+.chatPref{padding-block:7px;border-bottom:1px solid var(--line)}
+.chatPref .switch{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:32px;font-size:15px}
+.chatPref small,.chatList>small{display:block;color:var(--sub);line-height:1.55;font-size:13px}
+.chatPref:not(:has(input:checked)) .chatEditor,.chatPref:not(:has(input:checked)) small{display:none}
+.chatEditor{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;margin:8px 0 4px}
+.chatEditor label{flex:1;min-width:0;font-size:13px;color:var(--sub)}
+.chatEditor :is(input,select,textarea),.chatList select{display:block;min-width:0;background:var(--layer);color:var(--text);padding:8px;border:none;border-radius:var(--r-m);font-size:14px;margin-top:5px}
+.chatEditor textarea{display:block;width:100%;resize:vertical}
+.chatEditor small{width:100%}
+.chatList article{padding:14px 0;border-bottom:1px solid var(--line)}
+.chatList article p{margin:5px 0 10px;white-space:pre-wrap;color:var(--text)}
+.chatList article button{font-size:14px;height:34px}
+.chatList article button[aria-pressed=true]{background:var(--selected);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.chatList time{font-size:13px;color:var(--sub)}
+.chatList select{margin-top:12px}
+/* 질문(?)·명령(!) 채팅 색칠(봇 chat-paint.js 와 같은 두 가지) — 색만으로 나누지 않고 이름 옆 작은 글자도 붙인다 */
+/* 청취자 줄만 · 이름표 색만 쓴다. 왼쪽 선은 프로필과 겹쳐서 없앴다(12/22 지원 님). 명령은 봇처럼 회색 */
+#log .message[data-tone=ask]{--tone:var(--accent)}
+#log .message[data-tone=cmd]{--tone:var(--quiet)}
+.chatTone{flex:none;font-size:11px;font-weight:700;line-height:18px;padding:0 6px;border-radius:var(--r-m);color:var(--tone);background:var(--layer)}

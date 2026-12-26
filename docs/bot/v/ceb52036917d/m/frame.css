@@ -1,0 +1,385 @@
+/* 이름표 ‘먼치킨’ 글꼴: 시안과 같은 mkHead(시안에서 쓴 글자만 담은 작은 파일) */
+@font-face{font-family:mkHead;font-weight:900;font-display:swap;src:url(/bot/m/mkhead.woff2) format('woff2')}
+/* 먼치킨 모바일 틀 — 시안 기획\봇모바일-20261223\시안-모바일(2026-12-23 "이대로 만들기")을 그대로 옮겼어요.
+   색은 직접 적지 않고 bbang/tokens.css 이름만 써요. 다섯 옷이 오면 그 이름만 바뀌어 저절로 입혀져요(화면다섯-설계.md). */
+html.mkM{--m-top:60px;--m-tabs:calc(70px + env(safe-area-inset-bottom,0px));--m-pip:0px;--m-mini:0px}
+.mk-ui{--m-bg:var(--panel);--m-line:var(--line);--m-edge:var(--edge2);--m-layer:var(--layer);--m-text:var(--text);--m-sub:var(--sub);--m-quiet:var(--quiet);
+ --m-accent:var(--accent);--m-ink:var(--ink);--m-dot:var(--negative);--m-tile:var(--layer);--m-bar:var(--accent);--m-track:var(--edge);--m-face:var(--text);--m-eye:var(--panel);
+ --m-r:var(--r-l);--m-rb:var(--r-m);--m-lift:var(--lift-high);--m-veil:color-mix(in srgb,var(--black) 40%,transparent);
+ color:var(--m-text);font-size:16px;line-height:1.45;letter-spacing:-.015em;word-break:keep-all;-webkit-text-size-adjust:100%}
+.mk-ui,.mk-ui *{box-sizing:border-box}
+.mk-ui :is(h1,h2,h3,p,ul,li){margin:0}
+.mk-ui button,.mk-ui input{font:inherit;color:inherit;letter-spacing:inherit}
+.mk-ui button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:none;min-width:0;height:auto;border-radius:0;text-align:center}
+.mk-ui :is(button,input):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mk-ui svg{display:block}
+.mk-ui :is(b,strong,h1,h2,h3,p,span,label,time){color:inherit}
+
+/* 무무의 왼쪽 메뉴 대신 위 머리와 아래 메뉴 */
+html.mkM .mumuRail{display:none!important}
+html.mkM #app{position:fixed!important;top:var(--m-top);bottom:calc(var(--m-tabs) + var(--m-pip));left:0;right:0;display:block!important;overflow:hidden;height:auto!important;width:auto!important}
+html.mkM #app>main{height:100%!important;width:100%!important;overflow:auto;margin:0!important}
+/* 봇의 좁은 화면(home.css .mkNarrow · looks/base.css .mkPhone:has(.mkTabs))은 문서를 통째로 넘겨요. 휴대폰 틀은 위아래가 고정이라 가운데 칸만 넘어가야 끝까지 볼 수 있어요 */
+html.mkM.mkM.mkM #app{min-height:0!important;overflow:hidden!important}
+html.mkM.mkM.mkM #app>main{height:100%!important;min-height:0!important;overflow:hidden auto!important}
+html.mkM.mOwn #app{visibility:hidden}
+/* 우리 화면 · 상황판에 가려진 봇 화면의 끝없는 움직임은 쉬어요(배터리). 다시 보이면 이어서 움직여요 */
+html.mkM:is(.mOwn,.mBoardOn) #app :is(.stg-firstboard .spot.lit,.stg-menu .wave i,.stg-songs .record.on,.stg-songs .bars i,.stg-stock .state.open b,.railSeason),html.mkM:is(.mOwn,.mBoardOn) #app :is(.stg-stock .state.open b,.railSeason):before{animation-play-state:paused!important}
+html.mkM #muChatDock{display:none!important}
+/* 채팅 띠 자리는 휴대폰에 없으니 창이 그만큼 낮아지지 않게(가로 화면에서 단추가 잘렸어요) */
+html.mkM dialog:has(>#muChatDock){max-height:calc(100dvh - 32px)}
+html.mkM .gamePip{left:10px!important;right:10px!important;bottom:calc(var(--m-tabs) + 8px)!important;top:auto!important;width:auto!important;max-width:620px;margin:0 auto}
+html.mkM.mBoardOn .gamePip{display:none!important}
+/* 봇 알림(끊김 알림의 [다시 보지 않기] 등)은 우리 화면 · 상황판 위, 머리 바로 아래에 떠요. 봇 값(z-index 6 · 맨 위 18px)대로면 홈과 머리 뒤에 깔려 안 보이고 안 눌려요 */
+html.mkM #toast{z-index:45;top:calc(var(--m-top) + 8px);bottom:auto!important;width:max-content;max-width:calc(100vw - 24px)}
+/* 휴대폰에서도 펼치면 그림 · 결과 · 단추가 보여요(무무 옷은 좁은 화면에서 몸통을 늘 숨겨요) */
+html.mkM .gamePip .gpBody:not([hidden]){display:grid}
+
+.mTop{position:fixed;z-index:30;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;height:var(--m-top);padding:0 8px 0 16px;border-bottom:1px solid var(--m-line);background:var(--m-bg)}
+.mk-ui .mk{display:flex;align-items:center;gap:9px}.mk-ui .face{width:32px;flex:none;overflow:visible}.mk-ui .face path{fill:var(--m-face);stroke:var(--m-face);stroke-width:5;stroke-linejoin:round}.mk-ui .face ellipse{fill:var(--m-eye)}
+.mk-ui .word{display:grid;line-height:1}.mk-ui .word b{font-family:mkHead,Pretendard,sans-serif;font-size:21px;font-weight:900;letter-spacing:-.03em}.mk-ui .word small{margin-top:4px;font-size:10px;font-weight:700;letter-spacing:.2em;color:var(--m-quiet)}
+.mk-ui .help{display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;font-size:15px}.mk-ui .help svg{width:20px;height:20px}
+
+.mTabs{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:4px 4px calc(10px + env(safe-area-inset-bottom,0px));background:var(--m-bg);border-top:1px solid var(--m-line)}
+.mTabs button{display:grid;justify-items:center;align-content:center;gap:3px;height:56px;font-size:12.5px;color:var(--m-quiet);border-radius:12px;white-space:nowrap;letter-spacing:-.03em}.mTabs svg{width:23px;height:23px}.mTabs [aria-current]{color:var(--m-text);font-weight:750}
+
+/* 틀이 직접 그리는 화면(홈·명령어) */
+#mView{position:fixed;z-index:20;top:var(--m-top);bottom:calc(var(--m-tabs) + var(--m-pip));left:0;right:0;background:var(--m-bg);overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+#mView::-webkit-scrollbar{display:none}
+#mView>main{padding:0 16px 28px;max-width:640px;margin:0 auto}
+.mk-ui h1{font-size:28px;font-weight:750;letter-spacing:-.035em;line-height:1.25}.mk-ui h2{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.mk-ui .sec{padding:20px 0;border-top:1px solid var(--m-line)}
+.mk-ui .secHead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px;margin-bottom:10px}.mk-ui .secHead small{font-size:15px;color:var(--m-sub);flex:none}
+.mk-ui .link{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-10px 0;font-size:15px;color:var(--m-sub);flex:none}.mk-ui .link svg{width:17px;height:17px}
+.mk-ui .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--m-dot);flex:none}
+.mk-ui .num{font-variant-numeric:tabular-nums}.mk-ui :is(.stats,.bNums){font-variant-numeric:normal}
+.mk-ui .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:8px 16px;border-radius:var(--m-rb);font-size:17px;font-weight:700}.mk-ui .btn svg{width:20px;height:20px;flex:none}
+.mk-ui .pri{background:var(--m-accent);color:var(--m-ink)}.mk-ui .out{border:1px solid var(--m-edge)}.mk-ui :is(.pri,.out):active{opacity:.75}.mk-ui .btn:disabled{opacity:.5;cursor:default}
+.mk-ui .cp{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px 10px;font-size:14px;line-height:1.3;color:var(--m-sub);text-align:left}.mk-ui .cp svg{width:15px;height:15px;flex:none}.mk-ui .cp span{overflow-wrap:anywhere}
+.mk-ui .pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mk-ui .nowHead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding-top:12px;margin-top:4px;border-top:1px solid var(--m-line)}.mk-ui .nowHead h3{font-size:16px;font-weight:650;color:var(--m-sub)}.mk-ui .nowHead .link{margin:0}
+.mk-ui .dos{list-style:none;padding:0;display:grid;gap:8px}.mk-ui .dos li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:6px;align-items:center}.mk-ui .dos .do{min-height:48px;border:1px solid var(--m-edge);border-radius:min(var(--m-rb),24px);font-weight:700;padding:4px 8px}.mk-ui .dos .do:active{background:var(--m-layer)}.mk-ui .dos .who{font-size:15px;color:var(--m-sub)}.mk-ui .dos .cp{justify-content:space-between;min-height:48px;padding:4px 2px 4px 10px;font-size:16px;color:var(--m-text)}.mk-ui .dos .cp svg{width:20px;height:20px;color:var(--m-quiet)}
+.mk-ui .cmds{list-style:none;padding:0}.mk-ui .cmds li+li{border-top:1px solid var(--m-line)}
+.mk-ui .cmd{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:9px 0;text-align:left}.mk-ui .cmd span{flex:1;min-width:0;display:grid;gap:1px}.mk-ui .cmd b{font-size:17px;font-weight:700;overflow-wrap:anywhere}.mk-ui .cmd small{font-size:15px;color:var(--m-sub)}.mk-ui .cmd>svg{width:20px;height:20px;color:var(--m-quiet);flex:none}.mk-ui .cmd:active{opacity:.6}
+/* 방송 중 */
+.mk-ui .live0{padding:18px 0 20px}.mk-ui .live0 h1{overflow-wrap:anywhere}.mk-ui .live0 .time{display:flex;align-items:center;gap:8px;margin:6px 0 18px;font-size:16px;color:var(--m-sub)}.mk-ui .live0 .time b{font-size:20px;color:var(--m-text);letter-spacing:.01em}
+.mk-ui .stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;margin-bottom:20px;gap:10px}.mk-ui .stats small{display:block;font-size:14px;color:var(--m-sub)}.mk-ui .stats b{font-size:24px;font-weight:750;line-height:1.25}
+.mk-ui .did{list-style:none;padding:0}.mk-ui .did li{display:flex;gap:12px;align-items:flex-start;padding:10px 0}.mk-ui .did svg{width:20px;height:20px;margin-top:2px;flex:none;color:var(--m-sub)}.mk-ui .did div{flex:1;min-width:0}.mk-ui .did b{font-weight:600;overflow-wrap:anywhere;display:block}.mk-ui .did small,.mk-ui .did time{font-size:14px;color:var(--m-quiet);flex:none}
+.mk-ui .song{display:flex;align-items:center;gap:12px;padding:8px 0 12px}.mk-ui .song>svg{width:24px;height:24px;flex:none}.mk-ui .song div{flex:1;min-width:0}.mk-ui .song b{display:block;font-size:17px;overflow-wrap:anywhere}.mk-ui .song small{font-size:15px;color:var(--m-sub);overflow-wrap:anywhere}
+.mk-ui .nextSong{padding:10px 0 14px;border-top:1px solid var(--m-line);color:var(--m-sub);font-size:15px}.mk-ui .nextSong b{color:var(--m-text);font-weight:600}
+.mk-ui .sw{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.mk-ui .sw i{width:46px;height:28px;border-radius:99px;background:var(--m-edge);padding:3px;transition:background .15s}.mk-ui .sw i:before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:var(--m-bg);transition:transform .15s}.mk-ui .sw[aria-checked=true] i{background:var(--m-accent)}.mk-ui .sw[aria-checked=true] i:before{transform:translateX(18px);background:var(--m-ink)}
+/* 놀이 */
+.mk-ui .gHead{display:flex;align-items:center;gap:12px;min-height:44px}.mk-ui .gHead h2{flex:1;min-width:0}.mk-ui .gHead .left{font-size:26px;font-weight:750;line-height:1}
+.mk-ui .gThumb{width:58px;border-radius:8px;overflow:hidden;flex:none}.mk-ui .gThumb svg{width:100%;height:auto}
+.mk-ui .cho{display:flex;gap:8px;margin:14px 0 12px}.mk-ui .cho b{flex:1;display:grid;place-items:center;height:64px;border-radius:min(var(--m-r),14px);background:var(--m-tile);color:var(--m-text);font-size:34px;font-weight:750;line-height:1}
+.mk-ui .big1{margin:14px 0 12px;padding:14px 12px;border-radius:min(var(--m-r),14px);background:var(--m-tile);font-size:24px;font-weight:750;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+.mk-ui .mBar{height:5px;border-radius:9px;background:var(--m-track);overflow:hidden}.mk-ui .mBar i{display:block;height:100%;background:var(--m-bar);border-radius:9px;transform-origin:left}
+.mk-ui .say{margin:12px 0 14px;font-size:17px;font-weight:600;overflow-wrap:anywhere}.mk-ui .say em{font-style:normal;color:var(--m-sub);font-weight:500}
+.mk-ui .rest{color:var(--m-sub);margin-bottom:14px}
+/* 불러오는 글은 0.3초 뒤에만 보여요(금방 오면 깜빡이지 않게). 자리는 먼저 잡아요 */
+.mk-ui .mLate{animation:mLate 1ms .3s both}@keyframes mLate{from{visibility:hidden}to{visibility:visible}}
+/* 명령어 찾기 */
+.mk-ui .head{display:flex;align-items:center;justify-content:space-between;padding:18px 0 14px}
+.mk-ui .field{display:flex;align-items:center;gap:10px;height:52px;padding:0 6px 0 14px;border:1px solid var(--m-edge);border-radius:min(var(--m-rb),16px);margin-bottom:14px;background:var(--m-bg)}.mk-ui .field:focus-within{border-color:var(--m-text);box-shadow:0 0 0 1px var(--m-text)}.mk-ui .field svg{width:20px;height:20px;flex:none;color:var(--m-quiet)}.mk-ui .field input{flex:1;min-width:0;height:48px;border:0;background:none;outline:0;font-size:17px;padding:0}.mk-ui .field input::placeholder{color:var(--m-quiet);opacity:1}.mk-ui .field button{width:44px;height:44px;display:grid;place-items:center}
+.mk-ui .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.mk-ui .chips button{min-height:44px;padding:0 14px;border:1px solid var(--m-edge);border-radius:99px;font-size:15px}
+.mk-ui .lab{font-size:15px;font-weight:650;color:var(--m-sub);padding:0 0 6px}.mk-ui .none{padding:26px 0 24px}.mk-ui .none b{display:block;font-size:20px;margin-bottom:6px}.mk-ui .none p{color:var(--m-sub)}
+.mk-ui .botLine{display:flex;gap:12px;align-items:center;margin-bottom:16px}.mk-ui .botLine>svg{width:26px;height:26px;flex:none}.mk-ui .botLine b{display:block;font-size:18px}.mk-ui .botLine small{font-size:15px;color:var(--m-sub)}.mk-ui .botLine .btn{margin-top:12px}
+/* 아래에서 올라오는 창 */
+.mk-ui.veil{position:fixed;inset:0;z-index:60;background:var(--m-veil);display:flex;align-items:flex-end;justify-content:center;animation:mFade .16s}@keyframes mFade{from{opacity:0}}
+.mk-ui .sheet{width:100%;max-width:520px;max-height:92%;overflow:auto;background:var(--m-bg);border-radius:22px 22px 0 0;padding:26px 20px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:var(--m-lift);animation:mUp .22s ease-out}
+@keyframes mUp{from{opacity:0;transform:translateY(12px)}}
+.mk-ui .sheet h2{font-size:22px;line-height:1.4;font-weight:750}.mk-ui .sheet p{margin-top:8px;color:var(--m-sub);font-size:16px}.mk-ui .sheet .acts{display:grid;gap:10px;margin-top:24px}
+.mk-ui .steps{list-style:none;padding:0;margin-top:22px}.mk-ui .steps li{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--m-quiet)}.mk-ui .steps i{width:24px;height:24px;border-radius:50%;border:2px solid var(--m-edge);display:grid;place-items:center;flex:none}.mk-ui .steps i svg{width:14px;height:14px;stroke-width:3;display:none}.mk-ui .steps .ok{color:var(--m-text)}.mk-ui .steps .ok i{background:var(--m-accent);border-color:var(--m-accent);color:var(--m-ink)}.mk-ui .steps .ok i svg{display:block}.mk-ui .steps .on{color:var(--m-text);font-weight:700}.mk-ui .steps .on i{border-color:var(--m-track);border-top-color:var(--m-accent);animation:mSpin .9s linear infinite}@keyframes mSpin{to{transform:rotate(1turn)}}
+.mk-ui .big{width:60px;margin-bottom:16px}
+/* 알림 한 줄 */
+.mk-ui.mToast{position:fixed;z-index:70;left:16px;right:16px;bottom:calc(var(--m-tabs) + var(--m-pip) + 26px);margin:auto;width:fit-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:9px;padding:13px 18px;border-radius:14px;background:var(--text);color:var(--panel);font-size:16px;font-weight:600;text-align:left;pointer-events:none;animation:mUp .18s ease-out}.mk-ui.mToast svg{width:20px;height:20px;flex:none}
+/* 새 화면 안내(m/late.js): 누를 때까지 있어서 아래 단추를 가리지 않게 위에 둬요 */
+.mk-ui.mNew{position:fixed;z-index:44;top:calc(var(--m-top) + 8px);left:12px;right:12px;margin:auto;width:fit-content;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--text);color:var(--panel);font-size:16px;font-weight:600}
+.mk-ui.mNew button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--panel);color:var(--text);font:inherit}
+html.mBoardOn .mk-ui.mToast{bottom:96px}
+html.mSheetOn .mk-ui.mToast{bottom:auto;top:20px}
+
+/* ── 상황판: 1미터 떨어져 보는 화면. 글씨는 여기서만 따로 커요 ── */
+#mBoard{position:fixed;inset:0;z-index:40;background:var(--m-bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);padding-top:env(safe-area-inset-top,0px)}
+.mk-ui .bTop{display:flex;align-items:center;gap:4px;height:54px;padding:0 20px 0 6px}.mk-ui .bTop button{width:48px;height:48px;display:grid;place-items:center}.mk-ui .bTop button svg{width:26px;height:26px}.mk-ui .bTop h1{flex:1;font-size:19px;font-weight:650;letter-spacing:-.02em;color:var(--m-sub)}.mk-ui .bTop .time{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:750}.mk-ui .bTop .dot{width:12px;height:12px}
+.mk-ui main.board{padding:0 20px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.mk-ui .bGame{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-evenly;padding-bottom:8px;min-height:0}
+.mk-ui .bGame .gHead h2{font-size:26px;font-weight:750;line-height:1.2}.mk-ui .bGame .gHead .left{font-size:46px;letter-spacing:-.04em}.mk-ui .bGame .gThumb{width:64px}
+.mk-ui .bGame .cho{gap:8px;margin:6px 0;flex:1 1 0;min-height:84px;max-height:112px}.mk-ui .bGame .cho b{height:auto;font-size:56px}.mk-ui .bGame .mBar{height:9px;flex:none}
+.mk-ui .bGame .big1{font-size:34px;margin:8px 0}
+.mk-ui .bGame .say{font-size:23px;font-weight:700;line-height:1.3;margin:10px 0 0}
+.mk-ui .bNums{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--m-line)}.mk-ui .bNums small{display:block;font-size:17px;line-height:1.25;color:var(--m-sub)}.mk-ui .bNums b{font-size:31px;font-weight:750;line-height:1.15;letter-spacing:-.03em}
+.mk-ui .bBox{border-top:1px solid var(--m-line);padding:6px 0}
+.mk-ui .bBox h2{font-size:18px;font-weight:600;color:var(--m-sub)}
+.mk-ui .bRow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:46px}.mk-ui .bRow small{font-size:17px;color:var(--m-sub)}.mk-ui .bRow b{font-size:22px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.mk-ui .bRow strong{font-size:22px;font-weight:700}
+.mk-ui .long{font-size:18px!important}
+.mk-ui .okBtn{min-width:76px;min-height:44px;border:1px solid var(--m-edge);border-radius:min(var(--m-rb),22px);font-size:17px;font-weight:650}
+.mk-ui .bBox .cmd{min-height:46px;padding:3px 0}.mk-ui .bBox .cmd span{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px}.mk-ui .bBox .cmd b{font-size:23px;font-weight:750;line-height:1.25}.mk-ui .bBox .cmd small{font-size:17px}.mk-ui .bBox .cmds li+li{border-top:0}
+.mk-ui .bFoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:10px;padding:8px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--m-line)}
+.mk-ui .bFoot button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:1px solid var(--m-edge);border-radius:min(var(--m-rb),25px);font-size:16px;font-weight:650;line-height:1.2;padding:3px 6px}.mk-ui .bFoot svg{width:21px;height:21px;flex:none}.mk-ui .bFoot [aria-pressed=true]{border-color:var(--m-text);box-shadow:inset 0 0 0 1.5px var(--m-text);font-weight:750}.mk-ui .bFoot [data-act=wake][aria-pressed=true] circle{fill:currentColor}.mk-ui .bFoot small{display:block;font-size:12.5px;font-weight:500;opacity:.9}
+.mk-ui .bList{list-style:none;padding:0}.mk-ui .bList li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;min-height:44px}.mk-ui .bList i{font-style:normal;font-size:22px;font-weight:750;min-width:18px;color:var(--m-quiet)}.mk-ui .bList b{font-size:23px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.mk-ui .bList strong{font-size:23px;font-weight:700}.mk-ui .bList small{display:block;font-size:17px;color:var(--m-sub);font-weight:500}
+.mk-ui .bRest{padding:4px 0 14px}.mk-ui .bRest .btn{min-height:58px;font-size:20px}
+.mk-ui .bBox .none1{font-size:20px;color:var(--m-sub);min-height:44px;display:flex;align-items:center}
+.mk-ui .col{min-width:0;display:flex;flex-direction:column}
+/* 태블릿 */
+#mBoard:is([data-size=land],[data-size=port]) .bTop{height:68px;padding:0 30px 0 12px}#mBoard:is([data-size=land],[data-size=port]) .bTop h1{font-size:24px}#mBoard:is([data-size=land],[data-size=port]) .bTop .time{font-size:36px}
+#mBoard:is([data-size=land],[data-size=port]) main.board{padding:0 30px;display:grid;column-gap:40px;align-content:stretch}
+#mBoard[data-size=land] main.board{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#mBoard[data-size=port] main.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}#mBoard[data-size=port] main.idle{grid-template-rows:auto minmax(0,1fr)!important}
+#mBoard:is([data-size=land],[data-size=port]) .bGame{justify-content:center}
+#mBoard[data-size=port] :is(.bGame,.bNums){grid-column:1/-1}
+#mBoard:is([data-size=land],[data-size=port]) .bGame .gHead h2{font-size:36px}#mBoard:is([data-size=land],[data-size=port]) .bGame .gHead .left{font-size:76px}#mBoard:is([data-size=land],[data-size=port]) .bGame .gThumb{width:92px}
+#mBoard:is([data-size=land],[data-size=port]) .bGame .cho{gap:12px;margin:18px 0 20px;max-height:176px}#mBoard:is([data-size=land],[data-size=port]) .bGame .cho b{font-size:96px}#mBoard:is([data-size=land],[data-size=port]) .bGame .mBar{height:12px}
+#mBoard:is([data-size=land],[data-size=port]) .bGame .big1{font-size:48px}
+#mBoard:is([data-size=land],[data-size=port]) .bGame .say{font-size:32px;margin-top:16px}
+#mBoard:is([data-size=land],[data-size=port]) .bNums{padding:14px 0}#mBoard:is([data-size=land],[data-size=port]) .bNums small{font-size:21px}#mBoard[data-size=port] .bNums b{font-size:50px}#mBoard[data-size=land] .bNums b{font-size:38px}
+#mBoard[data-size=land] .col+.col .bNums{border-top:0;padding-top:4px}
+#mBoard:is([data-size=land],[data-size=port]) .bBox{padding:12px 0}#mBoard:is([data-size=land],[data-size=port]) .bBox h2{font-size:21px;margin-bottom:2px}
+#mBoard:is([data-size=land],[data-size=port]) .bList :is(b,strong){font-size:26px}#mBoard:is([data-size=land],[data-size=port]) .bList .long{font-size:21px!important}
+#mBoard:is([data-size=land],[data-size=port]) .bBox .cmd{min-height:54px}#mBoard:is([data-size=land],[data-size=port]) .bBox .cmd b{font-size:28px}#mBoard:is([data-size=land],[data-size=port]) .bBox .cmd small{font-size:20px}
+#mBoard:is([data-size=land],[data-size=port]) .bFoot{padding:10px 30px 16px}#mBoard:is([data-size=land],[data-size=port]) .bFoot button{font-size:19px;min-height:56px}#mBoard:is([data-size=land],[data-size=port]) .bFoot small{font-size:15px}
+#mBoard[data-size=land] .noGame .bNums b{font-size:64px}#mBoard[data-size=land] .noGame .bNums small{font-size:24px}#mBoard[data-size=land] .rest.col{justify-content:space-between}
+#mBoard:is([data-size=port],[data-size=land]) .idle .col{justify-content:space-between}
+#mBoard[data-size=port] .idle .bNums b{font-size:64px}#mBoard[data-size=port] .idle .bList :is(b,strong){font-size:30px}#mBoard[data-size=port] .idle .bList li{min-height:62px}#mBoard[data-size=port] .idle .bBox .cmd{min-height:80px}#mBoard[data-size=port] .idle .bBox .cmd span{display:grid}#mBoard[data-size=port] .idle .bList .long{font-size:22px!important}
+#mBoard[data-size=land] .idle .bBox .cmd{min-height:70px}#mBoard[data-size=land] .idle .bBox .cmd b{font-size:32px}#mBoard[data-size=land] .idle .bList li{min-height:47px}
+#mBoard:is([data-size=land],[data-size=port]) .bList small{font-size:19px;line-height:1.3}
+#mBoard[data-size=phone] .idle .bRest{margin-top:auto;padding:6px 0 10px}#mBoard[data-size=phone] .idle .bRest .btn{min-height:52px;font-size:18px}
+#mBoard[data-size=land] .bBox{padding:10px 0}
+.mk-ui [hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.mk-ui,.mk-ui *{animation-duration:.01ms!important;transition:none!important}}
+
+/* 무무 놀이 목록의 ‘하는 중’ 띠가 휴대폰 폭(360px)에서 옆으로 넘쳐요. 칸을 화면 폭에 맞추고 그림을 줄여요(봇 팀장께 narrow.css 로 옮겨 달라고 부탁). */
+html.mkM .plNow{grid-template-columns:minmax(0,1fr)}
+html.mkM .plNow article{min-width:0}
+@media (max-width:480px){html.mkM .plNow .gamePic{width:84px;height:54px}html.mkM .plNow article{gap:12px}html.mkM .plNow strong{font-size:26px;margin-right:0}}
+/* 인터넷이 끊겼을 때 위 막대 바로 아래 한 줄 */
+.mk-ui.mOff{position:fixed;z-index:60;left:12px;right:12px;top:calc(var(--m-top) + 6px);padding:10px 14px;border-radius:var(--m-rb);background:var(--m-text);color:var(--m-bg);font-size:14px;font-weight:600;text-align:center;box-shadow:var(--m-lift)}
+/* ── 놀이 탭(시안 17) · 통장과 주기 창(시안 18) ── */
+.mk-ui .pair{display:grid;min-width:0;border:1px solid var(--m-edge);border-radius:min(var(--m-rb),18px);overflow:hidden}
+.mk-ui .pair>button:first-child{min-height:50px;padding:6px 10px;font-weight:700;font-size:16px}.mk-ui .pair>button:active{background:var(--m-layer)}
+.mk-ui .pair .cp{border-top:1px solid var(--m-line)}
+.mk-ui .pair>button[disabled]{color:var(--m-quiet);cursor:default}
+.mk-ui .people{list-style:none;padding:0}.mk-ui .people li{border-top:1px solid var(--m-line)}.mk-ui .people button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 0;text-align:left}.mk-ui .people div{flex:1;min-width:0}.mk-ui .people b{display:block;font-weight:650;font-size:17px;overflow-wrap:anywhere;line-height:1.35}.mk-ui .people small{font-size:14px;color:var(--m-quiet)}.mk-ui .people strong{font-size:18px;font-weight:700;flex:none}.mk-ui .people svg{width:18px;height:18px;color:var(--m-quiet);flex:none}
+.mk-ui .games{list-style:none;padding:0}.mk-ui .games li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--m-line)}.mk-ui .games .pic{display:block;width:100%;border-radius:10px;overflow:hidden}.mk-ui .games .pic svg{display:block;width:100%;height:auto;aspect-ratio:8/5}.mk-ui .games b{font-size:17px;display:block;overflow-wrap:anywhere;text-align:left}.mk-ui .games .nm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:28px;text-align:left}.mk-ui .games .cp{justify-content:flex-start;padding:0;min-height:44px}.mk-ui .games .go{min-width:66px;min-height:48px;border:1px solid var(--m-edge);border-radius:min(var(--m-rb),24px);font-weight:700}.mk-ui .games .go:is([disabled],[aria-disabled=true]){color:var(--m-quiet);border-color:var(--m-line);cursor:default}
+.mk-ui .games em{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--m-layer);color:var(--m-sub)}.mk-ui .games em.on{background:var(--m-dot);color:var(--white)}
+.mk-ui .games li.off .pic{opacity:.55}
+.mk-ui .games .sw{min-width:52px;justify-content:center}
+.mk-ui .gTitle{font-size:15px;font-weight:700;color:var(--m-sub);margin:18px 0 6px}
+.mk-ui .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--m-layer);border-radius:min(var(--m-rb),16px);margin:18px 0 12px}.mk-ui .seg button{min-height:44px;border-radius:min(var(--m-rb),12px);font-size:15px;color:var(--m-sub)}.mk-ui .seg [aria-pressed=true]{background:var(--m-bg);color:var(--m-text);font-weight:700;box-shadow:0 1px 3px #00000024}
+.mk-ui .qty{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center;margin:6px 0 16px}.mk-ui .qty button{height:52px;border:1px solid var(--m-edge);border-radius:min(var(--m-rb),26px);font-size:24px;line-height:1}.mk-ui .qty b{font-size:30px;font-weight:750}
+.mk-ui .sheet .err{margin:0 0 10px;color:var(--negative);font-size:14px;font-weight:600}
+.mk-ui .sheet:focus{outline:none}
+.mk-ui.mCmds{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 10px}.mk-ui.mCmds .cp{min-height:44px;padding:4px 0;justify-content:flex-start}
+/* 놀이 작은 창(시안 15·16): 우리 화면 위에서는 무무 작은 창 대신 시안 카드 */
+html.mkM.mOwn:not(.mPipRest) .gamePip{display:none!important}
+#mMini{position:fixed;left:10px;right:10px;bottom:calc(var(--m-tabs) + 8px);max-width:620px;margin:0 auto;z-index:30;background:var(--m-bg);border:1px solid var(--m-line);border-radius:18px;box-shadow:var(--m-lift);padding:10px 12px;max-height:calc(100% - var(--m-tabs) - 90px);overflow:auto}
+#mMini .mmHead{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left}
+#mMini .gThumb{flex:none;display:grid;place-items:center;width:58px;height:42px;border-radius:10px;overflow:hidden;background:var(--m-tile)}#mMini .gThumb svg{display:block;width:100%;height:100%;transform:scale(1.9)}
+#mMini .mmT{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#mMini .mmT b{font-size:17px;font-weight:750}#mMini .mmT small{color:var(--m-quiet);font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+#mMini .mmS{font-size:22px;font-weight:800}#mMini .mmHead svg{width:20px;height:20px;flex:none}
+#mMini .bGame{margin:10px 0 0;background:var(--m-tile);border-radius:14px;padding:14px 12px}#mMini .say{margin:10px 2px 12px;font-size:15px}
+#mMini .pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html.mMiniOn #mView{padding-bottom:96px}
+/* 봇이 쉬는 중 한 줄(채팅 !봇 쉬기) */
+.mk-ui .mRest{display:flex;align-items:center;gap:10px;margin:12px 16px 0;padding:10px 14px;border-radius:14px;background:var(--m-tile);border:1px solid var(--m-line)}
+.mk-ui .mRest p{flex:1;margin:0;font-size:14px;line-height:1.45;color:var(--m-text)}.mk-ui .mRest .cp{flex:none;min-height:44px}
+#mBoard .mRest{grid-column:1/-1;margin:0 0 10px}
+#mBoard .bTop button:focus:not(:focus-visible){outline:none}
+/* 방송 준비 홈(시안 22) */
+.mk-ui .ready{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px;padding:4px 16px 22px;border-bottom:1px solid var(--m-line)}
+.mk-ui .ready>*{display:grid;justify-items:center;align-content:start;gap:0;min-height:44px;background:none;border:0;padding:0;color:inherit;font:inherit}
+.mk-ui .ready+.sec{border-top:0;padding-top:8px}
+/* 좁은 휴대폰: 세 칸 글이 붙지 않게 칸을 넓히고 줄을 바꿔요 */
+@media (max-width:350px){.mk-ui .ready{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-left:0;padding-right:0}.mk-ui .ready small{line-height:1.35;word-break:keep-all}}
+.mk-ui .ready svg{width:22px;height:22px;margin:0 auto 6px}.mk-ui .ready b{display:block;font-size:15px}.mk-ui .ready small{font-size:13px;color:var(--m-sub)}
+.mk-ui .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mk-ui .shelf button{display:grid;gap:6px;font-size:14px;font-weight:600;background:none;border:0;padding:0;color:inherit;text-align:center}
+.mk-ui .shelf .pic{border-radius:12px;overflow:hidden;background:var(--m-tile)}.mk-ui .shelf .pic svg{display:block;width:100%;height:auto;aspect-ratio:16/10}
+.mk-ui .does{list-style:none;margin:0;padding:0}.mk-ui .does li{display:flex;align-items:center;gap:12px;border-top:1px solid var(--m-line)}.mk-ui .does li:first-child{border:0}
+.mk-ui .does>li>svg{width:20px;height:20px;color:var(--m-sub);flex:none}.mk-ui .does .sw{flex:1;justify-content:space-between;min-height:54px;font-size:16px}
+/* 놀이 그림(scene.js — 무무 작은 창 그림 그대로). 칸을 채워요. */
+.mk-ui .mSceneSlot{position:relative;width:100%;aspect-ratio:316/190;border-radius:12px;overflow:hidden;background:var(--m-tile);margin:4px 0 2px}
+.mk-ui .mSceneSlot .mScene{position:absolute;inset:0}
+/* 신청곡 · 순위의 긴 이름은 이름 쪽을 줄여요(제목이 한 글자씩 쪼개지지 않게) */
+.bList li>small{max-width:8.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 고양이 그림: 무무 쪽 규칙이 높이를 눌러(19px) 고양이가 작고 오른쪽으로 밀렸어요. 그림 비율(64:50)대로 높이를 맞춰요. */
+.mk-ui .face{height:auto;aspect-ratio:64/50}
+/* 상황판 놀이 칸: 제목 줄(이름 · 남은 초) 높이는 지키고, 모자라면 그림 쪽이 줄어요(시안 09 · 13) */
+.mk-ui .bGame>:is(.gHead,.say){flex:none}
+.mk-ui .bGame .mSceneSlot{flex:0 1 auto;min-height:96px}
+/* 낮은 휴대폰: 놀이 칸을 줄이면 아래 글이 겹쳐요. 제 높이를 지키고 넘치는 만큼 밀어서 봐요 */
+@media (max-height:700px){#mBoard[data-size=phone] main.board{overflow-y:auto}#mBoard[data-size=phone] main.board>*{flex-shrink:0}}
+/* 휴대폰을 가로로 눕힌 상황판도 같아요. 초성 칸은 낮게, 두 칸을 함께 밀어서 봐요 */
+@media (max-height:480px){#mBoard[data-size=land] main.board{grid-template-rows:auto;align-content:start;overflow-y:auto}#mBoard[data-size=land] .col>*{flex:none}#mBoard[data-size=land] .bGame{justify-content:flex-start}#mBoard[data-size=land] .bGame .gHead h2{font-size:26px}#mBoard[data-size=land] .bGame .gHead .left{font-size:40px}#mBoard[data-size=land] .bGame .cho{flex:none;gap:8px;margin:8px 0;min-height:64px;max-height:72px}#mBoard[data-size=land] .bGame .cho b{min-width:0;font-size:36px}#mBoard[data-size=land] .bGame .big1{font-size:32px}#mBoard[data-size=land] .bGame .say{font-size:22px;margin-top:10px}}
+
+/* 봇 화면(청취자 · 기록 옮기기 …)을 휴대폰 틀 안에서: 봇 홈 parts.js 의 휴대폰 윗줄·메뉴는 이 틀이 이미 그려서 감춰요. */
+html.mkM #app>:is(.mkTop,.mkTabs){display:none!important}
+@media(max-width:700px){
+  html.mkM #audience{padding:16px 16px 24px}
+  html.mkM #audience>header.between{flex-wrap:wrap;gap:12px}
+  html.mkM #audience .pPair:not(.pSettings){grid-template-columns:minmax(0,1fr);min-height:auto}
+  html.mkM #audience .pDetail:has(>.pGuide:only-child){display:none}
+  html.mkM #audience :is(.pRail,.pDetail){min-height:auto;height:auto!important;max-height:none!important;overflow:visible!important}
+  html.mkM #audience .pList{max-height:min(50vh,420px)!important;height:auto!important;flex:none}
+  html.mkM #audience .pHead{flex-wrap:wrap}
+  html.mkM #audience .pHead>.grow{min-width:0;flex:1 1 160px}
+  html.mkM #audience .pHead>small{flex-basis:100%}
+  html.mkM #audience .pWallet{grid-template-columns:minmax(0,1fr)}
+  html.mkM #audience .pTabs{flex-wrap:nowrap;align-items:center}
+  html.mkM #audience .pTabs>div:first-child{min-width:0;flex:1;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  html.mkM #audience .pTabs button{flex:none;white-space:nowrap}
+}
+html.mkM #audience small.mNoVisit{display:none!important}
+/* 기록(지난 방송): 통장 목록과 같은 줄 · 같은 색 이름(--m-*) */
+.mk-ui .back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--m-sub);font-size:15px}
+.mk-ui .back svg{width:18px;height:18px}
+.mk-ui .recHead{margin:4px 0 16px}.mk-ui .recHead h1{margin:0;font-size:24px;line-height:1.3;overflow-wrap:anywhere}.mk-ui .recHead small{color:var(--m-sub);font-size:14px}
+.mk-ui .people .recRow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 0}
+.mk-ui .recRow>div{min-width:0}.mk-ui .recRow b{display:block;overflow-wrap:anywhere}.mk-ui .recRow small{display:block;color:var(--m-sub);font-size:13px}
+.mk-ui .recNums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin:18px 0 0;padding:14px 0 18px;border-top:1px solid var(--m-line)}
+.mk-ui .recNums small{display:block;font-size:14px;color:var(--m-sub)}.mk-ui .recNums b{font-size:22px;font-weight:750}
+.mk-ui .recPlot{position:relative;height:120px;color:var(--m-accent)}.mk-ui .recPlot svg{display:block;width:100%;height:100%}
+.mk-ui .recPeak{position:absolute;top:0;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--m-accent)}
+.mk-ui .recTicks{display:flex;justify-content:space-between;font-size:12px;color:var(--m-sub);margin-top:4px}
+.mk-ui .recSave{display:flex;gap:8px;margin:8px 0 12px}.mk-ui .recSave .mInput{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--m-line);border-radius:var(--m-r);background:var(--m-bg);color:var(--m-text);font:inherit}
+.mk-ui .btn.sm{min-height:36px;padding:0 14px;flex:none}
+.mk-ui .people button>div{min-width:0;flex:1;white-space:normal}/* 봇 button 의 nowrap 을 이어받아 긴 이름이 금액 위로 넘쳤어요 */.mk-ui .people button>div b{display:block;overflow-wrap:anywhere}.mk-ui .people button>.num{flex:none}
+.mk-ui .seg:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,1fr)}
+.mk-ui .seg:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}.mk-ui .seg button{min-width:0;padding:0 4px;overflow-wrap:anywhere;line-height:1.2}
+.mk-ui .recSentence{font-size:18px;line-height:1.4;margin:6px 0 10px}.mk-ui .recSentence .accent{color:var(--m-accent)}
+.mk-ui .recRange{width:100%;accent-color:var(--m-accent);margin:4px 0}
+.mk-ui .compareHint{margin:12px 0;color:var(--m-sub);font-size:14px}
+.mk-ui .recCmp{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;font-variant-numeric:tabular-nums}
+.mk-ui .recCmp th{font-weight:600;color:var(--m-sub);text-align:right;padding:8px 4px;border-bottom:1px solid var(--m-line)}.mk-ui .recCmp th:first-child,.mk-ui .recCmp td:first-child{text-align:left}
+.mk-ui .recCmp td{text-align:right;padding:10px 4px;border-bottom:1px solid var(--m-line)}.mk-ui .recCmp tr[aria-current=true] td{font-weight:700;color:var(--m-text)}
+/* 홈의 안내 한 줄(guide.js .mLine)이 떠 있으면 그 높이만큼 내용 끝을 띄워, 마지막 줄이 가려지지 않아요 */
+html.mkM:not(.mBoardOn):not(.mSheetOn):has(.mLine:not([hidden])) #mView{padding-bottom:78px}
+/* 알림 한 줄도 그 위에 떠요. 안내 단추를 덮지 않게 */
+html.mkM:not(.mBoardOn):not(.mSheetOn):not(.mOffOn):has(.mLine:not([hidden])) .mk-ui.mToast{bottom:calc(var(--m-tabs) + var(--m-pip) + 78px)}
+/* 작은 놀이 창이 떠 있으면 알림도 안내 단추도 그 창 위에 떠요 */
+html.mkM.mMiniOn:not(.mBoardOn):not(.mSheetOn) .mk-ui.mToast{bottom:min(calc(var(--m-tabs) + var(--m-mini) + 14px),calc(100% - 140px))}
+html.mkM.mMiniOn .mLine{bottom:calc(var(--m-tabs) + var(--m-mini) + 8px)}
+html.mkM.mMiniOn:not(.mBoardOn):not(.mSheetOn):not(.mOffOn):has(.mLine:not([hidden])) .mk-ui.mToast{bottom:min(calc(var(--m-tabs) + var(--m-mini) + 78px),calc(100% - 140px))}
+/* 봇 화면(공지 · 놀이 판)은 그만큼 짧게: 끝 단추가 띠에 가려지지 않아요 */
+html.mkM:not(.mBoardOn):not(.mSheetOn):not(.mOwn):not(.mOffOn):has(.mLine:not([hidden])) #app{bottom:calc(var(--m-tabs) + var(--m-pip) + 78px)!important}
+/* 끊김 띠가 뜨면 내용 칸(우리 화면 · 봇 화면)을 띠 높이만큼 내려 제목을 덮지 않아요 */
+/* [다시 열기] 띠는 닫을 수 없어서 내용을 그만큼 내려요. 끊긴 동안은 다시 열 수 없으니 끊김 띠만 보여요 */
+html.mkM:not(.mOffOn):has(.mk-ui.mNew) :is(#mView,#app){top:calc(var(--m-top) + 72px)!important}
+html.mkM.mOffOn .mk-ui.mNew{display:none}
+html.mkM.mOffOn :is(#mView,#app){top:calc(var(--m-top) + var(--m-off,52px))!important}
+html.mkM dialog .mFindClose{width:44px;height:44px;min-width:44px;display:grid;place-items:center;padding:0;color:var(--m-sub)}html.mkM dialog .mFindClose svg{width:22px;height:22px}
+/* 끊김 띠가 있는 동안: 봇의 같은 뜻 알림 · 하던 안내 한 줄은 숨겨요(돌아오면 다시) */
+html.mkM.mOffOn #toast.mOffHide,html.mkM.mOffOn .mLine{display:none!important}
+html.mkM.mOffOn:has(.mLine) #mView{padding-bottom:0!important}
+/* ‘다른 기기 기록 가져오기’ 창(web/web-import.js): 제목과 닫기는 한 줄, 글만 넘어가고, 상태 글과 단추는 늘 아래에 보여요 */
+dialog.web-import-dialog[open]{display:flex;flex-direction:column;box-sizing:border-box;width:min(440px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 32px);padding:0;overflow:hidden}
+.web-import-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 10px 8px 20px}
+.web-import-head h2{flex:1;min-width:0;margin:0;font-size:19px;font-weight:750;line-height:1.3;word-break:keep-all}
+.web-import-head .web-import-close{flex:none;min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap}
+.web-import-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.web-import{flex:1;min-height:0;display:flex;flex-direction:column}
+.web-import-text{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 14px;font-size:16px;line-height:1.5;word-break:keep-all}
+.web-import-text p{margin:0 0 12px}.web-import-small{font-size:15px}
+.web-import-how{margin:0;padding:14px 14px 14px 34px;border-radius:14px;background:var(--layer);font-size:15px;display:flex;flex-direction:column;gap:8px}
+.web-import-title{font-size:18px;font-weight:750}
+.web-import-foot{flex:none;display:flex;flex-direction:column;gap:10px;padding:12px 20px 18px;border-top:1px solid var(--line)}
+.web-import-foot p{margin:0;font-size:15px;line-height:1.45;word-break:keep-all}.web-import-foot .web-import-btn{width:100%;min-height:52px;font-size:17px}
+/* 도는 놀이의 화면을 볼 때는 아래 작은 띠를 숨겨요(판 단추를 덮지 않게) */
+html.mkM.mSamePip .gamePip{display:none!important}
+#mMini .mmLead{display:flex;gap:6px;margin:0 2px 12px;font-size:15px;line-height:1.35}#mMini .mmLead b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mMini .mmLead span{flex:none}
+#mMini .pairs.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#mMini .pairs.three .btn{padding-left:4px;padding-right:4px;font-size:15px;white-space:nowrap}
+.findRow[data-m-notices] .mNew{display:inline-block;min-width:22px;margin-left:6px;padding:2px 7px;border-radius:11px;background:var(--text);color:var(--panel);font-size:13px;line-height:18px;text-align:center}
+/* 작은 창: 글자가 다섯 넘어도 칸 안에, 가로 화면에서는 단추까지 한눈에 */
+#mMini .cho{gap:4px}#mMini .cho b{min-width:0;font-size:min(56px,11.5vw)}#mMini .cho:has(b:nth-child(6)) b{font-size:min(34px,7.2vw)}
+@media (max-height:480px){#mMini{max-height:calc(100% - var(--m-tabs) - 16px);padding:6px 12px 10px}#mMini .bGame{margin-top:4px;padding:6px 12px}#mMini .cho{margin:0 0 4px;min-height:44px}#mMini .cho b{font-size:32px}#mMini .say,#mMini .mmLead{margin:6px 2px}#mMini .pairs .btn{min-height:44px;height:44px}}
+/* 놀이 탭: 찾기 · 모두/내 놀이 · 지금 하는 놀이 · 줄마다 [더 보기] */
+.mk-ui .games .side,.mk-ui .head .side{display:flex;align-items:center;gap:2px}
+.mk-ui .more{display:grid;place-items:center;width:44px;min-height:44px;margin-right:-10px;color:var(--m-sub)}.mk-ui .more svg{width:20px;height:20px}
+.mk-ui .games.now{margin:0 0 8px}.mk-ui .games.now small{display:block;margin-top:3px;font-size:14px;color:var(--m-sub)}
+.mk-ui #mPlays>.seg{margin:0 0 6px}
+@media(max-width:360px){.mk-ui .games li{grid-template-columns:64px minmax(0,1fr) auto;gap:8px}.mk-ui .games .go{padding:0 10px;min-width:52px}}
+/* 휴대폰 봇은 소리를 내지 않아요: 놀이 화면의 소리 고르는 자리를 걷어요 */
+html.mkM #app .stg [data-act="tool:decor"],html.mkM #app .stg-reaction label.tune{display:none!important}
+/* 놀이 설정의 글 칸: 바탕이 비어 있어 어디에 적는지 안 보였어요. 찾기 칸과 같은 바탕을 깔아요 */
+html.mkM #app :is(.stgPane,.stgFold) :is(input:not([type]),input[type=text],input[type=password],textarea){background:rgba(128,128,128,.1)!important;border-radius:12px}
+/* 최초 박제판: 휴대폰 봇은 방송 배경을 바꾸지 못해요(12/7에 뺀 것). 누르면 ‘올리는 중…’에 멈추던 단추를 걷어요 */
+html.mkM #app .stg-firstboard :is([data-do="bg:show"],[data-do="bg:restore"],label:has([data-field="autoBg"])){display:none!important}
+/* 다른 봇 기록 옮겨 오기(m/other-bot.js): 이사 파일 창과 같은 틀 */
+.web-import-dialog>.mOtherLink{flex:none;min-height:48px;margin:0 20px 12px;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+.mOther .web-import-text:focus{outline:0}.mOther label{display:block}
+.mOtherTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 16px;padding:4px;border-radius:14px;background:var(--layer)}
+.mOtherTabs button{min-height:44px;padding:0 4px;border:0;border-radius:11px;background:none;color:inherit;font:inherit;font-size:16px}.mOtherTabs [aria-pressed=true]{background:var(--panel);font-weight:750}
+.mOther textarea{display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:none;color:inherit;font:inherit;font-size:16px;resize:vertical}
+.mOther code{display:inline-block;margin:0 6px 4px 0;padding:2px 8px;border-radius:8px;background:var(--layer);font-size:14px}
+.mOther .mOtherFile{position:relative;padding:12px;border:1px solid var(--edge2);border-radius:14px;text-align:center}.mOtherFile span{display:block;font-weight:700}.mOtherFile small{font-size:14px;overflow-wrap:anywhere}.mOtherFile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.mOtherFile:focus-within{outline:2px solid currentColor;outline-offset:2px}
+.mOther fieldset{margin:16px 0 0;padding:0;border:0}.mOther legend{padding:0;font-weight:700}.mOther fieldset label{display:flex;align-items:center;gap:10px;min-height:44px}.mOther fieldset input{appearance:auto;width:20px;height:20px;flex:none;margin:0;accent-color:var(--accent)}
+.mOtherList{margin:0 0 12px;padding:0;list-style:none}.mOtherList li{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.mOtherList b{margin-right:6px}
+.mk-ui .sheet .saying{margin:0 0 10px;padding:12px 14px;border-radius:14px;background:var(--m-tile);font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+/* 문의 고르기 창(app/public/support-choice.js): 휴대폰 화면의 --ink 는 단추 글씨색(흰색)이라 글씨가 안 보였어요 */
+.sc-dialog{--wg-ink:var(--text,#15171C)}
+.sc-dialog .sc-opt{height:auto;color:var(--wg-ink)}
+/* 입장 메모(join-memo.js): 긴 메모는 두 줄까지만 */
+.mk-ui .did.memo{margin:0 0 6px;padding:2px 12px;border-radius:12px;background:var(--m-layer)}
+.mk-ui .did.memo small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.mk-ui .mRest{flex-wrap:wrap}.mk-ui .mRest p{min-width:min(100%,220px);overflow-wrap:anywhere}.mk-ui .mRest .btn{flex:none;width:auto;min-height:44px;margin:0;padding:0 14px;font-size:14px}
+.mk-ui main>.mRest{margin:14px 0}
+/* 먼치킨 챗봇: PC 자리(오른쪽 아래)를 그대로 쓰면 닫기 단추가 화면 밖으로 나가요. 휴대폰에서는 아래 줄 위에 화면 폭으로 */
+body #helper.muGuide{left:8px!important;right:8px!important;top:8px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;width:auto!important;height:auto!important;max-width:none}
+#helper.muGuide .ugHead button{min-width:44px;min-height:44px}#helper.muGuide [hidden]{display:none!important}
+.web-import-dialog>.mOtherLink+.mOtherLink{margin-top:-8px}
+/* 박제판 [이 PC 글꼴 더 보기]: 휴대폰 브라우저는 깔린 글꼴을 읽지 못해요 */
+html.mkM #app [data-do="fonts"]{display:none!important}
+/* 놀이 줄: 그림 모서리의 별(무무와 같은 자리) — 한 번 눌러 [내 놀이]에 넣고 빼요 */
+.mk-ui .games li{position:relative}
+.mk-ui .games .star{position:absolute;left:0;top:12px;display:grid;place-items:start;width:36px;height:36px;padding:7px;z-index:1}
+.mk-ui .games .star svg{width:18px;height:18px;fill:none;stroke:var(--m-sub);stroke-width:1.8;stroke-linejoin:round}
+.mk-ui .games .star[aria-pressed=true] svg{fill:#f5b301;stroke:#f5b301}
+@media(max-width:360px){.mk-ui .games .star{top:20px;width:32px;height:32px;padding:4px}.mk-ui .games .star svg{width:16px;height:16px}}
+/* 놀이 스위치: 숨은 체크 칸의 자리를 스위치 안에 묶어요. 안 묶으면 아래로 내려서 누를 때 화면이 통째로 밀려 비어 보여요 */
+html.mkM #app .stgSwitch{position:relative}
+/* 놀이가 도는 동안 휴대폰 폭(480 아래)에서 겹치거나 잘리던 자리. 밸런스 말고는 글자 크기를 그대로 두고 자리만 옮겨요(PC 봇 창은 480보다 작아지지 않아요) */
+@media(max-width:480px){
+/* 밸런스: VS 동그라미가 고른 말을 가리지 않게 위로 올리고 말은 그 아래에서 시작해요 */
+html.mkM #app .stg-balance .vs{top:14px;margin-top:0}
+html.mkM #app .stg-balance .side{padding:112px 8px 26px;overflow:hidden}
+/* 표가 몰려도 진 쪽 말과 % 가 제 칸 안에 들어가게: 가운데 선은 40~60% 사이에서만 움직이고 글자는 폭에 맞춰요 */
+html.mkM #app .stg-balance .s1{width:clamp(40%,var(--l),60%)}
+html.mkM #app .stg-balance .vs{left:clamp(40%,var(--l),60%)}
+html.mkM #app .stg-balance .side>b{max-width:100%;font-size:clamp(20px,6.4vw,30px);line-height:1.2;overflow-wrap:anywhere}
+html.mkM #app .stg-balance .side strong{font-size:clamp(33px,10.4vw,48px);white-space:nowrap}
+html.mkM #app .stg-balance .side strong small{font-size:.5em}
+html.mkM #app .stg-balance .side textarea{font-size:clamp(20px,6.4vw,30px);padding-inline:6px}
+html.mkM #app .stg-balance .qBar.mid{grid-template-columns:auto minmax(0,1fr)}
+html.mkM #app .stg-balance .qBar.mid h2{grid-column:1/-1;grid-row:2;word-break:keep-all;overflow-wrap:anywhere}
+/* 팀 대항전: 한 줄에 셋이 안 들어가요. 아래로 쌓아요 */
+html.mkM #app .stg-teams .ground,html.mkM #app .stg-teams [data-now=ready] .ground{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:14px 12px}
+html.mkM #app .stg-teams .ground .end{justify-self:center}
+html.mkM #app .stg-teams .ground>span:empty{display:none}
+html.mkM #app .stg-teams .join{flex-wrap:wrap;justify-content:center}
+/* 방 대항전: 가운데 표시 아래에서 방 이름이 시작해요 */
+html.mkM #app .stg-battle .arena{height:580px;grid-template-columns:minmax(0,1fr) 118px minmax(0,1fr)}
+html.mkM #app .stg-battle .side{padding:98px 8px 0}
+html.mkM #app .stg-battle .head b{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+html.mkM #app .stg-battle :is(.tug,.stake){top:226px}
+html.mkM #app .stg-battle .body{top:266px}
+html.mkM #app .stg-battle :is(.top,.modes){max-width:calc(100% - 16px)}
+html.mkM #app .stg-battle .modes button{padding:0 10px}
+/* 퀴즈 위 줄: 문제 수 · 선물 · 남은 사람이 안 들어가면 줄을 바꿔요 */
+html.mkM #app .stg .qHero .qBar:not(.mid){flex-wrap:wrap;gap:8px 14px}
+html.mkM #app .stg .qHero .qLeft{flex-wrap:wrap;gap:8px 14px}
+html.mkM #app .stg .qHero .qGift{white-space:normal;overflow-wrap:anywhere}
+/* 주사위 ‘방금 굴린 사람’: 칸 높이를 묶지 않고 줄 수만큼 늘려요 */
+html.mkM #app .stg-dice .last{max-height:none}
+/* 채팅: 긴 이름은 줄여서 시각과 겹치지 않아요 */
+html.mkM #app .message .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+/* 12/24 아이폰: 글자가 16px 보다 작은 칸을 누르면 화면이 저절로 커져요 → 적는 칸은 모두 16px 이상 */
+/* :not 뒤쪽은 일부러 더 크게 그린 칸이에요(17~52px). 그 크기를 그대로 둬요 */
+html.mkM :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea):not(.mk-ui .field input,.reliveTime input,.agOwn input,.stg-balance .side textarea,.stg-bank .much input,.stg-bid .plate input,.stg-funding .first input,.stg-gauge .stgHero input,.stg-menu .dials input,.stg-teams .card input){font-size:16px!important}
+/* 통장 등급 줄: 글자가 커진 만큼 숫자가 긴 ‘시작 잔액’에 자리를 더 줘요(그림 · 이율은 짧아요) */
+@media(max-width:700px){html.mkM .pTier{grid-template-columns:minmax(0,1fr) 44px minmax(0,1.35fr) 48px 35px 27px}}
+/* 12/24 누르는 자리: 보이는 모양은 그대로, 눌리는 곳만 44px 쪽으로 넓혀요. 옆 단추와의 틈까지만 써요 */
+html.mkM :is(.pTier button.icon,.alSwitch,.botBar button){position:relative}
+html.mkM :is(.pTier button.icon,.botBar button)::after{content:"";position:absolute;inset:-4px 0}
+html.mkM .pTier button.icon::after{inset:-3px -12px -3px -5px}
+html.mkM .alSwitch::before{content:"";position:absolute;inset:-9px 0}

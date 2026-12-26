@@ -1,0 +1,8 @@
+/* 차분한 화면 정리(2026-11-07) · 콘텐츠(최초 박제판·키우기·냥스피·방 대항전·추억앨범 칸) 전용 스타일. 공통 조각은 calm.css. */
+
+/* 방송 관리 창의 넓은 규칙(control-desk.css `body.desk-manager details>summary` — 작은 흐린 글·위아래 여백)이 접는 칸 제목을 덮어서
+   콘텐츠 화면 안에서는 calm.css 모양으로 되돌린다 */
+body.desk-manager :is(.kg-page,.fb,.sk-ui,.bt,.alb) .calm-fold>summary{padding:10px 14px;font-size:14px;line-height:1.4;color:var(--ink);margin:0}
+body.desk-manager :is(.kg-page,.fb,.sk-ui,.bt,.alb) .calm-fold.plain>summary{padding:6px 4px;font-size:13px;color:var(--muted)}
+body.desk-manager :is(.kg-page,.fb,.sk-ui,.bt,.alb) .calm-fold[open]>summary{margin:0}
+body.desk-manager :is(.kg-page,.fb,.sk-ui,.bt,.alb) .calm-fold>summary .calm-sub{font-size:12px;font-weight:500;color:var(--muted)}

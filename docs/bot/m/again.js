@@ -27,7 +27,7 @@
     var gate = doc.getElementById('gate'), wait = gate && gate.firstElementChild && gate.firstElementChild.className === 'g-wait';
     if (drawn() || (gate && !wait) || (opened && !doc.getElementById('app'))) return;
     if (wait) gate.parentNode.removeChild(gate);   // 처음 화면이 ‘여는 중’에 멈춰 있던 것
-    ['theme', 'gate'].forEach(function (n) { var l = make('link'); l.rel = 'stylesheet'; l.href = n === 'gate' ? '/bot/v/966b41f715cb/web/gate.css' : '/bot/v/966b41f715cb/wg-theme.css'; doc.head.appendChild(l); });
+    ['theme', 'gate'].forEach(function (n) { var l = make('link'); l.rel = 'stylesheet'; l.href = n === 'gate' ? '/bot/v/ceb52036917d/web/gate.css' : '/bot/v/ceb52036917d/wg-theme.css'; doc.head.appendChild(l); });
     var box = make('main', 'g-wrap'), card = make('section', 'g-card'), lead = make('p', 'g-lead', '인터넷이 잠깐 끊긴 것 같아요. [다시 불러오기]를 눌러 주세요.'), btn = make('button', 'g-btn', '다시 불러오기');
     box.id = 'gate'; box.setAttribute('role', 'alert'); btn.type = 'button';
     btn.onclick = function () { btn.disabled = true; lead.textContent = '다시 받고 있어요.'; reload(old).catch(function () { btn.disabled = false; lead.textContent = '아직 받지 못했어요. 인터넷을 확인한 뒤 다시 눌러 주세요.'; }); };

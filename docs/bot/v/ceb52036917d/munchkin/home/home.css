@@ -1,0 +1,277 @@
+/* 먼치킨 홈 · 방송 중에서 옷(munchkin/looks)이 다루지 않는 자리만 둬요. 색은 옷의 이름(--line · --quiet …)을 써요. */
+.mkHome .mkReady button{min-width:0}.mkReady button>span{min-width:0}.mkReady small{overflow-wrap:anywhere}
+.mkHome .mkReady button:not(.on) .mkOk{visibility:hidden}
+.mkTalk .mkQuiet{margin:0;font-size:12.5px;opacity:.75;text-align:center}
+.mkTalk .mkSay p{overflow-wrap:anywhere}
+.mkDo:has(input:disabled){opacity:.6}
+/* 방송 중: 무무의 청취자 화면 자리를 ‘방금 한 일’로 써요. 감추는 표(look-parts.js)가 가린 네 자리를 되살려요. */
+#onAir #v13.mkDid{display:flex!important;flex-direction:column}
+#onAir #v13.mkDid #vSnap{display:inline-flex!important}
+@media(min-width:1001px){#onAir .liveInfo #signal{display:inline-flex!important}}
+#onAir #v13.mkDid>:is(#vTools,#vSpace,#vFold){display:none!important}
+html:not(.mkPhone) .liveInfo>.mkCat{display:none}
+#onAir .liveGrid.mkGrid{grid-template-columns:var(--viewer) minmax(0,1fr) clamp(348px,28vw,495px)!important}
+.mkDidList{overflow-y:auto!important;scrollbar-width:none}
+.mkNone{justify-content:center;opacity:.8}
+body:has(#onAir .mkFoot){--bar:76px!important}#onAir:has(>.mkFoot){--bar:76px!important}
+.mkFoot .channel{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px}
+.mkFoot .channel.off .micDot{opacity:.25}
+.mkSong>div{min-width:0}
+.message.mkGift{display:flex;align-items:center;gap:8px}.message.mkGift>b{min-width:0;overflow-wrap:anywhere}.message.mkGift>svg{flex:none;width:18px;height:18px}
+.message.mkBot .avatar .mkFace{width:100%;height:auto}
+.mkPhone #sendStatus:not(:empty){margin-inline:20px;padding-inline:0}
+#prepare #more svg{display:inline-block!important;width:16px;height:16px}
+/* 휴대폰: 시안대로 왼쪽 칸(방금 한 일)은 접고, 옆으로 밀리지 않고, 맨 아래 단추가 놀이 작은 창에 가리지 않게 */
+.mkPhone #onAir #v13.mkDid{display:none!important}
+.mkPhone #onAir{overflow-x:hidden!important}.mkPhone #onAir .liveGrid{overflow:visible!important}
+.mkPhone #app>#onAir{padding-bottom:calc(104px + var(--mk-pip,0px) + var(--mk-boss,0px))!important}
+/* 창 */
+.mkDialog{max-width:min(460px,calc(100vw - 32px))}.mkDialog p{margin:8px 0}
+.mkLog{max-height:min(60vh,520px);overflow:auto;display:grid;gap:12px}.mkLog p{margin:2px 0}
+.mkVolume{display:flex;align-items:center;gap:14px}.mkVolume input{flex:1}
+.mkMemo{width:100%;box-sizing:border-box;resize:vertical}
+.mkSteps{margin:8px 0;padding-left:22px;display:grid;gap:6px}
+#warnings .bot-alert-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
+#warnings .bot-alert-strip[hidden]{display:none}
+.quota-choice-dialog{max-width:min(520px,calc(100vw - 32px));max-height:85vh;overflow:auto}.quota-choice-actions{display:flex;gap:8px;justify-content:flex-end}
+.mkHome #warnings:not(:has(>:not([hidden]))){display:none}
+/* 새 채팅 단추: 글 위에 뜨지 않고 채팅과 입력 칸 사이에 자리를 차지해요(후원 글을 덮지 않게) */
+#onAir #chat>#jump{position:static;flex:none;margin:6px 0}
+/* 홈 머리의 글 단추 둘 */
+.mkHome .prepTools{gap:4px}
+.mkHome .prepTools button{min-height:36px;padding:0 10px;font-size:13px}
+/* 휴대폰 폭의 틀: 모든 화면이 위 이름줄 · 본문 · 아래 메뉴 한 줄로 서요(home/parts.js 가 html.mkNarrow 를 붙여요). 색은 옷이 정해요. */
+.mkNarrow,.mkNarrow body{height:auto!important;overflow-x:hidden}
+.mkNarrow #app>.mumuRail,.mkNarrow #muChatbot{display:none!important}
+/* 도움 창은 이 자리 안에 열려요. 자리째 감추면 [도움]을 눌러도 아무것도 안 떠요. */
+html.mkNarrow:has(.mkTabs) #muChatDock{display:block!important}
+html.mkNarrow:has(.mkTabs) #app{padding-bottom:0!important}
+.mkNarrow #app{display:block!important;height:auto!important;min-height:100vh;overflow:visible!important}
+.mkNarrow #app>main{display:block!important;box-sizing:border-box;width:auto!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;overflow:visible!important}
+.mkNarrow .mkTop{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+.mkNarrow .mkTabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr)}
+.mkNarrow .mkTabs button{display:grid;justify-items:center}
+dialog.mkAll{width:min(420px,calc(100vw - 24px));max-width:none;margin:auto auto 12px}
+.mkAllGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.mkAllGrid button{display:grid;justify-items:center;align-content:center;gap:8px;height:84px;min-width:0;padding:8px 4px;font-size:14px;white-space:nowrap}
+.mkAllGrid svg{width:24px;height:24px}
+.mkRec{width:min(440px,calc(100vw - 32px))}.mkRec .mkMic{display:grid;gap:6px}.mkRec .mkMic[hidden]{display:none}
+.mkLevel{height:12px;margin-top:14px;border-radius:6px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden}.mkLevel i{display:block;height:100%;width:0;background:currentColor;opacity:.7}
+.mkRecTime{font-variant-numeric:tabular-nums;text-align:center;font-size:20px;margin:0}.mkRecSay:empty{display:none}
+.mkInvite{margin-top:12px}.mkInvite button{min-height:40px;padding:0 16px;border-radius:10px;background:var(--layer);font-weight:600}
+
+/* ── 좁은 폭 다듬기(12/23) ── 무무와 같이 쓰는 화면은 고치지 않고 여기서만 덮어요. 재는 자는 tests/split/bot-phone-fit.cjs 예요. */
+/* 통장: 1000px보다 좁으면 이름 줄 · 통장 · 단추를 세로로 세우고, 스크롤은 화면 하나만 써요 */
+@media(max-width:1000px){
+#app .stg-bank .desk{display:flex;flex-direction:column;height:auto}
+#app .stg-bank .names{height:auto;overflow:visible}
+/* 이름은 옆으로 넘겨 고르는 한 줄이에요. 청취자가 많아도 통장이 아래로 밀리지 않아요 */
+#app .stg-bank .list{display:flex;flex:none;gap:8px;margin:0 -14px;padding:2px 14px 6px;overflow:auto hidden;scrollbar-width:none}
+#app .stg-bank .list>*{flex:none}
+#app .stg-bank .nameRow{width:auto;max-width:210px;height:52px;padding:0 14px 0 10px;background:var(--layer)}
+#app .stg-bank .nameRow[aria-pressed=true]{background:var(--selected)}
+#app .stg-bank .nameRow b{flex:0 1 auto;max-width:104px}
+#app .stg-bank :is(.book,.cover,.lines,.ledger,.lb,.slip){height:auto;min-height:0;flex:none;overflow:visible}
+#app .stg-bank .top{height:auto;overflow:hidden;flex-wrap:wrap;gap:14px 20px;padding:18px 20px}
+#app .stg-bank .owner{flex:1 0 auto;max-width:100%}
+#app .stg-bank .owner h2{flex-wrap:wrap;overflow-wrap:anywhere}
+#app .stg-bank :is(.sum,.today dd){white-space:nowrap}
+#app .stg-bank .sum strong{font-size:44px}
+#app .stg-bank .lines{overflow:hidden}
+#app .stg-bank .lb:has(+.first){min-height:180px}
+}
+.mkNarrow #app .stg-bank .cover{padding:8px}
+.mkNarrow #app .stg-bank .top{padding:16px;position:relative}
+.mkNarrow #app .stg-bank .owner{flex:1 0 100%}
+.mkNarrow #app .stg-bank .sum strong{font-size:clamp(30px,10vw,40px)}
+.mkNarrow #app .stg-bank .sum span{font-size:16px}
+.mkNarrow #app .stg-bank .today{width:100%;gap:12px;text-align:left}
+.mkNarrow #app .stg-bank .today>div{flex:1 1 0;min-width:0}
+.mkNarrow #app .stg-bank .today dd{font-size:clamp(17px,5.2vw,20px)}
+/* 거래 한 줄은 두 단이에요: 때 · 이름 · 금액, 그 아래에 내용 */
+.mkNarrow #app .stg-bank .lh,.mkNarrow #app .stg-bank .lr[aria-hidden=true]{display:none}
+.mkNarrow #app .stg-bank .lr{height:auto;min-height:58px;padding:9px 14px;gap:2px 10px;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"t n m" "t w m"}
+.mkNarrow #app .stg-bank .one .lr{grid-template-areas:"t w m" "t b b"}
+.mkNarrow #app .stg-bank .lr>.t{grid-area:t;font-size:13px;white-space:nowrap}
+.mkNarrow #app .stg-bank .lr>.n{grid-area:n;height:24px;min-width:0}
+.mkNarrow #app .stg-bank .lr>.w{grid-area:w;font-size:13px}
+.mkNarrow #app .stg-bank .lr>:is(.in,.out){grid-area:m;white-space:nowrap}
+.mkNarrow #app .stg-bank .lr>.b{grid-area:b;text-align:left;font-size:13px;font-weight:600}
+.mkNarrow #app .stg-bank .lr>.b::before{content:"남은 스푼 ";color:var(--faint);font-weight:500}
+.mkNarrow #app .stg-bank .first{inset:0}
+.mkNarrow #app .stg-bank .slip{padding:16px}
+.mkNarrow #app .stg-bank .slip .stgChoose{width:auto;flex:1;max-width:240px}
+.mkNarrow #app .stg-bank .much input{width:min(210px,58vw);height:58px;font-size:clamp(30px,9.4vw,40px)}
+.mkNarrow #app .stg-bank :is(.coins,.turn,.foot){flex-wrap:wrap}
+.mkNarrow #app .stg-bank .coins{gap:8px}
+.mkNarrow #app .stg-bank .coins button:not(.soft){width:54px;height:54px}
+
+/* 놀이 목록: 옆 여백은 다른 화면과 같이 본문의 16px 하나만 써요 */
+.mkNarrow #app .playPage>.plist{padding:8px 0 0;height:auto;overflow:visible}
+.mkNarrow #app .playPage:has(>.plist)>.pProblem:not([hidden]){margin-inline:0}
+.mkNarrow #app .plist header{flex-wrap:wrap}
+.mkNarrow #app .plist .plFind{order:3;flex:1 0 100%;width:100%}
+/* 놀이 화면 머리: 이름을 다 보여 주고, 작은 창 단추는 그림만 남겨요 */
+#app .stgHead h1{flex:none;overflow:visible}
+.mkNarrow #app .stgHead:has([data-act=home]) h1{flex:0 1 auto;min-width:0;white-space:normal;word-break:keep-all;font-size:19px!important;line-height:1.25}
+.mkNarrow #app .stgHead .row:last-child button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* 화면 안의 작은 스크롤을 풀어요. 사람 목록(.stgPeople)은 몇백 명일 수 있어서 그대로 두어요 */
+.mkNarrow #app .pBody{height:auto;overflow:visible}
+.mkNarrow #app .stg-roulette .slotList,.mkNarrow #app .stg-pick .prizes,.mkNarrow #app .stg-fortune :is(.chat,.say .stgPane){max-height:none;overflow:visible}
+.mkNarrow #app .stg-fortune .under,.mkNarrow #app .stg-fortune .under>div{height:auto;flex:none}
+/* 방 대항전: 위에 뜬 고르기 단추가 방 이름을 덮지 않게 이름을 그 아래로 내려요 */
+.mkNarrow #app .stg-battle .arena:has(.modes) .head{padding-top:62px}
+
+/* 청취자: 좁은 창에서는 목록과 자세히를 위아래로 */
+@media(max-width:820px){
+#app #audience .pPair{grid-template-columns:minmax(0,1fr);height:auto}
+}
+#audience h2{word-break:keep-all}
+/* 설정의 화면 고르기: 좁은 창에서 이름이 겹치지 않게 칸 수를 줄여요 */
+@media(max-width:1000px){#app .mkLooks{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}}
+
+/* 보스전 창과 놀이 작은 창: 놀이 창이 아래, 보스전 창이 그 위예요. 높이는 home/parts.js 가 재서 적어요 */
+.mkNarrow .kh-pip{left:12px!important;right:12px!important;bottom:calc(84px + var(--mk-pip,0px))!important;width:auto;max-width:none}
+html.mkNarrow:has(.mkTabs) #app>main{padding-bottom:calc(104px + var(--mk-pip,0px) + var(--mk-boss,0px))!important}
+.mkNarrow #app .stg-bank .useGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mkNarrow #app .stg-bank .use{padding:12px 8px}
+/* 등급과 이자: 그림 · 이름 · 쓰기 · 빼기를 첫 줄에, 스푼과 이자는 아래 한 줄씩 */
+.mkNarrow #app .stg-bank .rest .two{grid-template-columns:minmax(0,1fr);gap:4px}
+.mkNarrow #app .stg-bank .steps{gap:14px}
+.mkNarrow #app .stg-bank .step{grid-template-columns:48px minmax(0,1fr) auto auto;gap:8px 10px;padding-bottom:14px;border-bottom:1px solid var(--edge)}
+.mkNarrow #app .stg-bank .step>.stgStep{grid-column:1/-1;order:1;min-width:0}
+.mkNarrow #app .stg-bank .step>.stgStep input{width:6.4em}
+/* 전표는 어느 옷에서나 종이색이라 글도 종이에 쓰는 색으로 */
+#app .stg-bank .slip .coins .soft{background:var(--paper2)!important;color:var(--pen)!important;flex:none;white-space:nowrap}
+#app .stg-bank .slip label>span{color:var(--faint)}
+/* 놀이마다: 좁아서 글이 겹치거나 가려지던 곳 */
+.mkNarrow #app .stg-roulette :is(.floor,.floor>*,.slots){height:auto;max-height:none}
+@media(max-width:1000px){
+#app .stg-ox .tags{flex-wrap:wrap}
+#app .stg-ox .tags li{max-width:100%;padding:3px 7px;font-size:12px}
+}
+.mkNarrow #app .stg-battle .head b{font-size:14px}
+@media(max-width:1000px){#app .stg-roulette .pickWheel small{white-space:nowrap;font-size:12px;letter-spacing:-.04em}}
+.mkNarrow #app .stg-rps .three:not(.small){gap:8px}
+.mkNarrow #app .stg-rps .three:not(.small) b{font-size:19px;padding:11px 14px 12px}
+.mkNarrow #app .stg-typing .keys{padding:0 0 66px;gap:7px}
+.mkNarrow #app .stg-typing .keys>div{gap:4px}
+.mkNarrow #app .stg-typing .enter{inset:auto 0 0;width:auto;height:52px;flex-direction:row}
+.mkNarrow #app .stg-typing .enter svg{width:28px;height:24px}
+.mkNarrow #app .stg-letters .steps .stgWord{padding:0 10px;font-size:14px}
+.mkNarrow #app .stg-letters .steps li+li{padding-left:26px}
+.mkNarrow #app .stg-letters .steps li+li:before{left:2px}
+#audience .pRanks h2,#audience .between>h2{white-space:nowrap}
+.mkNarrow #app .plAmbient small{white-space:nowrap}
+.mkNarrow #app .plAmbient .gamePic{width:72px;height:45px}
+.mkNarrow #app .plAmbient,.mkNarrow #app .plAmbient .plOpen{gap:8px}
+@media(max-width:820px){#app .recInput{min-width:112px}}
+/* 방송 중(좁은 PC 창): 셋째 칸까지 넣으면 채팅이 한 글자씩 끊겨요. 1000px 아래는 두 칸, 760px 아래는 한 줄로 세워요 */
+@media(max-width:1000px){
+html:not(.mkNarrow) #onAir #v13.mkDid{display:none!important}
+html:not(.mkNarrow) #onAir .liveGrid.mkGrid{grid-template-columns:minmax(0,1fr) 320px!important}
+}
+@media(max-width:760px){
+html:not(.mkNarrow) #onAir{overflow:auto!important}
+html:not(.mkNarrow) #onAir .liveGrid.mkGrid{display:flex!important;flex-direction:column;height:auto!important;flex:none}
+html:not(.mkNarrow) #onAir .liveGrid.mkGrid>*{width:auto!important;height:auto!important;min-width:0!important;flex:none}
+html:not(.mkNarrow) #onAir #chat{height:420px!important}
+}
+/* 실드의 더하고 빼는 단추: 남색 그림 위라 옷과 상관없이 무무와 같은 밝은 하늘색에 짙은 글이에요 */
+#app .stg-shield .taps .tap{background:#ecf7ff!important;color:#17324d!important;border:0!important;box-shadow:inset 0 -3px #b0c9df!important}
+#app .stg-shield .taps .tap:hover:not(:disabled){background:#cbe9ff!important}
+/* 알림 띠: 휴대폰에서는 이름줄 아래에 옆으로 넓게 놓아 첫 줄이 가려지지 않게 해요 */
+.mkNarrow #toast{top:70px!important;bottom:auto!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;transform:none!important;box-sizing:border-box}
+.mkNarrow #chatPeoplePane .prow .cut{max-width:100%!important;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+/* 청취자 줄은 바깥 칸 하나로만 넘겨요 */
+.mkNarrow #chatPeoplePane :has(>.prow){padding:0!important;height:auto!important;max-height:none!important;overflow:visible!important;flex:none!important}
+.mkNarrow #chat p{word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:1000px){#onAir #chat p{word-break:keep-all;overflow-wrap:anywhere}}
+/* 자동 미니게임 줄: 휴대폰에서는 그림 둘만 보여 줘야 칸 안에 들어가요(PC 폭은 무무와 같은 모양) */
+.mkNarrow #onAir .agOpen{justify-content:flex-start;gap:10px;padding:0 12px}
+.mkNarrow #onAir .agOpen .gamePic:nth-child(-n+2){display:none}
+/* 설정의 먼치킨만 있는 줄(home/more.js) */
+.mkMore p{margin:0 0 12px;color:var(--sub);line-height:1.55}
+.mkMore h3{margin:14px 0 10px!important}
+.mkMoreLine{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.mkMoreLine label{display:flex;align-items:center;gap:8px}
+.sContent .mkMoreLine .field{min-width:0;height:40px;box-sizing:border-box}.mkMoreLine input[type=number]{width:84px}.mkMoreLine #mkBotNames{flex:1 1 220px}
+.sContent .mkPick{margin:0;flex:none}.mkPick button{padding:0 14px;white-space:nowrap}
+.mkPhone .mkPick{width:100%}
+/* 채팅 보기 설정의 ‘글자 크게’: bbang/screens/live.css 의 #onAir .message p 가 뒤에서 덮어 커지지 않던 것 */
+#log.large .message p,#log.large .mkGift b{font-size:19px}
+html[data-chat-size=big] #log .message p,html[data-chat-size=big] #log .mkGift b{font-size:19px}
+html[data-chat-size=huge] #log .message p,html[data-chat-size=huge] #log .mkGift b{font-size:23px}
+html[data-chat-size=huge] #log .message .row b{font-size:16px}
+/* 명령어 여러 줄 붙여넣기(home/bot-more.js) · 바로 버튼 키(home/keys.js) · 청취자(home/people-more.js) */
+.mkPasteBox{width:min(560px,calc(100vw - 32px));max-width:none}
+.mkPasteBox .mkPaste{height:150px;max-height:30vh;width:100%;box-sizing:border-box;resize:vertical;font-size:15px;line-height:1.6}
+.mkPasteBox>[role=status]{font-weight:700}
+.mkPasteList,.mkWho,.mkRemind ul{list-style:none;margin:0;padding:0}
+.mkPasteList{max-height:min(230px,30vh);overflow:auto}
+.mkPasteList li{display:grid;grid-template-columns:minmax(76px,auto) 1fr;gap:12px;padding:9px 2px;border-top:1px solid var(--edge)}
+.mkPasteList li:first-child{border-top:0}
+.mkPasteList span{overflow-wrap:anywhere}.mkPasteList .mkBad{color:var(--quiet)}.mkPasteList .mkBad b{text-decoration:line-through;font-weight:500}
+.mkKeys{display:grid;margin-top:8px}.mkKeys>div{padding:6px 0;border-top:1px solid var(--edge)}.mkKeys>div:first-child{border-top:0}
+.mkKeys button{display:flex;align-items:center;gap:10px;min-height:40px}
+.mkWho{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px;max-height:min(220px,30vh);overflow:auto}
+.mkWho li{padding:8px 12px;border:1px solid var(--edge);border-radius:10px}.mkWho small{margin-left:6px}
+.mkTrade{display:grid}.mkTrade>div{padding:10px 0;gap:16px;border-bottom:1px solid var(--edge)}.mkTrade span{color:var(--quiet);flex:none}.mkTrade b{text-align:right;overflow-wrap:anywhere}.mkTrade>small{margin-top:12px;overflow-wrap:anywhere}
+.pLog [data-mk-trade]{flex:none}
+/* 예약 알림(home/remind.js) · 도는 타이머(home/timers.js) */
+.mkRemind{margin-top:28px;padding-top:22px;border-top:1px solid var(--edge);display:grid;gap:12px}
+.mkRemind h2,.mkRemind>small{margin:0}.mkRemind>label{display:grid;gap:6px}.mkRemind>label input{width:100%;box-sizing:border-box}
+.mkRemind li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--edge)}
+.mkRemind li>div,.mkTimers .between>div{display:grid;min-width:0}.mkRemind li b{overflow-wrap:anywhere}
+.mkBells{position:fixed;z-index:9999;top:18px;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));display:grid;gap:10px;pointer-events:none}
+.mkBells:empty{display:none}
+.mkBell{pointer-events:auto;display:grid;gap:8px;padding:16px 18px;border-radius:16px;background:var(--panel);color:var(--text);border:1px solid var(--edge);box-shadow:0 14px 40px #0003}
+.mkBell b{font-size:17px;line-height:1.45;overflow-wrap:anywhere}.mkBell .row{justify-content:flex-end;gap:8px}
+.mkNarrow .mkBells{top:70px}.mkNarrow .mkBell button{min-height:44px}
+.mkTimers{padding:12px 14px;margin-bottom:12px;border:1px solid var(--edge);border-radius:14px}.mkTimers[hidden]{display:none}
+.mkTimers h3{margin:0 0 4px;font-size:14px}.mkTimers .between{gap:12px;padding:6px 0}.mkTimers button{flex:none}
+#app #muHelp>span:first-child{flex:none}
+/* 휴대폰: 재생 줄에 [그림으로 저장]이 더해져서, 위치 막대를 첫 줄에 넓게 둬요 */
+.mkNarrow #history .recTransport:has(#mkMoment){flex-wrap:wrap}.mkNarrow #history .recTransport:has(#mkMoment) input{order:-1;flex:0 0 100%}.mkNarrow #mkMoment{margin-left:auto}
+.pLog:has([data-mk-trade]) .grow{min-width:0}.mkNarrow .pLog:has([data-mk-trade]){flex-wrap:wrap;gap:8px 12px}.mkNarrow .pLog:has([data-mk-trade]) .grow{flex:1 1 calc(100% - 70px)}.mkNarrow .pLog [data-mk-trade]{margin-left:auto}
+.mkNarrow #audience .pRanks>.between{flex-wrap:wrap}.mkNarrow #audience .pRanks>.between>label{flex:1 1 100%;min-width:0;box-sizing:border-box}
+/* 보스전 창: 좁은 PC 창에서는 채팅 적는 칸을 가리지 않게 작게 떠요 */
+@media(min-width:621px) and (max-width:1180px){.kh-pip{width:320px!important}}
+/* 자동 미니게임 줄: 칸이 좁으면 그림 둘만 보여 줘야 칸 안에 들어가요(켜 둔 줄은 고른 놀이의 앞 둘) */
+#onAir .autoGames{container-type:inline-size}
+@container (max-width:400px){#onAir .autoGames .agOpen{gap:10px;padding:0 14px 0 12px}#onAir .autoGames .agOpen .gamePic:nth-child(-n+2),#onAir .autoGames .agOn .agPics .gamePic:nth-child(n+3){display:none}#onAir .autoGames .agOpen .gamePic:nth-child(3){margin-left:0}}
+/* 화면을 크게 보면(또는 좁은 창) 왼쪽 메뉴와 방송 중 오른쪽 칸이 좁아져요: 글이 단추 끝에 닿지 않게 */
+@media(max-width:1020px){#app:not(:has(#onAir)) #muHelp>span:first-child{display:none}#app:not(:has(#onAir)) #muHelp{font-size:12px;letter-spacing:-.04em}#app:not(:has(#onAir)) #find{gap:5px;font-size:12px}#app:not(:has(#onAir)) #kiugi .seasonTag{display:none}}
+@container(max-width:345px){#app #autoGames .agOpen{gap:10px;padding:0 12px 0 10px;font-size:15px}#app #autoGames .agOpen b{white-space:nowrap}#app #autoGames .agOn .agPics .gamePic:nth-child(n+2){display:none}#app #autoGames .agOn .agNow{gap:10px;padding-left:10px}#app #autoGames .agOn .agNow>span:last-child{gap:6px}#app #autoGames .agOn .agStop{padding:0 10px}}
+@container(max-width:285px){#app #autoGames .agOpen .gamePic:nth-child(3){display:none}#app #autoGames .agOpen .gamePic:nth-child(4){margin-left:0}#app #autoGames .agOn .agPics{display:none}}
+/* 방송 끝 요약(ending.js) */
+.mkEnd .mkEndWhen{margin:0 0 14px}.mkEnd .muNotice{margin-top:12px}
+.mkEndTiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mkEndTiles span{padding:14px 16px;border-radius:14px;background:var(--layer);font-size:13px;color:var(--sub)}.mkEndTiles b{display:block;margin-top:4px;font-size:22px;color:var(--text)}.mkEndTiles small{margin-left:3px;font-size:13px}
+.mkEndTiles span:only-child{grid-column:1/-1}
+.mkEndLines{list-style:none;margin:14px 0 0;padding:0}.mkEndLines li{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-top:1px solid var(--line)}
+.recTitle .mkEndOpen{margin-left:auto;flex:none}.mkNarrow .recTitle:has(.mkEndOpen){flex-wrap:wrap}.mkNarrow .recTitle .mkEndOpen{margin-left:0;flex:1 1 100%}
+.mkRoutine{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;margin-top:8px}
+.mkDid .mkRoutine{flex:none;grid-template-columns:1fr 1fr 40px;gap:6px;margin:8px 12px}.mkDid .mkRoutine button{padding:0 4px;gap:5px;font-size:14px}
+html:not(.mkPhone) #quick14 .mkRoutine{display:none}
+@media(max-width:1000px){html:not(.mkNarrow) #quick14 .mkRoutine{display:grid}}
+/* 낮은 창: 여섯 단추를 조금 낮춰 놀이 작은 창과 겹치지 않게 */
+@media(max-height:820px){html:not(.mkPhone) #onAir .jobGrid button{min-height:62px}}
+@media(max-height:719px){html:not(.mkPhone) #onAir .jobGrid button{height:48px;min-height:48px;gap:3px}html:not(.mkPhone) #onAir .jobGrid button svg{width:20px;height:20px}}.mkRoutine button{height:44px;min-width:0;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}.mkRoutine svg{width:18px;height:18px;flex:none}
+.mkRoutineEdit{padding:12px 0 16px}.mkRoutineEdit+.mkRoutineEdit{border-top:1px solid var(--line)}.mkRoutineEdit h3{margin:0}.mkRoutineEdit .switch{display:flex;align-items:center;justify-content:space-between;min-height:44px}.mkRoutineEdit textarea{width:100%;box-sizing:border-box;resize:vertical}.mkRoutineEdit kbd{margin-right:8px}
+/* 창(windows.js) */
+.mumuRail .pcFoot #mkWindow{flex:none;width:36px;padding:0;justify-content:center}.mumuRail .pcFoot:has(#mkWindow) #botGear{padding-left:6px;gap:7px}.mumuRail .pcFoot:has(#mkWindow) #pcShortcut{padding-inline:6px}@media(min-width:1021px) and (max-width:1240px){#app:not(:has(#onAir)) .pcFoot:has(#mkWindow):has(#pcShortcut:not([hidden])) #botGear{justify-content:center;padding:0}#app:not(:has(#onAir)) .pcFoot:has(#mkWindow):has(#pcShortcut:not([hidden])) #botGear .railLabel{position:absolute;clip-path:inset(50%)}}@media(max-width:1020px){.mumuRail .pcFoot #mkWindow{display:none}}#app:has(#onAir) .pcFoot #mkWindow{display:none}
+.mkWindows section+section,.mkWindows details{margin-top:20px}.mkWindows h3{margin:0}.mkWindows section:first-of-type{margin-top:14px}.mkWindows .quiet{margin:4px 0 10px}.mkPieces{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mkPieces button{min-width:0;padding-inline:6px}
+.mkWindows .switch{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:4px}
+.mkPassBar{position:fixed;left:50%;bottom:16px;z-index:60;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--lift-high);font-size:14px}.mkPassBar button{flex:none}.mkNarrow .mkPassBar{bottom:84px;width:calc(100vw - 24px);justify-content:space-between}
+.mkSlot{padding:10px 0;border-top:1px solid var(--line)}.mkSlot>.between>.cut{flex:1;min-width:0}.mkSlot small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mkSlot .row{flex:none}.mkSlotMore{display:grid;gap:10px;padding:10px 0 4px}.mkSlotMore[hidden]{display:none}.mkSlotMore label{display:grid;gap:4px}
+/* 음성 명령(voice.js) */
+#mkVoice .switch{display:flex;align-items:center;justify-content:space-between;min-height:44px}#mkVoice .mkVoiceOn[hidden]{display:none}#mkVoice ul{list-style:none;margin:8px 0;padding:0}#mkVoice li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}#mkVoice li b{flex:none}#mkVoice li span{color:var(--sub);text-align:right}#mkVoice .soft{background:var(--panel)!important;box-shadow:var(--stroke)!important}#mkVoice [data-talk]{min-width:140px;margin:16px 0 10px;touch-action:none}#mkVoice .sRow{margin-top:8px;padding:10px 0;min-height:0}#mkVoice details{margin-top:14px}
+/* 따로 띄운 창(piece.js): 위쪽 한 줄 아래에 화면 하나 */
+.mkPiece body{display:flex;flex-direction:column;height:100dvh!important;overflow:hidden}.mkPiece #app{display:block!important;flex:1;min-height:0;height:auto!important;overflow:auto;padding:0!important}.mkPiece #app>main{max-width:none}
+.mkPieceBar{display:flex;align-items:center;gap:8px;flex:none;height:44px;padding:0 8px 0 14px;border-bottom:1px solid var(--line);background:var(--panel)}.mkPieceBar b{margin-right:auto;white-space:nowrap}.mkPieceBar label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);white-space:nowrap}.mkPieceBar input{width:72px}.mkPieceBar button{height:32px;min-height:32px;padding:0 10px;font-size:13px}.mkPieceBar button[aria-pressed=true]{color:var(--ink)!important;background:var(--accent)!important;border-color:var(--accent);font-weight:700}.mkPieceBar svg{width:16px;height:16px}
+.mkPieceWait{display:grid;place-content:center;height:100%;padding:20px;text-align:center}.mkPiecePass[hidden]{display:none}.mkPiecePass:not([hidden]){position:fixed;inset:0 0 auto;z-index:9;display:grid;place-content:center;height:44px;padding:0 12px;background:var(--accent);color:var(--ink);font-size:13px;text-align:center}
+.mkPiece #gamePip,.mkPiece .mkTabs{display:none!important}
+/* 옛 기록 한 번에 잇기(join-many.js). 바탕은 bbang/screens/import.css 의 .moveDialog 를 써요 */
+.mkJoin section>.pairList{margin-top:12px}.mkJoin section>.row{margin-top:16px;gap:8px;flex-wrap:wrap}
+.mkJoin [data-do=batch]:disabled{opacity:.35;cursor:default}
+@media(max-width:560px){.moveDialog .moveTabs button{padding-inline:4px;font-size:13px}.mkJoin .pairLine{flex-wrap:wrap;justify-content:flex-end}.mkJoin .pairLine label{flex-basis:100%}.mkJoin .pairLine .pickChips{max-width:70%}}

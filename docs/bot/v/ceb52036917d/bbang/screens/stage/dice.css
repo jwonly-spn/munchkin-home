@@ -1,0 +1,41 @@
+.stg-dice .stgTop{grid-template-columns:minmax(0,1fr) 340px;height:460px;flex:none}
+.stg-dice .felt{position:relative;border-radius:14px;overflow:hidden;color:#fff;box-shadow:inset 0 0 0 2px #917744,inset 0 0 0 4px #c9a855,inset 0 0 70px 24px #000a;background:radial-gradient(65% 75% at 50% 42%,#073d30,#052e25 62%,#042c23)}
+.stg-dice .spot{position:absolute;left:50%;top:39%;width:180px;height:180px;margin:-90px;perspective:900px}
+.stg-dice .cube{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.15,.75,.2,1)}
+.stg-dice .cube i{position:absolute;inset:0;border-radius:30px;backface-visibility:hidden;background:linear-gradient(145deg,#fff,#e9e4da);box-shadow:inset 0 0 0 2px #d8d2c6,inset 0 0 22px #b9b09c70}
+.stg-dice .cube:before,.stg-dice .cube:after{content:'';position:absolute;inset:6px;background:#e4ddd0;border-radius:24px}
+.stg-dice .cube:after{transform:rotateY(90deg)}
+.stg-dice .f1{transform:translateZ(90px)}.stg-dice .f2{transform:rotateY(90deg) translateZ(90px)}.stg-dice .f3{transform:rotateX(90deg) translateZ(90px)}
+.stg-dice .f4{transform:rotateX(-90deg) translateZ(90px)}.stg-dice .f5{transform:rotateY(-90deg) translateZ(90px)}.stg-dice .f6{transform:rotateY(180deg) translateZ(90px)}
+.stg-dice .cube u{position:absolute;width:32px;height:32px;margin:-16px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a4a50,#121215)}
+.stg-dice .cube u.one{width:54px;height:54px;margin:-27px;background:radial-gradient(circle at 40% 35%,#f05a6c,#c01f33)}
+.stg-dice .d0,.stg-dice .d3,.stg-dice .d6{left:26%}.stg-dice .d1,.stg-dice .d4,.stg-dice .d7{left:50%}.stg-dice .d2,.stg-dice .d5,.stg-dice .d8{left:74%}
+.stg-dice .d0,.stg-dice .d1,.stg-dice .d2{top:26%}.stg-dice .d3,.stg-dice .d4,.stg-dice .d5{top:50%}.stg-dice .d6,.stg-dice .d7,.stg-dice .d8{top:74%}
+.stg-dice .shadow{position:absolute;left:-12%;top:72%;width:124%;height:96px;border-radius:50%;background:radial-gradient(#0009,#0000 70%)}
+.stg-dice .roll{animation:diHop 1.4s cubic-bezier(.2,.7,.3,1)}
+@keyframes diHop{0%{translate:-330px 60px}25%{translate:-190px -110px}45%{translate:-90px 10px}62%{translate:-36px -46px}80%{translate:0 0}}
+.stg-dice .who{position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:center;align-items:baseline;gap:12px;font-size:19px;font-weight:650;min-height:50px}
+.stg-dice .who b{font-size:42px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.stg-dice .bar{position:absolute;left:34px;right:34px;bottom:34px;display:flex;justify-content:space-between;align-items:center}
+.stg-dice .bar .stgWord{height:48px;border-radius:24px;background:#fff;color:#0e4a35;font-size:20px;font-weight:800;padding:0 24px}
+.stg-dice .go{height:46px;padding:0 24px;border-radius:12px;background:#ffd560;color:#2c2104;font-weight:800;font-size:16px}
+.stg-dice .last{display:grid;min-height:0}
+.stg-dice .last ol{list-style:none;margin:0;padding:0;overflow:auto;scrollbar-width:thin}
+.stg-dice .last li{display:flex;align-items:center;gap:14px;height:45px}
+.stg-dice .last li+li{border-top:1px solid var(--line)}
+.stg-dice .last svg{width:32px;height:32px;filter:drop-shadow(0 1px 2px #0003)}
+.stg-dice .last b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-dice .last strong{font-size:18px}
+.stg-dice .stgGrid>div{display:grid}
+.stg-dice .bars{display:grid;grid-template-columns:repeat(6,1fr);align-items:end;flex:1;min-height:140px}
+.stg-dice .bars div{display:grid;justify-items:center;gap:8px}
+.stg-dice .bars i{width:36px;border-radius:7px 7px 0 0;background:#2a8a5e}
+.stg-dice .bars svg{width:32px;height:32px}
+.stg-dice .ask{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px}
+.stg-dice .bars b{font-size:14px}
+.stg-dice .bubble{justify-self:start;align-self:flex-start;background:var(--layer);padding:12px 16px;border-radius:4px 14px 14px;font-size:16px;font-weight:600}
+@media(max-width:1180px){.stg-dice .stgTop{grid-template-columns:minmax(0,1fr) 270px}}
+.stg-dice .go:disabled{opacity:.6}
+/* 좁은 폭: 긴 이름은 끝을 줄이고 나온 숫자는 늘 보여요 */
+@media(max-width:760px){.stg-dice .who{padding:0 20px}.stg-dice .who span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stg-dice .who b{flex:none}}
+@media(max-width:760px){.stg-dice .stgTop{grid-template-columns:minmax(0,1fr);height:auto}.stg-dice .felt{height:440px}.stg-dice .last{max-height:300px}.stg-dice .ask{grid-template-columns:minmax(0,1fr)}.stg-dice .who{bottom:92px}.stg-dice .bars svg,.stg-dice .bars i{width:26px;height:26px}}

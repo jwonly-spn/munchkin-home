@@ -1,0 +1,63 @@
+/* OX 퀴즈: 파란 O 바닥과 빨간 X 바닥 */
+.stg-ox{--gb:radial-gradient(85% 80% at 50% 45%,#1d3260,#101b36 62%,#080e1e);--gi:#fff}
+.stg-ox .below{display:flex;flex-direction:column;gap:16px}
+.stg-ox .below:empty{display:none}
+.stg-ox .qHero{min-height:540px;gap:14px;padding:20px 22px 20px}
+.stg-ox .board{margin:0;align-self:stretch;text-align:center;color:#fff;padding:10px 24px 6px;font-size:clamp(27px,3.9cqw,42px);font-weight:850;letter-spacing:-.04em;line-height:1.3;text-wrap:balance;overflow-wrap:anywhere}
+.stg-ox .board small{display:block;margin-top:6px;font-size:18px;font-weight:650;color:#c5d3ee;letter-spacing:-.02em}
+.stg-ox .floor{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(880px,100%);margin:0 auto;min-height:260px;max-height:420px}
+.stg-ox .half{position:relative;border-radius:18px;padding:22px 18px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:0;color:#fff}
+.stg-ox .half.O{background:#1f59c6}
+.stg-ox .half.X{background:#ba384c}
+.stg-ox .big{flex:0 1 150px;width:150px;min-height:70px;color:#fff}
+.stg-ox .half strong{font-size:32px;font-weight:850;letter-spacing:-.03em;line-height:1.1;min-height:1.1em;font-variant-numeric:tabular-nums}
+.stg-ox .half.right{box-shadow:inset 0 0 0 4px #fff}
+.stg-ox .half.wrong{background:#33264a;color:#ffffffb8}
+.stg-ox .half.wrong .big{opacity:.5}
+.stg-ox .half .qCmd{position:absolute;top:14px;left:14px}
+.stg-ox .tags{list-style:none;margin:0;padding:0;display:flex;justify-content:center;gap:6px;max-width:100%;min-height:30px}
+.stg-ox .tags li{min-width:0;max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:15px;padding:4px 11px;background:#00000038;font-size:14px;font-weight:700}
+.stg-ox .tags .more{flex:none}
+.stg-ox .state{text-align:center;font-size:21px;font-weight:750;color:#7dbdff;min-height:28px}
+.stg-ox .state b{font-size:24px;font-weight:850}
+.stg-ox .live .qBar>*{flex:1}
+.stg-ox .live .alive{justify-content:center}
+.stg-ox .live .qBar .soon{text-align:right}
+.stg-ox .crowd{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:8px 10px;position:relative;min-height:88px}
+.stg-ox .crowd li{display:flex;flex-direction:column;align-items:center;width:78px}
+.stg-ox .crowd li i{position:relative;width:46px;height:58px;display:block}
+.stg-ox .crowd li i::before{content:"";position:absolute;left:0;right:0;bottom:0;height:32px;border-radius:23px 23px 6px 6px;background:var(--c)}
+.stg-ox .crowd li i::after{content:"";position:absolute;top:0;left:9px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 34% 52%,#17171b 0 2px,transparent 2.6px),radial-gradient(circle at 66% 52%,#17171b 0 2px,transparent 2.6px),#ffe6cf;box-shadow:0 0 0 3px var(--c)}
+.stg-ox .crowd li b{margin-top:5px;font-size:14px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-ox .crowd li.out i{transform:rotate(-82deg) translate(-12px,2px);filter:grayscale(1)}
+.stg-ox .crowd .more{width:auto;height:84px;justify-content:center;font-size:24px;font-weight:800;padding:0 6px}
+.stg-ox .crowd.plain{justify-content:flex-start}
+.stg-ox .crowd.win li{width:104px}
+.stg-ox .crowd.win li i{transform:scale(1.5);transform-origin:bottom;margin-top:34px}
+.stg-ox .crowd.win li b{font-size:17px;margin-top:10px}
+.stg-ox .alive{display:flex;align-items:baseline;gap:4px;font-size:18px;font-weight:700}
+.stg-ox .alive b{font-size:34px;font-weight:850;letter-spacing:-.03em;color:#ffcf86}
+.stg-ox .soon{font-size:18px;font-weight:750;color:inherit}
+.stg-ox .left{font-size:26px;font-weight:700}.stg-ox .left b{font-size:38px;font-weight:850}
+.stg.stg-ox .qHero .qGo button:is(.qStart,.main){background:#ffcf86;color:#17171b}
+.stg.stg-ox .qHero .qGo button:is(.qStart,.main):hover:not(:disabled){background:#ffdf7d}
+.stg-ox .qGo .bare{color:#fff}.stg-ox .qGo .bare:hover:not(:disabled){background:#ffffff1c}
+.stg-ox .qGo button:focus-visible{outline-color:#fff}
+.stg-ox .qTime.hurry span i{background:#ff7a70}
+.stg-ox .qTime span{background:#ffffff33}
+.stg-ox .own{align-items:center}
+.stg-ox .own input[name=text]{flex:2}
+.stg-ox .pickOX{display:flex;gap:6px}
+.stg-ox .pickOX input{position:absolute;opacity:0;width:1px;height:1px;flex:none}
+.stg-ox .pickOX b{display:grid;place-items:center;width:46px;height:46px;border-radius:11px;background:var(--layer);color:var(--sub);font-size:20px;font-weight:850;cursor:pointer}
+.stg-ox .pickOX .O input:checked+b{background:#2867e8;color:#fff}
+.stg-ox .pickOX .X input:checked+b{background:#d9362b;color:#fff}
+.stg-ox .pickOX input:focus-visible+b{outline:3px solid var(--accent);outline-offset:2px}
+.stg-ox .mini{font-style:normal;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-weight:850;color:#fff;background:#2867e8;flex:none}
+.stg-ox .mini.X{background:#d9362b}
+.stg-ox .qList small{display:block;font-weight:500}
+.stg-ox .tools{display:flex;align-items:center;gap:6px}
+.stg.stg-ox .qHero .qTime.hurry span i{background:#ff7a70}
+.stg.stg-ox .qHero .qTime span{background:#ffffff33}
+.stg-ox .crowd li.out b{opacity:.85}
+.stg-ox .live{gap:10px}

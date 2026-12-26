@@ -1,0 +1,447 @@
+#prepare{overflow-y:auto}
+.setup{width:min(100%,1190px);padding:clamp(28px,5vh,60px) clamp(28px,4vw,64px);margin:0 auto;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(304px,1fr);gap:clamp(20px,2.2vw,36px);align-items:start}
+.setup h1{margin-bottom:24px}
+.formBody label{display:block}
+.titleWrap{display:flex;gap:12px;align-items:center;border-radius:var(--r-m);background:var(--layer);height:46px;padding:0 14px;margin:10px 0 24px}
+.titleWrap:focus-within,.compose:focus-within,.searchBox:focus-within,.field:focus-within{box-shadow:0 0 0 1.5px var(--accent)}
+.titleWrap input:focus-visible,.compose input:focus-visible,.searchBox input:focus-visible,.field input:focus-visible{outline:none}
+#title{width:100%;font-size:15px}
+.bgHeading{gap:10px;flex-wrap:wrap}
+.bgHeading h3{margin:0 auto 0 0}
+.bgView{display:inline-flex;flex:none;align-items:center;background:var(--layer);box-shadow:var(--stroke);padding:3px;border-radius:var(--r-m);gap:2px}
+.bgView button{height:30px;font-size:13px;color:var(--sub);padding:0 11px;border-radius:var(--r-s)}
+.bgView button[aria-pressed=true]{color:var(--accent);background:var(--panel);box-shadow:var(--stroke),0 1px 4px #0001;font-weight:700}
+.backdrops{--height:clamp(116px,17vh,166px);display:flex;align-items:center;gap:13px;margin-top:14px;min-height:var(--height)}
+.backdrops button[data-bg]{--ratio:var(--photo-ratio,1);position:relative;flex:0 1 auto;width:calc(var(--height)*var(--ratio));height:auto;aspect-ratio:var(--ratio);min-width:0;padding:0;border-radius:var(--r-l);overflow:hidden;background:var(--layer)}
+.backdrops img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:inherit}
+.backdrops[data-view=original] [data-extra]{display:none}
+.backdrops[data-view=phone] button[data-bg]{--ratio:calc(390 / 844)}
+.backdrops[data-view=phone] img{object-fit:cover}
+.backdrops button:hover{filter:brightness(1.12)}
+.backdrops [aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+.setting{margin-top:16px;padding:0;overflow:hidden}
+.setting>button{width:100%;height:74px;border-radius:0;padding:0 var(--pad);gap:12px}
+.setting>button>svg:first-child{color:var(--sub)}
+.setting>button>span{font-weight:600;font-size:15px}
+.setting .value{margin-left:auto;color:var(--sub);font-weight:400;font-size:14px}
+.setting>button>svg:last-child{color:var(--quiet);transition:transform var(--t-state) var(--e-state)}
+[aria-expanded=true] .chev{transform:rotate(180deg)}
+.options{padding:0 14px 14px;animation:lift .16s}
+.options button{display:flex;justify-content:flex-start;width:100%;height:42px;padding-left:12px}
+.options button svg:last-child{margin-left:auto;color:var(--accent)}
+.setting .meter{width:72px}
+.preMic{padding:14px 10px 6px;gap:16px}
+.preMic input{flex:1}
+#preview h2{line-height:32px;margin-bottom:24px}
+#showTitle{font-size:19px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+#start{width:100%;font-size:15px;height:40px}
+.ready h2{font-size:15px}
+@media(max-width:1240px){.setup{padding-left:24px;padding-right:24px;gap:20px;grid-template-columns:minmax(0,1.5fr) minmax(310px,1fr)}}
+#preview{--phone-height:clamp(410px,calc(33vh + 179px),486px)}
+:is(#preview,.copyPhone) .phone{height:var(--phone-height);aspect-ratio:390/844;margin-inline:auto;position:relative;isolation:isolate;container-type:inline-size;overflow:hidden;border:4px solid #090a0c;outline:1px solid #505154;border-radius:calc(var(--phone-height)*.063);background:#202124;color:white}
+.phone .cover{position:absolute;inset:0;height:100%;max-height:none;aspect-ratio:auto;width:100%;object-fit:cover;z-index:-2}
+.phone:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(0,0,0,.68),rgba(0,0,0,.48) 18%,transparent 37%,transparent 60%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.85) 100%)}
+.phone:after{content:"";position:absolute;width:4cqw;height:4cqw;background:#040507;box-shadow:0 0 0 1px #424347;top:3cqw;left:48%;border-radius:50%}
+.phoneTop,.phoneBottom{position:absolute;left:6cqw;right:6cqw;font-size:clamp(11px,5.55cqw,14px);line-height:1.32;letter-spacing:-.015em}
+.phoneTop{top:11cqw}
+.phone .row{gap:2cqw}
+.phone .row .dj{width:13cqw;height:13cqw;margin-right:1cqw}
+.phone .host{font-size:6cqw;font-weight:600}
+.phone .count{margin-left:auto;display:flex;align-items:center;gap:1.6cqw;font-weight:500}
+.phone .count svg{width:6.4cqw;height:6.4cqw}
+.phone :is(#showTitle,.shelfTitle){font-size:6.6cqw;font-weight:600;line-height:1.3;letter-spacing:-.025em;margin:4cqw 0 1.6cqw;word-break:normal;overflow-wrap:anywhere}
+.phone .scope{color:#f2f3f5;font-size:5.1cqw}
+.phoneBottom{bottom:6.8cqw}
+.phone .phoneTools{gap:4cqw}
+.phoneTools span{flex:1;padding:3cqw 5cqw;background:rgba(255,255,255,.17);color:#fafafa;font-size:5.35cqw;border-radius:10cqw}
+.phoneTools svg{width:9cqw;height:9cqw}
+#preview .ready{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px var(--pad);margin-top:16px}
+#preview .ready .between{display:grid;grid-template-columns:auto 1fr;gap:0 7px}
+#preview .ready .between svg{color:var(--ok);width:17px;height:17px}
+#preview .ready:has(#start:disabled) .between svg{display:none}
+#preview .ready:has(#start:disabled) .between:before{content:"";height:13px;width:13px;border-radius:50%;border:1.5px solid var(--sub)}
+#preview #left{grid-column:2}
+#preview #start{width:54%}
+@media(max-height:790px){#preview .ready{padding-block:13px;margin-top:12px}}
+/* 방송 종류 · 준비 */
+.setup{padding-top:clamp(22px,4vh,52px);padding-bottom:24px}
+#preview{position:sticky;top:clamp(22px,4vh,52px);--phone-height:clamp(398px,calc(65vh - 40px),600px)}
+#preview .ready{margin-top:22px}
+#modes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+#modes button{height:84px;gap:14px;justify-content:flex-start;padding:0 20px;text-align:left;background:var(--panel);border-radius:var(--r-l)}
+#modes button[aria-pressed=true]{background:var(--selected);color:var(--accent)}
+#modes button:hover{background:var(--layer)}
+#modes button>svg{color:var(--sub);flex:none;width:20px;height:20px}
+#modes button>svg:last-child{margin-left:auto;visibility:hidden;width:18px}
+#modes [aria-pressed=true]>svg{visibility:visible!important;color:var(--accent)}
+#modes b{font-size:16px}
+#modes small{display:block;color:var(--sub);margin-top:4px}
+.headFields{display:grid;grid-template-columns:minmax(0,1fr) 29%;gap:18px}
+.headFields>div{min-width:0}
+.titleWrap{height:44px;margin:9px 0 20px}
+.setting{margin-top:16px}
+.setting>button{height:64px}
+.selectBox{position:relative}
+.selectBox svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--sub);width:16px}
+.pref{display:block;min-width:0}
+.pref>span{display:block;margin-bottom:9px;font-size:15px;line-height:24px;font-weight:600}
+.pref input,select,textarea,.goal input{font:inherit;letter-spacing:inherit;appearance:none;color:var(--text);background:var(--layer);border:0;border-radius:var(--r-m);width:100%;height:44px;padding:0 14px;transition:background-color var(--t-state) var(--e-state)}
+select{padding-right:36px;cursor:pointer;text-overflow:ellipsis}
+select:hover,.filePick:hover{background:var(--layer)}
+select:focus-visible,textarea:focus-visible,.filePick:focus-within{outline:2px solid var(--accent)}
+textarea{height:76px;resize:vertical;padding:12px 14px;display:block}
+select:disabled{opacity:.6}
+#access{padding:16px var(--pad) 20px;background:var(--panel);border-radius:0 0 var(--r-xl) var(--r-xl);margin-top:-14px}
+#more{scroll-margin-top:22px;width:100%;color:var(--sub);margin-top:14px;height:44px}
+#more[aria-expanded=true]{color:var(--text)}
+#extras{animation:lift .16s}
+.prefs{display:grid;gap:18px;margin-top:16px}
+.prefs select,.prefs input:not([type=checkbox],[type=range]){height:40px}
+.prefgrid{display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:14px 26px}
+.switch,.chip{display:flex;align-items:center;gap:8px;cursor:pointer}
+.switch{height:36px;justify-content:space-between}
+.switch input{width:35px;height:20px;padding:3px;background:#515357;border-radius:var(--r-xl);cursor:pointer;transition:background var(--t-state) var(--e-state)}
+.switch input:before{content:'';display:block;width:14px;height:14px;background:#eee;border-radius:50%;transition:transform var(--t-state) var(--e-state)}
+.switch input:checked{background:var(--accent)}
+.switch input:checked:before{transform:translateX(15px);background:var(--ink)}
+.switch:has(:disabled){cursor:default;color:var(--quiet)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip,.filePick{background:var(--layer);height:36px;padding:0 12px;border-radius:var(--r-m);cursor:pointer;color:var(--sub)}
+.chip input{width:1px;position:absolute}
+.chip:has(:checked){background:var(--weak);color:var(--accent)}
+.chip:focus-within{outline:2px solid var(--accent)}
+.filePick{display:grid;place-items:center}
+.goal{margin-top:10px}
+.goal input:nth-child(2){width:120px}
+#preview #start{padding-inline:8px}
+@media(max-width:1240px){
+ #modes{gap:10px}#modes button{padding:0 14px;gap:9px}#modes button>svg:last-child{display:none}
+ #modes b{font-size:15px}.headFields{gap:12px}.setting .meter{width:56px}
+}
+@media(max-height:790px){
+ .setup{padding-top:18px;padding-bottom:14px}#preview{top:18px;--phone-height:calc(100dvh - 210px)}
+ .setup h1,#preview h2{margin-bottom:14px}
+ #modes button{height:70px}#modes,#notice{margin-bottom:12px}#notice{padding-block:2px}
+ .formBody{padding:16px 20px}.titleWrap{margin:6px 0 12px;height:40px}
+ #topicWrap select{height:40px}#topicWrap .pref>span{margin-bottom:6px}
+ .setting>button{height:54px}.setting{margin-top:12px}#more{margin-top:6px}
+ .backdrops{margin-top:9px}
+ #callInfo{margin-bottom:10px;gap:8px}
+}
+.customChoice{background:var(--layer);width:100%;padding:0 34px 0 14px;height:40px;justify-content:flex-start;overflow:hidden;font-weight:400}
+#topicBtn{height:44px}
+#modes{grid-template-columns:repeat(3,1fr);gap:12px}
+#modes button{padding:0 16px;gap:10px;position:relative}
+#modes button>svg:last-child{display:none}
+#modes small{font-size:13px}
+#modes button[aria-pressed=true]:hover{background:var(--selected)}
+@media(max-width:1350px){
+ #modes button{padding-inline:12px;white-space:normal}#modes button>svg:first-child{display:none}
+ #modes small{font-size:12px}#modes{gap:8px}
+}
+@media(max-height:790px){#topicBtn{height:40px}}
+@media(min-width:1261px) and (max-width:1430px){#modes button{padding:0 12px;gap:6px}#modes small{font-size:12px}}
+#keepPanel{padding:0 var(--pad);margin-top:16px}
+#keepLine{min-height:78px}
+#keepUnavailable{min-height:44px}
+#keepPanel input:disabled{cursor:default}
+#keepExpand{height:auto;flex:1;padding:12px 0;justify-content:flex-start;gap:12px;text-align:left;font-size:15px;font-weight:600}
+#keepExpand:hover{background:none}
+#keepExpand svg,#keepUnavailable svg{color:var(--sub)}
+#keepExpand svg:last-child{height:16px;transition:transform var(--t-state) var(--e-state)}
+#keepExpand[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#keepExpand small{display:block;margin-top:2px;color:var(--sub)}
+.retention{gap:4px}
+.retention button{height:36px;color:var(--sub);padding:0 16px}
+.retention button[aria-pressed=true]{background:var(--weak);color:var(--accent)}
+dialog .retention{margin:18px 0}
+.spoonDraft,#answers{display:grid;gap:12px}
+.spoonDraft small:empty{display:none}
+#play fieldset{min-width:0;border:none;padding:0}
+#keepDetails{display:grid;gap:17px;padding:2px 0 22px;animation:lift .16s}
+#keepDetails.freeText{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--sub);font-size:13px;line-height:1.6;padding:8px 0 18px}
+#keepDetails.freeText button{flex:none}
+#keepDetails .prefgrid{background:var(--layer);border-radius:var(--r-l);padding:14px 18px;gap:8px 32px}
+@media(max-width:1260px){
+ #keepPanel{padding-inline:18px}
+}
+@media(max-height:790px){#keepPanel{margin-top:10px}#keepLine{min-height:58px}#keepExpand small{margin-top:0}#keepPanel+#more{height:36px;margin-top:4px}}
+#openGallery{gap:8px;font-size:13px}
+.prep12{margin-bottom:17px}.setup .prep12 h1{margin:0}@media(max-height:760px){#app .prep12{margin-bottom:9px}}
+#app .backdrops [data-bg][aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+#app .backdrops [data-bg] i{position:absolute;right:6px;bottom:6px;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--ink)}
+#app .backdrops [data-bg] i svg{width:14px;height:14px;stroke-width:2.4}
+@media(max-width:1200px){#app #openGallery{padding-inline:10px}#app .backdrops{gap:8px}}
+#app #openGallery{width:auto;height:36px;padding-inline:6px;color:var(--accent)}
+@media(max-width:1150px){.bgView button{font-size:12px;padding-inline:8px}.bgHeading{gap:7px}}
+#app #keepLine.compact15 small{display:none}
+#app #keepLine.compact15{min-height:44px}
+.extras15{margin:10px 0 14px;gap:8px;flex-wrap:wrap}
+.extras15 #prep13{margin-right:auto}
+.setup>section{min-width:0}#preview{align-self:start}.setting .value{min-width:0;overflow:hidden;text-overflow:ellipsis}.setting .meter{flex:none}
+.options button{white-space:normal;height:auto;min-height:42px;text-align:left;overflow-wrap:anywhere}
+input[type=range]{appearance:auto;accent-color:var(--accent);min-width:0;width:100%}.prefs small:empty{display:none}
+dialog.gallery{background:var(--panel);width:min(1210px,95vw);max-width:96vw;height:min(798px,93vh);max-height:94vh;overflow:hidden;padding:20px 24px}
+.shelf{display:grid;grid-template-columns:184px minmax(0,1fr) 28%;gap:24px;height:calc(100% - 55px);margin-top:16px}
+.shelfNav,.shelfMain{min-height:0;min-width:0;overflow:auto}
+.shelfNav button{width:100%;gap:7px;padding-inline:12px;justify-content:flex-start;color:var(--sub);font-weight:450;height:42px}
+.shelfNav button[aria-pressed=true]{color:var(--accent);background:var(--weak)}
+.shelfNav small{display:block;margin:22px 12px 7px}
+.shelfNav button small{margin:0 0 0 auto}
+.shelfNav .subFolder{padding-left:32px}
+.shelfNav #linkFolder{margin-top:16px}
+.shelfMain{display:flex;flex-direction:column;gap:15px;padding:2px}
+.shelfMain>.row,.shelfBottom,.shelfInfo{flex:none}
+.shelfInfo:empty{display:none}
+.shelfInfo{background:var(--layer);padding:12px;border-radius:var(--r-l);font-size:13px}
+.shelfInfo button,.shelfBottom button{font-size:13px;padding:0 9px}
+.shelfMain .searchBox{display:flex;align-items:center;gap:10px;border-radius:var(--r-m);padding:0 12px;flex:1;height:40px;min-width:0}
+.shelfMain .searchBox input{flex:1;min-width:0;background:none;box-shadow:none}
+.shelfMain .searchBox:focus-within{outline:2px solid var(--accent);outline-offset:-2px}
+.shelfInfo button{color:var(--accent);height:32px}
+.folderActions{flex-wrap:wrap}
+.picGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 12px;align-content:start;overflow:auto;padding:4px;flex:1}
+.picGrid.smallPics,.picGrid[data-view=phone]{grid-template-columns:repeat(5,minmax(0,1fr))}
+.picGrid[data-view=phone].smallPics{grid-template-columns:repeat(6,minmax(0,1fr))}
+.shelf .tile{position:relative;min-width:0;content-visibility:auto;contain-intrinsic-size:auto 168px;overflow-clip-margin:4px}
+.tile button[data-pic]{display:grid;width:100%;height:auto;gap:8px;padding:0;grid-template-columns:minmax(0,1fr);text-align:left;font-size:13px;color:var(--sub)}
+.shelf .tile{container-type:inline-size}
+.tile .bgFrame{width:100%;height:135cqw;display:grid;place-items:center;overflow:hidden;background:var(--layer);border-radius:12px}
+.tile .bgFrame img{width:100%;height:135cqw;object-fit:contain}
+.picGrid[data-view=phone] .bgFrame{height:calc(100cqw * 844 / 390)}
+.picGrid[data-view=phone] .bgFrame img{height:calc(100cqw * 844 / 390)}
+.picGrid[data-view=phone] img{object-fit:cover}
+.tile [aria-pressed=true] .bgFrame{outline:2px solid var(--accent);outline-offset:1px}
+.tile [data-star]{position:absolute;top:7px;right:7px;background:#101114a8;border-radius:50%;width:28px;height:28px;padding:0}
+.tile [data-star] svg{width:16px;color:#fff}
+.tile [data-star][aria-pressed=true]{color:var(--ink);background:var(--accent)}
+.tile [data-star][aria-pressed=true] svg{fill:currentColor;color:inherit}
+.shelf .copyPhone{margin:12px auto;--phone-height:min(65vh,600px);display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:16px;background:var(--bg);padding:18px 10px;border-radius:var(--r-l);min-height:0;min-width:0}
+#shelfPhone{min-height:0;max-width:100%;height:var(--phone-height)}
+#shelfPhone .phone{height:100%;max-width:100%}
+.shelf .copyPhone .primary{width:90%;height:40px;flex:none}
+@media(max-width:1240px),(max-height:780px){
+ .shelf{grid-template-columns:166px minmax(0,1fr) 26%;gap:16px}
+ .shelf .copyPhone{--phone-height:min(61vh,450px)}
+ .shelfNav button{font-size:13px;height:36px;gap:5px;padding-inline:8px}
+ .picGrid{gap:12px 9px}
+ .shelfNav small{margin-top:12px}
+ .shelfNav button small{margin:0 0 0 auto}
+}
+dialog[open]:has(>.topics){overflow:hidden;display:flex;flex-direction:column;gap:12px}
+dialog:has(>.topics)>.between{flex:none}
+.topics.prefgrid{overflow:auto;min-height:0;gap:6px 10px;padding:3px;scroll-padding:4px}
+.topics button{justify-content:space-between}
+.topics button[aria-pressed=true]{font-weight:700;background:var(--selected);color:var(--accent)}
+.topics button[aria-pressed=true]:after{content:"";width:5px;height:9px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translateY(-1px)}
+@media(max-width:960px){.setup{grid-template-columns:minmax(0,1fr)}#preview{position:static}.prefgrid{grid-template-columns:1fr}}
+
+/* 방송을 준비할 때는 미리보기와 시작 단추가 나란히 남는다. */
+@media(min-width:961px){
+ .setup{--top:clamp(16px,3vh,36px);width:min(100%,1320px);padding:var(--top) var(--space-x) 24px;grid-template-columns:minmax(0,1.72fr) minmax(322px,1fr);gap:clamp(20px,2.6vw,44px)}
+ #preview{top:var(--top);--phone-height:min(61vh,calc(100dvh - 2 * var(--top) - 164px),616px)}
+}
+#preview h2{text-align:center;margin-bottom:16px;font-size:16px}
+#preview .ready{margin:18px auto 0;max-width:396px;padding:14px 16px;border-radius:var(--r-xl)}
+#preview #start{height:46px;border-radius:var(--r-l);font-size:16px;font-weight:700}
+#app #modes{padding:5px;gap:4px;border-radius:var(--r-xl);background:var(--panel);box-shadow:var(--stroke)}
+#app #modes button{height:72px;box-shadow:none;border-radius:var(--r-l);background:transparent;gap:10px;padding-inline:clamp(10px,1.25vw,22px)}
+#app #modes button:hover{background:var(--hover)}
+#app #modes button[aria-pressed=true]{background:var(--selected)}
+#app #modes button[aria-pressed=true]>svg:last-child{display:block;width:17px}
+#app #modes button b{font-weight:680}
+#app .formBody .customChoice{box-shadow:var(--rim)}
+#app #modes button>svg:first-child{display:block}
+#app #modes button small{color:var(--sub);font-weight:450;margin-top:5px;font-size:13px;white-space:normal;line-height:1.25}
+#app .setting>button{height:58px}
+#app .setting,#app #keepPanel{margin-top:12px}
+#prepare #more{font-weight:600}
+#prepare #more:hover{background:var(--hover)}
+.phone .phoneTop,.phone .phoneBottom{color:white;text-shadow:0 1px 4px #000000ad}
+@media(max-height:810px){
+ .setup{--top:14px}
+ #app #modes button{height:60px}
+ #app .setting>button{height:48px}
+ #app .setting,#app #keepPanel{margin-top:9px}
+ #app .formBody{padding-block:16px}
+ #app .formBody .titleWrap{margin:6px 0 14px;height:40px}
+ #preview .ready{padding-block:10px;margin-top:12px}
+ #preview h2{margin-bottom:8px}
+}
+@media(max-width:1050px){#app #modes button>svg:first-child{display:none}}
+
+.previewStage{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--r-xl);background:#121216;padding:18px}
+.previewLight{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:cover;filter:blur(28px) brightness(.68);transform:scale(1.25)}
+#preview .phone{box-shadow:0 14px 32px #0006}
+#preview #fixReady{grid-column:2;white-space:normal;min-height:28px;height:auto;padding:0;font-size:13px;justify-content:start;text-align:left;text-decoration:underline;text-underline-offset:3px}
+#preview .ready:has(#start:disabled) .between{gap:0 6px}
+#preview .ready .between{flex:1}
+#preview #start{flex:none}
+#preview .ready:has(#start:disabled) button#start{width:47%}
+#app #modes button[aria-pressed=true]{color:var(--accent)}
+#app #modes button[aria-pressed=true] svg{color:inherit}
+#app .setting,#app #keepPanel{border-radius:0;box-shadow:none;border-bottom:1px solid var(--line);background:var(--panel);margin-top:0}
+#app .setting>button,#app #keepPanel{padding-inline:var(--pad)}
+#app #scope{margin-top:16px;border-radius:var(--r-xl) var(--r-xl) 0 0}
+#app #keepPanel{border:0;border-radius:0 0 var(--r-xl) var(--r-xl)}
+#app .setting>button:hover{background:var(--hover)}
+@media(max-height:810px){.previewStage{padding:12px}}
+@media(max-width:1240px){#app #modes button>svg:first-child{display:none}#app #modes button{padding-inline:9px}#app #modes button small{font-size:12px}#preview .ready{padding-inline:12px}}
+@media(max-width:1080px){.setup{grid-template-columns:minmax(0,1fr) 296px;gap:16px;padding-inline:16px}}
+@media(max-width:960px){.setup{grid-template-columns:1fr}#preview{max-width:420px;margin:auto;width:100%}}
+
+#preview .ready.readyDone{max-width:none;border-radius:var(--r-xl);padding:12px}
+#preview .readyDone .between{display:flex;justify-content:center;gap:7px}
+#preview .readyDone h2,#preview .ready:not(.readyDone) .between>svg{display:none}
+#preview .readyDone #left{font-size:15px;font-weight:650;color:var(--ok);white-space:nowrap}
+#preview .readyDone #start{width:57%}
+@media(max-width:1240px){#app #modes button[aria-pressed=true]>svg:last-child{width:15px}}
+#preview #start:enabled{box-shadow:0 5px 15px var(--ring)}
+
+#waitingGame{gap:10px;padding:8px 12px;background:var(--weak);color:var(--accent);border-radius:var(--r-m);margin-bottom:12px}
+
+#preview #left.saveFailed{font-weight:700;color:var(--negative)}
+
+/* 준비 상태(두앱 점검 3번): 상태는 버튼 위 한 줄 작은 글, 누를 곳은 넓은 '방송 시작' 하나. 상태 글에는 테두리·배경이 없다. */
+#preview .ready,#preview .ready.readyDone{flex-direction:column;align-items:stretch;gap:10px;max-width:396px;border-radius:var(--r-xl);padding:14px 16px}
+#preview .ready .between,#preview .readyDone .between{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:4px 7px;flex:none}
+#preview .ready .between h2{display:none}
+#preview .ready .between>svg{display:none}
+#preview .readyDone .between>svg{display:block;flex:none}
+#preview .ready:has(#start:disabled) .between:before{flex:none}
+#preview #left,#preview #fixReady{flex:1 1 0;min-width:0;font-size:13px;line-height:1.35;white-space:normal;text-align:left}
+#preview .readyDone #left{font-size:14px;font-weight:650;color:var(--ok);white-space:normal}
+#preview .ready #start,#preview .readyDone #start,#preview .ready:has(#start:disabled) button#start{width:100%}
+@media(max-height:810px){#preview .ready,#preview .ready.readyDone{padding-block:10px;gap:8px}}
+
+/* 방송 주제 창 접기·즐겨찾기(두앱 점검 14번) */
+.topics .topicItem:not([hidden]){display:flex;align-items:center;gap:2px;min-width:0}
+.topics .topicItem>[data-topic]{flex:1;min-width:0}
+.topics .topicStar{flex:none;justify-content:center;color:var(--sub);font-size:17px}
+.topics .topicStar[data-on=true]{color:var(--accent)}
+.topicFoot{gap:10px}
+.topicFoot [data-more]{margin-left:auto;font-weight:600}
+.topicFoot small{color:var(--sub)}
+
+/* 방송 준비 새 배치(2026-12-22 시안 기획\무무-시안-20261222\방송준비.html): 카드 다섯 장 + 오른쪽 미리보기·제목·시작 */
+#app .prepB{--top:22px;width:min(100%,1320px);padding:var(--top) 32px 20px 36px;grid-template-columns:minmax(0,1fr) clamp(316px,30vw,420px);gap:clamp(18px,2vw,28px);align-items:start}
+#app .prepB>section:first-child{display:flex;flex-direction:column;gap:12px;min-width:0}
+#app .prepB .prep12{margin:0;min-height:44px}
+#app .prepB #modes{margin:0}
+#app .prepB #modes button{height:auto;min-height:58px;padding-block:6px}
+#app .prepB #waitingGame{margin:0}
+#app .prepB .prepCard,#app .prepB #mic{margin:0;padding:14px 20px 16px;background:var(--panel);border:0;border-radius:var(--r-xl);box-shadow:var(--stroke);overflow:visible}
+#app .prepB .prepCard h3{font-size:16px;font-weight:740;margin:0 0 12px;line-height:24px}
+#app .prepB .bgHeading{margin-bottom:12px}
+#app .prepB .bgHeading h3{margin:0 auto 0 0}
+.topicChips{display:flex;flex-wrap:wrap;gap:8px}
+#app .topicChips button{height:40px;font-size:15px;font-weight:560;padding:0 16px;border-radius:var(--r-m);background:var(--layer);color:var(--text)}
+#app .topicChips button:hover{background:var(--hover)}
+#app .topicChips [aria-pressed=true],#app .topicChips [aria-pressed=true]:hover{background:var(--accent);color:var(--ink);font-weight:700}
+#app .topicChips .topicMore{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--sub)}
+#app .prepB .backdrops{--height:clamp(80px,11vh,106px);margin-top:0;min-height:var(--height)}
+/* 마이크: 접지 않고 장치 단추를 크게 늘어놓아요. 머리줄 오른쪽 막대가 소리에 맞춰 움직여요. */
+#app .prepB #mic>button{height:auto;padding:0;margin:0 0 12px;background:none;gap:8px;cursor:default;justify-content:flex-start;flex-wrap:wrap}
+#app .prepB #mic>button:hover{background:none}
+#app .prepB #mic>button>svg:first-child{color:var(--text);width:18px;height:18px}
+#app .prepB #mic>button>span:not(.value):not(.chev){font-size:16px;font-weight:740}
+#app .prepB #mic .micHint{font-size:13px;color:var(--sub);font-weight:500}
+#app .prepB #mic .chev{display:none}
+#app .prepB #mic .meter{width:clamp(80px,10vw,140px);margin-left:auto}
+#app .prepB #mic:has(#devices button) .value{display:none}
+#app .prepB #micOptions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0;animation:none}
+#app .prepB #devices{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#app .prepB #devices:empty{display:none}
+#app .prepB #devices button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;width:auto;height:auto;min-height:58px;padding:8px 34px 8px 14px;line-height:1.3;overflow-wrap:anywhere;border-radius:var(--r-l);background:var(--layer);font-size:15px;font-weight:660;color:var(--text);text-align:left;overflow:hidden}
+#app .prepB #devices button:after{content:"눌러서 바꾸기";font-size:12px;font-weight:500;color:var(--sub)}
+#app .prepB #devices button[aria-pressed=true]{background:var(--selected);box-shadow:inset 0 0 0 2px var(--accent)}
+#app .prepB #devices button[aria-pressed=true]:after{content:"지금 쓰는 마이크";color:var(--accent)}
+#app .prepB #devices button svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0;width:18px;height:18px;color:var(--accent)}
+#app .prepB #micOptions .preMic{flex:1 1 180px;padding:0 6px;gap:10px;font-size:13px;color:var(--sub);height:34px}
+#app .prepB #micOptions>button,#app .prepB .carePre button{width:auto;height:34px;min-height:0;padding:0 12px;font-size:13px;gap:6px;border-radius:var(--r-m);background:var(--layer);color:var(--text)}
+#app .prepB #micOptions>button svg{margin:0;color:var(--sub);width:14px}
+#app .prepB #pcSignal{gap:6px;font-size:13px;color:var(--sub)}
+#app .prepB #pcSignal .meter{width:56px}
+#app .prepB #measurement{flex:1 1 100%;font-size:13px;color:var(--sub)}
+#app .prepB #measurement:empty{display:none}
+#app .prepB .carePre{gap:8px}
+/* 방송에서 받을 것: 같은 스위치들을 두 줄 칸에 꺼내 놓아요. */
+#app .prepB .takeHead{margin-bottom:12px;gap:8px}
+#app .prepB .takeHead h3{margin:0}
+#app .prepB .takeHead h3 small{font-size:13px;color:var(--sub);font-weight:500;margin-left:6px}
+#app .prepB #more{width:auto;height:34px;margin:0 0 0 auto;padding:0 8px;font-size:14px;font-weight:560;color:var(--sub);gap:4px}
+#app .prepB #more>svg:first-child{display:none}
+#app .prepB #more .chev svg{width:16px}
+.takeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+#app .takeGrid>.switch{height:46px;padding:0 14px;border-radius:var(--r-l);background:var(--layer);gap:10px;justify-content:flex-start;font-size:15px;font-weight:620;color:var(--text);min-width:0}
+#app .takeGrid>.switch>svg{width:19px;height:19px;color:var(--sub);flex:none}
+#app .takeGrid>.switch input{margin-left:auto;flex:none;width:42px;height:24px}
+#app .takeGrid>.switch input:before{width:18px;height:18px}
+#app .takeGrid>.switch input:checked:before{transform:translateX(18px)}
+#app .takeGrid>.switch:has(:disabled){color:var(--quiet)}
+#app .prepB #keepPanel{margin:0;padding:0 14px;border:0;border-radius:var(--r-l);background:var(--layer);box-shadow:none;min-width:0}
+#app .prepB #keepLine,#app .prepB #keepLine.compact15{min-height:46px;gap:8px}
+#app .prepB #keepExpand{font-size:15px;font-weight:620;gap:10px;padding:0;min-height:46px;min-width:0}
+#app .prepB #keepExpand>svg:first-child{width:19px;height:19px}
+#app .prepB #keepMaster{width:42px;height:24px}
+#app .prepB #keepMaster:before{width:18px;height:18px}
+#app .prepB #keepMaster:checked:before{transform:translateX(18px)}
+#app .prepB #keepUnavailable{min-height:46px;gap:10px;font-size:14px;color:var(--sub)}
+#app .prepB #keepPanel:has(#keepExpand[aria-expanded=true]){grid-column:1/-1}
+#app .prepB #scope{margin:0;border:0;border-radius:var(--r-l);background:var(--layer);box-shadow:none;overflow:hidden;min-width:0}
+#app .prepB #scope>button{height:46px;padding:0 12px 0 14px;gap:10px;background:none}
+#app .prepB #scope>button:hover{background:var(--hover)}
+#app .prepB #scope>button>svg:first-child{width:19px;height:19px}
+#app .prepB #scope>button>span:not(.value):not(.chev){font-size:15px;font-weight:620}
+#app .prepB #scope .value{color:var(--accent);font-weight:650;font-size:14px}
+#app .prepB #scope .chev svg{width:16px;color:var(--sub)}
+#app .prepB #scope [aria-expanded=true] .chev{transform:rotate(90deg)}
+#app .prepB #scope:has(>button[aria-expanded=true]){grid-column:1/-1}
+#app .prepB #scopeOptions{padding:0 10px 10px}
+#app .prepB #access{grid-column:1/-1;margin:0;padding:12px 14px;border-radius:var(--r-l);background:var(--layer)}
+#app .prepB #extras{margin:0}
+/* 오른쪽: 미리보기 → 방송 제목 → [방송 시작]. 제목이 비면 그 사이에 큰 안내. */
+#app .prepB #preview{position:sticky;top:var(--top);display:flex;flex-direction:column;gap:12px;--phone-height:clamp(300px,calc(100dvh - 2 * var(--top) - 44px - 24px - 36px - 262px),600px)}
+#app .prepB #preview>h2{height:44px;display:flex;align-items:center;justify-content:center;margin:0;font-size:15px;font-weight:650;color:var(--sub)}
+#app .prepB .previewStage{padding:18px;border-radius:var(--r-xl)}
+#app .prepB #preview .ready,#app .prepB #preview .ready.readyDone{max-width:none;margin:0;padding:16px 18px 18px;gap:10px;border-radius:var(--r-xl)}
+#app .prepB #preview .ready .titleHead{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center}
+#app .prepB #preview .ready .titleHead:before{content:none}
+#app .prepB .titleHead label{font-size:15px;font-weight:720}
+#app .prepB #count{font-size:13px;color:var(--quiet)}
+#app .prepB .ready .titleWrap{height:52px;margin:0;padding:0 16px;border-radius:var(--r-l);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+#app .prepB .ready .titleWrap:focus-within,#app .prepB .ready.needTitle .titleWrap{box-shadow:inset 0 0 0 2px var(--accent)}
+#app .prepB #title{font-size:16px;font-weight:600}
+#app .prepB #title::placeholder{font-weight:400;color:var(--quiet)}
+.prepB .need{display:flex;align-items:center;gap:10px;margin:0;padding:12px 14px;border-radius:var(--r-l);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent);font-size:16px;font-weight:700;line-height:1.35}
+.prepB .need svg{width:18px;height:18px;flex:none}
+#app .prepB #preview .ready.needTitle>.between:not(.titleHead){display:none}
+#app .prepB #preview #start{height:60px;border-radius:var(--r-l);font-size:18px;font-weight:720;gap:8px}
+@media(max-height:810px){
+ #app .prepB{--top:14px}
+ #app .prepB>section:first-child{gap:10px}
+ #app .prepB .prepCard,#app .prepB #mic{padding:12px 18px 14px}
+ #app .prepB #modes button{min-height:54px}
+ #app .prepB #preview{--phone-height:clamp(260px,calc(100dvh - 2 * var(--top) - 44px - 24px - 24px - 248px),600px)}
+ #app .prepB .previewStage{padding:12px}
+ #app .prepB #preview #start{height:54px}
+}
+@media(max-width:1240px){#app .prepB{padding-inline:20px}#app .topicChips button{padding:0 13px;font-size:14px}#app .takeGrid>.switch,#app .prepB #keepExpand,#app .prepB #scope>button>span:not(.value):not(.chev){font-size:14px}}
+@media(max-width:1080px){#app .prepB{grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding-inline:16px}#app .prepB #devices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:960px){#app .prepB{grid-template-columns:1fr}#app .prepB #preview{position:static;max-width:440px;margin:auto;width:100%}.takeGrid{grid-template-columns:1fr}}
+/* 1440×900 한 화면에 다 들어오게 조금씩 줄여요. */
+#app .prepB .prep12{min-height:40px}
+#app .prepB #modes button{min-height:52px}
+#app .prepB .backdrops{--height:clamp(72px,9.4vh,96px)}
+#app .prepB .bgHeading{margin-bottom:8px}
+#app .prepB .bgHeading .bgView button{height:28px}
+#app .prepB #openGallery{height:32px}
+#app .prepB .prepCard h3{margin-bottom:10px}
+#app .prepB .takeHead{margin-bottom:10px}
+#app .prepB #mic>button{margin-bottom:10px}
+#app .prepB #micOptions>button,#app .prepB .carePre button,#app .prepB #micOptions .preMic{height:30px}
+#app .prepB #devices button{min-height:54px}
+#app .prepB .topicChips button{height:auto;min-height:38px}
+#app .prepB #preview{--phone-height:clamp(260px,calc(100dvh - 2 * var(--top) - 44px - 24px - 36px - 280px),600px)}
+#app .prepB{padding-bottom:6px}
+#app .prepB>section:first-child{gap:10px}

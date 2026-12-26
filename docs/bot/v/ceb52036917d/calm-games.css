@@ -1,0 +1,80 @@
+/* 차분한 화면 정리(2026-11-07) · 게임·이벤트(미니게임·OX·럭키 드로우·팀전·게이지·경매·신청곡·분위기·효과음 상점·메뉴판 신청·룰렛·실드·방송 종류별 설정·산책) 전용 스타일. 공통 조각은 calm.css.
+   화면마다 같은 뼈대: 맨 위 = 제목 ⓘ + 켜기 스위치 → 지금 상태·[시작] → 방송 중에 쓰는 것 → "⚙ 설정" 접는 칸(처음엔 닫힘) → 명령어 접는 칸.
+   화면 파일(games-ui.js 등)이 자기 <style> 을 뒤에 붙이므로, 여기 규칙은 화면 틀(.gm 등) 안에서 calm 조각이 그 화면의 단추·details 규칙에 덮이지 않게 지켜 준다. */
+
+/* 제목 옆 ⓘ (긴 설명은 여기로) */
+.page-head h1 .calm-tip{margin-left:8px;vertical-align:middle}
+.page-head h1 .calm-tip-pop{font-size:12.5px;font-weight:500;letter-spacing:0}
+
+/* 화면 단추 규칙이 calm 조각을 덮지 않게 */
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) .calm-tip>button{width:20px!important;height:20px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;border:1px solid var(--line)!important;background:var(--surface)!important;color:var(--muted)!important;font-size:12px!important;font-weight:700!important;line-height:1!important;box-shadow:none!important}
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) .calm-tip>button:is(:hover,[aria-expanded=true]){color:var(--accent)!important;border-color:var(--accent)!important}
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) .calm-tip-pop{font-size:12.5px;font-weight:500}
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) .calm-tabs>button{min-height:var(--control-h,32px)!important;padding:5px 13px!important;border:0!important;border-radius:8px!important;background:none!important;color:var(--muted)!important;font-size:var(--text-sm,14px)!important;font-weight:600!important;box-shadow:none!important}
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) .calm-tabs>button[aria-selected=true]{background:var(--surface)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) details.calm-fold{margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) details.calm-fold.plain{border:0;background:none}
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) details.calm-fold>summary{min-height:44px;padding:10px 16px;font-size:15px;color:var(--ink);font-weight:700}
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) details.calm-fold.plain>summary{min-height:32px;padding:6px 4px;font-size:13px;color:var(--muted);font-weight:600}
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) details.calm-fold>.calm-fold-body{padding:4px 16px 16px}
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) details.calm-fold.plain>.calm-fold-body{padding:2px 4px 8px}
+/* 카드 안의 접는 칸: 카드 아래쪽에 선 하나로 붙는다 */
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) details.calm-fold.cg-in-card{margin:14px -20px -18px;border:0;border-top:1px solid var(--line);border-radius:0 0 16px 16px;background:transparent}
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) details.calm-fold.cg-in-card>summary{padding:10px 20px;border-radius:0 0 16px 16px}
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) details.calm-fold.cg-in-card[open]>summary{border-radius:0}
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) details.calm-fold.cg-in-card>.calm-fold-body{padding:4px 20px 18px}
+
+/* 지금 상태 한 줄 + 스위치·단추(방송 중에 보는 곳) */
+.cg-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
+.cg-line+.cg-line{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.cg-line .jf-switch{margin-left:0}
+.cg-line .cg-meta{flex:1 1 200px;min-width:0;color:var(--muted);font-size:14px}
+.cg-line .cg-meta b{color:var(--ink)}
+.cg-line .cg-meta:empty{display:none}
+.cg-k{font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap}
+
+/* 명령어 칸(접는 칸 안): 상자 없이 목록만 */
+.cg-cmds{font-size:14px;line-height:1.75;color:var(--ink)}
+.cg-cmds b{display:block;margin:10px 0 2px;font-size:13px;font-weight:700;color:var(--muted)}
+.cg-cmds>:first-child b:first-child,.cg-cmds>b:first-child{margin-top:2px}
+.cg-cmds ul{margin:0;padding-left:1.1em}
+.cg-cmds li+li{margin-top:2px}
+.cg-cmds code{font-family:inherit;font-weight:800;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 6px;user-select:all}
+.cg-cmds p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+
+/* 저장 줄: 바꿨을 때만 보이고, 길게 내려도 화면 아래에 붙어 있다 */
+.cg-savebar{position:sticky;bottom:8px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--accent);border-radius:12px;background:var(--surface);box-shadow:none}
+.cg-savebar[hidden]{display:none!important}
+.cg-savebar>span,.cg-savebar>small{flex:1 1 200px;min-width:0;color:var(--muted);font-size:14px}
+body[data-theme=on] .cg-savebar{box-shadow:none}
+
+/* 짧은 안내(calm-note)가 화면 카드 안에 들어갈 때 */
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) .calm-note{margin:6px 0 0;font-size:13px}
+
+/* 좁은 창 */
+@media (max-width:640px){
+ :is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) details.calm-fold.cg-in-card{margin:14px -16px -16px}
+ :is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) details.calm-fold.cg-in-card>summary{padding:10px 16px}
+}
+
+/* 줄마다 붙는 단추(방송 종류별 설정 등): 주 단추 대신 조용한 단추, 지우기는 떨어뜨려 붉게 */
+.cg-row-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.cg-row-acts .calm-spacer{flex:1 1 8px}
+button.cg-go{border:1px solid var(--accent)!important;color:var(--accent)!important;background:var(--blue-soft)!important;font-weight:700}
+button.cg-quiet{background:transparent!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+.cg-contents td{vertical-align:middle}
+.cg-contents .toolbar{margin-top:12px}
+
+/* 룰렛: ⚙ 이 룰렛 설정 접는 칸 · 지우기는 떨어뜨려 */
+#content details.rl-fold{margin:0 0 14px}
+#content details.rl-fold .form-grid{margin-top:4px}
+.rl-danger-row{justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#content details.rl-fold>summary{padding:10px 16px;font-size:15px;font-weight:700;color:var(--ink);min-height:44px}
+#content details.rl-fold>.calm-fold-body{padding:4px 16px 16px}
+:is(.gm,.ox,.lk,.hg,.tm-page,.au-page,.sg,.md,.ss-ui,.shop-ui,.cg-page,#shield-view) details.calm-fold>summary .calm-sub,#content details.rl-fold>summary .calm-sub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 보상 고르기(reward-picker.js — 송출 캐치마인드도 쓰는 조각, 글은 그대로): 안내 한 줄은 고르기 칸 아래 따로, 작게 */
+#content .reward-picker .rp-note{flex-basis:100%;font-size:13px;color:var(--muted);line-height:1.5}
+#content .reward-picker .rp-note:empty{display:none}
+#content .reward-picker .rp-note.warn{color:#9a5b00}
+body[data-theme=on] #content .reward-picker .rp-note.warn{color:#f5c27a}

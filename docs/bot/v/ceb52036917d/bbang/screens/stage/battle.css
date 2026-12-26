@@ -1,0 +1,77 @@
+.stg-battle .arena{position:relative;height:480px;border-radius:16px;overflow:hidden;color:#fff;display:grid;grid-template-columns:1fr 170px 1fr;grid-template-rows:1fr;background:linear-gradient(100deg,#244391 0 49.9%,#8b3441 50%)}
+.stg-battle .h3{display:block;height:auto}
+.stg-battle .shade{position:absolute;inset:0;background:linear-gradient(100deg,#0000 0 49.9%,#1c1530 50%);opacity:.72}
+.stg-battle [data-win=them] .shade{background:linear-gradient(100deg,#1c1530 0 49.9%,#0000 50%)}
+.stg-battle [data-win=draw] .shade{display:none}
+.stg-battle .side{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:24px 18px 0}
+.stg-battle .head{align-self:stretch;min-height:92px;display:grid;align-content:start;justify-items:center;gap:3px;text-align:center}
+.stg-battle .head b{font-size:26px;font-weight:800;letter-spacing:-.03em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-battle .head span{font-weight:650;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-battle .head strong{font-size:32px;font-weight:800;letter-spacing:-.045em;line-height:1.1}
+.stg-battle .head small{font-size:17px;margin-left:4px;color:inherit}
+.stg-battle .body{position:absolute;top:148px;left:0;right:0;display:grid;justify-items:center;gap:10px}
+.stg-battle .h3Big{position:relative;display:block;width:min(230px,80%)}
+.stg-battle .h3Big .h3{width:100%}
+.stg-battle .h3Big .fist{position:absolute;inset:0;opacity:0}
+.stg-battle .unknown .h3Big{opacity:.35}
+.stg-battle .did{font-size:21px;font-weight:800}
+.stg-battle .mid{position:relative;z-index:2;display:grid;place-items:center;padding-bottom:26px}
+.stg-battle .vs{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#14181e;font-size:25px;font-weight:850}
+.stg-battle .clock{width:118px;height:118px;border-radius:50%;background:#14181e;display:grid;place-content:center;justify-items:center}
+.stg-battle .clock b{font-size:46px;font-weight:850;letter-spacing:-.06em;line-height:.95;font-variant-numeric:tabular-nums}
+.stg-battle .clock span{font-weight:750;font-size:14px;margin-top:5px}
+.stg-battle .over{max-width:min(620px,86vw);display:flex;white-space:pre;font-size:25px;font-weight:850;letter-spacing:-.03em;background:#ffcf86;color:#14181e;border-radius:28px;padding:10px 38px}
+.stg-battle .over span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.stg-battle [data-win=draw] .over{background:#14181e;color:#fff}
+.stg-battle .foot{position:absolute;z-index:3;bottom:20px;left:50%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:10px;white-space:nowrap}
+.stg-battle .pair{display:flex;justify-content:center;width:100%}
+.stg-battle .pair .h3{width:min(190px,48%)}
+.stg-battle .tug{position:absolute;z-index:2;left:22px;right:22px;top:126px;height:10px;display:flex;gap:4px}
+.stg-battle .tug i{border-radius:8px;background:#92cdf3;transition:flex .5s}
+.stg-battle .tug i+i{background:#ebae77}
+.stg-battle .stake{position:absolute;z-index:3;top:66px;left:50%;translate:-50% 0;font-weight:750;background:#14181e;color:#fff;border-radius:18px;padding:6px 14px;white-space:nowrap}
+.stg-battle .modes{position:absolute;z-index:3;top:18px;left:50%;translate:-50% 0;display:flex;gap:6px;background:#fff;border-radius:18px;padding:6px;box-shadow:0 8px 24px #0003}
+.stg-battle .modes button{height:56px;padding:0 22px;border-radius:13px;background:transparent;color:#14181e;gap:10px;box-shadow:none}
+.stg-battle .modes b{font-size:18px;font-weight:800;letter-spacing:-.03em}
+.stg-battle .modes svg{width:24px;height:24px}
+.stg-battle .modes em{font-style:normal;font-size:13px;font-weight:800;background:#e9e6f2;border-radius:6px;padding:2px 6px}
+.stg-battle .modes [aria-pressed=true]{background:#14181e;color:#fff}
+.stg-battle .modes [aria-pressed=true] em{color:#14181e}
+.stg-battle .top{position:absolute;z-index:3;top:18px;left:50%;translate:-50% 0;display:flex;gap:6px}
+.stg-battle .top .tag{position:static;translate:none;height:40px;display:grid;place-items:center}
+.stg-battle .tag{position:absolute;z-index:3;top:20px;left:50%;translate:-50% 0;background:#14181e;border-radius:20px;padding:8px 18px;font-weight:750;white-space:nowrap}
+.stg-battle .quit{height:40px;border-radius:20px;background:#fff;color:#14181e;box-shadow:none}
+.stg-battle .quit:hover{background:#ffe9e9}
+.stg-battle .them .crowd{left:84px;right:14px;justify-content:flex-end}
+.stg-battle .mid{position:relative;z-index:2;display:grid;place-items:center;padding-bottom:8px}
+.stg-battle .tell{background:#14181ee6;border-radius:18px;padding:7px 16px;font-weight:600}
+.stg-battle .go{height:58px;padding:0 36px;border-radius:30px;background:#ffcf86;color:#14181e;font-size:21px;font-weight:800;letter-spacing:-.03em;box-shadow:none}
+.stg-battle .go:hover:not(:disabled){background:#ffdca6}
+.stg-battle .go:disabled{background:#d9d4e2;opacity:1;color:#4b4560}
+.stg-battle .chatGo{display:flex;gap:8px}
+.stg-battle .chatGo .stgWord{height:50px;border-radius:26px;padding:0 22px;background:#fff;color:#14181e;font-size:21px;font-weight:800;box-shadow:0 4px 0 #0004}
+.stg-battle .handKeys{display:flex;gap:10px}
+.stg-battle .handKeys button{width:112px;height:112px;flex-direction:column;gap:2px;border-radius:20px;background:#fff;color:#14181e;box-shadow:0 6px 0 #0004;padding:8px}
+.stg-battle .handKeys button:hover:not(:disabled){background:#fff4cc;translate:0 -3px}
+.stg-battle .handKeys [aria-pressed=true]{background:#ffcf86}
+.stg-battle .handKeys .h3{width:84px}
+.stg-battle .handKeys b{font-size:18px;font-weight:800}
+.stg-battle .low>.stgPane{min-height:250px}
+.stg-battle .low .stgPeople button{height:40px}
+.stg-battle .cmds{margin:0;display:grid}
+.stg-battle .cmds>div:not(.stgWords){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;border-bottom:1px solid var(--line)}
+.stg-battle .cmds>div:last-child{border:0}
+.stg-battle .cmds dd{margin:0;color:var(--sub);text-align:right}
+.stg-battle .more{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.stg-battle .more p{color:var(--sub);margin-bottom:8px}
+.stg-battle .log{list-style:none;margin:0;padding:0}
+.stg-battle .log li{display:flex;align-items:center;gap:12px;min-height:54px;border-bottom:1px solid var(--line)}
+.stg-battle .log li:last-child{border:0}
+.stg-battle .log em{font-style:normal;font-weight:800;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--layer);flex:none}
+.stg-battle .log [data-r=win] em{background:#2f62e0;color:#fff}
+.stg-battle .log [data-r=lose] em{background:#c92c39;color:#fff}
+.stg-battle .log .grow{min-width:0;flex:1}
+.stg-battle .log b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-battle .log strong{flex:none}
+.stg-battle .log :is(b,small){display:block}
+@media(max-width:1180px){.stg-battle .arena{height:470px;grid-template-columns:1fr 136px 1fr}.stg-battle .h3Big{width:min(184px,80%)}.stg-battle .head b{font-size:20px}.stg-battle .head strong{font-size:27px}.stg-battle .modes button{height:50px;padding:0 14px}.stg-battle .clock{width:100px;height:100px}.stg-battle .clock b{font-size:38px}.stg-battle .handKeys button{width:96px;height:98px}.stg-battle .handKeys .h3{width:70px}}

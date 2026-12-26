@@ -1,0 +1,64 @@
+/* 송출 편지함 탭 — 추억앨범 편지함 칸(album-letters-ui.js, 2026-12-09). 송출 화이트 갤러리 변수(--wg-*)만 쓴다. 모든 선택자는 송출 범위. */
+@font-face{font-family:JunPen;src:url('/bot/fonts/NanumPenScript-Regular.ttf') format('truetype');font-display:swap}
+/* 칸 바꾸기: [스푼 투표·편지함] [추억앨범 편지함] */
+body[data-program=studio] .al-tabs{display:flex;gap:4px;margin:0 0 12px;padding:3px;border-radius:var(--wg-r-m);background:var(--wg-wall)}
+body[data-program=studio] .al-tabs button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 10px;border:0;border-radius:var(--wg-r-s);background:transparent;color:var(--wg-ink-2);font-size:var(--wg-t-sm);font-weight:600;box-shadow:none}
+body[data-program=studio] .al-tabs button[aria-selected=true]{background:var(--wg-paper);color:var(--wg-ink);box-shadow:0 0 0 1px var(--wg-hair-2)}
+body[data-program=studio] .al-count{min-width:20px;padding:0 6px;border-radius:var(--wg-r-pill);background:var(--wg-ink);color:var(--wg-on-ink);font-size:12px;line-height:20px;text-align:center}
+body[data-program=studio] .al-count[hidden]{display:none}
+/* 머리 · 안내 */
+body[data-program=studio] .al-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+body[data-program=studio] .al-title{margin:0;color:var(--wg-ink-2);font-size:var(--wg-t-xs)}
+body[data-program=studio] .al-gear{min-height:32px;padding:4px 10px;font-size:var(--wg-t-xs)}
+body[data-program=studio] .al-gear[hidden]{display:none}
+body[data-program=studio] .al-gear[aria-pressed=true]{background:var(--wg-wall-2);color:var(--wg-ink)}
+body[data-program=studio] .al-state{margin:0 0 10px;font-size:var(--wg-t-sm);line-height:1.5}
+body[data-program=studio] .al-state.bad,body[data-program=studio] .al-msg.bad,body[data-program=studio] .al-onair-msg.bad{color:var(--wg-danger)}
+/* 지금 잠깐 바꾼 배경 · [원래 배경으로] */
+body[data-program=studio] .al-onair{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:10px 12px;border-radius:var(--wg-r-m);background:var(--wg-accent-soft);color:var(--wg-accent-ink)}
+body[data-program=studio] .al-onair[hidden]{display:none}
+body[data-program=studio] .al-onair-text{flex:1;min-width:0;font-size:var(--wg-t-sm);font-weight:600}
+body[data-program=studio] .al-restore{min-height:36px;padding:6px 14px;border-radius:var(--wg-r-s);background:var(--wg-ink);color:var(--wg-on-ink);font-weight:700}
+body[data-program=studio] .al-onair-msg{flex-basis:100%;margin:0;font-size:var(--wg-t-xs)}
+/* 목록 */
+body[data-program=studio] .al-list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+body[data-program=studio] .al-row{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:1px solid var(--wg-hair);border-radius:var(--wg-r-m);background:var(--wg-paper);color:var(--wg-ink);text-align:left;box-shadow:none}
+body[data-program=studio] .al-row:hover{background:var(--wg-wall)}
+body[data-program=studio] .al-row.new{border-color:var(--wg-accent)}
+body[data-program=studio] .al-thumb{flex:none;display:grid;place-items:center;width:48px;height:64px;border-radius:var(--wg-r-s);object-fit:cover;background:var(--wg-wall);color:#5b4a3a;font-size:18px}
+body[data-program=studio] .al-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+body[data-program=studio] .al-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:var(--wg-t-sm)}
+body[data-program=studio] .al-nick{color:var(--wg-accent-ink);font-weight:700}
+body[data-program=studio] .al-tag,body[data-program=studio] .al-chip{padding:0 7px;border-radius:var(--wg-r-pill);background:var(--wg-wall-2);color:var(--wg-ink-2);font-size:12px;line-height:20px}
+body[data-program=studio] .al-chip.new{background:var(--wg-accent);color:var(--wg-on-accent)}
+body[data-program=studio] .al-lead{overflow:hidden;color:var(--wg-ink-2);font-size:var(--wg-t-xs);text-overflow:ellipsis;white-space:nowrap}
+body[data-program=studio] .al-meta{color:var(--wg-ink-3);font-size:12px}
+/* 크게 보기 */
+body[data-program=studio] .al-detail{display:flex;flex-direction:column;gap:10px}
+body[data-program=studio] .al-detail[hidden],body[data-program=studio] .al-settings[hidden],body[data-program=studio] .al-list-box[hidden]{display:none}
+body[data-program=studio] .al-back{align-self:flex-start;min-height:32px;padding:4px 10px;font-size:var(--wg-t-xs)}
+body[data-program=studio] .al-photo{width:100%;max-height:340px;border-radius:var(--wg-r-m);object-fit:contain;background:var(--wg-wall)}
+body[data-program=studio] .al-paper{padding:14px 16px;border-radius:var(--wg-r-m);color:#3d3328}
+body[data-program=studio] .al-paper-cream{background:#fbf3e4}
+body[data-program=studio] .al-paper-rose{background:#fdebef}
+body[data-program=studio] .al-paper-sky{background:#e8f1fb}
+body[data-program=studio] .al-paper-lilac{background:#f1ecfb}
+body[data-program=studio] .al-paper-mint{background:#e7f5ee}
+body[data-program=studio] .al-who{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:var(--wg-t-sm)}
+body[data-program=studio] .al-when{margin-left:auto;color:#7a6c5c;font-size:12px}
+body[data-program=studio] .al-body{margin:0;font-family:JunPen,var(--wg-font);font-size:24px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+body[data-program=studio] .al-left{margin:0;font-size:12px}
+body[data-program=studio] .al-actions{display:flex;flex-wrap:wrap;gap:6px}
+body[data-program=studio] .al-apply{flex:1 1 140px;min-height:40px;font-weight:700}
+body[data-program=studio] .al-danger{color:var(--wg-danger)}
+body[data-program=studio] .al-live-note,body[data-program=studio] .al-msg{margin:0;font-size:var(--wg-t-xs)}
+/* 톱니(설정) */
+body[data-program=studio] .al-settings{display:flex;flex-direction:column;gap:8px}
+body[data-program=studio] .al-switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:var(--wg-t-sm);font-weight:600}
+body[data-program=studio] .al-label{margin:6px 0 0;font-size:var(--wg-t-sm);font-weight:700}
+body[data-program=studio] .al-seg{display:flex;gap:4px;padding:3px;border-radius:var(--wg-r-m);background:var(--wg-wall)}
+body[data-program=studio] .al-seg button{flex:1;min-height:34px;border:0;border-radius:var(--wg-r-s);background:transparent;color:var(--wg-ink-2);font-size:var(--wg-t-xs);box-shadow:none}
+body[data-program=studio] .al-seg button.on{background:var(--wg-paper);color:var(--wg-ink);font-weight:700;box-shadow:0 0 0 1px var(--wg-hair-2)}
+body[data-program=studio] .al-blocks{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--wg-t-xs)}
+body[data-program=studio] .al-url{display:flex;align-items:center;gap:6px}
+body[data-program=studio] .al-url code{flex:1;min-width:0;padding:7px 9px;overflow:hidden;border-radius:var(--wg-r-s);background:var(--wg-wall);font-size:var(--wg-t-xs);text-overflow:ellipsis;white-space:nowrap}

@@ -1,0 +1,513 @@
+/* 먼치킨 봇 프로그램 — "화이트 갤러리" 틀(2026-11-19, 작업 7): 왼쪽 줄 · 윗줄 · ⋯ 메뉴 · 채팅 칸의 자리.
+   시안: 작업 폴더 기획\갈아엎기-20261119\f2\bot-mini.src.html(?state=idle|more|chat|stop-confirm).
+   · 봇 프로그램에서만: 모든 선택자가 body[data-program=bot] 로 시작한다. 통합판·송출·심사용의 틀은 예전 그대로(control-desk.css · refined-theme.css · bot.css 는 고치지 않았다).
+   · wg-theme.css 바로 뒤에 붙는다(bot-shell.js ensureCss · manager.js wgLink). 색·그림자는 --wg-* 이름만 쓴다(어두운 화면은 저절로).
+   · 계속 도는 움직임 없음: 작은 등은 후원이 올 때 한 번만 반짝인다(움직임 줄이기를 켰으면 안 함).
+   · 채팅 칸 안쪽 모양은 bot-chat.css 맨 끝의 봇 범위 묶음에 있다. */
+
+/* ── 1. 왼쪽 줄: 벽 위에 로고(→ 홈) · 찾기 · 묶음 다섯 | 키우기 · 추억앨범 | 아래 봇 연결 · 도움 ── */
+body[data-program=bot].manager-app.desk-manager{padding-left:76px}
+body[data-program=bot].desk-manager .desk-nav{width:76px;padding:12px 8px;gap:2px;border-right:0}
+body[data-program=bot].desk-manager .desk-nav button{position:relative;min-height:54px;height:54px;padding:0;gap:4px;font-size:var(--wg-t-xs);line-height:1.2;letter-spacing:-.02em;border-radius:12px!important}
+body[data-program=bot].desk-manager .desk-nav svg{width:20px;height:20px}
+/* 로고(2026-12-12 새 로고 — 고양이 + 먼치킨 + BOT, tokens.css .brand-lockup): 넉넉한 창은 왼쪽 위 구석(왼쪽 줄 + 윗줄 머리에 걸쳐 · 윗줄 가운데 높이)에 가로 로고 32px.
+   왼쪽 줄 단추들은 예전 로고 칸만큼 아래에서 시작한다(위 여백) · 윗줄은 로고만큼 오른쪽에서 시작한다(아래 :has 규칙). 낮은 창(2·3단계)·좁은 창은 줄 안에 고양이만. */
+body[data-program=bot].desk-manager .desk-nav{padding-top:84px;z-index:31} /* 윗줄(sticky, z 30) 위 — 로고가 윗줄 머리에 걸쳐 보이게 */
+/* 왼쪽 줄 바탕 = 윗줄 바탕(var(--bg)): 밝게는 예전과 같은 색 · 어둡게는 윗줄과 한 색이 되어 구석의 로고가 두 색에 걸치지 않는다(밝게와 같은 짜임 — 바탕 위에 흰 칸) */
+body[data-program=bot].desk-manager:not([data-web] *) .desk-nav{background:var(--bg)}
+body[data-program=bot].desk-manager .desk-nav .desk-brand{position:fixed;top:14px;left:16px;z-index:2;width:auto;min-height:0;height:32px;margin:0;padding:0;gap:0;background:none!important;box-shadow:none!important;border-radius:8px!important}
+body[data-program=bot].desk-manager .desk-nav .desk-brand .brand-lockup{height:32px}
+body[data-program=bot].desk-manager .desk-nav .desk-brand-name{display:none}
+@media (min-width:901px){body[data-program=bot].desk-manager:not([data-web] *):has(.desk-nav:not(.desk-fit-2):not(.desk-fit-3)) .workspace>header{padding-left:56px}}
+body[data-program=bot].desk-manager .desk-nav .desk-nav-find{min-height:52px;height:52px;margin-bottom:6px;color:var(--wg-ink);box-shadow:inset 0 0 0 1px var(--wg-hair-2)}
+/* 방송 중이면 [방송]에 작은 빨간 점(어느 화면에 있어도 방송 중인지 보인다) */
+body[data-program=bot][data-wg-live].desk-manager .desk-nav [data-desk-key=board]::after{content:"";position:absolute;top:8px;right:15px;width:8px;height:8px;border-radius:50%;background:var(--wg-air-fill);box-shadow:0 0 0 2px var(--wg-wall)}
+body[data-program=bot][data-wg-live].desk-manager .desk-nav [data-desk-key=board][aria-current=page]::after{box-shadow:0 0 0 2px var(--wg-paper)}
+/* 키우기 · 추억앨범은 묶음 바로 아래(가는 선으로 나눔), 봇 연결 · 도움은 맨 아래 */
+body[data-program=bot].desk-manager .desk-nav .desk-nav-extra{margin-top:0;gap:2px}
+body[data-program=bot].desk-manager .desk-nav .desk-nav-extra::before{height:1px;margin:6px 14px;background:var(--wg-hair-2)}
+body[data-program=bot].desk-manager .desk-nav .desk-nav-foot,body[data-program=bot].desk-manager .desk-nav .desk-nav-extra:not([hidden])+.desk-nav-foot{margin-top:auto;gap:2px}
+/* 낮은 창: 칸을 단계로 줄이고(control-desk.js installNavFit), 마지막 단계는 아이콘만(이름은 읽어 주는 프로그램에만 남긴다) */
+body[data-program=bot].desk-manager .desk-nav.desk-fit-1{padding:10px 8px;gap:1px}
+body[data-program=bot].desk-manager .desk-nav.desk-fit-1 button{min-height:48px;height:48px;gap:3px}
+body[data-program=bot].desk-manager .desk-nav.desk-fit-1{padding-top:58px}
+body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3){padding:6px 6px 8px;gap:1px}
+body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) button{min-height:36px;height:36px;border-radius:10px!important}
+body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) button>span:not(.desk-new){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) .desk-brand{position:relative;top:auto;left:auto;width:auto;min-height:0;height:auto;margin:0 0 2px;padding:3px 0;font-size:0;gap:0}
+body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) .desk-brand .brand-lockup{--bl-now:var(--bl-mark);aspect-ratio:1;height:26px}
+body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) .desk-nav-find{margin-bottom:2px}
+body[data-program=bot].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) .desk-nav-extra::before{margin:2px 6px}
+body[data-program=bot][data-wg-live].desk-manager .desk-nav:is(.desk-fit-2,.desk-fit-3) [data-desk-key=board]::after{top:5px;right:6px}
+/* 가장 줄인 단계(반쪽 창 384px 에 봇 연결 단추까지 떴을 때): 단추 32px · 여백 최소 — [도움]까지 굴리지 않고 다 보인다. (위의 2·3단계 공통 규칙과 무게가 같아 그 뒤에 둔다) */
+body[data-program=bot].desk-manager .desk-nav.desk-fit-3{padding:4px 6px 4px;gap:0}
+body[data-program=bot].desk-manager .desk-nav.desk-fit-3 .desk-brand{margin:0;padding:2px 0}
+body[data-program=bot].desk-manager .desk-nav.desk-fit-3 .desk-brand .brand-lockup{height:24px}
+body[data-program=bot].desk-manager .desk-nav.desk-fit-3 .desk-nav-find{margin-bottom:1px}
+body[data-program=bot].desk-manager .desk-nav.desk-fit-3 .desk-nav-extra::before{margin:1px 6px}
+body[data-program=bot].desk-manager .desk-nav.desk-fit-3 button{min-height:32px;height:32px}
+body[data-program=bot][data-wg-live].desk-manager .desk-nav.desk-fit-3 [data-desk-key=board]::after{top:3px}
+@media (max-width:900px){
+  body[data-program=bot].manager-app.desk-manager{padding-left:52px}
+  body[data-program=bot].desk-manager .desk-nav{width:52px;padding:6px 6px 8px;gap:1px}
+  body[data-program=bot].desk-manager .desk-nav button{min-height:36px;height:36px;border-radius:10px!important}
+  body[data-program=bot].desk-manager .desk-nav button>span:not(.desk-new){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  body[data-program=bot].desk-manager .desk-nav .desk-brand{position:relative;top:auto;left:auto;width:auto;min-height:0;height:auto;margin:0 0 2px;padding:3px 0;font-size:0;gap:0}
+  body[data-program=bot].desk-manager .desk-nav .desk-brand .brand-lockup{--bl-now:var(--bl-mark);aspect-ratio:1;height:26px}
+  body[data-program=bot].desk-manager .desk-nav .desk-nav-find{margin-bottom:2px}
+  body[data-program=bot].desk-manager .desk-nav .desk-nav-extra::before{margin:2px 6px}
+  body[data-program=bot][data-wg-live].desk-manager .desk-nav [data-desk-key=board]::after{top:5px;right:6px}
+}
+/* [도움] 메뉴(사용 안내 · 물어보기): 이름 아래 한 줄 덧글 */
+body[data-program=bot].desk-manager .desk-help-fly{min-width:232px;padding:6px;border:0;border-radius:var(--wg-r-l)}
+body[data-program=bot].desk-manager .desk-help-fly .desk-help-item{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;min-height:52px!important;padding:8px 10px!important;border:0;border-radius:var(--wg-r-s)!important;background:none;box-shadow:none;text-align:left;color:var(--wg-ink)}
+body[data-program=bot].desk-manager .desk-help-fly .desk-help-item:is(:hover,:focus-visible){background:var(--wg-wall)}
+body[data-program=bot].desk-manager .desk-help-fly .desk-help-item b{font-size:var(--wg-t-sm);font-weight:600}
+body[data-program=bot].desk-manager .desk-help-fly .desk-help-item small{font-size:var(--wg-t-xs)!important;font-weight:450;color:var(--wg-ink-2)}
+
+/* ── 2. 윗줄(60px): 왼쪽 = 작은 ON AIR 등 + 방송 시간(상황판 / 다른 화면은 방송 중일 때만) · 오른쪽 = (송출(PC 방송)) · 채팅 보기 · 소리 정지 · 봇 멈추기 · ⋯ ── */
+body[data-program=bot].desk-manager .workspace>header{position:relative;display:flex;flex-wrap:nowrap!important;align-items:center;gap:8px;height:60px;min-height:60px;padding:0 14px 0 28px;background:var(--wg-paper);border-bottom:0;box-shadow:inset 0 -1px 0 var(--wg-hair)}
+body[data-program=bot].desk-manager .workspace>header>#bar-slot{flex:1 1 auto!important;min-width:0!important;max-width:none}
+body[data-program=bot].desk-manager #bar-slot .bot-bar{position:relative;display:flex;flex-wrap:nowrap!important;align-items:center;gap:4px;width:100%;min-width:0}
+body[data-program=bot].desk-manager .workspace>header>.header-actions{flex:none;margin-left:0;gap:0}
+/* 작은 등 자리 */
+body[data-program=bot] .wg-seat{display:flex;align-items:center;gap:12px;flex:none;min-width:0;margin-left:12px;transition:opacity .28s var(--wg-ease),transform .28s var(--wg-ease);transform-origin:0 50%}
+/* 다른 화면: 화면 이름은 화면 머리(h1)가 말하므로 윗줄에는 적지 않는다. 방송 중일 때만 작은 등 + 방송 시간(화면 머리와 같은 줄에 맞춤), 아니면 비운다 */
+body[data-program=bot]:not([data-workspace-page=board]) .wg-seat{margin-left:0}
+body[data-program=bot]:not([data-workspace-page=board]):not([data-wg-live]) .wg-seat{display:none}
+/* 큰 등이 무대에 있는 동안(아무 일 없음)과 방송 전의 무대(꺼진 큰 등이 같은 말을 한다)에는 자리를 비운다 — 날아와 앉을 자리는 그대로 남긴다 */
+body[data-program=bot][data-wg-lamp=big] .wg-seat,body[data-program=bot]:has(.jb[data-view=stage] .wg-idle[data-on="0"]) .wg-seat{position:absolute;left:0;top:50%;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(calc(-50% + 6px)) scale(.9)}
+body[data-program=bot] .wg-seat .wg-lamp-s{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 13px 0 11px;border-radius:var(--wg-r-pill);font-weight:700;font-size:var(--wg-t-xs);letter-spacing:.09em;white-space:nowrap;background:linear-gradient(180deg,var(--wg-lamp-a),var(--wg-lamp-b));color:#fff;box-shadow:0 0 0 4px var(--wg-air-glow),0 8px 16px -8px var(--wg-air-fill),inset 0 1px 0 rgba(255,255,255,.28)}
+body[data-program=bot] .wg-seat .wg-lamp-s::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
+body[data-program=bot] .wg-seat[data-on="0"] .wg-lamp-s{background:var(--wg-wall-2);color:var(--wg-ink-2);box-shadow:inset 0 0 0 1px var(--wg-hair-2)}
+body[data-program=bot] .wg-seat[data-on="0"] .wg-lamp-s::before{background:var(--wg-ink-3)}
+body[data-program=bot] .wg-seat .wg-wdot{display:none;flex:none;width:8px;height:8px;margin:0 -2px 0 -4px;border-radius:50%;background:var(--wg-warn)}
+body[data-program=bot][data-wg-warn] .wg-seat .wg-wdot{display:block}
+body[data-program=bot] .wg-seat .wg-seat-time{font-weight:600;font-size:var(--wg-t-lg);letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums;color:var(--wg-ink)}
+body[data-program=bot] .wg-seat .wg-seat-time:empty{display:none}
+body[data-program=bot] .wg-seat[data-on="0"] .wg-seat-time{font-size:var(--wg-t-sm);font-weight:500;letter-spacing:-.01em;color:var(--wg-ink-2)}
+body[data-program=bot] .wg-seat .wg-lamp-s.wg-flare{animation:wg-seat-flare .9s var(--wg-ease) 1}
+@keyframes wg-seat-flare{0%,100%{filter:none}18%{filter:brightness(1.35) saturate(1.15)}40%{filter:none}58%{filter:brightness(1.28) saturate(1.1)}}
+/* 상태 알약(정상이 아닐 때만) · 소리 칩(놓친 소리가 있을 때만): 조용한 알약 */
+body[data-program=bot].desk-manager #bar-slot .bot-bar :is(.bot-pill,.bot-sound){flex:0 1 auto;min-width:0;min-height:32px;height:32px;padding:0 12px;gap:8px;border-radius:var(--wg-r-pill)!important;font-size:var(--wg-t-xs);font-weight:600;overflow:hidden;white-space:nowrap}
+body[data-program=bot].desk-manager #bar-slot .bot-bar .bot-pill .bot-pill-main{overflow:hidden;text-overflow:ellipsis}
+body[data-program=bot].desk-manager #bar-slot .bot-bar .wg-seat+.bot-test-mark,body[data-program=bot].desk-manager #bar-slot .bot-bar .wg-seat~:is(.bot-pill,.bot-sound){margin-left:8px}
+body[data-program=bot].desk-manager:not([data-workspace-page=board]):not([data-wg-live]) #bar-slot .bot-bar .wg-seat~:is(.bot-pill,.bot-sound){margin-left:0}
+/* 오른쪽 단추 */
+body[data-program=bot].desk-manager #bar-slot .bot-bar :is(#bot-studio-open,#bot-chat-toggle,#bot-sounds,#bot-pause){flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-height:36px;height:36px;padding:0 12px;border:1px solid var(--wg-hair-2);border-radius:var(--wg-r-m)!important;background:var(--wg-btn);color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:550;box-shadow:var(--wg-btn-edge);white-space:nowrap}
+body[data-program=bot].desk-manager #bar-slot .bot-bar :is(#bot-studio-open,#bot-chat-toggle,#bot-sounds):not(:disabled):hover{background:var(--wg-btn-hover)}
+body[data-program=bot].desk-manager #bar-slot .bot-bar :is(#bot-studio-open,#bot-chat-toggle,#bot-sounds,#bot-pause):active{transform:scale(.98)}
+body[data-program=bot].desk-manager #bar-slot .bot-bar .wg-gap{flex:1 1 0;min-width:0}
+/* [송출(PC 방송)]: 윗줄에 늘 보이는 단추(2026-11-11 — ⋯ 안에 숨기지 않는다). 송출이 켜져 있으면 초록 점, PC 방송 중이면 빨간 점 */
+body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-studio-open::before{content:"";flex:none;width:16px;height:16px;background:var(--wg-ink-2);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='2'/%3E%3Cpath d='M8 20h8M12 16v4'/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='2'/%3E%3Cpath d='M8 20h8M12 16v4'/%3E%3C/svg%3E") center/16px no-repeat}
+body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-studio-open[data-state=on]::before{background:var(--wg-ok)}
+body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-studio-open[data-state=live]::before{background:var(--wg-air)}
+body[data-program=bot].desk-manager #bar-slot .bot-bar .bot-studio{display:none!important}
+body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-chat-toggle::before{content:"";flex:none;width:16px;height:16px;background:var(--wg-ink-2);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3C/svg%3E") center/16px no-repeat}
+body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-sounds::before{content:"";flex:none;width:9px;height:9px;border-radius:2.5px;background:currentColor}
+/* 봇 멈추기: 평소에는 조용한 글 단추 · 한 번 누르면 호박색 눌린 모양("한 번 더 누르면 멈춰요") · 멈춘 동안 [봇 다시 켜기]는 먹색 채움 */
+body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-pause{margin-left:10px;border-color:transparent;background:none;box-shadow:none;color:var(--wg-ink-2);font-weight:500}
+body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-pause:not(:disabled):hover{background:var(--wg-wall);color:var(--wg-ink)}
+body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-pause[data-armed=true],body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-pause[data-armed=true]:not(:disabled):hover{background:var(--wg-warn-soft);color:var(--wg-warn);border-color:var(--wg-warn-edge);font-weight:650}
+body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-pause.primary,body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-pause.primary:not(:disabled):hover{background:var(--wg-ink);color:var(--wg-on-ink);border-color:transparent;font-weight:650;box-shadow:var(--wg-btn-primary-edge)}
+/* ⋯ */
+body[data-program=bot].desk-manager .workspace>header #more-toggle{position:relative;width:36px;min-height:36px;height:36px;margin-left:4px;padding:0;border:0;border-radius:var(--wg-r-m)!important;background:none;color:var(--wg-ink-2);font-size:20px;box-shadow:none}
+body[data-program=bot].desk-manager .workspace>header #more-toggle:is(:hover,[aria-expanded=true]){background:var(--wg-wall);color:var(--wg-ink);border:0}
+body[data-program=bot].desk-manager .workspace>header #more-toggle[data-wg-dot]::after{content:"";position:absolute;top:7px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--wg-ink);box-shadow:0 0 0 2px var(--wg-paper)}
+/* 윗줄의 원래 디스코드·문의하기 단추는 ⋯ 안의 같은 단추가 맡는다 */
+body[data-program=bot].desk-manager .workspace>header :is(#discord-open,#support-open){display:none!important}
+/* 좁은 창: 글 대신 아이콘(이름은 title·aria 로 남는다) */
+@container desk-workspace (max-width:640px){
+  body[data-program=bot].desk-manager .workspace>header{height:44px;min-height:44px;padding:0 8px 0 16px}
+  body[data-program=bot].desk-manager #bar-slot .bot-bar :is(#bot-studio-open,#bot-chat-toggle,#bot-sounds,#bot-pause){min-height:32px;height:32px;padding:0 10px}
+  body[data-program=bot].desk-manager .workspace>header #more-toggle{width:32px;min-height:32px;height:32px}
+  body[data-program=bot].desk-manager #bar-slot .bot-bar :is(#bot-chat-toggle,#bot-sounds){width:32px;padding:0;font-size:0;gap:0}
+  body[data-program=bot] .wg-seat{gap:8px}
+  body[data-program=bot] .wg-seat .wg-lamp-s{height:24px;padding:0 10px 0 9px}
+  body[data-program=bot] .wg-seat .wg-seat-time{font-size:var(--wg-t-md)}
+}
+@container desk-workspace (max-width:470px){
+  body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-studio-open{width:32px;padding:0;font-size:0;gap:0}
+}
+
+/* ── 3. ⋯ 메뉴: 종이 한 장(288px). 위 묶음은 아이콘 줄(44px), 아래는 글 줄(34px) — 글 시작을 한 줄로 맞춘다 ── */
+body[data-program=bot].desk-manager .more-menu{right:0;top:calc(100% + 6px);display:flex;flex-direction:column;align-items:stretch;gap:0;width:288px;min-width:0;max-height:calc(100vh / var(--page-zoom,1) - 72px);padding:6px;overflow:hidden auto;border:0;border-radius:var(--wg-r-l);background:var(--wg-paper);box-shadow:var(--wg-pop)}
+body[data-program=bot].desk-manager .more-menu[hidden],body[data-program=bot].desk-manager .more-menu [hidden]{display:none!important}
+body[data-program=bot].desk-manager .more-menu>:is(hr:not(.wg-line),#more-extra,#simple-toggle,#theme-toggle){display:none!important}
+/* UIUX 고침 2: 도움 창으로 옮긴 줄(처음 시작·안 될 때 · 디스코드 · 문의하기)은 ⋯ 에서 숨김 — wg-frame.js HELP_MOVED */
+body[data-program=bot] .more-menu [data-wg-gone]{display:none!important}
+body[data-program=bot].desk-manager .more-menu>hr.wg-line{flex:none;align-self:stretch;display:block;width:auto;height:1px;min-height:1px;margin:5px 10px;border:0;background:var(--wg-hair)}
+body[data-program=bot].desk-manager .more-menu :is(button,.wg-mi){flex:none;display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:32px;margin:0;padding:0 10px 0 40px;border:0;border-radius:var(--wg-r-s)!important;background:none;box-shadow:none;color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:500;letter-spacing:-.01em;text-align:left;white-space:nowrap}
+body[data-program=bot].desk-manager .more-menu button:not(:disabled):is(:hover,:focus-visible){background:var(--wg-wall);color:var(--wg-ink)}
+body[data-program=bot].desk-manager .more-menu .wg-mi{min-height:44px;padding-left:10px;font-weight:550}
+body[data-program=bot].desk-manager .more-menu .wg-mi>svg{flex:none;width:20px;height:20px;color:var(--wg-ink-2)}
+body[data-program=bot].desk-manager .more-menu .wg-mi .wg-mi-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+body[data-program=bot].desk-manager .more-menu .wg-mi small{flex:none;font-size:var(--wg-t-xs)!important;font-weight:450;color:var(--wg-ink-2)}
+body[data-program=bot].desk-manager .more-menu .desk-more-proxy:not([data-off]){display:flex}
+/* 간단 모드 스위치 */
+body[data-program=bot].desk-manager .more-menu .wg-swi{flex:none;position:relative;width:32px;height:20px;border-radius:10px;background:var(--wg-ink-3);transition:background-color .2s var(--wg-ease)}
+body[data-program=bot].desk-manager .more-menu .wg-swi::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s var(--wg-ease)}
+body[data-program=bot].desk-manager .more-menu [aria-checked=true] .wg-swi{background:var(--wg-switch-on)}
+body[data-program=bot].desk-manager .more-menu [aria-checked=true] .wg-swi::after{transform:translateX(12px)}
+/* 화면 밝게 | 어둡게 */
+body[data-program=bot].desk-manager .more-menu .wg-seg{flex:none;display:inline-flex;gap:2px;padding:2px;border-radius:var(--wg-r-m);background:var(--wg-wall)}
+body[data-program=bot].desk-manager .more-menu .wg-seg button{width:auto;min-height:32px;height:32px;padding:0 12px;color:var(--wg-ink-2);font-weight:500}
+body[data-program=bot].desk-manager .more-menu .wg-seg button[aria-pressed=true],body[data-program=bot].desk-manager .more-menu .wg-seg button[aria-pressed=true]:is(:hover,:focus-visible){background:var(--wg-paper);color:var(--wg-ink);font-weight:650;box-shadow:var(--wg-tile)}
+body[data-program=bot][data-theme=on].desk-manager .more-menu .wg-seg button[aria-pressed=true],body[data-program=bot][data-theme=on].desk-manager .more-menu .wg-seg button[aria-pressed=true]:is(:hover,:focus-visible){background:var(--wg-wall-2)}
+/* 콘텐츠 고르기 */
+body[data-program=bot].desk-manager .more-menu .wg-mi select{flex:0 1 150px;width:auto;min-width:0;max-width:150px;min-height:32px;height:32px;padding:0 26px 0 10px;border-radius:var(--wg-r-s);font-size:var(--wg-t-sm)}
+/* 오류 보고 스위치(두 줄) */
+body[data-program=bot].desk-manager .more-menu #error-report-toggle{flex-direction:column;align-items:flex-start;gap:1px;max-width:none;padding-top:6px;padding-bottom:6px;white-space:normal}
+body[data-program=bot].desk-manager .more-menu .more-sub{margin:0;font-size:var(--wg-t-xs);color:var(--wg-ink-2)}
+/* 즐겨찾기: 넣어 둔 화면(★ 줄) + 지금 화면 넣기·빼기 */
+body[data-program=bot].desk-manager .more-menu>.favs{position:static;flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:stretch;gap:0;width:auto;min-width:0;max-width:none}
+body[data-program=bot].desk-manager .more-menu>.favs .pin-list{display:flex;flex-direction:column;gap:0;overflow:visible}
+body[data-program=bot].desk-manager .more-menu>.favs .pin-list:empty{display:none}
+body[data-program=bot].desk-manager .more-menu>.favs .pin-list button[data-pin-over]{display:flex!important}
+body[data-program=bot].desk-manager .more-menu>.favs :is(#pin-more,.pin-more-menu){display:none!important}
+body[data-program=bot].desk-manager .more-menu>.favs :is(.pin-list button,#pin-page){position:relative;display:flex;justify-content:flex-start;width:100%;min-width:0;height:auto;min-height:32px;padding:0 10px 0 40px;text-align:left;border:0;border-radius:var(--wg-r-s)!important;background:none;color:var(--wg-ink);font-size:var(--wg-t-sm);font-weight:500}
+body[data-program=bot].desk-manager .more-menu>.favs .pin-list button.active{font-weight:650}
+body[data-program=bot].desk-manager .more-menu>.favs :is(.pin-list button,#pin-page)::before{content:"★";position:absolute;left:13px;top:50%;width:14px;transform:translateY(-50%);font-size:13px;line-height:1;text-align:center;color:var(--wg-ink-2)}
+body[data-program=bot].desk-manager .more-menu>.favs #pin-page:not([aria-pressed=true])::before{content:"☆"}
+/* 튜토리얼 단추의 동그란 ? 표시는 메뉴 안에서 뺀다(글 시작을 맞춘다) */
+body[data-program=bot].desk-manager .more-menu>.tour-open::before{content:none}
+body[data-program=bot].desk-manager .more-menu .more-keys{flex:none;margin:6px 0 0;padding:10px 10px 6px 40px;border-top:1px solid var(--wg-hair);font-size:var(--wg-t-xs)!important;line-height:1.7;color:var(--wg-ink-2)}
+
+/* ── 4. 오른쪽 채팅 칸 자리: 304px, 선 하나로 나눔(안쪽 모양은 bot-chat.css) ── */
+body[data-program=bot].desk-manager>.bot-chat{flex:0 0 304px;width:304px;border-left:0;background:var(--wg-paper);box-shadow:-1px 0 0 var(--wg-hair)}
+/* 좁은 창(1000px 아래 — bot.css 가 채팅 칸을 화면 위에 띄운다): 떠 있는 것이므로 선 대신 그림자 */
+@media (max-width:1000px){
+  body[data-program=bot].desk-manager>.bot-chat{box-shadow:var(--wg-pop)}
+  /* 사용성 점검 49(2026-12-12): 반 창(960)·작은 창(520)에서 떠 있는 채팅 칸이 위쪽 줄([소리 정지]·[봇 멈추기]·[채팅 보기])을 덮었다 → 위쪽 줄 아래에서 시작 */
+  body[data-program=bot].desk-manager:not([data-embed="1"])>.bot-chat{top:var(--wg-top-h,60px);top:anchor(--bot-header bottom,var(--wg-top-h,60px))}
+}
+
+@media (prefers-reduced-motion:reduce){
+  body[data-program=bot] .wg-seat{transition:none}
+  body[data-program=bot] .wg-seat .wg-lamp-s.wg-flare{animation:none}
+  body[data-program=bot].desk-manager .more-menu .wg-swi,body[data-program=bot].desk-manager .more-menu .wg-swi::after{transition:none}
+  body[data-program=bot].desk-manager #bar-slot .bot-bar :is(#bot-studio-open,#bot-chat-toggle,#bot-sounds,#bot-pause):active{transform:none}
+}
+
+/* ── 시안6 윗줄(2026-12-11 — 기획\편의디자인-20261211\시안6 봇, 프로그램-디자인-규칙.md 4절 봇) ──
+   바탕은 칸 밖과 같은 회색(흰 띠 없음) · 봇 상태는 알약 대신 점 + 글 · [소리 정지] · [봇 멈추기] 는 급할 때 단추(흰 바탕 + 1.5px 테 --line2, 알약).
+   기능·연결은 그대로(같은 단추 · 같은 id) — 모양만. */
+body[data-program=bot].desk-manager .workspace>header{background:var(--bg);box-shadow:none}
+body[data-program=bot].desk-manager #bar-slot .bot-bar .bot-pill:not([data-state=paused]):not([data-state=down]):not([data-state=no-records]){background:transparent;border-color:transparent;box-shadow:none;padding-left:4px}
+body[data-program=bot].desk-manager #bar-slot .bot-bar .bot-pill::before{width:8px;height:8px}
+body[data-program=bot].desk-manager #bar-slot .bot-bar :is(#bot-sounds,#bot-pause){height:40px;min-height:40px;padding:0 16px;border-radius:var(--wg-r-pill)!important;background:var(--wg-paper);color:var(--wg-ink);font-weight:700;border:0;box-shadow:inset 0 0 0 1.5px var(--line2)}
+body[data-program=bot].desk-manager #bar-slot .bot-bar :is(#bot-sounds,#bot-pause):not(:disabled):hover{background:var(--wg-wall);color:var(--wg-ink)}
+body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-pause{margin-left:8px}
+/* 사용성 점검 16(2026-12-12): [소리 정지]는 소리가 날 때만 진하게(bot-shell.js 가 효과음·TTS 가 나는 동안 data-playing="1") — 평소엔 조용한 글 단추 */
+body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-sounds:not([data-playing="1"]){color:var(--wg-ink-2);font-weight:500;box-shadow:inset 0 0 0 1px var(--wg-hair-2)}
+/* 방송 중 숫자: 큰 숫자 세 칸 → 한 줄(청취자 10명 · 후원 1,078스푼 · 좋아요 630개) */
+body[data-program=bot].desk-manager #content #live-overview .dash-live .stats.live-stats{display:flex;flex-wrap:wrap;gap:6px 24px;border:0;padding:0;margin-top:8px;background:none}
+body[data-program=bot].desk-manager #content #live-overview .dash-live .live-stats .stat{display:flex;align-items:baseline;gap:8px;padding:0;border:0;background:none;min-height:0}
+body[data-program=bot].desk-manager #content #live-overview .dash-live .live-stats .stat span{font-size:14px;color:var(--muted);font-weight:500}
+body[data-program=bot].desk-manager #content #live-overview .dash-live .live-stats .stat strong{font-size:16px;line-height:1.3;font-weight:700;display:inline-flex;gap:0 2px}
+body[data-program=bot].desk-manager #content #live-overview .dash-live .live-stats .stat strong small{font-size:14px;font-weight:600}
+/* 칸 둥글기 16 · 테 없는 흰 칸(바탕 회색 위) */
+body[data-program=bot].desk-manager #content :is(.panel,.card,section.panel){border-radius:16px;border-color:transparent;box-shadow:none}
+/* [채팅 보기]·[송출 열기] 도 같은 알약(테 없는 회색) — 윗줄 단추 모양을 한 집안으로 */
+body[data-program=bot].desk-manager #bar-slot .bot-bar :is(#bot-chat-toggle,#bot-studio-open){height:40px;min-height:40px;padding:0 16px;border-radius:var(--wg-r-pill)!important;border:0;background:var(--wg-wall-2);box-shadow:none;font-weight:600}
+
+/* ── 시안6 2단계(2026-12-11): 머리줄 [기능 찾기] 칸 · 홈 = 가운데(방송 요약 + 방송 채팅) + 오른쪽(후원 감사·바로 시작·신청곡·켜 둔 기능 — home-side.js) ── */
+body[data-program=bot].desk-manager .workspace>header>.mk-find{display:inline-flex;align-items:center;gap:10px;flex:0 1 320px;min-width:160px;height:40px;margin-right:12px;padding:0 8px 0 16px;border:0;border-radius:var(--wg-r-pill)!important;background:var(--wg-paper);color:var(--wg-ink-2);font-size:14px;font-weight:500;cursor:pointer;box-shadow:none}
+body[data-program=bot].desk-manager .workspace>header>.mk-find svg{width:18px;height:18px;flex:none}
+body[data-program=bot].desk-manager .workspace>header>.mk-find kbd{margin-left:auto;padding:3px 8px;border-radius:var(--wg-r-pill);background:var(--wg-wall-2);color:var(--wg-ink-2);font:600 11.5px/1.2 inherit}
+body[data-program=bot].desk-manager .workspace>header>.mk-find:hover{background:var(--wg-wall-2)}
+/* 머리줄에 찾기 칸이 있으니 왼쪽 줄 [찾기]는 뺀다(휴대폰은 머리줄 돋보기 그대로 — web.css) */
+body[data-program=bot].desk-manager:not([data-web]) .desk-nav .desk-nav-find{display:none!important}
+body[data-program=bot][data-web] .mk-find{display:none!important}
+@media (max-width:1040px){
+ body[data-program=bot].desk-manager .workspace>header>.mk-find{flex:0 1 156px;min-width:132px;margin-right:3px;gap:5px;padding-left:10px}
+ body[data-program=bot].desk-manager #bar-slot .bot-bar .bot-sound{flex:none;padding:0 9px;gap:5px}
+ body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-chat-toggle{padding:0 10px}
+}
+@media (min-width:761px) and (max-width:1040px){
+ body[data-program=bot].desk-manager .workspace>header>.mk-find{flex:0 0 104px;min-width:104px;white-space:nowrap}
+ body[data-program=bot].desk-manager .workspace>header>.mk-find kbd{display:none}
+}
+@media (max-width:760px){body[data-program=bot].desk-manager .workspace>header>.mk-find{min-width:44px;flex:none;padding:0 12px}body[data-program=bot].desk-manager .workspace>header>.mk-find :is(span,kbd){display:none}}
+
+/* 방송 중에는 찾기 칸부터 줄인다. 멈춤 확인 문구가 길어져도 오른쪽 단추 밑으로 밀리지 않게 한다. */
+body[data-program=bot].desk-manager:not([data-web]) .workspace>header:has(#bot-pause:not([hidden])){
+ height:auto;flex-shrink:0;anchor-name:--bot-header;
+}
+body[data-program=bot].desk-manager:not([data-web]) #bar-slot:has(#bot-pause:not([hidden])){
+ container:running-bar/inline-size;
+}
+body[data-program=bot].desk-manager:not([data-web]) #bar-slot .bot-bar:has(#bot-pause:not([hidden])){
+ flex-wrap:wrap-reverse!important;
+}
+body[data-program=bot].desk-manager:not([data-web]) .workspace>header:has(#bot-pause:not([hidden]))>.mk-find{
+ flex:0 0 clamp(166px,100cqw - 824px,320px);
+}
+@container desk-workspace (max-width:990px){
+ body[data-program=bot].desk-manager:not([data-web]) .workspace>header:has(#bot-pause:not([hidden]))>.mk-find{flex:0 0 44px;min-width:44px;justify-content:center;padding:0;margin-right:0}
+ body[data-program=bot].desk-manager:not([data-web]) .workspace>header:has(#bot-pause:not([hidden]))>.mk-find :is(span,kbd){display:none}
+}
+@container running-bar (max-width:700px){
+ body[data-program=bot].desk-manager #bar-slot .bot-bar #plan-name{max-width:70px;overflow:hidden;text-overflow:ellipsis}
+ body[data-program=bot].desk-manager #bar-slot .bot-bar :is(#bot-pause,#bot-sounds,#bot-chat-toggle){padding-inline:10px}
+}
+@container running-bar (max-width:570px){
+ body[data-program=bot].desk-manager #bar-slot .bot-bar #bot-chat-toggle{width:40px;font-size:0;gap:0;padding:0}
+ body[data-program=bot].desk-manager #bar-slot .bot-bar .wg-seat-time{display:none}
+}
+@container desk-workspace (max-width:700px){
+ body[data-program=bot].desk-manager:not([data-web]) .workspace>header:has(#bot-pause:not([hidden])){flex-wrap:wrap!important;justify-content:space-between;padding-inline:8px;gap:4px}
+ body[data-program=bot].desk-manager:not([data-web]) .workspace>header:has(#bot-pause:not([hidden]))>#bar-slot{order:-1;flex-basis:100%!important}
+}
+
+/* 홈 제목 줄은 화면 읽기에만(시안6 홈은 제목 없이 방 이름부터) */
+body[data-program=bot][data-workspace-page=home] #content>.page-head:has(~.home-mk){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0}
+body[data-program=bot] .home-mk{display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:12px;align-items:stretch;height:calc(100dvh / var(--page-zoom,1) - 96px);min-height:540px;margin-bottom:16px}
+body[data-program=bot] .home-mk.home-nochat{height:auto;min-height:0}
+/* 채팅 칸이 없는 홈(송출 안 먼치킨 — 송출 창이 DJ 채팅을 맡음): 왼쪽 흰 칸이 오른쪽 줄 높이만큼 늘어 숫자 줄 아래가 넓게 비었어요 → 내용 높이만큼만(2026-12-12 공개 전 고침) */
+body[data-program=bot] .home-mk.home-nochat>.home-main{align-self:start}
+body[data-program=bot] .home-main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:20px 24px 16px;border-radius:16px;background:var(--wg-paper)}
+body[data-program=bot] .home-main>#live-overview{flex:none}
+body[data-program=bot] .home-main>#live-overview :is(.panel,.dash-live){margin:0;padding:0;border:0;background:none;box-shadow:none}
+body[data-program=bot] .home-main>#live-overview .dash-live .primary{background:var(--wg-wall-2);color:var(--wg-ink);border-color:transparent;border-radius:var(--wg-r-pill)!important;box-shadow:none}
+body[data-program=bot] .home-main>#live-overview .dash-live .primary:not(:disabled):hover{background:var(--wg-wall);color:var(--wg-ink)}
+body[data-program=bot] .home-chat{flex:1;display:flex;min-height:0;margin-top:16px;padding-top:4px;border-top:1px solid var(--wg-hair)}
+body[data-program=bot] .home-chat>.bot-chat{position:static!important;display:flex!important;flex:1 1 auto;width:auto!important;height:auto!important;min-height:0;border:0;background:none!important;box-shadow:none!important;z-index:auto}
+body[data-program=bot] .home-chat>.bot-chat .bc-tools{display:none}
+body[data-program=bot].mk-home-chat #bar-slot .bot-bar #bot-chat-toggle{display:none!important}
+body[data-program=bot] .home-side{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow-y:auto;scrollbar-width:thin}
+@media (max-width:1100px){body[data-program=bot] .home-mk{grid-template-columns:minmax(0,1fr) 300px}}
+@media (max-width:999px){body[data-program=bot] .home-mk{display:flex;flex-direction:column;height:auto;min-height:0}body[data-program=bot] .home-side{overflow:visible}}
+
+/* 오른쪽 칸 카드 */
+body[data-program=bot] .hs-card{flex:none;padding:18px 20px;border-radius:16px;background:var(--wg-paper);color:var(--wg-ink);word-break:keep-all}
+body[data-program=bot] .hs-card[hidden]{display:none}
+body[data-program=bot] .hs-card h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em;color:var(--wg-ink)}
+body[data-program=bot] .hs-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
+body[data-program=bot] .hs-h h2 span{margin-left:4px;font-size:13px;font-weight:500;color:var(--wg-ink-2)}
+body[data-program=bot] .hs-empty,body[data-program=bot] .hs-sub{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--wg-ink-2)}
+body[data-program=bot] .hs-link{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:-10px -6px -10px 0;padding:0 6px;border:0;background:none;color:var(--wg-ink);font-size:14px;font-weight:600;cursor:pointer;box-shadow:none}
+body[data-program=bot] .hs-link svg,body[data-program=bot] .hs-people svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body[data-program=bot] .hs-thanks{background:var(--acc-soft);box-shadow:inset 0 0 0 1.5px var(--accent-fill)}
+body[data-program=bot] .hs-thanks:not([data-kind=gift]){background:var(--wg-paper);box-shadow:none}
+body[data-program=bot] .hs-k{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+body[data-program=bot] .hs-k b{color:var(--acc-ink);font-weight:700}
+body[data-program=bot] .hs-thanks:not([data-kind=gift]) .hs-k b{color:var(--wg-ink);font-size:16px;font-weight:800}
+body[data-program=bot] .hs-k span{color:var(--wg-ink-2)}
+body[data-program=bot] .hs-who{margin:14px 0 4px;font-size:20px;font-weight:800;line-height:1.3;color:var(--wg-ink);overflow-wrap:anywhere}
+body[data-program=bot] .hs-note{margin:0;font-size:13px;line-height:1.5;color:var(--wg-ink-2);overflow-wrap:anywhere}
+body[data-program=bot] .hs-thank{display:block;width:100%;min-height:52px;margin-top:14px;border:0;border-radius:14px!important;background:var(--accent-fill);color:var(--on-accent-fill);font-size:17px;font-weight:700;cursor:pointer;box-shadow:none}
+body[data-program=bot] .hs-thank:disabled{opacity:.6}
+body[data-program=bot] .hs-next{margin:10px 0 0;text-align:center;font-size:12.5px;color:var(--wg-ink-2)}
+body[data-program=bot] .hs-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+body[data-program=bot] .hs-chip{min-height:44px;padding:0 16px;border:0;border-radius:var(--wg-r-pill)!important;background:var(--wg-wall-2);color:var(--wg-ink);font-size:14.5px;font-weight:600;cursor:pointer;box-shadow:none}
+body[data-program=bot] .hs-chip:not(:disabled):hover{background:var(--wg-wall)}
+body[data-program=bot] .hs-chip:disabled{opacity:.6;cursor:default}
+body[data-program=bot] .hs-chip.hs-confirm{background:var(--accent-fill);color:var(--on-accent-fill)}
+/* 한 번 더 누를 차례에 마우스를 올려도 보라 그대로 — 조금만 어둡게(2026-12-12 지원 님 "마우스 올릴 때 효과도 흰색이라 안보인다": 보통 칩의 밝은 바탕이 덮어써 흰 글이 사라졌다) */
+body[data-program=bot] .hs-chip.hs-confirm:not(:disabled):hover{background:var(--accent-fill);color:var(--on-accent-fill);filter:brightness(.92)}
+body[data-program=bot] .hs-chips .hs-link{margin:0;padding:0 10px}
+body[data-program=bot] .hs-songs{margin:8px 0 0;padding:0;list-style:none}
+body[data-program=bot] .hs-songs li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--wg-hair)}
+body[data-program=bot] .hs-songs li:last-child{border-bottom:0;padding-bottom:0}
+body[data-program=bot] .hs-n{font-size:13px;font-weight:600;color:var(--wg-ink-2);text-align:center}
+body[data-program=bot] .hs-song{min-width:0}
+body[data-program=bot] .hs-song b{display:block;font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-program=bot] .hs-song i{display:block;font-style:normal;font-size:12.5px;color:var(--wg-ink-2)}
+body[data-program=bot] .hs-songs em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--acc-ink);white-space:nowrap}
+body[data-program=bot] .hs-on{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body[data-program=bot] .hs-on>div{min-width:0}
+body[data-program=bot] .hs-on p{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:var(--wg-ink-2)}
+body[data-program=bot] .hs-ghost{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:var(--wg-r-pill)!important;background:var(--wg-wall-2);color:var(--wg-ink);font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:none}
+body[data-program=bot] .hs-ghost:hover{background:var(--wg-wall)}
+/* 지금 방에 있는 사람(휴대폰 웹봇만) */
+body[data-program=bot]:not([data-web]) .hs-peoplecard{display:none!important}
+body[data-program=bot] .hs-total{font-size:14px;color:var(--wg-ink-2)}
+body[data-program=bot] .hs-people{margin:6px 0 0;padding:0;list-style:none}
+body[data-program=bot] .hs-people li{border-top:1px solid var(--wg-hair)}
+body[data-program=bot] .hs-people button{display:grid;grid-template-columns:112px minmax(0,1fr) 20px;align-items:center;width:100%;min-height:56px;padding:0;border:0;background:none;color:var(--wg-ink);text-align:left;cursor:pointer;box-shadow:none}
+body[data-program=bot] .hs-g{font-size:16px;font-weight:700}
+body[data-program=bot] .hs-g b{font-weight:600;color:var(--wg-ink-2)}
+body[data-program=bot] .hs-faces{display:flex;min-width:0}
+body[data-program=bot] .hs-faces i{display:grid;place-items:center;width:34px;height:34px;margin-right:-6px;border-radius:50%;background:var(--wg-wall-2);box-shadow:0 0 0 2px var(--wg-paper);font:700 13px/1 inherit;font-style:normal;color:var(--wg-ink)}
+body[data-program=bot] .hs-faces i.hs-more{width:auto;min-width:34px;padding:0 8px;border-radius:999px;font-size:12px}
+body[data-program=bot] .hs-people svg{color:var(--wg-ink-2)}
+/* 홈 바깥 틀: 예전 두 칸 격자(control-desk.css — 오른쪽에 시작하기 칸) 대신 위에서 아래로 쌓는다 — 두 칸은 .home-mk 안에서 */
+/* UIUX 고침 2·4: 맨 위에 한 줄 알림·카드가 더해져(숨기도 한다) 칸 사이는 아래 여백으로 — 숨은 칸(display:none)은 자리를 차지하지 않는다 */
+body[data-program=bot].desk-manager[data-workspace-page=home] #content:has(>.home-mk){display:block!important}
+body[data-program=bot].desk-manager[data-workspace-page=home] #content:has(>.home-mk)>*{margin-top:0;margin-bottom:16px}
+/* UIUX 고침 2(2026-12-12 — 검토 s1 시안 A): "방송 전에 해 둘 것" = 홈 맨 위 카드(보라 테 · n / m · 막대). 다 하면 비어 숨는다. */
+body[data-program=bot].desk-manager[data-workspace-page=home] #content:has(>.home-mk)>:is(#bot-setup:empty,#live-note[hidden]){display:none}
+/* UIUX 고침 4: 먼치킨 LIVE 방송 중 한 줄(live-note.js — 검토 s7 시안 A). 보라 옅은 바탕 + 작은 빨간 점(방송 중 점 --live-dot) */
+body[data-program=bot] .live-note{display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid var(--wg-accent-soft,#E4DCFF);border-radius:16px;background:var(--wg-accent-soft,#F7F4FF)}
+body[data-program=bot] .live-note-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--live-dot,#F04452);box-shadow:0 0 0 4px color-mix(in srgb,var(--live-dot,#F04452) 18%,transparent)}
+body[data-program=bot] .live-note-words{flex:1;min-width:0}
+body[data-program=bot] .live-note-words b{display:block;font-size:16px;line-height:1.35;color:var(--ink)}
+body[data-program=bot] .live-note-words p{margin:2px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+body[data-program=bot] .live-note button{flex:none;min-height:40px;padding:8px 16px;font-size:14px;border-radius:999px}
+@media (max-width:760px){body[data-program=bot] .live-note{flex-wrap:wrap}body[data-program=bot] .live-note-words{flex-basis:calc(100% - 30px)}}
+/* 첫 방송 준비 — 지금 할 일 하나와 진행 막대, 세 단계 */
+body[data-program=bot] #content #bot-setup .bot-setup-card{margin:0;padding:16px 18px;border:1px solid #cbc3ed;border-radius:16px;background:var(--surface);box-shadow:none}
+body[data-program=bot] .bot-setup-head{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+body[data-program=bot] .bot-setup-words{min-width:0;overflow-wrap:anywhere}
+body[data-program=bot] .bot-setup-count{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:15px;font-weight:800;color:var(--accent)}
+body[data-program=bot] .bot-setup-count span{font-size:14px;font-weight:600;color:var(--muted)}
+body[data-program=bot] #content #bot-setup .bot-setup-head h2{font-size:26px!important;letter-spacing:-.04em;line-height:1.35!important;margin:9px 0 4px!important;color:var(--ink);font-weight:800!important}
+body[data-program=bot] #content .bot-setup-head p{font-size:15px;margin:0;line-height:1.55;color:var(--muted)}
+body[data-program=bot] .bot-setup-head .bot-step-acts{gap:9px;justify-content:flex-start}
+body[data-program=bot] #content .bot-setup-head button{font-size:15px;padding:0 20px;height:44px;border-radius:24px;font-weight:700}
+body[data-program=bot] #content .bot-setup-head button.primary{background:var(--accent-fill);color:var(--on-accent-fill)}
+body[data-program=bot] .bot-setup-bar{height:7px;margin:20px 0 2px;border-radius:999px;background:#e9e6f3;overflow:hidden}
+body[data-program=bot] .bot-setup-bar>i{display:block;height:100%;border-radius:inherit;background:var(--accent-fill);transition:width .3s ease}
+@media (prefers-reduced-motion:reduce){body[data-program=bot] .bot-setup-bar>i{transition:none}}
+body[data-program=bot] #content #bot-setup .bot-setup-card ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:6px 0 0;padding:0}
+body[data-program=bot] #content #bot-setup .bot-step{display:flex;gap:7px;align-items:center;padding:0;margin:0;border:0;background:transparent;font-size:15px;color:var(--muted);font-weight:600}
+body[data-program=bot] #content #bot-setup .bot-step[data-state=now]{color:var(--accent);font-weight:750}
+body[data-program=bot] #content .bot-setup-card .bot-step-n{flex:none;width:21px;height:21px;margin:0;font-size:12.5px;background:var(--wg-wall-2,var(--soft));color:var(--muted)}
+body[data-program=bot] #content .bot-setup-card .bot-step[data-state=done] .bot-step-n{background:var(--wg-ok,#13734A);color:var(--design-on-accent)}
+body[data-program=bot] #content .bot-setup-card .bot-step-n svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+body[data-program=bot] #content .bot-setup-card .bot-step[data-state=now] .bot-step-n{background:var(--accent-fill);color:var(--on-accent-fill)}
+body[data-program=bot][data-theme=on] #content #bot-setup .bot-setup-card{border-color:var(--line2)}
+body[data-program=bot][data-theme=on] .bot-setup-bar{background:var(--wg-wall-2)}
+@media (max-width:640px){
+ body[data-program=bot] #content #bot-setup .bot-setup-card ol{grid-template-columns:1fr;gap:6px}
+ body[data-program=bot] #content #bot-setup .bot-setup-head h2{font-size:21px!important}
+ body[data-program=bot] #content .bot-setup-head button{padding:0 12px}
+}
+/* 채팅 칸 [채팅]·[지정 채팅] = 알약 탭(시안6 — 고른 것 = 밝게 흰 + 보라 테 / 어둡게 흰 알약) */
+body[data-program=bot] .bot-chat .bot-chat-box .bc-seg{gap:6px;padding:0;background:none;border-radius:0}
+body[data-program=bot] .bot-chat .bot-chat-box .bc-tab.bc-tab{height:36px;min-height:36px;padding:0 14px;border-radius:var(--wg-r-pill)!important;background:none;color:var(--wg-ink-2);font-weight:600;box-shadow:none}
+body[data-program=bot] .bot-chat .bot-chat-box .bc-tab.bc-tab:hover{background:var(--wg-wall-2);color:var(--wg-ink)}
+body[data-program=bot] .bot-chat .bot-chat-box .bc-tab.bc-tab[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-ink);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--sel-line)}
+/* 홈 가운데 칸 안: "방송 채팅" 제목 줄 오른쪽에 알약 탭(시안6) · 줄 긋기 없이 */
+body[data-program=bot] .home-chat .bot-chat-box{position:relative}
+body[data-program=bot].manager-app .home-chat .bot-chat .bot-chat-box .bc-head{height:52px;min-height:52px;padding:0;box-shadow:none}
+body[data-program=bot] .home-chat .bot-chat .bot-chat-box .bc-title{font-size:16px;font-weight:800}
+body[data-program=bot] .home-chat .bot-chat .bot-chat-box .bc-seg{position:absolute;top:8px;right:0;margin:0}
+body[data-program=bot] .home-chat .bot-chat .bot-chat-box .bc-opts{padding:0 0 8px;box-shadow:none}
+body[data-program=bot] .home-chat .bot-chat .bot-chat-box .bc-log{padding-left:0;padding-right:0}
+body[data-program=bot].manager-app #content .home-main>#live-overview .dash-live button.primary{background:var(--wg-wall-2);color:var(--wg-ink)!important;border-color:transparent}
+body[data-program=bot].manager-app #content .home-main>#live-overview .dash-live button.primary:not(:disabled):hover{background:var(--wg-wall)!important;color:var(--wg-ink)!important}
+body[data-program=bot] #home-side button.hs-thank{background:var(--accent-fill);color:var(--on-accent-fill);border:0}
+body[data-program=bot] #home-side button.hs-link{background:none;border:0}
+body[data-program=bot] #home-side button.hs-link:hover{background:none;text-decoration:underline;text-underline-offset:3px}
+body[data-program=bot] .bot-chat .bot-chat-box .bc-seg .bc-tab.bc-tab.bc-tab[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-ink);box-shadow:inset 0 0 0 1.5px var(--sel-line)}
+body[data-program=bot] .bot-chat .bot-chat-box .bc-seg .bc-tab.bc-tab.bc-tab:not([aria-pressed=true]){background:none;color:var(--wg-ink-2)}
+
+/* ── 홈 후원 감사 카드 한 번에(2026-12-12 대격변 묶음 3 — thanks-one.js · 봇 프로그램만): 보낼 인사 · 박제 칸 · 효과음 + [감사 인사 보내기] ── */
+body[data-program=bot] .hs-one{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--wg-paper) 70%,transparent)}
+body[data-program=bot] .hs-one:empty{display:none}
+body[data-program=bot] .hs-one .to-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
+body[data-program=bot] .hs-one .to-k{flex:0 0 100%;color:var(--wg-ink-2);font-size:12px;font-weight:700}
+body[data-program=bot] .hs-one .to-line{flex:1;min-width:0;margin:0;color:var(--wg-ink);font-size:14px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+body[data-program=bot] .hs-one .to-line[data-empty]{color:var(--wg-ink-2);font-weight:500}
+body[data-program=bot] #home-side .hs-one button.to-text{flex:none;min-height:32px;padding:0 10px;border:0;border-radius:var(--wg-r-pill)!important;background:var(--wg-wall-2);color:var(--wg-ink);font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:none}
+body[data-program=bot] .hs-one .to-chips{display:flex;flex-wrap:wrap;gap:6px}
+body[data-program=bot] #home-side .hs-one button.to-chip{min-height:32px;padding:0 12px;border:0;border-radius:var(--wg-r-pill)!important;background:var(--wg-wall-2);color:var(--wg-ink);font-size:13px;font-weight:600;cursor:pointer;box-shadow:none}
+body[data-program=bot] #home-side .hs-one button.to-chip[aria-pressed=true]{background:var(--sel-bg,var(--accent-fill));color:var(--sel-ink,var(--on-accent-fill));box-shadow:inset 0 0 0 1.5px var(--sel-line,transparent);font-weight:700}
+body[data-program=bot] .hs-one .to-select{width:100%;min-height:34px;padding:0 8px;border:0;border-radius:10px;background:var(--wg-wall-2);color:var(--wg-ink);font:inherit;font-size:13px}
+body[data-program=bot] .hs-onebtns{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+body[data-program=bot] .hs-onebtns .hs-ghost{min-height:36px;font-size:13px;font-weight:600}
+body[data-program=bot] .hs-kbd{margin-left:8px;padding:1px 6px;border-radius:5px;background:color-mix(in srgb,var(--on-accent-fill) 18%,transparent);font:inherit;font-size:11px;font-weight:600;opacity:.85}
+
+/* 사용성 점검 16(2026-12-12): 머리줄 스피커 단추(누를 때 나는 소리 — sound-quick.js)에 작은 이름 "클릭음" — 옆 [소리 정지]와 다른 단추인 걸 보이게. 둥근 단추 → 짧은 알약 */
+body[data-program=bot].manager-app .mk-sound-quick[data-cap="1"]{display:inline-flex;align-items:center;gap:4px;width:auto;padding:0 12px 0 10px}
+body[data-program=bot].manager-app .mk-sound-quick[data-cap="1"] .mk-sound-cap{font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
+@media (max-width:1100px){body[data-program=bot].manager-app .mk-sound-quick[data-cap="1"]{width:40px;padding:0;justify-content:center}body[data-program=bot].manager-app .mk-sound-quick[data-cap="1"] .mk-sound-cap{display:none}}
+
+/* 사용성 점검 7·50(2026-12-12): ⋯ 메뉴의 접히는 묶음(wg-frame.js MORE_GROUPS — 처음 시작·안 될 때 / 화면·소리·단축키 / 백업·설정 이사).
+   묶음 줄은 오른쪽 꺾쇠(펼치면 아래로), 안의 단추는 한 칸 더 들여 씀. 색·글꼴은 위 ⋯ 줄 그대로. */
+body[data-program=bot].desk-manager .more-menu>.wg-fold{justify-content:space-between;font-weight:600}
+body[data-program=bot].desk-manager .more-menu>.wg-fold .wg-fold-arrow{flex:none;width:7px;height:7px;margin-right:6px;border-right:1.6px solid var(--wg-ink-2);border-bottom:1.6px solid var(--wg-ink-2);transform:rotate(-45deg);transition:transform .15s var(--wg-ease)}
+body[data-program=bot].desk-manager .more-menu>.wg-fold[aria-expanded=true] .wg-fold-arrow{transform:rotate(45deg)}
+body[data-program=bot].desk-manager .more-menu>.wg-fold-box{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0 0 4px}
+body[data-program=bot].desk-manager .more-menu>.wg-fold-box>button:not(.wg-mi){padding-left:52px}
+/* UIUX 고침 2: 머리줄 디스코드·문의하기도 [도움] 한 곳으로(도움 창 아래 [카카오톡 문의]·[디스코드 문의] · 디스코드 모임 줄) — 단추는 그대로 두고 보이지만 않게 */
+body[data-program=bot] .workspace>header :is(#discord-open,#support-open){display:none!important}
+
+/* ── UIUX 고침 3: 설정 한 창(settings-one.js — 검토 s2 시안 A). 설정 화면이면 앱 위에 창 하나: 왼쪽 찾기 칸 + 내 방송·연결·이 PC | 오른쪽 그 설정(#content 를 옮겨 옴) ── */
+body[data-program=bot] .set-modal{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:24px}
+body[data-program=bot] .set-modal[hidden]{display:none}
+body[data-program=bot] .set-back{position:absolute;inset:0;background:rgba(15,17,21,.42)}
+body[data-program=bot] .set-box{position:relative;display:grid;grid-template-columns:210px minmax(0,1fr);width:min(880px,100%);height:min(620px,100%);border-radius:20px;overflow:hidden;background:var(--wg-paper,#fff);box-shadow:0 24px 64px -24px rgba(15,17,21,.45)}
+body[data-program=bot] .set-side{display:flex;flex-direction:column;gap:2px;min-height:0;padding:16px 12px;overflow:auto;background:var(--wg-wall,#F4F5F7);border-right:1px solid var(--wg-hair,#E5E7EB)}
+body[data-program=bot] .set-find{width:100%;box-sizing:border-box;min-height:38px;margin:0 0 8px;padding:0 12px;border:1px solid var(--field-line,var(--wg-hair,#E5E7EB));border-radius:10px;background:var(--wg-paper,#fff);color:var(--wg-ink,var(--ink));font:inherit;font-size:13.5px}
+body[data-program=bot] .set-group{margin:10px 10px 2px;font-size:12px;font-weight:700;color:var(--muted)}
+body[data-program=bot] .set-list button{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:32px;padding:5px 10px;border:0;border-radius:10px;background:transparent;color:var(--wg-ink,#15171C);opacity:1;font-size:13.5px;font-weight:500;text-align:left;cursor:pointer}
+body[data-program=bot] .set-list button:hover{background:color-mix(in srgb,var(--wg-ink,#15171C) 5%,transparent)}
+body[data-program=bot] .set-list button[aria-current=page]{background:var(--acc-soft,#F1EDFF);color:var(--acc-ink,var(--accent));font-weight:750}
+body[data-program=bot] .set-tag{flex:none;padding:2px 8px;border-radius:999px;background:var(--wg-paper,#fff);color:var(--muted);font-size:11px;font-style:normal;font-weight:700}
+body[data-program=bot] .set-empty{margin:8px;font-size:13px;line-height:1.5;color:var(--muted)}
+body[data-program=bot] .set-pane{position:relative;min-width:0;min-height:0;overflow:auto}
+body[data-program=bot] .set-x{position:absolute;top:18px;right:18px;z-index:3;display:grid;place-items:center;width:36px;height:36px;min-height:0;padding:0;border:0;border-radius:999px;background:var(--wg-wall,#F4F5F7);color:inherit;cursor:pointer}
+body[data-program=bot] .set-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+body[data-program=bot] .set-x:hover{background:color-mix(in srgb,var(--wg-ink,#15171C) 10%,transparent)}
+body[data-program=bot] .set-slot>#content{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:22px 26px 26px!important;background:transparent!important}
+body[data-program=bot] .set-slot>#content>.page-head{margin:0 44px 14px 0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body[data-program=bot] .set-slot>#content>.page-head h1{font-size:20px}
+body[data-program=bot] .set-sub{margin:4px 0 0;font-size:13px;font-weight:500;color:var(--muted)}
+body[data-program=bot] .set-range{width:160px;accent-color:var(--accent-fill,#6B46E5)}
+@media (max-width:760px){body[data-program=bot] .set-modal{padding:10px}body[data-program=bot] .set-box{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}body[data-program=bot] .set-side{flex-direction:row;flex-wrap:nowrap;align-items:center;overflow-x:auto;padding:10px;border-right:0;border-bottom:1px solid var(--wg-hair,#E5E7EB)}body[data-program=bot] .set-find{flex:none;width:130px;margin:0 6px 0 0}body[data-program=bot] .set-group{display:none}body[data-program=bot] .set-list{display:flex;gap:4px}body[data-program=bot] .set-list button{width:auto;white-space:nowrap}body[data-program=bot] .set-x{top:10px;right:10px}body[data-program=bot] .set-slot>#content{padding:14px 16px 18px!important}}
+/* 이 PC 화면(device) */
+body[data-program=bot] .set-panel h2{margin:0 0 6px;font-size:17px}
+body[data-program=bot] .set-row{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--wg-hair,var(--line))}
+body[data-program=bot] .set-panel h2+.set-row{border-top:0}
+body[data-program=bot] .set-row[hidden]{display:none}
+body[data-program=bot] .set-row-words{flex:1;min-width:0}
+body[data-program=bot] .set-row-words b{display:block;font-size:15px;color:var(--ink)}
+body[data-program=bot] .set-row-words small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--muted)}
+body[data-program=bot] .set-row-do{flex:none}
+body[data-program=bot] .set-row-do>button{min-height:38px;padding:8px 16px;border-radius:999px;font-size:14px}
+body[data-program=bot] .set-seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--wg-wall,var(--bg))}
+body[data-program=bot] .set-seg button{min-height:34px;padding:6px 16px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:14px;font-weight:700;box-shadow:none}
+body[data-program=bot] .set-seg button[aria-pressed=true]{background:var(--wg-paper,var(--surface));color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+body[data-program=bot] .set-switch{position:relative;width:46px;height:28px;min-height:0!important;padding:0!important;border:0;border-radius:999px;background:var(--line2,#C9CDD4);box-shadow:none}
+body[data-program=bot] .set-switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform var(--mk-spring-press-ms,.15s) var(--mk-spring-press,ease)}
+body[data-program=bot] .set-switch[aria-checked=true]{background:var(--accent-fill,#6B46E5)}
+body[data-program=bot] .set-switch[aria-checked=true] i{transform:translateX(18px)}
+@media (prefers-reduced-motion:reduce){body[data-program=bot] .set-switch i{transition:none}}
+
+/* ── UIUX 고침 5: 콘텐츠 카드판(content-board.js — 검토 s3 시안 A) + 왼쪽 펼침 한 겹의 작은 제목 ── */
+body[data-program=bot] .desk-fly-sub{margin:8px 0 2px;padding:0 10px;font-size:11.5px;font-weight:750;color:var(--muted)}
+body[data-program=bot] #content.cb-page{display:block}
+body[data-program=bot] #content.cb-page>*{margin:0 0 18px}
+body[data-program=bot] .cb-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+body[data-program=bot] .cb-head h1{margin:0;font-size:24px;line-height:1.25}
+body[data-program=bot] .cb-head p{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+body[data-program=bot] .cb-search{width:240px;max-width:100%;min-height:40px;box-sizing:border-box;padding:0 14px;border:1px solid var(--field-line,var(--wg-hair,#E4E6EA));border-radius:12px;background:var(--wg-paper,#fff);color:inherit;font:inherit;font-size:14px}
+body[data-program=bot] .cb-search:focus{outline:2px solid var(--acc-ink,var(--accent));outline-offset:1px}
+body[data-program=bot] .cb-k{display:inline-block;margin:0 0 10px;font-size:14px;font-weight:800;color:var(--text,inherit)}
+body[data-program=bot] .cb-mine{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+body[data-program=bot] .cb-mine .cb-k{margin:0 4px 0 0;font-size:13px;color:var(--muted)}
+body[data-program=bot] .cb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+body[data-program=bot] .cb-card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px 18px;border-radius:16px;background:var(--wg-paper,#fff);box-shadow:none;cursor:pointer}
+body[data-program=bot] .cb-card:hover{box-shadow:0 0 0 1px var(--acc-soft,#E4DCFF)}
+body[data-program=bot] .cb-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+body[data-program=bot] .cb-top h3{margin:0;font-size:16px;line-height:1.3}
+body[data-program=bot] .cb-sum{margin:0;font-size:13px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+body[data-program=bot] .cb-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+body[data-program=bot] .cb-btn{min-height:34px;padding:0 14px;border:1px solid var(--wg-hair,#E4E6EA);border-radius:999px;background:var(--wg-paper,#fff);color:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+body[data-program=bot] .cb-btn:hover{border-color:var(--acc-ink,var(--accent))}
+body[data-program=bot] .cb-btn.cb-go{border-color:transparent;background:var(--accent-fill,#6B46E5);color:#fff}
+body[data-program=bot] .cb-btn.cb-go:hover{filter:brightness(1.06)}
+body[data-program=bot] .cb-btn.cb-confirm{background:#E5484D;color:#fff;border-color:transparent}
+body[data-program=bot] .cb-btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+body[data-program=bot] .cb-chips{display:flex;flex-wrap:wrap;gap:8px}
+body[data-program=bot] .cb-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 14px;border:0;border-radius:999px;background:color-mix(in srgb,var(--wg-ink,#15171C) 7%,transparent);color:inherit;font-size:13px;font-weight:700;cursor:pointer}
+body[data-program=bot] .cb-chip:hover{background:var(--acc-soft,#F1EDFF)}
+body[data-program=bot] .cb-new{color:var(--acc-ink,var(--accent));font-size:11.5px;font-weight:800}
+body[data-program=bot] .cb-empty{margin:0;font-size:13.5px;color:var(--muted)}
+@media (min-width:660px) and (max-width:1000px){
+ body[data-program=bot].bot-chat-on #content.cb-page,
+ body[data-program=bot].bot-chat-on[data-workspace-page=play] :is(#bot-alerts,#bot-notices){max-width:calc(100% - 304px)}
+ body[data-program=bot].bot-chat-on .cb-grid{grid-template-columns:minmax(0,1fr)}
+ body[data-program=bot].bot-chat-on .cb-search{flex:1;min-width:150px}
+}
+@media (max-width:760px){body[data-program=bot] .cb-search{width:100%}body[data-program=bot] .cb-grid{grid-template-columns:minmax(0,1fr)}}
+body[data-program=bot] .cb-switch{flex:none;width:40px;height:24px}
+body[data-program=bot] .cb-switch i{width:18px;height:18px}
+body[data-program=bot] .cb-switch[aria-checked=true] i{transform:translateX(16px)}
+body[data-program=bot] .cb-live{margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--wg-ok-soft,#E7F6EC);color:var(--wg-ok,#1F8A4C);font-size:11.5px;font-weight:800;vertical-align:2px}
+/* 설정 창 안 이 PC 칸: 시안처럼 줄마다 얇은 테두리 카드 */
+body[data-program=bot] .set-panel{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+body[data-program=bot] .set-panel>.set-row{margin:0 0 10px;padding:14px 16px;border:1px solid var(--wg-hair,#E5E7EB);border-radius:14px;background:var(--wg-paper,#fff)}

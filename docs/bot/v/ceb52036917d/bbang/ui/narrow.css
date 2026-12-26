@@ -1,0 +1,75 @@
+/* 창을 가장 좁게 줄였을 때(520px) 글자가 잘리지 않게 해요(12/22 0.1.24). 넓은 창은 바뀌지 않아요.
+   찾는 도구: node tests/split/clip-check.mjs */
+@media(max-width:620px){
+ .row.recTabs,#audience .pTabs,#audience .pTabs .row,.botDesk>header,.botDesk>header .row,.botDesk .between,.pExtra .between,.cueHead,.gallery .between,.gallery .row{flex-wrap:wrap}
+ .recTabs button,#audience .pTabs button,.botDesk button,.pExtra button,#more,#addPhoto,#moreHistory,.gallery button{white-space:normal;height:auto;min-height:36px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .cueHead>select{flex:1 1 100%;min-width:0}
+ #audience .pTabs{height:auto}
+ dialog.gallery{overflow:auto}
+ dialog.gallery .shelf{grid-template-columns:minmax(0,1fr);height:auto}
+ dialog.gallery .shelf>*{min-width:0;height:auto}
+ dialog.gallery .shelfNav{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px}
+ dialog.gallery .shelfNav>button{width:auto}
+ dialog.gallery .shelfMain>.row{flex-wrap:wrap}
+ /* 봇: 세 칸을 위아래로 쌓고 함께 굴려요 */
+ .botDesk .botGrid{display:block;overflow:auto}
+ .botDesk .botGrid>section{overflow:visible;height:auto;margin-bottom:12px;padding:16px}
+ .botDesk .botSearch{padding-inline:10px;font-size:14px}
+ .botDesk .botBar{flex-wrap:wrap}
+ /* 통장 · 메뉴판: 옆 칸을 아래로 내려요 */
+ :root .stg-bank .desk,:root .stg-menu :is(.shop,.voice){grid-template-columns:minmax(0,1fr);grid-template-rows:auto;height:auto}
+ :root .stg-bank .names{max-height:300px;overflow:auto}
+ :root .stg-bank :is(.top,.lines){min-width:0;overflow-wrap:anywhere}
+ :root .stg-menu .slate{height:auto;min-height:420px}
+ :root .stg-menu .slate header{flex-wrap:wrap;gap:8px 14px}
+ :root .stg-menu .slate h2{white-space:normal}
+ :root .stg-bank .cover{flex:none;overflow:visible}
+ :root .stg-bank :is(.leaf,.leaf *){min-width:0;overflow-wrap:anywhere;white-space:normal}
+ :root .stg-bank .leaf{overflow-x:auto}
+ :root .stg-menu .kindGrid button{height:auto;min-height:92px;padding:10px;min-width:0;white-space:normal}
+ #audience .pWallet{display:grid;grid-template-columns:minmax(0,1fr)}
+ #audience .walletEntry{width:100%;min-width:0;padding:12px}
+ #audience .walletEntry *{min-width:0}
+ #picSearch{font-size:14px;padding-inline:10px}
+ /* 설정: 왼쪽 차례를 위로 올려요 */
+ #sSettings{height:auto;overflow:auto;grid-template-rows:auto auto auto}
+ .sColumns{grid-template-columns:minmax(0,1fr)}
+ .sColumns>.sRail{display:flex;flex-wrap:wrap;gap:4px}
+ .sColumns>.sRail button{width:auto;height:auto;min-height:36px;white-space:normal}
+ .sColumns>.pane{overflow:visible;padding:16px}
+ .sAccount,.sRow,.sRow>.row{flex-wrap:wrap;gap:10px}
+ .sAccount>*,.sRow>*{min-width:0;overflow-wrap:anywhere}
+ .sBar,.sBar>.row{height:auto;flex-wrap:wrap}
+ .sBar button{height:auto;min-height:36px;padding-inline:12px;flex:none}
+ .sRow button,.sAccount button,.sContent #audio,.sContent #mode button{height:auto;min-height:38px;white-space:normal}
+ .sContent #mode{flex-wrap:wrap}
+ .sContent #mode button{flex:1 1 45%;min-width:0}
+ .strip>.between{flex-wrap:wrap}
+ .strip button,.strip output{height:auto;min-height:32px;white-space:normal;flex:none}
+ /* 방송 중: 채팅 → 진행 → 청취자 화면 차례로 쌓고 함께 굴려요. 아래 줄은 두 줄로 접어요 */
+ #onAir{--bar:132px;grid-template-rows:auto auto minmax(0,1fr) auto}
+ #onAir>header,#onAir>header .row{height:auto;flex-wrap:wrap;gap:6px 12px}
+ #onAir .stats{flex-wrap:wrap;margin-left:0;flex:1 1 100%}
+ #onAir #mixer[data-single]{left:12px!important;right:12px!important;width:auto}
+ #onAir .liveGrid{display:flex;flex-direction:column;overflow:auto;gap:12px}
+ #onAir .liveGrid>*{flex:none;width:100%}
+ #onAir #chat{height:58vh;order:1}
+ #onAir #progress{order:2}
+ #onAir #v13{order:3;height:560px}
+ #onAir #v13.folded{height:48px}
+ #onAir #v13.folded #vFold{writing-mode:horizontal-tb}
+ #onAir footer:not(.callBar){flex-wrap:wrap;align-content:center;gap:6px;height:var(--bar)}
+ #chatPeoplePane .ptabs{grid-template-columns:repeat(2,1fr)}
+ #chat .compose>:is(input,textarea){min-width:0;flex:1}
+ #app:not(:has(#onAir)):not(:has(.playPage)) .mumuRail #muHelp>span[aria-hidden]{display:none}
+ /* 통장 · 메뉴판 · 놀이에서 왼쪽 줄이 그림만 남을 때 ‘?’와 ‘시즌2’도 보이게 해요 */
+ #app:has(.playPage) .mumuRail #muHelp>span[aria-hidden]{display:grid;font-size:13px}
+ #app:has(.playPage) .mumuRail #kiugi{flex-direction:column;height:auto;min-height:48px;padding:3px 0}
+ #app:has(.playPage) .mumuRail #kiugi .seasonTag{margin:0;font-size:9px;line-height:12px;padding:0 5px}
+}
+@media(max-width:1000px){
+ #chatPeoplePane .ptabs{grid-template-columns:repeat(2,1fr)}
+ #onAir #chat #msg{font-size:13px;letter-spacing:-.05em}
+}
+#v13 .phone .count{flex:none;letter-spacing:-.05em}
+#onAir #v13.folded #vFold{line-height:1}
