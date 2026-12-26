@@ -29,7 +29,7 @@ body{background:#0c0510;color:#fff1d6;font:12px "Galmuri11","Malgun Gothic","App
 <script type="module">
 // 쓰는 법(주소): ?n=10&boss=water&want=win|timeout|wipe|aoe&mode=play|live|late|early|join&at=30000&o=portrait|landscape
 //  대본은 tools/battle-preview.mjs 서버가 진짜 봇 계산으로 만들어 준다(GET /__fight). 다시 보기는 없다 — 다시 보려면 새로 고침.
-import { playFight, buildTimeline } from '/bot/v/e31317783c19/kiugi/s2/battle/battle-scene.js';
+import { playFight, buildTimeline } from '/bot/v/476f00c527e3/kiugi/s2/battle/battle-scene.js';
 const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d;
 const P = { n: get('n', '3'), boss: get('boss', 'fire'), want: get('want', 'any'), mode: get('mode', 'play'), o: get('o', '') };
 const bar = document.getElementById('bar'), stage = document.getElementById('stage'), msg = document.getElementById('msg');
