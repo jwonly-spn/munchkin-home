@@ -1568,7 +1568,10 @@ const AMB_LINE = '🎖️ 먼치킨 엠베서더 · 모두 무료';
 const AMB_NOTE = '먼치킨 엠베서더라서 먼치킨·추억앨범·송출을 모두 무료로 써요. 이용권을 따로 사지 않아도 돼요.';
 const isAmb = () => Boolean(S.session && S.info?.ambassador === true);
 // 12월 무료(2026-12-09): 로그인했고 서버가 무료 기간이라고 하면(info.freeAlbum) 엠베서더가 아니어도 같은 칸으로 돈 없이 바로 만든다
-const freeAlbumNow = () => Boolean(S.session && S.info?.freeAlbum === true);
+const freeAlbumNow = () => Boolean(S.session && (S.info?.freeAlbum === true || giftAlbumNow()));
+// PRO 를 선물받았고 앨범이 없는 분(2026-12-29, 서버 info.giftAlbum): 1/1 뒤에도 같은 칸으로 만든다
+const giftAlbumNow = () => Boolean(S.session && S.info?.giftAlbum === true);
+const GIFT_NOTE = 'PRO를 선물받아서 추억앨범을 돈 없이 바로 만들 수 있어요. PRO가 끝나는 날까지 새 글을 올릴 수 있어요.';
 const FREE_NOTE = '12월 31일까지는 누구나 추억앨범을 돈 없이 바로 만들 수 있어요. 1월 1일부터는 PRO로 새 글을 올릴 수 있어요. 만든 앨범과 글은 그대로 남아요.';
 // 운영자 계정(서버 info.admin — 합침 고침 라운드 1 · 1/1 미리 해 보기 ③ #11): 봇·송출은 서버가 늘 이용권 있음으로 답한다(munchkin-pass) — 내 정보도 "없음" 대신 이 한 줄
 const ADMIN_LINE = '운영자 · 무료';
@@ -1593,7 +1596,7 @@ function ambAlbumForm() {
     if (S.view === 'apply') go('me'); else paint();   // 신청 화면에서 만들었으면 내 정보(만든 앨범·[앨범 열기])로 — 2026-12-09
   }) });
   if (S.draft.label) setTimeout(() => checkLabel(S.draft.label, out), 0);
-  return [h('p', { class: 'notice', text: isAmb() ? '먼치킨 엠베서더라서 추억앨범을 돈 없이 바로 만들 수 있어요.' : FREE_NOTE }),
+  return [h('p', { class: 'notice', text: isAmb() ? '먼치킨 엠베서더라서 추억앨범을 돈 없이 바로 만들 수 있어요.' : giftAlbumNow() ? GIFT_NOTE : FREE_NOTE }),
     h('div', { class: 'field' }, h('label', { for: 'amb-label', text: '주소 이름' }),
       h('div', { class: 'addr' }, h('span', { class: 'addr-pre', text: 'https://' }), labelIn, h('span', { class: 'addr-suf', text: '.' + SUFFIX })),
       out,
@@ -2394,10 +2397,10 @@ function applyView() {
   const albumClosed = !owner && info.albumOpen !== true;
   const albumBlocked = !owner && Boolean(pendingNew);
   // 12월 무료(2026-12-09): 앨범이 없고 기다리는 새 앨범 신청도 없으면 맨 위에서 돈 없이 바로 만든다 — 아래 이용권 칸은 먼치킨만(앨범은 만든 뒤 연장으로)
-  const albumFree = !owner && !albumClosed && !albumBlocked && info.freeAlbum === true;
+  const albumFree = !owner && !albumClosed && !albumBlocked && (info.freeAlbum === true || info.giftAlbum === true);
   const albumOk = !albumClosed && !albumBlocked && !albumFree;
   if (albumFree) {
-    parts[1] = sectionHead('12월 무료', '추억앨범 무료로 만들기', '12월 31일까지는 주소 이름만 정하면 돈 없이 바로 만들어져요.');
+    parts[1] = info.giftAlbum === true ? sectionHead('PRO 선물', '추억앨범 만들기', '주소 이름만 정하면 돈 없이 바로 만들어져요.') : sectionHead('12월 무료', '추억앨범 무료로 만들기', '12월 31일까지는 주소 이름만 정하면 돈 없이 바로 만들어져요.');
     parts.splice(2, 0, h('article', { class: 'card free-make' }, ambAlbumForm()));
   }
   const munchkinOk = munchkinOpen(info);
