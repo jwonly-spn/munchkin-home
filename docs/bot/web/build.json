@@ -1,14 +1,14 @@
 {
- "id": "ae6216449b05",
- "built": "2026-12-27T02:41:30.497Z",
+ "id": "3de44709aeee",
+ "built": "2026-12-28T17:22:16.734Z",
  "base": "/bot/",
  "api": "https://api.xn--s22bu18a0ub.com",
  "bakje": "https://aksegkhhugqvvaidgvro.supabase.co/functions/v1/bakje/",
  "screen": "bbang",
- "files": 1254,
+ "files": 1271,
  "versions": [
+  "3de44709aeee",
   "ae6216449b05",
-  "476f00c527e3",
-  "e31317783c19"
+  "476f00c527e3"
  ]
 }
