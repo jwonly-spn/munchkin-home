@@ -151,7 +151,7 @@ checkPlans('자주 묻는 질문',lineWith(html,'이용권 없이도 방송할 �
 for (const file of ['terms.html','live-terms.html']){
   const s=read(file);
   checkPlans(file,lineWith(s,'<b>무료</b>'),lineWith(s,'<b>먼치킨 PLUS</b>'));
-  ok(s.includes('2026년 12월 16일'),file+' 수정 날짜');
+  ok(s.includes(file==='terms.html'?'2026년 12월 30일':'2026년 12월 16일'),file+' 수정 날짜');
 }
 for (const s of [html,read('terms.html'),read('live-terms.html'),read('tools/index.html')])
   ok(!/AI\s*그림|곧 나와요|구니|에디봇|에디냥|ZIZI/i.test(s),'제외한 기능·다른 봇 이름·예고 문구 확인');
@@ -262,7 +262,7 @@ for (const f of ['bank', 'lottery', 'tax', 'chatbot', 'tools', 'moving']) {
   ok(terms.includes('1년 이용권과 계좌이체에는 정기결제가 없어요.'), '약관 14번: "1년 이용권과 계좌이체에는 정기결제가 없어요."');
   ok(terms.includes('<li>정기결제는 할부로 결제할 수 없어요.</li>'), '약관 14번: "정기결제는 할부로 결제할 수 없어요."');
   // 정기결제는 시작할 때 첫 달 값을 바로 결제(서버 sub-start start 'pay' — 동의 글 sub-2, 2026-12-11 검토) · 1/1 전이면 1/1 부터 30일
-  const FIRST = '정기결제를 시작할 때 첫 달 값', JAN = '2027년 1월 1일 전에 시작하면 이용 기간은 2027년 1월 1일부터 30일이에요.';
+  const FIRST = '정기결제를 시작할 때 첫 달 값', JAN = '2027년 1월 1일 전에 시작하면 이용 기간은 2027년 1월 1일부터 1월 31일까지예요.';
   ok(itemOf(terms, 'li', '결제 방법은 세 가지예요.').includes(FIRST) && itemOf(terms, 'li', '결제 방법은 세 가지예요.').includes(JAN), '약관 3번: 정기결제 첫 달은 시작할 때 바로 결제 · 1/1 전이면 1/1 부터 30일');
   ok(itemOf(terms, 'li', '오전 10시(한국 시각)').includes(FIRST) && itemOf(terms, 'li', '오전 10시(한국 시각)').includes(JAN), '약관 14번: 정기결제 첫 달은 시작할 때 바로 결제 · 1/1 전이면 1/1 부터 30일');
   ok(block(html, 'goods').includes(FIRST) && block(html, 'goods').includes(JAN), '첫 페이지 상품 안내(#goods) 정기결제 줄: 첫 달은 시작할 때 바로 결제 · 1/1 전이면 1/1 부터 30일');
@@ -301,7 +301,7 @@ const goods=block(html,'goods');
 const contains=(source,parts)=>parts.every(t=>source.includes(t));
 ok(!html.includes('PLUS 추억앨범')&&!boot.includes('PLUS 추억앨범')&&!html.includes('data-plan="album"'),'신규 단독 상품 카드와 앨범 초기 가격표를 검사해요');
 ok(contains(mkPay,['무료','PLUS','PRO','3,000원','30,000원','5,000원','50,000원']),'월·연 요금 표시');
-ok(contains(goods,['1개월 이용권 (1회 결제)','1개월 정기결제 (매월 자동결제)','1년 이용권 (1회 결제)','30일','12개월','자동으로 연장되거나 다시 결제되지 않아요.']),'세 결제 방식과 연간 단건');
+ok(contains(goods,['1개월 이용권 (1회 결제)','1개월 정기결제 (매월 자동결제)','1년 이용권 (1회 결제)','1월 10일에 결제하면 2월 9일까지예요.','12개월','자동으로 연장되거나 다시 결제되지 않아요.']),'세 결제 방식과 연간 단건');
 ok(contains(goods,['3일 전에','결제 7일 전에','정기결제 끄기','최대 24시간','BC카드','3개월','6개월','할부가 안 돼요','준비 중']),'정기 안내와 공급·할부');
 ok(contains(goods,['3일 안','할인 전','남은 날','7일 안','한 번도 쓰지 않았다면','/terms.html#refund','/terms.html#renew']),'환불 두 갈래와 약관 링크');
 ok(contains(terms,['id="refund"','id="renew"','7일 안','한 번도 쓰지 않았다면']),'두 환불 조항으로 바로 가기');

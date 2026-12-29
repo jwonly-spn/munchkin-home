@@ -54,7 +54,7 @@ const SUB_PLANS = ['munchkin', 'bundle']; // 신규 정기결제. 기존 album �
 //  코드·서버 이름(sub·renew·자동 갱신)은 그대로 둔다.
 // 동의 글 판(전체 검토 고침 8): 이 화면이 보여 주는 동의 글(subConsent) 판 — 서버 bakje-billing SUB_AGREE_VER 와 같은 글자. 동의 글을 고치면 같이 올린다
 //  (서버 판과 다르면 sub-start 가 409 — 이 화면이 본 글을 기록하게, info 값을 되돌려 보내지 않음)
-const SUB_AGREE_VER = 'sub-2';   // sub-2(2026-12-11 KG 2단계): 결제하며 시작하면 "첫 달 ○원이 지금 바로 결제돼요"·이용 기간을 밝힌 글
+const SUB_AGREE_VER = 'sub-3';   // sub-3(12/30): 한 달을 달력대로 · sub-2(2026-12-11 KG 2단계): 결제하며 시작하면 "첫 달 ○원이 지금 바로 결제돼요"·이용 기간을 밝힌 글
 const DAY = 86400000;
 const SUB_SOON = 7 * DAY;                            // 결제 7일 전 알림(설계안 — 그 안이면 "곧"·띠)
 const SUB_STOP = '카드 등록을 마치지 못했어요. 다시 해 주세요.';
@@ -1792,25 +1792,25 @@ function subConsent(q) {
   if (q.start === 'pay') return h('ul', { class: 'hint stack sub-consent' },
     h('li', null, '카드를 등록하면 첫 달 ', h('b', { text: won(q.amount) }), '이 지금 바로 결제돼요.'),
     h('li', null, '이용 기간: ', h('b', { text: subPeriodText(q, S.info?.ents) })),
-    h('li', null, '그 뒤로는 이용 기간이 끝나기 3일 전에 이 카드로 ', h('b', { text: won(q.amount) }), '을 1개월(30일)마다 자동 결제해요.'),
+    h('li', null, '그 뒤로는 이용 기간이 끝나기 3일 전에 이 카드로 ', h('b', { text: won(q.amount) }), '을 1개월마다 자동 결제해요.'),
     next, ...tail);
   // key 인데 이용 기간이 3일 안으로 남았으면 서버가 다음 결제를 "지금"으로 잡아 예약 작업(10분마다)이 곧 결제한다(재검토 중간 1)
   const payNow = q.nextAt - serverNow() < 3600000;
   return h('ul', { class: 'hint stack sub-consent' },
     payNow ? h('li', null, '카드를 등록하면 곧바로(10분 안에) ', h('b', { text: won(q.amount) }), '이 결제돼요.') : h('li', { text: '지금은 결제하지 않아요.' }),
-    h('li', null, '정기결제를 시작하면 이용 기간이 끝나기 3일 전에 이 카드로 ', h('b', { text: won(q.amount) }), '을 1개월(30일)마다 저절로 결제해요.'),
+    h('li', null, '정기결제를 시작하면 이용 기간이 끝나기 3일 전에 이 카드로 ', h('b', { text: won(q.amount) }), '을 1개월마다 저절로 결제해요.'),
     next, ...tail);
 }
-// 첫 달 이용 기간(동의 글 sub-2): 서버 sub-quote 의 end(첫 달을 결제한 뒤 가장 먼저 끝나는 때)에서 30일 앞이 시작 — 서버 셈
-//  (제품마다 max(지금, 지금 끝, 1/1) + 30일)과 같다. 묶음(PRO)처럼 제품마다 지금 끝나는 날이 달라 시작을 확실히 모르면 끝날만("~ ○월 ○일까지").
+// 첫 달 이용 기간(동의 글 sub-2): 서버 sub-quote 의 end(첫 달을 결제한 뒤 가장 먼저 끝나는 때) · from 이 그 첫날 — 서버 셈
+//  (제품마다 지금·지금 끝·1/1 중 늦은 날부터 달력으로 한 달)과 같다. 묶음(PRO)처럼 제품마다 지금 끝나는 날이 달라 시작을 확실히 모르면 끝날만("~ ○월 ○일까지").
 const SUB_PRODUCTS = { munchkin: ['munchkin'], album: ['album'], bundle: ['munchkin', 'album'] };
 const kstDayNo = (ms) => Math.floor((Number(ms) + 9 * 3600000) / DAY);
 function subPeriodText(q, ents) {
-  const last = Number(q.end) - 1, start = Number(q.end) - 30 * DAY;
+  const last = Number(q.end) - 1, start = Number(q.from);
   const sure = (SUB_PRODUCTS[q.plan] || []).every((p) => kstDayNo(Math.max(start, Number(ents?.[p]) || 0)) === kstDayNo(start));
-  if (!sure) return `~ ${monthDay(last, true)}까지`;
+  if (!q.from || !sure) return `~ ${monthDay(last, true)}까지`;
   const sameYear = new Date(start + 9 * 3600000).getUTCFullYear() === new Date(last + 9 * 3600000).getUTCFullYear();
-  return `${monthDay(start, true)} ~ ${monthDay(last, !sameYear)} (30일)`;
+  return `${monthDay(start, true)} ~ ${monthDay(last, !sameYear)}`;
 }
 // sub-quote(값 보기 — 아무것도 바꾸지 않음)를 한 번 묻고 답을 S.subQ 에 둔다 → 그린 칸(subDraw)을 다시 그림
 const subQuoting = new Set();
@@ -1819,7 +1819,7 @@ function loadQuote(k, body) {
   if (subQuoting.has(k)) return;
   subQuoting.add(k); S.subQ[k] = null;
   billCall('sub-quote', body)
-    .then((r) => { S.subQ[k] = { amount: r.amount, nextAt: r.nextAt, end: r.end, soon: r.soon === true, start: body.start, plan: body.plan }; })
+    .then((r) => { S.subQ[k] = { amount: r.amount, nextAt: r.nextAt, end: r.end, from: r.from, soon: r.soon === true, start: body.start, plan: body.plan }; })
     .catch((e) => { S.subQ[k] = { error: e.message }; })
     .finally(() => { subQuoting.delete(k); subDraw?.(); });
 }
@@ -2168,7 +2168,7 @@ const wayOf = (d) => (d.months === 12 ? 'year' : d.sub ? 'sub' : 'once');
 // 결제 방법을 바꾸면 정기결제 (필수) 동의 체크는 꺼진다(다시 고르면 다시 읽고 체크 — 2026-12-11 검토)
 const setWay = (d, w) => { if (wayOf(d) !== w) S.subAgree = false; d.months = w === 'year' ? 12 : 1; d.sub = w === 'sub'; };
 // "1개월 정기결제" 안내(첫 달은 시작할 때 바로 결제 — 동의 글 sub-2 와 같은 뜻 · 약관 3번·14번 · 첫 페이지 상품 안내와 같은 글)
-const SUB_WAY_NOTE = '1개월 정기결제는 카드로 매월 자동결제돼요. 정기결제를 시작할 때 첫 달 값이 바로 결제되고, 그 뒤로는 이용 기간이 끝나기 3일 전에 다음 한 달 값이 결제돼요. 2027년 1월 1일 전에 시작하면 이용 기간은 2027년 1월 1일부터 30일이에요. 결제 7일 전에 날짜와 금액을 알려 드려요. 내 정보 › 이용권 › [정기결제 끄기]로 언제든 끌 수 있고, 이미 결제한 기간은 끝까지 이용해요. 정기결제는 할부가 안 돼요.';
+const SUB_WAY_NOTE = '1개월 정기결제는 카드로 매월 자동결제돼요. 정기결제를 시작할 때 첫 달 값이 바로 결제되고, 그 뒤로는 이용 기간이 끝나기 3일 전에 다음 한 달 값이 결제돼요. 2027년 1월 1일 전에 시작하면 이용 기간은 2027년 1월 1일부터 1월 31일까지예요. 결제 7일 전에 날짜와 금액을 알려 드려요. 내 정보 › 이용권 › [정기결제 끄기]로 언제든 끌 수 있고, 이미 결제한 기간은 끝까지 이용해요. 정기결제는 할부가 안 돼요.';
 // 고르기 단추 셋(1년 단추 옆 할인 표시는 yearChip) — 고르면 그 칸(anchor)이 제자리에 있게(pickKeep)
 function waySeg(d, anchor, yearChip) {
   const seg = segOf(WAYS.map(([v, name, how]) => [v, [h('span', { class: 'way-name' }, name, v === 'year' ? yearChip : null), ' ', h('span', { class: 'way-how', text: how })]]),
@@ -2180,7 +2180,7 @@ function waySeg(d, anchor, yearChip) {
 const wayNote = (way) => h('p', { class: 'once-note' }, brLines(way === 'year'
   ? '1년 이용권은 한 번만 결제하는 1회 결제예요. 1년(12개월) 동안 쓰고, 자동으로 연장되거나 다시 결제되지 않아요.'
   : way === 'sub' ? SUB_WAY_NOTE
-    : '1개월 이용권은 한 번만 결제하는 1회 결제예요. 30일 뒤 끝나고, 자동으로 다시 결제되지 않아요.'));
+    : '1개월 이용권은 한 번만 결제하는 1회 결제예요. 1월 10일에 결제하면 2월 9일까지 쓰고, 자동으로 다시 결제되지 않아요.'));
 // 지금 고른 것이 정기결제 길인가: 결제 방법 "1개월 정기결제" · 정기결제 이용권(더하기 add-* 는 1회 결제만)
 const subPicked = (d, m) => !m.quote && d.months === 1 && d.sub === true && SUB_PLANS.includes(d.plan);
 const munchkinOpen = (info) => info.prices?.munchkin > 0 && Date.now() >= (Number(info.munchkinFrom) || 0);
@@ -2298,7 +2298,7 @@ function saleGuide() {
   return h('section', {class:'sale-guide'},
     h('h3', {text:'신청 전에 확인하세요'}),
     h('p', null, brLines('카드 결제와 정기결제는 준비 중이에요. 지금은 1회 결제만 계좌이체로 신청할 수 있어요.')),
-    h('p', null, brLines('1개월 1회 결제는 30일, 1년 1회 결제는 12개월 동안 써요. 둘 다 자동 연장되거나 다시 결제되지 않아요. 정기결제는 할부가 안 돼요. 1년권 5만 원 이상은 BC카드 3개월, 그 밖의 카드는 6개월까지 할부할 수 있어요.')),
+    h('p', null, brLines('1개월 1회 결제는 한 달(1월 10일에 결제하면 2월 9일까지), 1년 1회 결제는 12개월 동안 써요. 둘 다 자동 연장되거나 다시 결제되지 않아요. 정기결제는 할부가 안 돼요. 1년권 5만 원 이상은 BC카드 3개월, 그 밖의 카드는 6개월까지 할부할 수 있어요.')),
     h('p', null,brLines(SUB_WAY_NOTE)),
     h('p', null,brLines('결제 확인 후 먼치킨 계정에 적용해요. 계좌이체는 입금 확인 후 최대 24시간 걸려요. 2026년 12월 31일까지 유료 기능은 무료예요. 미리 결제한 이용권은 2027년 1월 1일부터 시작해요.')),
     h('h3',{text:'환불 조건'}),
@@ -2384,7 +2384,7 @@ function applyView() {
   payBtnRef = null;
   // 맨 위 띠(유료화 1월 1일부터 — 2026-11-23 · 그 아래 자동 갱신 7일 안 띠) · 머리(parts[1] — 아래에서 바꿀 수 있음)
   const parts = [[paidBanner(), renewSoonBand(info)], sectionHead(owner ? '추억앨범 연장' : '추억앨범 신청', owner ? '추억앨범이 포함된 PRO 신청하기' : '추억앨범 신청하기',
-    owner ? '쓰고 있는 기간이 남아 있으면 그 끝에 이어서 늘어나요. 한 달 = 30일.'
+    owner ? '쓰고 있는 기간이 남아 있으면 그 끝에 이어서 늘어나요. 한 달은 달력대로 세요. 1월 10일부터면 2월 9일까지예요.'
       : canPay ? '주소 이름·앨범 이름·기간을 고르고 카드로 결제하면 앨범이 바로 만들어져요. 계좌이체도 돼요.' : '주소 이름·앨범 이름·기간을 고르고 계좌로 이체하면, 운영자가 확인한 뒤 앨범이 바로 만들어져요.')];
   if (oldChoice) parts.push(h('p', {class:'notice', text:'추억앨범 단독 상품은 신규 판매가 끝났어요. 이용권과 결제 방법을 다시 확인해 주세요.'}));
   if (S.payDone) parts.push(payResult());
@@ -2507,7 +2507,7 @@ function applyGuest() {
     body = [
       h('article', { class: 'card' }, h('h3', { text: '이용권' }),
         rows.length ? h('ul', { class: 'orders' }, rows) : h('p', { class: 'muted', text: '이용권을 준비하고 있어요.' }),
-        months ? h('p', { class: 'hint', text: `기간은 ${months.map(per).join('·')} 중에서 골라요. 한 달 = 30일.` }) : null,
+        months ? h('p', { class: 'hint', text: `기간은 ${months.map(per).join('·')} 중에서 골라요. 한 달은 달력대로 세요. 1월 10일부터면 2월 9일까지예요.` }) : null,
         p.albumOpen === false ? h('p', { class: 'hint', text: BETA_TEXT }) : null),
       h('article', { class: 'card' }, h('h3', { text: '신청하기' }),
         h('p', { class: 'lead-s', text: p.open === false ? '신청을 준비하고 있어요. 조금 뒤에 다시 와 주세요.' : '로그인한 뒤 이용권과 결제 방법을 고르세요. 지금은 1회 결제만 계좌이체로 신청할 수 있어요.' }),
@@ -2803,7 +2803,7 @@ function priceTable(src) {
   const login = S.session ? '' : '로그인 후 ';
   const how = cardOpen ? '카드나 계좌이체' : '계좌이체';
   if (way === 'once') {
-    out.push(h('p', { class: 'once-note' }, brLines(`한 번 결제하면 30일 동안 쓰고 자동결제되지 않아요. 지금은 ${login}${how}로 신청할 수 있어요.`)));
+    out.push(h('p', { class: 'once-note' }, brLines(`한 번 결제하면 한 달 동안 쓰고 자동결제되지 않아요. 1월 10일에 결제하면 2월 9일까지예요. 지금은 ${login}${how}로 신청할 수 있어요.`)));
   } else {
     out.push(wayNote(way));
   }

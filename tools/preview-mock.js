@@ -85,7 +85,7 @@ const legacy = kind === 'legacy';
 const card = legacy ? undefined : kind === 'cardoff' ? { show: false, canPay: false, mode: 'test', storeId: '', channelKey: '' }
   : { show: true, canPay: tester, mode: 'test', storeId: 'store-mock', channelKey: 'channel-key-mock' };
 // 자동 갱신 단추(서버 subFor): sub-off·그 밖의 종류는 subOn off 처럼 show 거짓
-const subCard = subKind ? { show: true, canPay: true, channelKey: 'channel-key-bill-mock', agreeVer: 'sub-2', months: [1] } : { show: false, canPay: false, channelKey: '', agreeVer: 'sub-2', months: [1] };
+const subCard = subKind ? { show: true, canPay: true, channelKey: 'channel-key-bill-mock', agreeVer: 'sub-3', months: [1] } : { show: false, canPay: false, channelKey: '', agreeVer: 'sub-3', months: [1] };
 const PRICE = { munchkin: 3000, album: 3000, bundle: 5000 }, YEAR = { munchkin: 30000, album: 30000, bundle: 50000 };
 const PRODUCTS = { munchkin: ['munchkin'], album: ['album'], bundle: ['munchkin', 'album'] };
 const SUB_ON = '정기결제가 이미 켜져 있어요. 내 정보 › 이용권에서 바꿀 수 있어요.';
@@ -111,8 +111,8 @@ function subPick(b) {
   const amount = months === 12 ? YEAR[b.plan] : PRICE[b.plan] * months, t = Date.now();
   const withAlbum = products.includes('album');
   if (b.start === 'pay') {
-    const end = Math.min(...products.map((p) => Math.max(t, ents[p] || 0, PAID_FROM) + months * 30 * DAY)), nextAt = nextAtOf(end);
-    return { plan: b.plan, months, amount, start: 'pay', end, nextAt, soon: nextAt <= t, none: false, album: withAlbum ? st.albums[0]?.id || null : null };
+    const from = Math.min(...products.map((p) => Math.max(t, ents[p] || 0, PAID_FROM))), end = calMonth(from, months), nextAt = nextAtOf(end);
+    return { plan: b.plan, months, amount, start: 'pay', from, end, nextAt, soon: nextAt <= t, none: false, album: withAlbum ? st.albums[0]?.id || null : null };
   }
   const end = Math.min(...products.map((p) => ents[p] || 0)), nextAt = Math.max(t, nextAtOf(end));
   return { plan: b.plan, months, amount, start: 'key', end, nextAt, soon: nextAt <= t, none: end <= t || (withAlbum && !st.albums.length), album: withAlbum ? st.albums[0]?.id || null : null };
@@ -121,6 +121,7 @@ function subPick(b) {
 const issueOf = (s, amount) => ({ storeId: 'store-mock', channelKey: subCard.channelKey, billingKeyMethod: 'CARD', issueId: s.issueId, issueName: `${PLAN[s.plan]} 이용권 ${s.months === 12 ? '1년' : s.months + '개월'} 정기결제`,
   displayAmount: amount, currency: 'KRW', redirectUrl: location.origin + '/album/?sub=' + s.id, offerPeriod: { interval: s.months === 12 ? '1y' : '1m' }, customerId: st.me.id });
 const PAID_FROM = Date.parse('2027-01-01T00:00:00+09:00');
+  const calMonth = (ms, n) => { const d = new Date(ms + 9 * 3600000); d.setUTCMonth(d.getUTCMonth() + n); return d.getTime() - 9 * 3600000; };   // 한 달 = 달력(12/30)
 // 12월 무료 추억앨범(2026-12-09 서버 v22 freeAlbum): 1/1 전이면 누구나 amb-album 으로 돈 없이 하나 · ?mock=nofree 는 1/1 뒤처럼(무료 칸 없음)
 // ?mock=gift 는 1/1 뒤 + PRO 를 선물받고 앨범이 없는 분(2026-12-29 서버 giftAlbum)
 const gifted = kind === 'gift';
@@ -167,7 +168,7 @@ window.fetch = async (url, init = {}) => {
       bank: { bank: '토스뱅크', number: '1000-0000-0000', holder: '뉴비랩' }, prices: { munchkin: 3000, album: 3000, bundle: 5000 }, year: { munchkin: 30000, album: 30000, bundle: 50000 }, months: [1, 12],
       addons: {}, ents: { munchkin: FAR, album: FAR }, owns: st.albums.map((a) => a.id), albums: st.albums, orders: st.orders, admin: false, ambassador: true,
       // 엠베서더는 자동 갱신을 켜는 단추가 없다(서버 info 와 같은 모양 — 2026-12-07 main 합침)
-      card: card && { ...card, sub: { show: false, canPay: false, channelKey: '', agreeVer: 'sub-2', months: [1] } }, subs: st.subs.map(subOut) });
+      card: card && { ...card, sub: { show: false, canPay: false, channelKey: '', agreeVer: 'sub-3', months: [1] } }, subs: st.subs.map(subOut) });
     if (b.action === 'amb-album') {
       if (!amb && !freeAlbum && !gifted) return reply({ ok: false, error: '추억앨범 무료 만들기는 12월 31일까지였어요. 이용권을 신청하면 앨범을 만들 수 있어요.' }, 403);
       if (st.albums.length) return reply({ ok: false, error: '이미 추억앨범이 있어요. 내 정보에서 볼 수 있어요.' }, 400);
@@ -237,7 +238,7 @@ window.fetch = async (url, init = {}) => {
         if (!subCard.canPay) return reply({ ok: false, error: '카드 결제는 KG이니시스 심사가 끝나면 열려요. 지금은 계좌이체로 결제할 수 있어요.' }, 403);
         if (b.agree !== true) return reply({ ok: false, error: '정기결제 안내를 읽고 동의해 주세요.' }, 400);
         if (typeof b.agreeVer !== 'string' || !b.agreeVer) return reply({ ok: false, error: '화면을 새로 고친 뒤 다시 해 주세요.' }, 409);
-        if (b.agreeVer !== 'sub-2') return reply({ ok: false, error: '안내 글이 바뀌었어요. 다시 읽고 켜 주세요.' }, 409);
+        if (b.agreeVer !== 'sub-3') return reply({ ok: false, error: '안내 글이 바뀌었어요. 다시 읽고 켜 주세요.' }, 409);
         const r = subPick(b);
         if (r.error) return reply({ ok: false, error: r.error }, 400);
         if (st.subs.some((x) => x.state === 'active' || x.state === 'failing')) return reply({ ok: false, error: SUB_ON }, 409);
