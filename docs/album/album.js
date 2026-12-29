@@ -2579,7 +2579,7 @@ function meView() {
           h('span', null, `${PLAN_NAME[o.plan] || o.plan} ${planPeriod(o)} · ${o.pay === 'gift' ? '🎁 선물' : won(o.amount)}${o.pay === 'card' ? ' · 카드' : ''}`, o.sub ? [' · ', h('span', { 'aria-hidden': 'true', text: '🔁' }), ' 정기결제'] : null, o.newAlbum ? h('small', { text: ` · ${o.newAlbum.label}.${SUFFIX}` }) : null),
           // 자동 갱신 회차 신청은 할 일이 없어(서버가 마침) 상태 글만
           o.state === 'pending' && !o.sub ? h('button', { class: 'link-btn', type: 'button', text: o.pay === 'card' ? '카드 결제 마치기' : o.sent ? '확인 기다리는 중' : '입금 안내 보기', onclick: () => go('apply') })
-            : h('span', { class: o.state === 'paid' ? 'good' : 'muted', text: (o.pay === 'gift' ? '받았어요' : PLAN_STATE[o.state] || o.state) + (o.note ? ` (${o.note})` : '') }))))
+            : h('span', { class: o.state === 'paid' ? 'good' : 'muted', text: (o.pay === 'gift' ? (o.state === 'canceled' ? '선물이 취소됐어요' : '받았어요') : PLAN_STATE[o.state] || o.state) + (o.note ? ` (${o.note})` : '') }))))
           : h('p', { class: 'muted', text: '아직 신청한 것이 없어요.' })),
     h('p', { class: 'muted small center' }, '탈퇴는 추억앨범 사이트의 내 정보에서 할 수 있어요.'));
 }
