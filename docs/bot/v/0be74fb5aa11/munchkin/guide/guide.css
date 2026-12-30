@@ -1,0 +1,217 @@
+/* 먼치킨 처음 안내(guide.js)와 첫 방송 매니저 안내(air.js). 위(PC는 왼쪽)에 큰 그림, 아래(오른쪽)에 할 일(2026-12-29 고르신 2안).
+   색은 화면 색 이름과 안내 보라 넷만 써요(보라는 전부터 안내 그림에 쓰던 값). 화면 색이 없는 자리는 plain.css.
+   여러 화면에서 뜨기 때문에 그 화면의 button · dialog 모양이 섞이지 않게 이름 뒤에 :not(#a#b)를 붙여 우선순위를 높여요. */
+dialog.mgSkin:not(#a#b){--p:#7460cf;--tint:#e6dfff;--sf:#f6f4ff;--fr:#504968;--sheet:#fff;--on-p:#fff;--good:#288e78;--bar:#dcd9e6;--on:var(--on-accent,var(--ink));position:fixed;box-sizing:border-box;margin:0;padding:0;border:0!important;background:var(--panel)!important;color:var(--text)!important;outline:none!important;font-family:inherit;letter-spacing:-.02em;word-break:keep-all;transform:none!important;scale:none!important;animation:none!important;transition:none!important;scrollbar-width:thin}
+dialog.mgSkin:not(#a#b)[data-night=on]{--p:#d2c4ff;--tint:#544a75;--sf:#1d1a29;--fr:#8f84b5;--sheet:#2b263b;--on-p:#2c214f;--good:#6fd3bb;--bar:#544f66}
+.mgSkin:not(#a#b) *{box-sizing:border-box}
+.mgSkin:not(#a#b) [hidden]{display:none!important}
+.mgSkin:not(#a#b) :is(p,h2,ol,figure){margin:0;padding:0;border:0;font-family:inherit}
+.mgSkin:not(#a#b) :is(header,section){height:auto;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.mgSkin:not(#a#b) button{position:static;display:flex;gap:0;opacity:1;transform:none;align-items:center;justify-content:center;width:auto;min-width:0;height:auto;min-height:44px!important;margin:0;padding:8px 14px;border:0;border-radius:15px;background:none;box-shadow:none;color:var(--text);font-size:15px;line-height:1.4;font-weight:600;font-family:inherit;letter-spacing:inherit;text-align:center;text-shadow:none;white-space:normal;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mgSkin:not(#a#b) button:focus-visible,.mgSkin:not(#a#b) .mgSay:focus{outline:2px solid var(--p);outline-offset:2px}
+.mgSkin:not(#a#b) .mgPlain{color:var(--sub);justify-self:center}
+.mgSkin:not(#a#b) .mgMain{width:100%;min-height:54px!important;background:var(--accent);color:var(--on);font-size:17px;font-weight:700}
+.mgSkin:not(#a#b) .mgSoft{width:100%;min-height:54px!important;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge2);font-size:17px;font-weight:700}
+.mgSkin:not(#a#b) :is(.mgMain,.mgSoft):active{transform:scale(.98)}
+.mgSkin:not(#a#b) :is(.mgMain,.mgSoft):disabled{opacity:.5;cursor:default}
+.mgSkin:not(#a#b).mgBusy .mgMain{opacity:.7}
+
+.mgSkin:not(#a#b) .mgStage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:hidden;background:var(--sf);pointer-events:none;user-select:none;-webkit-user-select:none}
+.mgSkin:not(#a#b) .mgStep{display:grid;gap:12px;text-align:center}
+.mgSkin:not(#a#b) h2{color:var(--text);font-size:22px;line-height:1.32;font-weight:770;letter-spacing:-.035em;outline:none!important;white-space:pre-line;overflow-wrap:anywhere}
+.mgSkin:not(#a#b) .mgSub{font-size:16px;line-height:1.45;color:var(--sub);white-space:pre-line;overflow-wrap:anywhere}
+.mgSkin:not(#a#b) .mgSub b{color:var(--text);font-weight:700}
+.mgSkin:not(#a#b) .mgSmall{font-size:14px;line-height:1.4;color:var(--sub);white-space:pre-line}
+.mgSkin:not(#a#b) .mgLead{font-size:19px;line-height:1.45;font-weight:600;white-space:pre-line}
+.mgSkin:not(#a#b) .mgError{color:var(--negative);font-size:15px;line-height:1.45;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}
+.mgSkin:not(#a#b) :is(.mgError,.mgSmall,.mgSub,.mgMore):empty{display:none}
+.mgSkin:not(#a#b) .mgHush{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* 그림 */
+.mgSkin:not(#a#b) .mgCat{--k:calc(var(--w)/980);position:relative;display:block;flex:none;width:calc(var(--w)*1px);height:calc(915px*var(--k))}
+.mgSkin:not(#a#b) .mgCat>span{position:absolute;display:block;left:0;top:0;width:1024px;height:1024px;transform-origin:0 0;transform:scale(var(--k)) translate(-25px,-40px)}
+.mgSkin:not(#a#b) .mgCat img{position:absolute;display:block;max-width:none;margin:0;border-radius:0}
+.mgSkin:not(#a#b) .mgCat[data-pose=lie]{height:calc(705px*var(--k))}
+.mgSkin:not(#a#b) .mgCat[data-pose=lie]>span{transform:scale(var(--k)) translate(-25px,-130px)}
+.mgSkin:not(#a#b) .mgCat[data-pose=paw]{--k:calc(var(--w)/240);--w:36;position:absolute;z-index:2;height:calc(306px*var(--k));filter:drop-shadow(0 2px 3px #0003)}
+.mgSkin:not(#a#b) .mgCat[data-pose=paw]>span{transform:scale(var(--k)) translate(-514px,-390px)}
+.mgSkin:not(#a#b) .mgStage>.mgCat{--w:230}
+.mgSkin:not(#a#b) .mgStage>.mgCat[data-pose=lie]{--w:260}
+.mgSkin:not(#a#b) .mgMe{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--tint);overflow:hidden}
+.mgSkin:not(#a#b) .mgMe .mgCat{--w:30;transform:translate(3px,3px)}
+.mgSkin:not(#a#b) .mgWeb{width:264px;border:5px solid var(--fr);border-radius:20px;background:var(--sheet)}
+.mgSkin:not(#a#b) .mgWebTop{display:flex;gap:6px;padding:8px 11px;border-radius:15px 15px 0 0;border-bottom:1px solid var(--tint);background:var(--sf)}
+.mgSkin:not(#a#b) .mgWebTop i{width:8px;height:8px;border-radius:50%;background:var(--p);opacity:.4}
+.mgSkin:not(#a#b) .mgWebIn{display:grid;justify-items:center;gap:9px;padding:15px 22px 17px}
+.mgSkin:not(#a#b) .mgWebIn>i{width:calc(var(--n)*1.22px);height:11px;border-radius:7px;background:var(--bar)}
+.mgSkin:not(#a#b) .mgWebIn>b{position:relative;display:grid;place-items:center;width:100%;height:44px;margin-top:5px;border-radius:12px;background:var(--p);color:var(--on-p);font-size:19px;font-weight:700;box-shadow:0 0 0 5px var(--tint)}
+.mgSkin:not(#a#b) .mgWebIn .mgCat{--w:44;right:-24px;bottom:-32px}
+.mgSkin:not(#a#b) .mgWeb.mgOk .mgWebIn>b{background:var(--good);color:var(--sheet)}
+.mgSkin:not(#a#b) .mgPv{flex:none;padding:3px 11px;border-radius:20px;background:var(--tint);color:var(--fr);font-size:13px;line-height:1.45;font-weight:700}
+.mgSkin:not(#a#b)[data-night=on] .mgPv{color:#fffbff}
+.mgSkin:not(#a#b) .mgPhone{position:relative;display:flex;flex-direction:column;gap:9px;flex:1 0 100px;width:270px;padding:26px 16px 0;border-radius:26px 26px 0 0;background:#111;color:#fff;text-align:left}
+.mgSkin:not(#a#b)[data-night=on] .mgPhone{box-shadow:0 0 0 1px #544f66}
+.mgSkin:not(#a#b) .mgCam{position:absolute;left:50%;top:11px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:#333}
+.mgSkin:not(#a#b) .mgAir{display:none;align-items:center;gap:9px;font-size:16px;line-height:1.4;font-weight:700}
+.mgSkin:not(#a#b) .mgAir b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgSkin:not(#a#b) .mgEv{align-self:center;color:#aaa;font-size:14px;line-height:1.4}
+.mgSkin:not(#a#b) .mgAns{display:flex;gap:9px;align-items:flex-start}
+.mgSkin:not(#a#b) .mgAns>div{min-width:0}
+.mgSkin:not(#a#b) .mgAns small{display:block;color:#aaa;font-size:12px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgSkin:not(#a#b) .mgAns p{font-size:15px;line-height:1.4;font-weight:600;white-space:pre-line;text-wrap:balance;overflow-wrap:anywhere}
+.mgSkin:not(#a#b) .mgTwo{display:flex;align-items:flex-start;justify-content:center;gap:4px}
+.mgSkin:not(#a#b) .mgTwo>svg{width:18px;height:18px;margin-top:70px;color:var(--p);flex:none}
+.mgSkin:not(#a#b) .mgTwo figcaption{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:9px;color:var(--text);font-size:14px;line-height:1.4;font-weight:650;white-space:nowrap}
+.mgSkin:not(#a#b) .mgTwo figcaption b{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--p);color:var(--on-p);font-size:12px}
+.mgSkin:not(#a#b) .mgShot{display:flex;flex-direction:column;gap:12px;width:142px;height:158px;margin:0 auto;padding:9px 8px;border:4px solid var(--fr);border-radius:18px;background:var(--sheet);color:var(--text)}
+.mgSkin:not(#a#b) .mgShot>small{color:var(--fr);font-size:13px;line-height:1.4;font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgSkin:not(#a#b)[data-night=on] .mgShot>small{color:#fffbff}
+.mgSkin:not(#a#b) .mgRow{position:relative;display:flex;align-items:center;gap:7px;height:38px;flex:none;padding:0 6px;border-radius:10px;box-shadow:0 0 0 2.5px var(--p);font-size:15px}
+.mgSkin:not(#a#b) .mgRow>b{min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgSkin:not(#a#b) .mgRow .mgCat[data-pose=paw]{right:8px;bottom:-22px}
+.mgSkin:not(#a#b) .mgWho{flex:1;display:grid;place-items:center}
+.mgSkin:not(#a#b) .mgWho .mgMe{width:48px;height:48px}
+.mgSkin:not(#a#b) .mgWho .mgCat{--w:50}
+.mgSkin:not(#a#b) .mgFill{height:30px;justify-content:center;background:var(--p);color:var(--on-p);box-shadow:0 0 0 4px var(--tint)}
+.mgSkin:not(#a#b) .mgFill svg{width:20px;height:20px;flex:none}
+.mgSkin:not(#a#b) .mgTick{stroke:var(--p)}
+.mgSkin:not(#a#b) .mgFill .mgCat[data-pose=paw]{right:-9px}
+
+/* 처음 안내: 창 전체 */
+dialog.mgGuide:not(#a#b){inset:0;width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0!important;box-shadow:none!important;overflow:hidden auto}
+dialog.mgGuide:not(#a#b)[open]{display:flex;flex-direction:column}
+.mgGuide:not(#a#b)::backdrop{background:var(--panel)}
+/* 봇 화면의 떠 있는 챗봇 단추는 안내가 끝나면 돌아와요 */
+.mgGuide:not(#a#b) :is(#bot-help-dock,#muChatDock){display:none!important}
+.mgGuide:not(#a#b) .mgHead{position:absolute;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;padding:calc(4px + env(safe-area-inset-top)) 8px 0;pointer-events:none}
+.mgGuide:not(#a#b) .mgHead button{pointer-events:auto}
+.mgGuide:not(#a#b) .mgHead [data-mg=later]{margin-left:auto}
+.mgGuide:not(#a#b)[data-scene=start] .mgHead [data-mg=later]{display:none}
+.mgGuide:not(#a#b) .mgIcon{width:44px;padding:0;color:var(--sub)}
+.mgGuide:not(#a#b) .mgIcon svg{width:24px;height:24px}
+.mgGuide:not(#a#b) .mgStage{flex:1 0 210px;padding-top:calc(26px + env(safe-area-inset-top))}
+.mgGuide:not(#a#b) .mgDesk{flex:none;display:grid;gap:14px;width:100%;max-width:520px;margin:0 auto;padding:16px 20px max(18px,env(safe-area-inset-bottom))}
+.mgGuide:not(#a#b) .mgSteps{display:flex;justify-content:center;gap:20px;list-style:none}
+.mgGuide:not(#a#b) .mgSteps li{position:relative;display:flex;align-items:center;gap:6px;color:var(--quiet);font-size:14px;line-height:1.4;font-weight:550}
+.mgGuide:not(#a#b) .mgSteps em{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--edge2);font-size:13px;font-style:normal;font-weight:700}
+.mgGuide:not(#a#b) .mgSteps em svg{width:13px;height:13px}
+.mgGuide:not(#a#b) .mgSteps .mgNow{color:var(--text);font-weight:700}
+.mgGuide:not(#a#b) .mgSteps :is(.mgNow,.mgDone) em{background:var(--p);color:var(--on-p);box-shadow:none}
+.mgGuide:not(#a#b) .mgStep{animation:mgIn .3s cubic-bezier(.2,1,.4,1) backwards}
+.mgGuide:not(#a#b) .mgStep[data-way="-1"]{animation-name:mgBack}
+.mgGuide:not(#a#b) .mgStep[data-way="0"],.mgGuide:not(#a#b).mgStill .mgStep{animation:none}
+@keyframes mgIn{from{opacity:.35;transform:translateX(32px)}}
+@keyframes mgBack{from{opacity:.35;transform:translateX(-32px)}}
+.mgGuide:not(#a#b) .mgWait{color:var(--p);font-weight:650}
+.mgGuide:not(#a#b) .mgWait:before{content:"";display:inline-block;width:29px;height:7px;margin-right:9px;vertical-align:2px;background:radial-gradient(circle at 3.5px,currentColor 3.2px,#0000 3.6px) 0/11px 7px;-webkit-mask:linear-gradient(90deg,#0005 7px,#0000 7px 11px,#000a 11px 18px,#0000 18px 22px,#000 22px);mask:linear-gradient(90deg,#0005 7px,#0000 7px 11px,#000a 11px 18px,#0000 18px 22px,#000 22px)}
+
+.mgGuide:not(#a#b) .mgPicks{display:grid;gap:7px}
+.mgGuide:not(#a#b) .mgPick{justify-content:space-between;gap:10px;width:100%;padding:6px 12px 6px 15px;border-radius:13px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge2);line-height:1.35;font-weight:550;text-align:left}
+.mgGuide:not(#a#b) .mgPick>span{white-space:pre-line;overflow-wrap:anywhere}
+.mgGuide:not(#a#b) .mgPick i{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--edge2)}
+.mgGuide:not(#a#b) .mgPick svg{width:14px;height:14px}
+.mgGuide:not(#a#b) .mgPick[aria-pressed=false] i svg{visibility:hidden}
+.mgGuide:not(#a#b) .mgPick[aria-pressed=true]{background:var(--sf);box-shadow:inset 0 0 0 2px var(--p);font-weight:700}
+.mgGuide:not(#a#b) .mgPick[aria-pressed=true] i{background:var(--p);color:var(--on-p);box-shadow:none}
+.mgGuide:not(#a#b) .mgWrite{color:var(--sub)}
+.mgGuide:not(#a#b) .mgWrite svg{width:18px;height:18px;margin-right:2px}
+.mgGuide:not(#a#b).mgTrouble :is(.mgPicks,.mgOwn,.mgRest){display:none}
+.mgGuide:not(#a#b) .mgOwn{display:grid;gap:6px}
+.mgGuide:not(#a#b) .mgSay{position:relative;min-height:58px!important;padding:14px 18px;border:0;text-align:left;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--p);color:var(--text);font-size:17px;line-height:28px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;user-select:text;-webkit-user-select:text}
+.mgGuide:not(#a#b) .mgSay.mgEmpty:before{content:attr(data-hint);color:var(--quiet);pointer-events:none}
+.mgGuide:not(#a#b) .mgSay.mgEmpty:focus:before{position:absolute;inset:14px 18px auto}
+.mgGuide:not(#a#b) .mgSay.mgEmpty:focus{min-height:84px!important}
+.mgGuide:not(#a#b) .mgTag{display:inline-block;margin:0 2px;padding:0 9px;border-radius:8px;background:var(--selected);box-shadow:inset 0 0 0 1px var(--edge2);color:var(--accent);font-size:15px;line-height:24px;font-weight:700;vertical-align:1px;user-select:none;-webkit-user-select:none}
+.mgGuide:not(#a#b) .mgTags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mgGuide:not(#a#b) .mgTags button{min-height:44px!important;padding:6px 14px;border-radius:12px;background:var(--layer);color:var(--accent);font-size:14px;font-weight:650}
+@media(hover:hover){.mgGuide:not(#a#b) .mgPick[aria-pressed=false]:hover,.mgSkin:not(#a#b) .mgSoft:hover,.mgGuide:not(#a#b) .mgTags button:hover{background:var(--selected)}}
+.mgGuide:not(#a#b)[data-scene=join] .mgStage{justify-content:flex-start;gap:8px;padding-top:calc(12px + env(safe-area-inset-top))}
+.mgGuide:not(#a#b)[data-scene=join] .mgDesk{gap:10px;padding-top:12px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.mgGuide:not(#a#b)[data-scene=join] .mgStep{gap:8px}
+@media(max-width:899px){
+ .mgGuide:not(#a#b)[data-scene=join] h2{font-size:20px}
+ .mgGuide:not(#a#b)[data-scene=join] .mgMain{min-height:50px!important}
+}
+@media(max-width:899px) and (max-height:620px){
+ .mgGuide:not(#a#b) .mgStage{flex-basis:150px}
+ .mgSkin:not(#a#b) .mgStage>.mgCat{--w:160}
+ .mgSkin:not(#a#b) .mgWeb{zoom:.72}
+}
+
+/* PC: 왼쪽 그림, 오른쪽 할 일 */
+@media(min-width:900px){
+ dialog.mgGuide:not(#a#b)[open]{flex-direction:row}
+ .mgGuide:not(#a#b) .mgHead{padding:16px 14px 0}
+ .mgGuide:not(#a#b) .mgHead .mgPlain{font-size:16px}
+ .mgGuide:not(#a#b) .mgStage{position:sticky;top:0;flex:0 0 46.9%;padding:0}
+ .mgGuide:not(#a#b) .mgDesk,.mgGuide:not(#a#b)[data-scene=join] .mgDesk{flex:1;align-content:center;gap:40px;min-height:100%;height:max-content;max-width:680px;margin:0;padding:76px 7% 40px}
+ .mgGuide:not(#a#b) .mgSteps{justify-content:flex-start;gap:28px}
+ .mgGuide:not(#a#b) .mgSteps li{font-size:17px;gap:9px}
+ .mgGuide:not(#a#b) .mgSteps em{width:28px;height:28px;font-size:15px}
+ .mgGuide:not(#a#b) .mgSteps em svg{width:16px;height:16px}
+ .mgGuide:not(#a#b) .mgStep,.mgGuide:not(#a#b)[data-scene=join] .mgStep{gap:20px;text-align:left}
+ .mgGuide:not(#a#b) h2{font-size:31px}
+ .mgGuide:not(#a#b) .mgSub{font-size:18px;line-height:1.5}
+ .mgGuide:not(#a#b) .mgLead{font-size:24px}
+ .mgGuide:not(#a#b) :is(.mgMain,.mgSoft){min-height:60px!important;font-size:19px}
+ .mgGuide:not(#a#b) .mgSmall{font-size:15px}
+ .mgGuide:not(#a#b) .mgPick{min-height:56px!important;padding:8px 18px;font-size:17px}
+ .mgSkin:not(#a#b) .mgStage>.mgCat{--w:380}
+ .mgSkin:not(#a#b) .mgStage>.mgCat[data-pose=lie]{--w:400}
+ .mgSkin:not(#a#b) .mgWeb{width:414px}
+ .mgSkin:not(#a#b) .mgWebIn{gap:14px;padding:30px 39px 35px}
+ .mgSkin:not(#a#b) .mgWebIn>i{width:calc(var(--n)*1.6px)}
+ .mgSkin:not(#a#b) .mgWebIn>b{height:62px;margin-top:11px;border-radius:16px;font-size:24px}
+ .mgSkin:not(#a#b) .mgWebIn .mgCat{--w:53;right:-30px;bottom:-39px}
+ .mgGuide:not(#a#b)[data-scene=join] .mgStage{justify-content:center;gap:12px;padding:24px 0}
+ .mgSkin:not(#a#b) .mgPv{padding:4px 15px;font-size:16px}
+ .mgSkin:not(#a#b) .mgPhone{flex:0 1 520px;gap:14px;width:310px;padding:36px 20px 26px;border-radius:30px}
+ .mgSkin:not(#a#b) .mgAir{display:flex}
+ .mgSkin:not(#a#b) .mgEv{margin-top:auto;font-size:15px}
+ .mgSkin:not(#a#b) .mgAns p{font-size:20px}
+}
+@media(min-width:900px) and (max-height:740px){
+ .mgGuide:not(#a#b) .mgDesk,.mgGuide:not(#a#b)[data-scene=join] .mgDesk{gap:22px;padding:64px 7% 24px}
+ .mgGuide:not(#a#b)[data-scene=join] .mgStep{gap:12px}
+ .mgGuide:not(#a#b) h2{font-size:27px}
+ .mgGuide:not(#a#b) .mgPick{min-height:50px!important}
+}
+
+/* 첫 방송 매니저 안내: 휴대폰은 아래에서, PC는 가운데 창 */
+dialog.mgAirBox:not(#a#b){inset:auto 0 0;width:100%;max-width:none;height:auto;max-height:94dvh;border-radius:24px 24px 0 0!important;overflow:hidden auto;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.mgAirBox:not(#a#b)::backdrop{background:#0006}
+.mgAirBox:not(#a#b) .mgStage{padding:22px 0 18px}
+.mgAirBox:not(#a#b) .mgDesk{max-width:520px;margin:0 auto;padding:16px 20px 0}
+.mgAirBox:not(#a#b) .mgStep>.mgPlain{margin-top:-6px}
+@media(min-width:900px){
+ dialog.mgAirBox:not(#a#b){inset:0;margin:auto;width:920px;height:max-content;padding:0;border-radius:28px!important;box-shadow:0 18px 60px #0003!important}
+ dialog.mgAirBox:not(#a#b)[open]{display:flex}
+ .mgAirBox:not(#a#b) .mgStage{flex:0 0 500px;padding:50px 0 40px}
+ .mgAirBox:not(#a#b) .mgDesk{flex:1;align-self:center;padding:24px 36px}
+ .mgAirBox:not(#a#b) .mgStep{gap:18px;text-align:left}
+ .mgAirBox:not(#a#b) h2{font-size:27px}
+ .mgAirBox:not(#a#b) .mgSub{font-size:18px}
+ .mgAirBox:not(#a#b) .mgSmall{font-size:15px}
+ .mgAirBox:not(#a#b) .mgMain{min-height:60px!important;font-size:19px}
+ .mgSkin:not(#a#b) .mgTwo{gap:6px}
+ .mgSkin:not(#a#b) .mgTwo>svg{margin-top:110px}
+ .mgSkin:not(#a#b) .mgTwo figcaption{margin-top:14px;font-size:17px}
+ .mgSkin:not(#a#b) .mgTwo figcaption b{width:24px;height:24px;font-size:14px}
+ .mgSkin:not(#a#b) .mgShot{gap:18px;width:206px;height:240px;padding:14px 13px}
+ .mgSkin:not(#a#b) .mgShot>small{font-size:16px}
+ .mgSkin:not(#a#b) .mgRow{gap:11px;height:56px;padding:0 10px;font-size:19px}
+ .mgSkin:not(#a#b) .mgFill{height:auto;min-height:32px}
+ .mgSkin:not(#a#b) .mgFill svg{width:24px;height:24px}
+ .mgSkin:not(#a#b) .mgRow .mgMe{width:36px;height:36px}
+ .mgSkin:not(#a#b) .mgWho .mgMe{width:74px;height:74px}
+ .mgSkin:not(#a#b) .mgWho .mgCat{--w:64}
+ .mgSkin:not(#a#b) .mgRow .mgCat[data-pose=paw]{--w:44;right:12px;bottom:-26px}
+ .mgSkin:not(#a#b) .mgFill .mgCat[data-pose=paw]{right:-6px}
+}
+
+/* 하다 만 안내를 알리는 한 줄(launch.js). 새 봇 화면에서는 아래 챗봇 칸(54px) 위에 떠요 */
+.mgLine:not(#a#b){position:fixed;z-index:60;left:50%;bottom:max(20px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:4px;max-width:calc(100vw - 32px);padding:4px 4px 4px 6px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge2),0 8px 28px #0000002e;transform:translateX(-50%)}
+body.bot-new .mgLine:not(#a#b){bottom:72px}
+.mgLine:not(#a#b) button{width:auto;height:auto;min-height:44px!important;margin:0;padding:8px 14px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--text);font-size:15px;line-height:1.4;font-weight:650;font-family:inherit;white-space:nowrap;cursor:pointer}
+.mgLine:not(#a#b) [data-mg=hide]{width:44px;padding:0;color:var(--sub);font-size:20px}
+.mgLine:not(#a#b) button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
