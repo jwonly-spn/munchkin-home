@@ -1,0 +1,150 @@
+/* 탭은 메뉴판 제목 옆에 두고 작은 화면에서는 제목 다음 줄을 써요. */
+.stg-menuTabs{margin:-3px 0 -3px 8px;min-width:0}
+.stg-menuTabs button{border-radius:9px;padding:0 18px;color:var(--sub);font-weight:650}
+.stg-menuTabs button[aria-pressed=true]{background:var(--accent);color:var(--ink)}
+.stg-pointshop,.stg-pointshop .psBoard{container-type:inline-size}
+.stg-pointshop .psLayout{display:grid;grid-template-columns:minmax(0,1fr) 290px;align-items:start;gap:16px}
+.stg-pointshop .psLayout>*{min-width:0}
+.stg-pointshop .stgPane{padding:18px;gap:16px;border-radius:20px;overflow-wrap:anywhere}
+.stg-pointshop .stgPane h2{font-size:16px}
+.stg-pointshop .stgPane p{color:var(--sub)}
+.stg-pointshop .psOrders{margin-top:16px}
+.stg-pointshop .psOrders article,.stg-pointshop .psActions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.stg-pointshop .psOrders article{justify-content:space-between;border-top:1px solid var(--edge);padding-top:14px}
+.stg-pointshop .psOrders small{display:block;margin-top:3px;font-size:13px}
+.stg-pointshop .psActions button{height:44px;font-weight:650}
+.stg-pointshop .psSay{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.stg-pointshop .psSay b{font-size:13px;color:var(--sub);font-weight:600}
+.stg-pointshop .psSay div{max-width:100%;background:var(--layer);color:var(--text);border-radius:4px 14px 14px;padding:10px 13px;font-size:14.5px;line-height:1.5;white-space:pre-line}
+.stg-pointshop .psSay.me{align-items:flex-end}
+.stg-pointshop .psSay.me div{background:var(--accent);color:var(--ink);border-radius:14px 4px 14px 14px;font-weight:600}
+
+/* 나무 틀, 칠판, 분필, 미는 단추는 통장 메뉴판과 같아요. */
+.stg-pointshop .psBoard :is(.frame,.slate){height:auto}
+.stg-pointshop .psBoard .slate{padding:16px 16px 18px}
+.stg-menu .stg-pointshop .psBoard .slate{min-height:0}
+.stg-pointshop .slate header{margin-bottom:12px}
+.stg-pointshop .slate header b{color:var(--dust);margin-left:auto;font-size:14px;font-weight:600;white-space:nowrap}
+.stg-pointshop .psBoard .dishes{overflow:visible;flex:auto}
+.stg-pointshop .psBoard .dishName{font-size:17px;gap:9px;height:auto;min-height:58px;white-space:normal}
+.stg-pointshop .dishName svg,.stg-pointPick .psHit svg{width:20px;height:20px;flex:none}
+.stg-pointshop .dishName b{flex:none;max-width:45%}
+.stg-pointshop .dishName strong{margin-left:auto}
+.stg-pointshop .dishName:hover{color:var(--chalk);background:none}
+.stg-pointshop .dishName:focus-visible,.stg-pointshop .slate button:focus-visible{outline-color:var(--yellow)}
+.stg-pointshop .psWhy{color:var(--yellow);font-size:14px;line-height:1.5;padding:0 14px 10px 79px;margin-top:-6px;overflow-wrap:anywhere}
+.stg-pointshop .psEmpty{padding:40px 8px;text-align:center;color:var(--dust)}
+.stg-pointshop .psBoard .edit{display:flex;gap:14px 26px;flex-wrap:wrap;padding:4px 18px 16px 44px}
+.stg-pointshop .edit .stgStep{min-width:134px}
+.stg-pointshop .edit .stgStep button,.stg-pointPick .stgStep button{width:44px;height:44px;flex:none;font-weight:750}
+.stg-pointshop .edit .stgStep>span{gap:0;padding:0}
+.stg-pointshop .edit .stgStep input{width:4.8em;color:var(--chalk)}
+.stg-pointshop .edit .stgStep input:not([data-set=price]){width:3em}
+.stg-pointshop .edit .psLink{height:44px}
+.stg-pointshop .psLimit,:is(.stg-pointshop,.stg-pointPick) .psTitles{display:grid;gap:8px;min-width:0}
+.stg-pointshop .psLimit b,.stg-pointshop .psTitles b{font-size:14px;font-weight:600;color:var(--dust)}
+:is(.stg-pointshop,.stg-pointPick) .psTitles{grid-column:1/-1;width:100%}
+:is(.stg-pointshop,.stg-pointPick) .psTitles textarea{resize:vertical;min-height:76px;padding:10px 12px;background:var(--panel);color:var(--text);font:inherit;width:100%;box-shadow:var(--rim);border:0;border-radius:10px}
+.stg-pointshop .psTitles textarea{background:var(--slate);color:var(--chalk);box-shadow:inset 0 0 0 1px #6d8177}
+.stg-pointshop .psTitles textarea::placeholder{color:var(--dust)}
+.stg-pointshop .edit :is(textarea,input):focus-visible,.stg-pointshop .edit .stgStep>span:focus-within{outline:2px solid var(--yellow);outline-offset:2px}
+.stg-pointshop .edit .stgStep input:focus-visible{outline:none}
+
+@container (max-width:895px){
+ .stg-pointshop .psLayout{grid-template-columns:minmax(0,1fr);gap:14px}
+ .stg-pointshop .psLayout>div{display:contents}
+ .stg-pointshop .psOrders{margin-top:0}
+ .stg-pointshop .psOrders:not(:has(article,[role=alert])){order:1}
+}
+@container (max-width:635px){
+ .stg-pointshop .psBoard .frame{padding:8px 8px 16px}
+ .stg-pointshop .psBoard .slate{padding:16px 10px 14px}
+ .stg-pointshop .slate h2{font-size:24px}
+ .stg-pointshop .slate :is(.dots,.rules,.dishName small){display:none}
+ .stg-pointshop .no{width:20px}
+ .stg-pointshop .dishName b{max-width:none;flex:0 1 auto}
+ .stg-pointshop .psBoard .edit{padding:4px 12px 16px;gap:12px}
+ .stg-pointshop .edit :is(.stgStep,.psLimit){width:100%}
+ .stg-pointshop .psWhy{padding-left:44px}
+ .stg-pointshop .addMenu{width:100%}
+}
+@container (max-width:420px){
+ .stg-pointshop .psBoard .dishName{font-size:15px;gap:5px;padding:0}
+ .stg-pointshop .dishName strong{font-size:17px}
+ .stg-pointshop .dishName em{font-size:12px;margin-left:2px}
+ .stg-pointshop .no{font-size:17px;width:15px}
+ .stg-pointshop .slate header{gap:10px}
+ .stg-pointshop .slate h2{font-size:21px}
+ .stg-pointshop .dishName svg{width:17px;height:17px}
+ .stg-pointshop .psBoard .dishName b{white-space:normal;overflow-wrap:anywhere}
+ .stg-pointshop .psActions button{font-size:13px;padding:0 10px}
+}
+@media(max-width:700px){
+ .stgHead:has(.stg-menuTabs)>.row:first-child{flex-wrap:wrap;gap:14px}
+ .stg-menuTabs{flex-basis:100%;margin:0}
+ .stg-menuTabs button{flex:1;height:44px;padding:0 6px}
+}
+
+/* 제목과 아래 단추는 그대로 두고 가운데 목록만 굴려요. */
+dialog.stg-pointPick{
+ width:900px;max-width:calc(100% - 40px);max-height:calc(100dvh / var(--page-zoom,1) - 48px);
+ padding:0;border-radius:22px;overflow:hidden;grid-template-rows:auto minmax(0,1fr) auto;
+ --ps-gap:26px
+}
+dialog.stg-pointPick[open]{display:grid}
+.stg-pointPick>.between{padding:24px var(--ps-gap) 20px}
+.stg-pointPick>.between h2{margin:0;font-size:22px;letter-spacing:-.03em}
+dialog.stg-pointPick>.between button[aria-label="닫기"]{border-radius:12px;width:44px;height:44px;color:var(--text)}
+.stg-pointPick .psScroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--ps-gap) 12px;scroll-padding:10px}
+.stg-pointPick h3{font-size:15px;margin:0 0 11px;line-height:1.55}
+.stg-pointPick .psOwn{padding:16px;background:var(--layer);border-radius:16px}
+.stg-pointPick .psOwn>div{display:grid;grid-template-columns:minmax(0,1fr) 150px 74px;gap:8px}
+.stg-pointPick .psOwn input,.stg-pointPick .psOwn button{min-width:0;border-radius:11px;height:48px;font-size:15px;font-weight:650}
+.stg-pointPick .psOwn input{background:var(--panel);box-shadow:var(--stroke);padding:0 14px}
+.stg-pointPick input::-webkit-inner-spin-button{display:none}
+.stg-pointPick .psOwn input:focus,.stg-pointPick textarea:focus,.stg-pointPick .stgStep>span:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.stg-pointPick .psGroups section{margin-top:20px}
+.stg-pointPick .psGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:start}
+.stg-pointPick .psCard{position:relative;box-shadow:var(--stroke);border-radius:14px;padding:11px;display:grid;gap:8px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.stg-pointPick .psCard:has([aria-pressed=true]){box-shadow:inset 0 0 0 2px var(--accent)}
+.stg-pointPick .psHit{height:auto;min-height:44px;text-align:left;gap:11px;white-space:normal;padding:0 2px}
+.stg-pointPick .psHit[aria-pressed=false]::after{content:"";position:absolute;inset:0}
+.stg-pointPick .psHit span{flex:1;min-width:0;overflow-wrap:anywhere}
+.stg-pointPick .psHit b{font-size:15px;font-weight:750;display:block}
+.stg-pointPick .psHit small{font-size:12.5px;display:block;margin-top:2px;color:var(--sub);font-weight:500}
+.stg-pointPick .psHit i{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 2px var(--edge2)}
+.stg-pointPick .psHit[aria-pressed=true] i{box-shadow:none;background:var(--accent);color:var(--ink)}
+.stg-pointPick .psHit i svg{width:16px;height:16px;stroke-width:3}
+.stg-pointPick :is(.psLinked,.psSuggest){display:flex;align-items:center;min-height:44px;gap:6px;font-weight:650}
+.stg-pointPick .psSuggest{padding-left:37px;color:var(--sub);font-size:15px}
+.stg-pointPick .psLinked{justify-content:space-between;flex-wrap:wrap}
+.stg-pointPick .psLink{height:44px;padding:0 10px;font-size:13px;font-weight:650}
+.stg-pointPick .stgStep{min-height:44px;display:block}
+.stg-pointPick .stgStep>b{display:none}
+.stg-pointPick .stgStep>span{padding:0;box-shadow:none;position:relative;justify-content:center}
+.stg-pointPick .stgStep>span:before{content:"";position:absolute;inset:0 50px;box-shadow:var(--stroke);border-radius:11px;pointer-events:none}
+.stg-pointPick .stgStep input{width:4.8em;min-width:0;max-width:calc(100% - 142px);text-align:right;font-size:17px;font-weight:750}
+.stg-pointPick .stgStep em{margin:0 13px 0 4px;color:var(--sub);font-size:13px;white-space:nowrap}
+.stg-pointPick .stgStep button{background:var(--layer);border-radius:11px}
+.stg-pointPick .stgStep button:first-child{margin-right:auto}
+.stg-pointPick .stgStep button:last-child{margin-left:auto}
+.stg-pointPick .stgStep button:hover{background:var(--selected)}
+.stg-pointPick .psTitles b{font-size:13px}
+.stg-pointPick footer{border-top:1px solid var(--edge);margin:0 var(--ps-gap);padding:14px 0 24px;display:flex;gap:16px;align-items:center;justify-content:space-between;font-size:15px}
+.stg-pointPick footer button{height:50px;padding:0 30px;border-radius:13px;font-size:15px;font-weight:700}
+@media(max-width:899px){
+ .stg-pointPick .psGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ dialog.stg-pointPick{margin:0;border-radius:0;width:100%;max-width:100%;height:calc(100dvh / var(--page-zoom,1));max-height:calc(100dvh / var(--page-zoom,1));--ps-gap:16px}
+ .stg-pointPick>.between{padding-top:14px}
+ .stg-pointPick .psGrid{grid-template-columns:minmax(0,1fr);gap:8px}
+ .stg-pointPick .psOwn>div{grid-template-columns:minmax(0,1fr) 74px}
+ .stg-pointPick .psOwn input:first-child{grid-column:1/-1}
+ .stg-pointPick footer{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ .stg-pointPick footer button{flex:1;padding:0 10px}
+}
+@media(max-height:600px){
+ .stg-pointPick>.between{padding-block:12px}
+ .stg-pointPick footer{padding-block:10px}
+}
